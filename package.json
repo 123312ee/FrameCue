@@ -1,0 +1,39 @@
+{
+  "name": "framecue-studio",
+  "version": "1.0.0",
+  "description": "A local-first visual prompt studio with on-device pose and object analysis.",
+  "license": "Unlicense",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "setup": "node tools/prepare.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "node tools/build.mjs",
+    "dev": "npm run build && node tools/serve.mjs",
+    "start": "node tools/serve.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "build:offline": "node tools/build.mjs --standalone",
+    "format": "prettier --write src/*.ts src/style.css tools/*.mjs tests/*.mjs",
+    "format:check": "prettier --check src/*.ts src/style.css tools/*.mjs tests/*.mjs",
+    "pack:cards": "node --experimental-strip-types tools/pack.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.35",
+    "fflate": "0.8.4",
+    "lucide": "0.544.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/123312ee/FrameCue.git"
+  },
+  "homepage": "https://github.com/123312ee/FrameCue"
+}

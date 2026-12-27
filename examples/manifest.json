@@ -1,0 +1,45 @@
+{
+  "format": "framecue-pack/1",
+  "title": "海岸与庭院",
+  "entries": [
+    {
+      "kind": "outfit",
+      "code": "LOOK-A",
+      "name": "海风红开衫",
+      "group": "针织",
+      "zh": "敞穿番茄红针织上衣，袖口带罗纹，白背心掖进水洗牛仔裤，细皮带系住腰线",
+      "en": "an open tomato-red cardigan with ribbed cuffs over a white tank tucked into light jeans with a narrow leather belt",
+      "file": "coast.png",
+      "aspect": 0.75,
+      "base": 0,
+      "swatch": "#e9502c",
+      "shape": "pants",
+      "sleeve": "long"
+    },
+    {
+      "kind": "pose",
+      "code": "MOVE-A",
+      "name": "抬手迎风",
+      "group": "站姿",
+      "zh": "侧身站立，眼睛看向镜头，画面右侧手指绕到耳后，画面左侧拇指轻扣牛仔裤袋口",
+      "en": "a relaxed stance with one hand tucking hair behind the ear on frame right, the other thumb hooked over a jeans pocket on frame left",
+      "file": "coast.png",
+      "aspect": 0.75,
+      "base": 0,
+      "posture": { "head": 1, "torso": 1, "left": 2, "right": 1, "legs": 0, "frame": 0 }
+    },
+    {
+      "kind": "scene",
+      "code": "PLACE-B",
+      "name": "竹影窗棂",
+      "group": "庭院",
+      "zh": "木格窗与白墙形成简洁的背景，细竹叶在石板上投下柔和的影子",
+      "en": "dark lattice windows, a plain white wall and soft bamboo leaf shadows on the stone walkway",
+      "file": "scenes.png",
+      "cols": 3,
+      "rows": 2,
+      "index": 5,
+      "base": 5
+    }
+  ]
+}

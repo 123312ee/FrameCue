@@ -1,0 +1,145 @@
+import { type Parts, type Part, ratios } from './catalog.ts'
+
+/** Short, portable conditioning tags, independent of any checkpoint/LoRA. */
+export const keywords: Record<Part, string[]> = {
+  face: [
+    'petite oval face, almond eyes',
+    'heart-shaped face, curved eyes',
+    'slender jaw, straight brows, long eyes',
+    'defined cheekbones, expressive eyes',
+    'short oval face, delicate chin',
+    'tapered jaw, arched brows',
+  ],
+  hair: [
+    'chestnut bob, wispy bangs',
+    'long wavy brown hair, side part',
+    'long straight black hair, center part',
+    'high ponytail, loose wisps',
+    'honey brown messy bun',
+    'black hair, low chignon',
+  ],
+  build: ['natural proportions', 'slender build', 'athletic build', 'curvy build, full bust'],
+  mood: ['gentle smile', 'calm expression', 'open smile', 'focused expression', 'composed expression'],
+  outfit: [
+    'open vermilion knit cardigan, ivory tank top, light blue jeans, thin belt',
+    'sage linen shirt, rolled sleeves, cream pleated skirt',
+    'camel trench coat, wide lapels, waist belt, dark trousers',
+    'white tennis polo, navy trim, pleated skort, court shoes',
+    'washed denim jacket, white tank top, straight jeans',
+    'burgundy qipao, mandarin collar, golden leaf embroidery',
+  ],
+  scene: [
+    'seaside promenade, white railing, turquoise sea',
+    'wooden cafe, window seat, warm counter',
+    'rainy street, blue hour, wet pavement, bokeh',
+    'outdoor tennis court, green fence, white lines',
+    'flower stall, bouquets in metal buckets',
+    'Chinese courtyard, wooden lattice windows',
+  ],
+  light: [
+    'sunlit rim light, side lighting',
+    'soft window light, catchlights',
+    'cool ambient light, warm streetlight',
+    'direct afternoon sun, directional shadows',
+    'diffused daylight, overcast sky',
+    'warm backlight, dappled shadows',
+  ],
+  style: [
+    'candid smartphone photo, 1x lens, natural skin texture',
+    '35mm color film, fine grain',
+    'cinematic still, cool shadows, warm highlights',
+    'fashion photography, crisp texture',
+    'watercolor illustration, textured paper',
+    'black and white photography, tonal contrast',
+  ],
+  frame: [
+    'medium shot, head to hips',
+    'full body, feet visible',
+    'three-quarter shot',
+    'close-up portrait, eyes in focus',
+  ],
+  angle: ['eye level', 'slight high angle', 'subtle low angle'],
+  head: [
+    'looking at viewer',
+    'head tilt, looking at viewer',
+    'looking right',
+    'looking down',
+    'looking up',
+    'looking back over shoulder',
+    'looking left',
+  ],
+  torso: [
+    'front view',
+    'slight turn',
+    'leaning forward',
+    'leaning on support',
+    'side stretch',
+    'torso turned away',
+  ],
+  left: [
+    'arm down',
+    'tucking hair',
+    'hand in pocket',
+    'hand on hip',
+    'waving',
+    'arm across waist',
+    'gripping',
+    'supporting from below',
+    'hand behind back',
+    'arm raised overhead',
+    'arm extended sideways',
+    'hand on knee',
+    'hand on cheek',
+    'touching opposite shoulder',
+    'offering to viewer',
+  ],
+  right: [],
+  legs: [
+    'standing, weight shift',
+    'crossed ankles',
+    'walking, mid-stride',
+    'wide stance, bent knees',
+    'one leg lifted behind',
+    'seated on chair, knees together',
+    'sitting sideways, crossed ankles',
+    'sitting, crossed legs',
+    'jogging',
+    'standing, wide stance',
+  ],
+  prop: [
+    '',
+    'white ceramic mug',
+    'transparent umbrella',
+    'tennis racket',
+    'wrapped flower bouquet',
+    'blue hardcover book',
+    'smartphone',
+    'brown leather handbag',
+  ],
+}
+keywords.right = keywords.left
+export function poseTags(p: Parts) {
+  const visible = p.frame !== 3
+  const arms: string[] = []
+  if (visible) {
+    if (p.left === p.right && p.left === 5) arms.push('crossed arms')
+    else if (p.left === p.right && p.left === 6) arms.push('two-handed grip')
+    else {
+      arms.push('frame left ' + keywords.left[p.left])
+      arms.push('frame right ' + keywords.right[p.right])
+    }
+    if (p.prop) arms.push(keywords.prop[p.prop])
+    if ([1, 2].includes(p.frame)) arms.push(keywords.legs[p.legs])
+    else if ([5, 6, 7].includes(p.legs)) arms.push('seated')
+  }
+  return [keywords.head[p.head], keywords.torso[p.torso], ...arms].join(', ')
+}
+export function cameraTags(p: Parts, ratio: number) {
+  return [
+    keywords.style[p.style],
+    keywords.angle[p.angle],
+    keywords.frame[p.frame],
+    ratios[ratio] + ' aspect ratio',
+    'solo, clean composition',
+  ].join(', ')
+}

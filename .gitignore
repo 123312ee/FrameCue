@@ -1,0 +1,20 @@
+node_modules/
+.cache/
+dist/
+.test/
+coverage/
+.DS_Store
+*.log
+.env
+.env.*
+__pycache__/
+.venv/
+playwright-report/
+FrameCue.html
+# Keep personal packs and local builds out of Git.
+private/
+collection/
+*.zip
+*.bundle
+*.tgz
+*.local.json
