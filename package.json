@@ -1,6 +1,6 @@
 {
   "name": "framecue-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A local-first visual prompt studio with on-device pose and object analysis.",
   "license": "Unlicense",
   "type": "module",
@@ -17,8 +17,10 @@
     "start": "node tools/serve.mjs",
     "check": "npm run typecheck && npm test && npm run build",
     "build:offline": "node tools/build.mjs --standalone",
-    "format": "prettier --write src/*.ts src/style.css tools/*.mjs tests/*.mjs",
-    "format:check": "prettier --check src/*.ts src/style.css tools/*.mjs tests/*.mjs",
+    "format": "prettier --write src/*.ts src/*.css tools/*.mjs art/*.mjs tests/*.mjs",
+    "format:check": "prettier --check src/*.ts src/*.css tools/*.mjs art/*.mjs tests/*.mjs",
+    "export:book": "node --experimental-strip-types tools/export-book.mjs",
+    "pack:offline": "node --experimental-strip-types tools/embed.mjs",
     "pack:cards": "node --experimental-strip-types tools/pack.mjs"
   },
   "dependencies": {

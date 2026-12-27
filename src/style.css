@@ -1574,7 +1574,7 @@ body.dragging .drop,
 .b2 {
   --object: #20785a;
 }
-.bbox span {
+.bbox > span {
   position: absolute;
   left: -1px;
   top: -1px;

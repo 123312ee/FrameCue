@@ -3,8 +3,12 @@ import { actionParts, fields, poses, type Part, type Parts } from './catalog.ts'
 import {
   readCustom,
   readRecipe,
+  readSaved,
+  type Saved,
   shuffle,
   fixSome,
+  problems,
+  diff,
   extensionKeys,
   clean,
   change,
@@ -14,7 +18,9 @@ import {
   type Custom,
   type Lock,
 } from './engine.ts'
-import type { Tile } from './assets.ts'
+import { asset, type Tile } from './assets.ts'
+import { details, cropRank } from './wardrobe.ts'
+import { compatible } from './support.ts'
 export type Visual = Tile & { aspect: number }
 export type Entry = {
   kind: Extend
@@ -23,12 +29,25 @@ export type Entry = {
   base: number
   visual: Visual
   posture?: Partial<Parts>
+  builtin?: boolean
+  source?: 'import' | 'base' | 'studio'
+  indoor?: boolean
+  context?: string[]
+  credit?: { author: string; source: string }
 }
 export type Example = { title: string; photo: Visual; recipe: Recipe }
-export type Look = { outfit: Entry; pose: Entry; scene: { data: Custom; base: number } }
+export type Look = {
+  outfit: Entry
+  pose: Entry
+  scene: { data: Custom; base: number; builtin?: boolean }
+  styling?: Partial<Parts>
+  manualOnly?: boolean
+}
 export type Pack = {
   looks: Look[]
+  recipeBook?: Saved[]
   title: string
+  addon?: Pack
   entries: Entry[]
   examples: Example[]
   defaultLocks: Lock[]
@@ -43,6 +62,10 @@ const imagePath = /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg)$/
 const size = 1024 * 1024
 /** Packages contain data, never markup. Images only live in the current tab. */
 export function readPack(data: Uint8Array): Pack {
+  const { manifest, files } = extractPack(data)
+  return readManifest(manifest, files)
+}
+export function extractPack(data: Uint8Array) {
   if (data.byteLength > 95 * size) throw Error('请使用小于 95 MB 的素材包')
   let total = 0,
     count = 0
@@ -64,7 +87,7 @@ export function readPack(data: Uint8Array): Pack {
     },
   })
   if (!files['manifest.json']) fail()
-  return readManifest(JSON.parse(strFromU8(files['manifest.json'])), files)
+  return { manifest: JSON.parse(strFromU8(files['manifest.json'])), files }
 }
 /** Trusted self-hosted catalog is served as data only. Never fetch URLs in a manifest. */
 export function readManifest(json: Record<string, any>, files?: Record<string, Uint8Array>): Pack {
@@ -94,7 +117,16 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
       aspect > 4
     )
       return fail()
-    if (!files) return { url: './collection/' + file, cols, rows, index, aspect }
+    if (!files)
+      return {
+        get url() {
+          return asset('collection/' + file)
+        },
+        cols,
+        rows,
+        index,
+        aspect,
+      }
     if (!cache.has(file)) {
       const a = files[file]
       const mime =
@@ -131,14 +163,35 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
       }
       if (o.posture && kind === 'pose') {
         const posture: Partial<Parts> = {}
-        for (const k of ['head', 'torso', 'left', 'right', 'legs', 'prop', 'frame'] as Part[]) {
+        for (const k of [
+          'head',
+          'torso',
+          'left',
+          'right',
+          'legs',
+          'prop',
+          'frame',
+          'angle',
+          'mood',
+        ] as Part[]) {
           const v = o.posture[k]
           if (v === undefined) continue
           if (!integer(v, fields[k].length)) fail()
           posture[k] = v
         }
         record.posture = posture
+        if (posture.frame !== undefined && item.shot === undefined) item.shot = posture.frame
+        if (posture.angle !== undefined && item.angle === undefined) item.angle = posture.angle
+        if (item.angle !== undefined) posture.angle = item.angle
+        if (item.shot !== undefined) posture.frame = item.shot
+        // Compare with the authored mood, including when the user's mood is locked.
+        if (posture.mood !== undefined && (item.gazeZh || item.gazeEn)) item.poseMood = posture.mood
       }
+      if (Array.isArray(o.contexts))
+        record.context = o.contexts
+          .slice(0, 8)
+          .map((x: unknown) => clean(x, 24))
+          .filter(Boolean)
       entries.push(record)
     }
     if (json.examples != null) {
@@ -152,7 +205,8 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
     }
     const defaultLocks: Lock[] = []
     if (json.defaultLocks !== undefined) {
-      if (!Array.isArray(json.defaultLocks) || json.defaultLocks.length > 17) fail()
+      if (!Array.isArray(json.defaultLocks) || json.defaultLocks.length > Object.keys(fields).length + 1)
+        fail()
       for (const lock of json.defaultLocks) {
         if (typeof lock !== 'string' || (lock !== 'ratio' && !Object.hasOwn(fields, lock))) fail()
         if (!defaultLocks.includes(lock)) defaultLocks.push(lock)
@@ -176,10 +230,31 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
           if (!item.scene || !integer(item.scene.base, fields.scene.length)) return fail()
           scene = { base: item.scene.base, data: readCustom(item.scene) }
         }
-        looks.push({ outfit, pose, scene })
+        const styling: Partial<Parts> = {}
+        for (const k of details) {
+          if (item[k] == null) continue
+          if (!integer(item[k], fields[k].length)) fail()
+          styling[k] = item[k]
+        }
+        looks.push({
+          outfit,
+          pose,
+          scene,
+          styling,
+          manualOnly: item.manualOnly === true || [outfit, pose, scene].some((x) => x.data.manualOnly),
+        })
       }
     }
-    return { title: clean(json.title, 60) || '我的图卡', entries, examples, defaultLocks, looks, close }
+    const recipeBook = json.recipeBook == null ? undefined : readSaved(json.recipeBook)
+    return {
+      title: clean(json.title, 60) || '我的图卡',
+      entries,
+      examples,
+      defaultLocks,
+      looks,
+      recipeBook,
+      close,
+    }
   } catch (e) {
     close()
     throw e
@@ -187,14 +262,18 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
 }
 export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
   let n: Recipe
+  if (item.kind === 'pose' ? actionParts.some((k) => locks.has(k)) : locks.has(item.kind))
+    return structuredClone(r)
   if (item.kind === 'pose') {
     n = applyPose(r, item.base, locks)
     if (item.posture) n = change(n, item.posture, locks)
+    if (n.parts.shoes && !locks.has('frame') && !item.data.fixedShot) n.parts.frame = 1
   } else {
     n = change(r, { [item.kind]: item.base }, locks)
-    if (item.kind === 'scene' && !locks.has('light')) n.parts.light = item.base
+    if (item.kind === 'scene' && !locks.has('light')) n.parts.light = item.data.ambient ?? item.base
   }
-  n.custom[item.kind] = { ...item.data }
+  if (!item.builtin) n.custom[item.kind] = { ...item.data }
+  delete n.edit
   return n
 }
 export function identifyExample(r: Recipe, pack?: Pack) {
@@ -202,6 +281,9 @@ export function identifyExample(r: Recipe, pack?: Pack) {
   return pack.examples.find((x) => {
     const b = x.recipe
     return (
+      r.ratio === b.ratio &&
+      r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
+      !r.propName &&
       (Object.keys(b.parts) as Part[]).every((k) => b.parts[k] === r.parts[k]) &&
       extensionKeys.every((k) => b.custom[k]?.zh === r.custom[k]?.zh) &&
       r.subject === b.subject
@@ -212,12 +294,41 @@ export function identifyExample(r: Recipe, pack?: Pack) {
 /** Prefer imported cards when available. An imported pose is atomic: never
  * retain its copy after only part of the geometry has been substituted. */
 export function shuffleWithCards(r: Recipe, pack: Pack, locks: Set<Lock>, rng = Math.random): Recipe {
+  // Retain the best valid attempt when locks rule out a coordinated look.
+  let best = r,
+    score = problems(r).length
+  for (let tries = 0; tries < 16; tries++) {
+    const candidate = tryShuffle(r, pack, locks, rng)
+    if (!compatible(candidate)) continue
+    const count = problems(candidate).length
+    if (!count && diff(r, candidate).length) return candidate
+    if (count < score) {
+      best = candidate
+      score = count
+    }
+  }
+  return structuredClone(best)
+}
+function tryShuffle(r: Recipe, pack: Pack, locks: Set<Lock>, rng: () => number) {
   let n = shuffle(r, locks, rng)
   const canMove = !actionParts.some((k) => locks.has(k))
   const relevant = pack.looks.filter(
     (a) =>
-      (!locks.has('outfit') || a.outfit.data.code === r.custom.outfit?.code) &&
-      (!locks.has('scene') || a.scene.data.code === r.custom.scene?.code) &&
+      !a.manualOnly &&
+      (!locks.has('outfit') ||
+        (a.outfit.builtin
+          ? !r.custom.outfit && a.outfit.base === r.parts.outfit
+          : a.outfit.data.code === r.custom.outfit?.code)) &&
+      (!locks.has('scene') ||
+        (a.scene.builtin
+          ? !r.custom.scene && a.scene.base === r.parts.scene
+          : a.scene.data.code === r.custom.scene?.code)) &&
+      (!locks.has('frame') ||
+        a.pose.data.shot === undefined ||
+        (a.pose.data.fixedShot
+          ? r.parts.frame === a.pose.data.shot
+          : cropRank[r.parts.frame] >= cropRank[a.pose.data.shot])) &&
+      (!locks.has('angle') || !a.pose.data.fixedAngle || r.parts.angle === a.pose.data.angle) &&
       (canMove || !r.custom.pose || a.pose.data.code === r.custom.pose.code),
   )
   const different = relevant.filter(
@@ -232,7 +343,9 @@ export function shuffleWithCards(r: Recipe, pack: Pack, locks: Set<Lock>, rng = 
     if (pool.length && kind !== 'face' && kind !== 'hair') continue
     if (kind === 'pose' ? actionParts.some((k) => locks.has(k)) || locks.has('frame') : locks.has(kind))
       continue
-    const items = pack.entries.filter((a) => a.kind === kind && a.data.code !== r.custom[kind]?.code)
+    const items = pack.entries.filter(
+      (a) => a.kind === kind && !a.data.manualOnly && a.data.code !== r.custom[kind]?.code,
+    )
     if (items.length === 0) continue
     const picked = items[Math.floor(rng() * items.length)]
     n = selectEntry(n, picked, locks)
@@ -241,13 +354,15 @@ export function shuffleWithCards(r: Recipe, pack: Pack, locks: Set<Lock>, rng = 
 }
 
 export function selectLook(r: Recipe, look: Look, locks = new Set<Lock>()) {
-  let result = structuredClone(r)
+  let result = change(r, { fabric: 0, cover: 0, panel: 0, hosiery: 0, shoes: 0, ...look.styling }, locks)
   if (!locks.has('outfit')) result = selectEntry(result, look.outfit, locks)
   if (!locks.has('scene')) {
-    result.custom.scene = { ...look.scene.data }
+    if (look.scene.builtin) delete result.custom.scene
+    else result.custom.scene = { ...look.scene.data }
     result.parts.scene = look.scene.base
-    if (!locks.has('light')) result.parts.light = look.scene.base
-  }
+    if (!locks.has('light')) result.parts.light = look.scene.data.ambient ?? look.scene.base
+  } else if (!locks.has('light')) result.parts.light = r.custom.scene?.ambient ?? r.parts.scene
   if (!actionParts.some((k) => locks.has(k))) result = selectEntry(result, look.pose, locks)
+  if (r.edit && diff(r, result).length) delete result.edit
   return result
 }

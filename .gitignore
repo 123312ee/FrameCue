@@ -18,3 +18,8 @@ collection/
 *.bundle
 *.tgz
 *.local.json
+*.local.html
+# Intermediate drawing sheets and card fragments
+art/wardrobe/*.png
+art/wardrobe/*.json
+art/wardrobe/*.svg

@@ -1,18 +1,131 @@
 # 制作图卡包
 
-每张图卡由一张图片或拼图中的一格、可复制的描述和一个基础造型编号组成。选择后，参考图用于挑选，文字写入对应段落，基础编号驱动构图插画。
+一张图卡把参考图、提示词和基础编号放在一起。图片用于选款，描述参与写作，`base` 决定构图示意采用哪种基础造型。图卡可以单选，也能把穿搭、动作和场景编成一套。
 
-## 两分钟示例
+## 先试三张卡
 
-运行 `npm ci` 后，在项目根目录执行以下命令。
+用 `npm ci` 安装依赖后，在项目根目录执行以下命令。
 
 ```sh
 npm run pack:cards -- examples/manifest.json FrameCue-examples.zip assets
 ```
 
-在创作台打开「我的方案 → 导入素材包」，选新生成的 ZIP。点「打开图库」可看到海风红开衫、抬手迎风和竹影窗棂。重复构建时请使用新的输出文件名，打包工具不会覆盖旧文件。
+打开「我的方案 → 导入素材包」，选择 ZIP。进入「打开图库 → 已导入」，找到海风红开衫、抬手迎风和竹影窗棂。在图卡详情点「套用整组」，检查三项是否一起切换。也可以把 ZIP 直接拖进页面。
 
-把 [示例文件](../examples/manifest.json) 复制到自己电脑上的空文件夹，换成自己有权使用的图片与文字。省略最后一个参数时，脚本从清单所在文件夹找图片。例如下列目录可运行 `npm run pack:cards -- collection/manifest.json MyCards.zip`。
+[示例清单](../examples/manifest.json)演示基础格式。[内置图库](../art/studio.json)包含 316 张卡，按编号搜索 `V01`、`M09`、`R01` 可以看到剪裁、动作和场景的完整写法。
+
+### 自制一套窗边搭配
+
+把下面的 UTF-8 JSON 存为 `window.json`。示例直接使用仓库已有拼图，各取一格。替换为自己有权分发的单张图片时，删除 `cols`、`rows`、`index`，再按实际宽高修改 `aspect`。
+
+```json
+{
+  "format": "framecue-pack/1",
+  "title": "窗边日光",
+  "entries": [
+    {
+      "kind": "outfit", "code": "WIN-DRESS", "name": "青梨色长裙", "base": 1,
+      "file": "evening.png", "cols": 8, "rows": 4, "index": 0, "aspect": 0.75,
+      "shape": "dress", "neck": "wide", "sleeve": "bare", "swatch": "#a8b45e",
+      "zh": "青梨色缎面吊带长裙，细肩带，垂荡领",
+      "en": "a pear green satin maxi dress with thin straps and a cowl neck",
+      "cutZh": "青梨色细带长裙，垂荡领，裙身斜裁",
+      "cutEn": "a pear green bias-cut maxi dress with slim straps and a cowl neck",
+      "upperCutZh": "青梨色细肩带与垂荡领",
+      "upperCutEn": "slim pear green straps and a cowl neckline"
+    },
+    {
+      "kind": "pose", "code": "WIN-REACH", "name": "拉开窗帘", "base": 7,
+      "file": "gestures.png", "cols": 12, "rows": 10, "index": 32, "aspect": 0.75,
+      "posture": { "head": 4, "torso": 1, "left": 9, "right": 3, "legs": 0, "mood": 1 },
+      "shot": 1, "angle": 0,
+      "zh": "画面左侧的手举起拉开帘边，另一手扶腰，抬眼望向窗顶",
+      "en": "The hand at frame left draws the curtain aside while the other rests on the hip. Eyes lift toward the top of the window",
+      "bodyZh": "画面左侧的手举起拉开帘边，另一手扶腰",
+      "bodyEn": "The hand at frame left draws the curtain aside while the other rests on the hip",
+      "gazeZh": "抬眼望向窗顶", "gazeEn": "The gaze lifts to the top of the window",
+      "shotZh": "平视全身，举起的指尖上方留白",
+      "shotEn": "Full length at eye level with space above the raised fingers",
+      "keywords": "drawing a curtain, hand on hip, looking up",
+      "bodyKeywords": "drawing a curtain, hand on hip",
+      "requires": ["window", "curtain"], "supportZh": "带可拉动窗帘的窗户"
+    },
+    {
+      "kind": "scene", "code": "WIN-ROOM", "name": "晨光窗边", "base": 1,
+      "file": "interiors.png", "cols": 4, "rows": 3, "index": 0, "aspect": 0.75,
+      "zh": "白纱帘垂在落地窗前，晨光斜照木地板",
+      "en": "white curtains at a tall window, morning light across the wooden floor",
+      "ambient": 1, "placeZh": "白纱帘垂在落地窗前，浅木地板",
+      "placeEn": "white curtains at a tall window, pale wooden floor",
+      "provides": ["window", "curtain"]
+    }
+  ],
+  "looks": [
+    { "outfit": "WIN-DRESS", "pose": "WIN-REACH", "scene": "WIN-ROOM",
+      "fabric": 2, "cover": 1, "shoes": 3 }
+  ]
+}
+```
+
+运行 `npm run pack:cards -- window.json Window.zip assets`，再从「我的方案 → 更换素材包」选取 `Window.zip`。先单选长裙，保持面料、遮盖和位置为默认值，检查原款的缎面描述。再点「套用整组」，检查斜裁裙身、半透雪纺外层、完整内衬和芭蕾平底鞋。把头部改成看镜头，手拉帘边的动作应保留，原来的抬眼方向应消失。改为微俯拍时，原先的「平视全身」也会消失。
+
+## 字段速查
+
+所有选项编号从 **0** 开始，顺序见 [catalog.ts](../src/catalog.ts)。校验和导入逻辑见 [packs.ts](../src/packs.ts) 与 [engine.ts](../src/engine.ts)。
+
+| 字段 | 写法 |
+| --- | --- |
+| `kind`、`base` | `face` 外形、`hair` 发型、`outfit` 穿搭和 `scene` 场景用 0–5，`pose` 动作用 0–23。新增图卡使用自己的 `code`，基础编号仍指向上述范围。 |
+| `code`、`name` | 必填。编号在整个包内唯一，1–42 个英文字母、数字、下划线或连字符。显示名最多保留 36 字。建议加自定义前缀，避免与内置卡重名。 |
+| `zh`、`en`、`keywords` | 中文必填，最多保留 600 字。英文可选，最多保留 900 字。缺少英文时可能沿用中文。可用英文逗号分隔的短语提供 SD 标签。 |
+| `group`、`contexts` | 可选分组和搜索提示。后者是字符串数组，最多取 8 项，每项 24 字。 |
+| `file`、`aspect` | 相对图片路径必填，允许多级目录。目录名与文件主名限英文字母、数字、下划线和连字符，扩展名为小写 `.jpg`、`.jpeg`、`.png` 或 `.webp`。单格宽度除以高度，默认 1，范围 0.2–4。 |
+| `cols`、`rows`、`index` | 等大无间隔拼图。行列数分别为 1–12，左上角为 0，从左到右逐行计数。默认 1、1、0。 |
+
+### 穿搭与面料
+
+- `zh/en` 写原款。`cutZh/cutEn` 保留色彩、领型、轮廓、褶线与装饰，去掉固定面料、透度和里衬。换面料时使用剪裁描述，避免同一件衣服同时出现两种材质要求。
+- `upperZh/upperEn` 写近景可见的原款领肩细节。`upperCutZh/upperCutEn` 写换面料后的近景剪裁。`backZh/backEn` 写背面特征。旧卡缺少分段时会尝试从原文提取简述，复杂套装建议补全字段。
+- 构图支持主色 `swatch` 和下装色 `lower`（`#RRGGBB`）。`shape` 可选 `pants`、`coat`、`dress`、`short`，`neck` 可选 `stand`、`crew`、`wrap`、`halter`、`wide`，`sleeve` 可选 `bare`、`short`、`long`。
+
+下列五项写在 **`looks` 的每一组搭配** 或 **`recipe.parts`** 中。手动套用整组时，未指定的细节恢复为 0。随机套用时会保留已锁定的细节。
+
+| 选项 | 编号 |
+| --- | --- |
+| `fabric` 面料 | 0 原面料，1 轻雾薄纱，2 半透雪纺，3 花纹蕾丝，4 高透欧根纱，5 全透网纱 |
+| `cover` 遮盖 | 0 按原款或自动选择，1 完整内衬，2 局部拼接，3 最小遮挡（必要位置保留稳固的不透明裁片） |
+| `panel` 位置 | 0 自动，1 肩袖，2 侧腰，3 后背，4 下摆，5 外罩 |
+| `hosiery`、`shoes` | 0 沿用原款。袜装 1–11，鞋履 1–12。鞋履与短袜需全身取景，七分身可写入 1–7 号袜装。 |
+
+前三项全为 0 时沿用原款。只选面料时默认完整内衬，只选拼接位置时默认局部拼接。局部拼接未指定位置时默认侧腰。未指定新面料时，最小遮挡用细网纱，其余改款用雪纺。这些选项不会改写参考图。输出会根据景别省略画外细节，例如及膝长靴（鞋履 8）会遮住短袜（袜装 8–10），详见 [wardrobe.ts](../src/wardrobe.ts)。
+
+### 动作与机位
+
+`posture` 覆盖基础动作的部分参数，支持 `head`、`torso`、`left`、`right`、`legs`、`prop`、`frame`、`angle`、`mood`。头部 0–6，躯干 0–5，两臂各 0–14，腿部 0–9，道具 0–16，表情 0–4。这里的左右按观看者视角。导出的[身体骨架](poses.md)使用人体自身的左右。
+
+| 目标 | 可选字段和行为 |
+| --- | --- |
+| 更换视线 | `bodyZh/bodyEn` 只写身体、手势和道具，`bodyKeywords` 写相应短标签。有 `bodyZh` 时调整头部会保留这段动作。旧卡没有此字段，调整头部会改用分部描述。改动躯干、手臂、腿或道具后会退出整张动作卡，改用分部描述。 |
+| 更换表情 | `gazeZh/gazeEn` 只写头部朝向、视线和闭眼状态，避免固定笑容。与 `posture.mood`、身体分段配合，能在更换表情后保留注视目标。 |
+| 切到近景 | 从其他景别切到正面或侧面近景时，`closeZh/closeEn/closeKeywords` 只写拍到上胸时仍可见的手势和道具局部。完整动作保留在原始描述里。 |
+| 指定镜头 | 在动作卡顶层填 `shot`（0 半身、1 全身、2 七分身、3 近景、4 大腿中段）与 `angle`（0 平视、1 微俯拍、2 低机位、3 垂直俯拍）。同时提供 `posture` 对象，顶层编号优先于对象里的 `frame/angle`。匹配时可用 `shotZh/shotEn` 写双语取景说明。 |
+| 保留遮挡或角度 | `fixedShot: true` 适合被沙发等遮挡、拉远仍看不到下肢的动作。提示词会限制最宽景别。`fixedAngle: true` 用于必须采用特定机位的动作，搭配检查会提示角度不符。 |
+| 描述人物朝向 | `view` 可选 `front`、`turned`、`back`、`closed`、`occluded`。纯背影、闭眼、面部遮挡可避免强加不合适的面部描述。 |
+| 保持镜面关系 | `mirror` 可选 `reflection` 只拍一道倒影、`edge` 只带镜框边缘、`outside` 镜面在画外。沿用原定取景时，也要在 `shotZh/shotEn` 里写清镜面位置。 |
+
+### 场景和搭配规则
+
+场景的 `ambient` 是原有光线编号（0–5）。`zh/en` 可以包含光线，`placeZh/placeEn` 只写环境。换光时优先取环境分段，再加所选光线。
+
+- 动作的 `requires` 必须**全部**出现在场景的 `provides` 中。上例需要窗和帘，只有窗的房间不会入选。没有硬性需要的动作可省略 `requires`。缺少 `provides` 的场景无法满足非空要求。
+- 两边都用字符串数组。只读取前 32 项，标签由小写英文字母开头，后接小写字母、数字、下划线或连字符，总长度 1–31。可复用 `seat`、`bench`、`table`、`window`、`curtain`、`rail`、`court`、`outside` 等，也能自定义。程序逐项精确比较，不推断 `bench` 自动包含 `seat`。
+- `supportZh` 写所需设施的短语。手动混搭时可查看缺失提示，随机与灵感候选会筛掉不匹配项。判断只依据标记，不识别照片里的设施。详见 [support.ts](../src/support.ts)。
+- `looks` 通过本包编号关联三张卡。没有场景图时，`scene` 也可直接填 `{"code":"ROOM","name":"书房","zh":"窗边书桌","base":1,"provides":["window","table"]}`。构图会用相近的基础背景示意。
+- 随机搭配优先尝试与锁定项相容的整组，找不到时可以自由混搭。在整组上设置 `manualOnly: true` 可保留手选入口，同时从自动搭配中排除该组。写在单卡上时，该卡和引用它的整组都会被排除，其他卡仍可独立使用。
+
+## 打包、预载与保存
+
+[打包脚本](../tools/pack.mjs)的第三个参数是图片目录。省略时从清单所在目录查找。建议按下面的结构组织文件，运行 `npm run pack:cards -- collection/manifest.json MyCards.zip`。脚本会试读新包，不会覆盖同名输出。手工打包时应把 `manifest.json` 放在 ZIP 根目录，文件名大小写与清单一致。导入时不执行压缩包内的脚本，也不解析远程图片网址。
 
 ```text
 collection/
@@ -22,53 +135,32 @@ collection/
     └── walk.webp
 ```
 
-也可以手动打包。ZIP 根目录要能直接看到 `manifest.json`，图片路径大小写与清单一致。应用不执行 ZIP 中的脚本，也不解析远程图片网址。方案导入和素材包导入是两种不同操作。
+| 加载方式 | 行为 |
+| --- | --- |
+| 本地 ZIP | 图片在当前页面读取，不上传。每次载入一个扩展包，与内置图库合并。换包、移除或刷新后要重新导入才能使用原包图片。 |
+| 服务预载 | 先运行 `npm run build` 构建网站，再运行 `npm start -- --collection ./collection`。页面从服务读取清单与其中列出的图片。默认地址为 `127.0.0.1`。能访问服务的人都能获取这些文件。这个启动参数不会把图库写进静态构建或离线单文件。 |
+| 离线预载 | 使用[嵌入脚本](../tools/embed.mjs)把一个 ZIP 中的清单和引用的图片放进新的离线 HTML，打开副本即加载。 |
 
-## 清单字段
+如果同类别同编号的卡同时出现在扩展包和内置图库，导入卡会暂时替代内置条目，移除扩展包后恢复。收藏键区分来源、类别和编号。导入卡还会根据名称、中英文描述和分组生成标识。两个包的同名同编号卡若文字不同，会分别收藏。只替换图片时仍共用收藏。
 
-```json
-{
-  "format": "framecue-pack/1",
-  "title": "周末搭配",
-  "entries": [
-    {
-      "kind": "pose",
-      "code": "WALK-01",
-      "name": "走近镜头",
-      "group": "散步",
-      "zh": "向前迈步，前脚跟刚落地，在画面右侧抬手向朋友挥手",
-      "en": "mid-stride, front heel just landing, waving on the right of the image",
-      "file": "poses/walk.webp",
-      "aspect": 0.75,
-      "base": 10,
-      "posture": { "head": 0, "right": 4, "legs": 2, "frame": 1 }
-    }
-  ]
-}
+要生成独立离线副本，可沿用上面的 `Window.zip`。输出名须以 `.local.html` 结尾，使用尚不存在的文件，放在发布目录以外。副本内的图片和文字可以提取，请按素材许可控制分发范围。
+
+```sh
+npm run build:offline
+npm run pack:offline -- Window.zip Window.local.html
 ```
 
-| 字段 | 说明 |
-| --- | --- |
-| `kind` | `face` 外形、`hair` 发型、`outfit` 穿搭、`pose` 动作、`scene` 场景 |
-| `code` | 全包唯一，1 至 42 个英文字母、数字、下划线或横线 |
-| `name`、`group` | 显示名与可选分组 |
-| `zh`、`en` | 中文必填，英文可省。没有英文时英文和 SD 输出保留原文 |
-| `file` | JPG、PNG 或 WebP。建议文件名用字母、数字、下划线或横线，允许子目录 |
-| `aspect` | 单格宽度除以高度，默认 1，允许 0.2 到 4 |
-| `cols`、`rows`、`index` | 等大无间隔拼图的列数、行数及序号，逐行从左上角 0 开始。默认 1、1、0 |
-| `base` | 对应类别的基础编号，从 0 开始。外形、发型、穿搭和场景为 0–5，动作为 0–23 |
-| `swatch`、`shape` | 可选服装色值 `#RRGGBB` 和轮廓 `pants`、`coat`、`dress` 或 `short` |
-| `neck`、`sleeve` | 可选领型 `stand`、`crew`、`wrap`、`halter`、`wide` 与袖型 `bare`、`short`、`long`，构图仅近似显示 |
-| `posture` | 动作可覆盖 `head`、`torso`、`left`、`right`、`legs`、`prop`、`frame`。具体编号见 [catalog.ts](../src/catalog.ts) |
+### 样片与兼容性
 
-示例连拍可用可选的 `examples` 数组。每项包含 `title`、`recipe` 以及同样的视觉字段（`file`、`aspect` 等）。先在创作台「导出当前方案 JSON」，取出 `items[0].recipe` 即可。预载图库会将第一套示例设为起始搭配。ZIP 手工导入后，可在「我的方案」里点击样片应用。
+可选的 `examples` 数组用于展示可直接套用的样片。每项含 `title`、图片字段和 `recipe`。在创作台导出当前方案 JSON，取 `items[0].recipe` 即可。预载完成时，如果创作台仍处于初始状态，会自动套用第一张样片。手动导入 ZIP 后可在「我的方案」点击样片。套用样片会添加 `defaultLocks` 指定的锁，例如 `["face","hair","ratio"]`。没有样片时不自动加锁。锁影响随机搭配，仍可手选或解除。
 
-可选字段 `defaultLocks` 是一个字符串数组。例如 `["face", "hair", "ratio"]` 会在套用包内示例时锁定外形、发型和画幅。根据需要随时点锁或「清除全部锁定」解除。没有示例时不主动锁定。
+### 附带一本搭配册
 
-还可以在清单顶层写入 `"looks": [{"outfit":"LOOK-A","pose":"MOVE-A","scene":"PLACE-B"}]`，关联三张已有图卡。点其中一张的「套用整组」即可同时更换服装、动作和场景。图库随机会优先选取与锁定项匹配的组合。没有对应关系时恢复自由混搭。没有背景图的场景也可以写成 `{"code":"PLACE-C","name":"明亮书房","zh":"窗边书桌与原木书架","base":1}`，以相近内置背景示意。
+在「我的方案」里导出需要的方案，将整份 JSON 对象放入清单的 `recipeBook` 字段，保留 `format: "framecue/1"` 和 `items`。打开后在「我的方案 → 搭配册」中查看。册子可按编号、服装、动作、场景和提示词搜索。点击「导出整册」可以另存。浏览、预览或套用都不会写入本机存稿，点「保存方案」才会新增一条。导入时用标准方案校验每一条记录，名称、手改稿和其他文本都作为普通文字处理。
 
-## 容量、保存与托管
+每册最多 300 套。嵌入素材包时，整个 `manifest.json` 仍需在 2 MiB 以内，可先移除 JSON 的缩进与多余空格。单独使用「导入方案」时，文件上限为 32 MiB。没有 `recipeBook` 时，搭配册显示随程序自带的 126 组。导入图卡包会替换上一个手动载入的包。下载和备份时，请把素材与方案分别保存。
 
-- ZIP 文件上限 95 MiB，应用读取的解压内容合计上限 128 MiB，最多 160 个清单及图片文件。单张图最多 12 MiB，清单最多 2 MiB。图卡最多 1000 条。大图库使用拼图可以节省文件数。
-- 图卡按整组描述覆盖相应段落。对动作的分部微调会退出整张动作卡，随后按分部重写，减少叠加的冲突。保存方案保留图卡文字和相近的预览参数，重新看到原图需要再次导入对应图库。
-- 要在个人电脑上随服务自动载入自己的图库，可用 `npm start -- --collection ./collection`。默认绑定 `127.0.0.1`。服务会提供清单与其中列明的图片。能访问该地址的任何人都能看到这些内容。请勿将含有私人照片的目录公开。默认构建和离线构建均不读取此参数。
+### 格式和大小
+
+- ZIP 上限 95 MiB，读取的解压内容合计最多 128 MiB，清单与图片合计最多 160 个文件。单张图上限 12 MiB，清单上限 2 MiB。支持存储和 Deflate 压缩。清单允许 1–1000 张卡、最多 50 张样片和 3000 组搭配。多张卡可复用一份拼图。
+- 清单格式仍为 `framecue-pack/1`，原有图卡可以继续导入。旧方案缺少五项穿搭细节时按 0 读取。`framecue/1` 方案 JSON 保存参数、图卡描述和手改稿，不含图片。要迁移图库，请同时保留图卡包。

@@ -1,6 +1,9 @@
 /** Only own, trusted assets can be looked up here; uploaded files never become URL requests. */
 const cache = new Map<string, string>()
-const bundled = Array.from(document.querySelectorAll<HTMLScriptElement>('script[data-pack]'))
+const bundled =
+  typeof document === 'undefined'
+    ? []
+    : Array.from(document.querySelectorAll<HTMLScriptElement>('script[data-pack]'))
 const raw = new Map(bundled.map((e) => [e.dataset.pack!, e]))
 export const standalone = raw.size > 0
 export function asset(path: string): string {
@@ -21,7 +24,11 @@ export function asset(path: string): string {
       ? 'application/wasm'
       : path.endsWith('.png')
         ? 'image/png'
-        : 'application/octet-stream'
+        : path.endsWith('.jpg') || path.endsWith('.jpeg')
+          ? 'image/jpeg'
+          : path.endsWith('.webp')
+            ? 'image/webp'
+            : 'application/octet-stream'
   const url = URL.createObjectURL(new Blob(chunks, { type: mime }))
   entry.remove()
   raw.delete(path)

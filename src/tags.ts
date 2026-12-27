@@ -57,8 +57,9 @@ export const keywords: Record<Part, string[]> = {
     'full body, feet visible',
     'three-quarter shot',
     'close-up portrait, eyes in focus',
+    'mid-thigh shot',
   ],
-  angle: ['eye level', 'slight high angle', 'subtle low angle'],
+  angle: ['eye level', 'slight high angle', 'subtle low angle', 'overhead shot'],
   head: [
     'looking at viewer',
     'head tilt, looking at viewer',
@@ -106,6 +107,57 @@ export const keywords: Record<Part, string[]> = {
     'jogging',
     'standing, wide stance',
   ],
+  fabric: [
+    'original fabric',
+    'misty voile',
+    'translucent chiffon',
+    'floral lace, fine mesh',
+    'sheer organza',
+    'transparent fine mesh',
+  ],
+  cover: [
+    'original lining',
+    'fully lined',
+    'opaque base with sheer inserts',
+    'secure opaque coverage at bust, pelvis and seat, sheer outer fabric',
+  ],
+  panel: [
+    'outer panels',
+    'sheer shoulders',
+    'side waist panels',
+    'back panel',
+    'outer hem',
+    'light overshirt',
+  ],
+  hosiery: [
+    'existing hosiery',
+    'matte black tights',
+    'ribbed ivory tights',
+    'opaque gray tights',
+    'mocha stockings',
+    'black dotted tights',
+    'floral lace tights',
+    'wine velvet tights',
+    'ivory lace socks',
+    'gray crew socks',
+    'striped white sports socks',
+    'bare legs',
+  ],
+  shoes: [
+    'existing shoes',
+    'white sneakers',
+    'black Mary Janes',
+    'champagne ballet flats',
+    'black pointed pumps',
+    'red slingback kitten heels',
+    'brown leather loafers',
+    'black lace-up boots',
+    'brown knee-high boots',
+    'gold sandals',
+    'navy high tops',
+    'apricot house slippers',
+    'blue running shoes',
+  ],
   prop: [
     '',
     'white ceramic mug',
@@ -115,10 +167,19 @@ export const keywords: Record<Part, string[]> = {
     'blue hardcover book',
     'smartphone',
     'brown leather handbag',
+    'silver rangefinder camera, wrist strap',
+    'blue water bottle',
+    'orange basketball',
+    'cream paper shopping bag',
+    'unfolded travel map',
+    'open jade folding fan, bamboo ribs',
+    'green rolling suitcase, extended handle',
+    'red paper lantern, tassel',
+    'red apple',
   ],
 }
 keywords.right = keywords.left
-export function poseTags(p: Parts) {
+export function poseTags(p: Parts, propName?: string) {
   const visible = p.frame !== 3
   const arms: string[] = []
   if (visible) {
@@ -128,8 +189,8 @@ export function poseTags(p: Parts) {
       arms.push('frame left ' + keywords.left[p.left])
       arms.push('frame right ' + keywords.right[p.right])
     }
-    if (p.prop) arms.push(keywords.prop[p.prop])
-    if ([1, 2].includes(p.frame)) arms.push(keywords.legs[p.legs])
+    if (p.prop) arms.push(propName || keywords.prop[p.prop])
+    if (p.frame === 1) arms.push(keywords.legs[p.legs])
     else if ([5, 6, 7].includes(p.legs)) arms.push('seated')
   }
   return [keywords.head[p.head], keywords.torso[p.torso], ...arms].join(', ')

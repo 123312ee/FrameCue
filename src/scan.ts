@@ -1,8 +1,8 @@
 import { safe as esc, svgIcon as icon, sampleSource } from './assets.ts'
 import { sample, btn, glyph } from './studio.ts'
 import { presets } from './catalog.ts'
-import { motionFor, describe, startDraft, type Draft } from './interpret.ts'
-import { type Report, type Point } from './observations.ts'
+import { motionFor, describe, startDraft, propReview, type Draft } from './interpret.ts'
+import { subjectHands, type Report, type Point } from './observations.ts'
 import { decode, inspect } from './vision.ts'
 
 export type ScanState = {
@@ -84,12 +84,18 @@ export function overlay() {
     out += t.boxes
       .map(({ box: [x, y, w, h], score }, i) =>
         d.enabled[i]
-          ? `<div class="bbox b${i % 3}" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"><span>${i + 1} · ${esc(d.names[i].slice(0, 14))} ${Math.round(score * 100)}%</span></div>`
+          ? `<div class="bbox b${i % 3}" style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"><span class="${x + w / 2 > 0.5 ? 'from-right' : ''} ${y > 0.13 ? 'above-box' : ''}"><b>${i + 1}</b><span>${esc(d.names[i].slice(0, 14))}</span><small>${Math.round(score * 100)}%</small></span></div>`
           : '',
       )
       .join('')
   if (d.drawPose)
-    out += `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${t.poses[d.person] ? skeleton(t.poses[d.person], bodyEdges, '#66ffe0', 5) : ''}${t.hands.map((h) => skeleton(h, fingerEdges, '#ffd256', 2.5)).join('')}</svg>`
+    out += `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${t.poses[d.person] ? skeleton(t.poses[d.person], bodyEdges, '#66ffe0', 5) : ''}${subjectHands(
+      t,
+      d.person,
+      d.aspect,
+    )
+      .hands.map((h) => skeleton(h, fingerEdges, '#ffd256', 2.5))
+      .join('')}</svg>`
   return out
 }
 export async function analyze(input: File | number, render: () => void) {
@@ -127,13 +133,14 @@ function suggestions() {
   return `<div class="scan-samples">${[1, 2, 3, 4, 5, 6].map((i) => btn('sample/' + i, `<span>${sample(i)}</span>${presets[i]?.name || '桌面静物'}`, '', '', scan.busy ? 'disabled' : '')).join('')}</div>`
 }
 function candidates(t: Report, d: Draft) {
+  const { gestures } = subjectHands(t, d.person, d.aspect)
   const row = (i: number) => {
     const b = t.boxes[i],
       n = Math.round(b.score * 100)
     return `<div class="found ${d.enabled[i] ? '' : 'omitted'}">
   <label><input type="checkbox" data-box="${i}" ${d.enabled[i] ? 'checked' : ''} aria-label="采用${esc(b.name)}"><b class="b${i % 3}">${i + 1}</b></label>
   <input aria-label="物品 ${i + 1} 的描述" class="rename" data-name="${i}" type="text" maxlength="100" value="${esc(d.names[i])}">
-  <small>${esc(b.position)}${b.near ? ' · 近手' : ''}</small><em>${n}%</em></div>`
+  <small>${esc(b.position)}${b.near && !t.poses.length ? ' · 近手' : ''}</small><em>${n}%</em></div>`
   }
   const high = t.boxes.map((a, i) => (a.score >= 0.5 ? row(i) : '')).join(''),
     low = t.boxes.map((a, i) => (a.score < 0.5 ? row(i) : '')).join('')
@@ -145,7 +152,8 @@ function candidates(t: Report, d: Draft) {
  <section class="pose-analysis"><div class="control-name"><h2>动作与手势</h2>${t.poses.length > 1 ? `<select id="person" aria-label="动作主体">${t.poses.map((_, i) => `<option value="${i}" ${d.person === i ? 'selected' : ''}>人物 ${i + 1}</option>`).join('')}</select>` : ''}</div>
  <textarea id="movement" rows="3" maxlength="600" aria-label="动作与手势描述" placeholder="未检测到完整人体，可手动补充动作">${esc(d.motion)}</textarea>
  <div id="pose-notes" class="notes">${m?.notes.map(esc).join('。') || (!m ? '没有可靠的人体骨架。请以照片为准。' : '左右方向按观看者视角描述。')}</div>
- ${t.gestures.length ? `<label class="check-line"><input id="use-gesture" type="checkbox" ${d.gesture ? 'checked' : ''}>采用手势估计 · ${esc(t.gestures.join('、'))}</label>` : ''}
+ ${gestures.length ? `<label class="check-line"><input id="use-gesture" type="checkbox" ${d.gesture ? 'checked' : ''}>采用手势估计 · ${esc(gestures.join('、'))}</label>` : ''}
+ ${m ? '<div id="scan-prop-review" hidden><label class="control-name" for="scan-prop">套用到创作台的道具</label><select id="scan-prop" aria-describedby="scan-prop-note" style="width:100%;max-width:100%"></select><p id="scan-prop-note" class="notes" aria-live="polite"></p></div>' : ''}
  ${m ? btn('transfer', '套用姿势到创作台', 'arrow-up-right', 'plain transfer') + btn('bones', '导出人物姿势骨架', 'person-standing', 'link small bone-link') : ''}</section>
  <section class="colortest"><label class="check-line"><input type="checkbox" id="use-color" ${d.color ? 'checked' : ''}>加入色调与明暗</label>
  <div class="hues">${t.palette.colors.map((c) => `<span><i style="background:${c.hex}"></i>${c.name}<small>${c.hex}</small></span>`).join('')}</div></section>
@@ -167,7 +175,7 @@ export function scanner() {
  }
  ${error ? `<p role="alert" class="error">${esc(error)}</p>` : ''}
  <div class="scan-examples"><h3>试试示例</h3>${suggestions()}</div>
- ${d ? `<div class="scan-writing"><div class="control-name"><h2>图片提示词</h2>${glyph('scan-download', '保存图片提示词', 'download')}</div><textarea id="caption" aria-label="图片提示词" rows="6" maxlength="4000">${esc(draftText())}</textarea><div class="row gap">${btn('reset-caption', '重新整理', 'refresh-ccw', 'plain')}${btn('copy-scan', '复制提示词', 'copy', 'primary flex1')}</div></div>` : ''}
+ ${d ? `<div class="scan-writing"><div class="control-name"><h2>图片提示词</h2>${glyph('scan-download', '保存图片提示词', 'download')}</div><textarea id="caption" aria-label="图片提示词" rows="6" maxlength="4000">${esc(draftText())}</textarea><p id="caption-edited" class="notes" ${d.description === null ? 'hidden' : ''}>手动稿已保留。更改标注不会改写此稿，点「重新整理」会替换手动文字。</p><div class="row gap">${btn('reset-caption', '重新整理', 'refresh-ccw', 'plain')}${btn('copy-scan', '复制提示词', 'copy', 'primary flex1')}</div></div>` : ''}
  </section><section class="scan-right card">${
    t && d
      ? candidates(t, d)
@@ -188,10 +196,46 @@ export function scanner() {
  }
  </section></div></main>`
 }
+function updatePropReview(t: Report, d: Draft) {
+  const section = document.getElementById('scan-prop-review')
+  const menu = document.querySelector<HTMLSelectElement>('#scan-prop')
+  const note = document.getElementById('scan-prop-note')
+  if (!section || !menu || !note) return
+  const { options, chosen, suggested } = propReview(t, d, aspect())
+  section.hidden = !options.length
+  // Option's text parameter is literal. Renamed objects never become markup.
+  const entries = options.map((o) => {
+    const side = o.both ? '双腕' : o.left < o.right ? '画面左腕' : '画面右腕'
+    const name = o.name.length > 12 ? o.name.slice(0, 12) + '…' : o.name
+    const suffix = o.shared ? ' · 多人接近' : o.prop === 10 ? ' · 篮球示意' : ''
+    return new Option(`${o.index + 1} · ${name} · ${side}${suffix}`, String(o.index))
+  })
+  menu.replaceChildren(new Option('只套用姿势，不带道具', '-1'), ...entries)
+  menu.value = String(chosen?.index ?? -1)
+  let reason = '可选择靠近当前人物手腕的物品。'
+  if (d.propByPerson[d.person] === -1) reason = '已排除道具。'
+  else if (chosen && d.propByPerson[d.person] !== undefined) reason = '已指定道具。'
+  else if (suggested && chosen)
+    reason = chosen.both ? '双腕都靠近同一物品，已预选。' : '手腕落在物品框内，已预选。'
+  else if (options.some((o) => o.shared)) reason = '多人靠近同一物品，请确认归属。'
+  else if (options.length > 1) reason = '多件物品靠近手腕，请选一件或留空。'
+  else if (options[0]?.prop === 2) reason = '手腕靠近推测的伞轴位置，请确认。'
+  note.textContent = reason + '靠近不能证明握持。请核对照片，握法仅用于创作台示意。'
+}
 export function mountScan() {
   const box = document.querySelector('.uploaded')
   if (!box || !scan.canvas) return
   box.prepend(scan.canvas)
+  const { report, d } = scan
+  if (!report || !d) return
+  updatePropReview(report, d)
+  document.getElementById('scan-prop')?.addEventListener('change', (event) => {
+    d.propByPerson[d.person] = Number((event.currentTarget as HTMLSelectElement).value)
+    updatePropReview(report, d)
+  })
+  document.getElementById('caption')?.addEventListener('input', () => {
+    document.getElementById('caption-edited')?.removeAttribute('hidden')
+  })
 }
 export function syncScan(clear = false) {
   const { d, report: t } = scan
@@ -202,7 +246,11 @@ export function syncScan(clear = false) {
     const field = document.querySelector<HTMLTextAreaElement>('#movement')
     if (field) field.value = d.motion
   }
-  if (clear) d.description = null
+  if (clear) {
+    d.description = null
+    document.getElementById('caption-edited')?.setAttribute('hidden', '')
+  }
+  updatePropReview(t, d)
   const area = document.querySelector<HTMLTextAreaElement>('#caption')
   if (area && d.description === null) area.value = draftText()
   const box = document.querySelector('.overlay')

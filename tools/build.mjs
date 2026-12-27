@@ -30,7 +30,9 @@ const js = (
     legalComments: 'inline',
   })
 ).outputFiles[0].text
-const css = await readFile('src/style.css', 'utf8')
+const css = (
+  await Promise.all(['src/style.css', 'src/details.css'].map((n) => readFile(n, 'utf8')))
+).join('\n')
 await writeFile('dist/app.js', js)
 await writeFile('dist/app.css', css)
 await writeFile('dist/index.html', html)
@@ -54,6 +56,8 @@ if (process.argv.includes('--standalone')) {
         'licenses/Apache-2.0.txt',
         'licenses/Lucide.txt',
         'licenses/Fflate.txt',
+        'licenses/Scenes.md',
+        'licenses/Scenes.json',
       ].map((n) => readFile(n, 'utf8')),
     )
   ).join('\n\n')

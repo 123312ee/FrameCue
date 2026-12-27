@@ -49,12 +49,62 @@ export function distToBox(p: Point, [x, y, w, h]: Rect, r = 1) {
   return Math.hypot(Math.max(0, x - p.x, p.x - x - w) * r, Math.max(0, y - p.y, p.y - y - h))
 }
 const visible = (p: Point, v = 0.56) => p && p.v >= v && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1
+// Image-normalized distances in units of image height. An umbrella detector
+// often sees only its canopy, so test the narrow axis below the canopy.
+export function contactDistance(p: Point, b: Detection, aspect: number) {
+  if (!visible(p)) return Infinity
+  if (b.type !== 'umbrella') return distToBox(p, b.box, aspect)
+  const [x, y, w, h] = b.box
+  if (p.y < y + h * 0.45 || p.y > y + h + 0.36) return Infinity
+  return Math.abs(p.x - x - w / 2) * aspect
+}
+export const contactRadius = 0.045
+// A wrist may sit a palm's length outside the object. Scale that allowance
+// with shoulder width, but keep a conservative cap on close portraits.
+export function wristReach(p: Point[], aspect: number) {
+  if (!visible(p[11]) || !visible(p[12])) return contactRadius
+  return Math.max(contactRadius, Math.min(0.1, 0.27 * length(p[11], p[12], aspect)))
+}
+export function wristDistances(p: Point[], b: Detection, aspect: number) {
+  const at = (i: number) => (visible(p[11 + i]) ? contactDistance(p[15 + i], b, aspect) : Infinity)
+  return p[11].x < p[12].x ? [at(0), at(1)] : [at(1), at(0)]
+}
 const mid = (a: Point, b: Point): Point => ({
   x: (a.x + b.x) / 2,
   y: (a.y + b.y) / 2,
   v: Math.min(a.v, b.v),
 })
 const length = (a: Point, b: Point, r: number) => Math.hypot((a.x - b.x) * r, a.y - b.y)
+// The hand model returns an independent list, not pose-indexed landmarks.
+// Suppress ambiguous hand assignments instead of borrowing a neighbour’s gesture.
+export function subjectHands(report: Report, person: number, aspect: number) {
+  const { poses, hands, gestures } = report
+  if (poses.length < 2) return { hands, gestures }
+  const indices = hands.flatMap((hand, i) => {
+    if (!visible(hand[0])) return []
+    const matches = poses
+      .map((pose, actor) => ({
+        actor,
+        distance: Math.min(
+          ...pose
+            .slice(15, 17)
+            .filter((p) => visible(p))
+            .map((p) => length(p, hand[0], aspect)),
+        ),
+      }))
+      .sort((a, b) => a.distance - b.distance)
+    const [nearest, second] = matches
+    return nearest.actor === person &&
+      nearest.distance < 0.06 &&
+      second.distance - nearest.distance > 0.01
+      ? [i]
+      : []
+  })
+  return {
+    hands: indices.map((i) => hands[i]),
+    gestures: indices.map((i) => gestures[i]).filter(Boolean),
+  }
+}
 export function bend(a: Point, b: Point, c: Point, r: number) {
   const x = length(a, b, r),
     y = length(b, c, r),
@@ -84,9 +134,9 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
   let head = 0,
     torso = 0,
     legs: number | null = null
-  const hasHip = visible(hip),
-    hasKnee = visible(p[25]) || visible(p[26]),
-    hasFoot = visible(p[27]) || visible(p[28])
+  const hasHip = visible(p[23]) && visible(p[24]),
+    hasKnee = visible(p[25]) && visible(p[26]),
+    hasFoot = visible(p[27]) && visible(p[28])
   const frame = hasFoot ? 1 : hasKnee ? 2 : hasHip ? 0 : 3
   if (visible(eye) && visible(p[0])) {
     const tilt =
@@ -114,7 +164,7 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
     const sh = p[11 + i],
       elbow = p[13 + i],
       wrist = p[15 + i]
-    if (!visible(sh) || !visible(wrist, 0.54)) {
+    if (!visible(sh) || !visible(wrist)) {
       notes.push(side + '手腕不可见或位置不确定')
       return null
     }
@@ -122,18 +172,13 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
       features.push(side + m)
       return v
     }
-    const close = boxes.find((b) => b.near && distToBox(wrist, b.box, r) < sw * 0.42)
-    if (close) return message(6, '手靠近' + close.name)
-    if (
-      boxes.some(
-        (b) =>
-          b.type === 'umbrella' &&
-          b.near &&
-          Math.abs(wrist.x - b.box[0] - b.box[2] * 0.5) < sw * 0.25 &&
-          wrist.y - b.box[1] - b.box[3] < 0.36,
-      )
-    )
-      return message(6, '手靠近伞轴延伸位置')
+    const close = boxes
+      .filter((b) => b.near)
+      .map((b) => ({ b, distance: contactDistance(wrist, b, r) }))
+      .filter((item) => item.distance < wristReach(p, r))
+      .sort((a, b) => a.distance - b.distance)[0]?.b
+    if (close)
+      return message(6, '手靠近' + close.name + (close.type === 'umbrella' ? '的伞轴延伸位置' : ''))
     if (visible(eye) && wrist.y < eye.y - sw * 0.35) return message(9, '手举过头顶')
     if (visible(eye) && length(wrist, eye, r) < sw * 0.71 && wrist.y < s.y)
       return message(1, '手抬到脸侧')
@@ -157,29 +202,37 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
   const left = arm(leftIndex, '画面左侧'),
     right = arm(leftIndex === 0 ? 1 : 0, '画面右侧')
   if (folded === 2) features.push('双臂在身前交叠')
-  if (hasKnee && hasHip) {
-    const knees = [0, 1].filter((i) => visible(p[25 + i]) && visible(p[23 + i]))
-    const bent = knees.some((i) => visible(p[27 + i]) && bend(p[23 + i], p[25 + i], p[27 + i], r) < 128)
-    const level = knees.some((i) => Math.abs(p[25 + i].y - p[23 + i].y) < height * 0.43)
-    if (level && (bent || boxes.some((b) => ['chair', 'bench', 'couch'].includes(b.type)))) {
-      legs = 5
-      features.push('髋部较低，双腿弯曲，接近坐姿')
-    } else if (visible(p[27]) && visible(p[28]) && knees.length === 2) {
-      const wide = visible(p[27]) && visible(p[28]) && length(p[27], p[28], r) > sw * 1.2
-      const crossed = (p[23].x - p[24].x) * (p[27].x - p[28].x) < 0
-      if (crossed) {
-        legs = 1
-        features.push('双腿交叠')
-      } else if (wide) {
-        legs = 3
-        features.push('双脚分开站立')
-      } else if (bent) {
-        legs = 4
-        features.push('一侧腿部弯曲')
-      } else {
-        legs = 0
-        features.push('双腿大致直立')
+  if (hasKnee && hasHip && hasFoot) {
+    const sides = [0, 1].map((i) => {
+      const thigh = p[23 + i],
+        knee = p[25 + i],
+        ankle = p[27 + i]
+      return {
+        bent: bend(thigh, knee, ankle, r) < 128,
+        level: Math.abs(knee.y - thigh.y) < height * 0.43,
+        lower: ankle.y > knee.y,
       }
+    })
+    const seated = sides.every((side) => side.level && side.bent && side.lower)
+    const wide = length(p[27], p[28], r) > sw * 1.2
+    const crossed = (p[23].x - p[24].x) * (p[27].x - p[28].x) < 0
+    if (seated) {
+      legs = 5
+      features.push('双膝接近髋部高度，双腿弯曲，接近坐姿')
+    } else if (sides[0].bent !== sides[1].bent && (sides.some((side) => side.level) || !wide)) {
+      legs = 4
+      features.push('一侧腿部弯曲')
+    } else if (crossed) {
+      legs = 1
+      features.push('双腿交叠')
+    } else if (wide) {
+      legs = 3
+      features.push('双脚分开站立')
+    } else if (sides.every((side) => !side.bent)) {
+      legs = 0
+      features.push('双腿大致直立')
+    } else {
+      features.push('双膝弯曲')
     }
   }
   if (legs === null) notes.push('下肢信息不完整，未推断完整站姿或坐姿')

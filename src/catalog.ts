@@ -18,14 +18,14 @@ export const faces = rows(`
 松弛丸子头|短鹅蛋脸，下巴小巧，唇峰柔和|a short oval face with a delicate chin and softly shaped lips
 古典低髻|眉目舒展，眼尾微扬，脸侧向下自然内收|gently arched brows, slightly upturned eyes and a softly tapered jaw`)
 export const hairs = rows(`
-栗棕短发|栗棕齐颌短发，薄刘海间露出眉眼|a chestnut bob with wispy fringe
+栗棕短发|栗棕齐颌短发微微内扣，薄刘海透出眉眼|a chin-length chestnut bob with softly turned ends and wispy bangs
 棕色长卷|巧克力色长卷发偏分，发梢落在肩头|side-parted chocolate waves falling over the shoulders
 黑长直|黑色直长发近中分，几缕碎发落在颊侧|center-parted straight black hair with fine strands by the cheeks
 高马尾|深色高马尾，头顶蓬松，鬓边有碎发|a high dark ponytail with loose wisps at the temples
 高丸子头|蜜糖棕高丸子头，发丝松松垂在耳前|a loose honey brown topknot with tendrils by the ears
 黑色低髻|黑发低低挽于颈后，耳前留一缕弧形碎发|a low black chignon with a curved strand beside the ear`)
 export const builds = rows(`
-自然匀称|身形自然匀称，肩颈放松|natural proportions and relaxed shoulders
+自然匀称|身形自然匀称|natural proportions
 修长纤细|身形修长，四肢纤细，线条舒展|a slender long-limbed silhouette
 运动健美|肩背有力量，手臂和小腿有自然肌肉线条|an athletic build with toned arms and calves
 自然曲线|身形有自然曲线，上围丰满，比例协调|a curvy figure with a full bust and balanced proportions`)
@@ -52,7 +52,7 @@ export const scenes = rows(`
 export const lights = rows(`
 晴日侧光|左上方的日光勾亮发梢，阴影里仍保留织物细节|sunlight from the upper left edging the hair, detailed fabric in the shadows
 窗边柔光|左侧窗户透进柔光，眼中有一小片窗形反光，远处稍暗|soft window light from the left with a rectangular catchlight and subdued background
-蓝调夜灯|冷蓝环境光保留暗部，一侧暖灯照亮面颊，地面有湿润倒影|cool blue ambient fill, warm light on one cheek and wet reflections on the ground
+蓝调夜灯|冷蓝环境光保留暗部，一侧暖灯照亮人物轮廓|cool blue ambient fill with a warm accent from the side
 午后直射|斜上方的阳光照亮轮廓，脚下投影方向一致，保留高光细节|directional afternoon sun with consistent shadows and preserved highlight detail
 薄云漫射|云层过滤日光，脸部均匀柔和，材质纹理分明|diffuse overcast daylight, even soft skin tones and clear texture
 树影暖光|侧后方暖光透过树叶，光斑落在背景，避开眼睛|warm backlight through leaves, dappled shadows on the background and clear eyes`)
@@ -64,14 +64,16 @@ export const styles = rows(`
 水彩插画|透明水彩插画，纸纹清楚，颜料边缘自然洇开，保留细线轮廓|a transparent watercolor illustration with paper texture, pigment blooms and delicate ink contours
 黑白纪实|黑白纪实摄影，以明暗和织物纹理区分层次，细腻灰阶|monochrome documentary photography with fine gray tones, textures and layered contrast`)
 export const frames = rows(`
-半身|从头顶拍到髋部，双肘留在画内|a medium portrait from the head to the hips, elbows inside the frame
+半身|从头顶拍到髋部|a medium portrait from head to hips
 全身|从头到脚完整入镜，鞋底下留少量地面|full length from head to toe with ground below the shoes
 七分身|从头顶拍到膝下，避开关节裁切|a three-quarter portrait framed just below the knees
-近景|近景拍到上胸，焦点落在双眼|a close portrait to the upper chest with focus on the eyes`)
+近景|近景拍到上胸，焦点落在双眼|a close portrait to the upper chest with focus on the eyes
+大腿中段|从头顶拍到大腿中段，裁切避开指尖|mid-thigh portrait, fingertips clear of the crop`)
 export const angles = rows(`
 平视|镜头接近视线高度|at eye level
 微俯拍|机位略高，镜头轻轻向下|a slightly elevated camera looking down
-低机位|机位接近腰部高度，轻微仰拍|a low viewpoint near waist level, angled gently upward`)
+低机位|机位接近腰部高度，轻微仰拍|a low viewpoint near waist level, angled gently upward
+垂直俯拍|正上方垂直俯拍，镜头与地面垂直|directly overhead with the lens perpendicular to the ground`)
 export const heads = rows(`
 看镜头|下巴放松，直视镜头|looking directly into the lens
 轻歪头|头略偏向一肩，看向镜头|a slight head tilt toward one shoulder, looking into the lens
@@ -122,7 +124,62 @@ export const props = rows(`
 花束|一束杏橙色和白色的花，牛皮纸包裹，花头朝上，茎部向下露出|one bouquet of apricot and cream flowers in kraft paper, blossoms up and stems visible below
 书本|一本无字蓝色布面精装书，书脊完整，页边有层次|one blue clothbound book with a plain cover, intact spine and visible page edges
 手机|一部深色手机，屏幕朝向人物，指尖绕过侧边|one dark phone with the screen facing the subject, fingers around the edge
-小包|一只焦糖色皮革手提包，短提带受重力拉直|one caramel leather handbag, short handle taut under its weight`)
+小包|一只焦糖色皮革手提包，短提带受重力拉直|one caramel leather handbag, short handle taut under its weight
+旁轴相机|一台银黑色旁轴相机停在胸前，镜头朝外，腕带自然垂下|one silver and black rangefinder held at chest level, lens facing out and wrist strap hanging
+随行水瓶|一只浅蓝色透明运动水瓶，瓶盖拧紧，瓶身竖直，水面水平|one upright translucent blue bottle, closed cap and level waterline
+篮球|一颗橙色篮球，黑色弧形接缝顺着球面延伸，球体低于下巴|one orange basketball below the chin, black seams curving over the surface
+纸袋|一只米白牛皮纸袋，两根提绳绷紧成倒 V，袋底近乎水平|a cream kraft paper bag with two taut loop handles and a level base
+折页地图|一张半展开的旅行地图，折痕向下弯曲，纸面只有淡色线路|one partly unfolded travel map with softly sagging folds and pale route lines
+竹骨折扇|一把展开的浅青色折扇，竹制扇骨从同一枚扇钉向外放射，扇缘低于下巴|one open celadon folding fan below the chin, bamboo ribs radiating from a single pivot
+登机箱|一只墨绿色小号登机箱竖在鞋旁，拉杆锁定，底部两只轮子贴地|an upright dark green carry-on with extended handle and wheels on the ground beside the feet
+纸灯笼|一盏橘红色纸灯笼，提绳拉直，穗子向下，暖光透过竹篾|one vermilion paper lantern on a taut loop, tassel hanging vertically and a warm glow through the ribs
+红苹果|一只带短梗的红苹果，果皮有自然高光，大小刚好落在掌心|one red apple with a short stem and a soft highlight, small enough to rest in one palm`)
+export const hosiery = rows(`
+沿用穿搭|沿用原有袜装|keep the existing hosiery
+黑色薄丝|柔雾黑色薄款连裤袜，织面平整，亮度随腿部弧度自然变化|fine matte black tights with a subtle gradient along the leg
+奶白细纹|奶白色细罗纹连裤袜，竖向纹理顺着腿部延伸|ivory tights with fine vertical ribs
+石墨哑光|石墨灰不透色连裤袜，表面哑光|opaque graphite tights with a matte finish
+咖色薄丝|浅咖啡色薄款丝袜，带柔和的缎面反光|fine mocha stockings with a soft satin sheen
+黑色点点|黑色薄款连裤袜，均匀散布细小织点|black tights with a tiny woven dot pattern
+蕾丝花纹|深灰色花纹连裤袜，蕾丝花枝纹沿小腿外侧延伸|charcoal tights with a lace vine motif along the outer calves
+酒红丝绒|深酒红色丝绒连裤袜，顺光处稍亮|deep wine velvet tights with a soft nap
+白色花边|一双象牙白短袜，罗口缀窄幅蕾丝花边|ivory ankle socks with a narrow lace cuff
+灰色中筒|一双浅灰色中筒罗纹袜，袜口平贴小腿|light gray ribbed crew socks with flat cuffs
+运动条纹|白色运动短袜，袜口织两道藏蓝细条纹|white sports socks with two slim navy stripes
+素色裸腿|双腿自然肤色，未穿袜装|natural bare legs without hosiery`)
+export const shoes = rows(`
+沿用穿搭|沿用原有鞋履|keep the existing footwear
+白色板鞋|米白色低帮系带板鞋，浅灰橡胶鞋底|cream lace-up sneakers with pale gray rubber soles
+黑色玛丽珍|黑色漆皮玛丽珍鞋，圆头，脚背一条细扣带，低方跟|black patent Mary Janes with rounded toes, one strap and low block heels
+芭蕾平底|香槟色芭蕾平底鞋，鞋面缀一枚小蝴蝶结|champagne ballet flats with small bows
+尖头细跟|黑色缎面尖头高跟鞋，细跟，鞋口利落|pointed black satin pumps with slim heels
+方头猫跟|酒红色方头猫跟鞋，浅口，细皮革后带|oxblood square-toe slingbacks with kitten heels
+棕色乐福|焦糖棕色皮革乐福鞋，鞋面有一枚小金扣|caramel leather loafers with small golden buckles
+系带短靴|黑色系带短靴，金属鞋眼，厚底带齿纹|black lace-up ankle boots with metal eyelets and lugged soles
+棕色长靴|深栗棕色及膝长靴，皮革靴筒挺直，粗跟|chestnut knee-high boots with structured shafts and block heels
+细带凉鞋|米金色细带凉鞋，两道窄带交叠，低跟|pale gold low-heeled sandals with narrow crossed straps
+帆布高帮|藏蓝帆布高帮鞋，白色系带和橡胶包头|navy high-top canvas shoes with white laces and rubber toe caps
+软面拖鞋|浅杏色软面家居拖鞋，鞋面有细密绗缝|soft apricot house slippers with fine quilted uppers
+运动跑鞋|雾蓝拼白网面跑鞋，鞋跟有缓震厚底|mist blue and white mesh running shoes with cushioned heels`)
+export const fabrics = rows(`
+原面料|沿用原衣装材质|original fabric
+轻雾薄纱|轻雾薄纱让轮廓若隐若现，重叠处颜色稍深|hazy voile with a faint silhouette and darker overlapping folds
+半透雪纺|半透明雪纺，透光柔和，垂坠的褶线清晰|translucent chiffon with soft light transmission and fluid folds
+花纹蕾丝|花纹蕾丝，花枝密织，花纹之间有透光的网眼|floral lace with dense threadwork and translucent open mesh between flowers
+高透欧根纱|高透欧根纱，薄而挺括，边缘有细窄的折光|sheer organza with crisp folds and narrow highlights along the edges
+全透网纱|透明细网纱，单层通透，细密网眼与包边清晰|transparent fine mesh with a clear single layer, visible weave and bound edges`)
+export const coverings = rows(`
+按原款|保留原有剪裁与内衬|original cut and lining
+完整内衬|外层下面有完整的不透色内衬|a full opaque lining under the outer layer
+局部拼接|局部拼接透光面料，衣身保留不透色底布|sheer inserts set into an opaque base garment
+最小遮挡|只在胸部关键位置、裆部与臀部使用固定的不透明裁片，其余衣片采用透光面料|secure opaque panels fully cover the bust points, pelvis and seat, with a sheer overlay elsewhere`)
+export const panels = rows(`
+自动|衣片|panels
+肩袖|肩部与袖片|shoulder and sleeve panels
+侧腰|侧腰拼片|side waist panels
+后背|后背衣片|back panels
+下摆|下摆外层|outer hem
+外罩|独立外搭罩衫|separate overshirt`)
 export const ratios = ['3:4', '9:16', '1:1', '4:5', '3:2'] as const
 export const fields = {
   face: faces,
@@ -141,6 +198,11 @@ export const fields = {
   right: arms,
   legs,
   prop: props,
+  hosiery,
+  shoes,
+  fabric: fabrics,
+  cover: coverings,
+  panel: panels,
 }
 export type Part = keyof typeof fields
 export const partNames: Record<Part, string> = {
@@ -160,6 +222,11 @@ export const partNames: Record<Part, string> = {
   right: '画面右侧手臂',
   legs: '腿部与重心',
   prop: '道具',
+  hosiery: '袜装',
+  shoes: '鞋履',
+  fabric: '材质透度',
+  cover: '内衬范围',
+  panel: '透光位置',
 }
 export const actionParts = ['head', 'torso', 'left', 'right', 'legs', 'prop'] as const
 export type Parts = Record<Part, number>
@@ -218,4 +285,13 @@ export const propArms: [[number, number], ...[number, number][]] = [
   [7, 7],
   [0, 6],
   [6, 0],
+  [6, 7],
+  [6, 0],
+  [7, 7],
+  [6, 0],
+  [6, 6],
+  [6, 0],
+  [6, 0],
+  [6, 0],
+  [7, 0],
 ]

@@ -147,7 +147,7 @@ test('custom cards are portable text and discard markup-bearing metadata', () =>
   const items = [{ title: 'mug', recipe: r }]
   assert.deepEqual(readSaved(JSON.parse(exportSaved(items))), items)
   assert.throws(() => readSaved({ format: 'framecue/2', items }))
-  assert.throws(() => readSaved({ format: 'framecue/1', items: Array(101).fill(items[0]) }))
+  assert.throws(() => readSaved({ format: 'framecue/1', items: Array(301).fill(items[0]) }))
   assert.throws(() => readCustom({ ...custom, code: 'a/../b' }))
   for (const value of [99, -1, 0.5, '3', Infinity, null, {}, undefined]) {
     assert.throws(() => readRecipe({ ...r, parts: { ...r.parts, face: value } }))

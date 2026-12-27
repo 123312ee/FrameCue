@@ -1,0 +1,205 @@
+import manifest from '../art/studio.json' with { type: 'json' }
+import { readManifest, selectLook, type Pack, type Entry } from './packs.ts'
+import { fromPreset, type Saved, matchingPose, option, prompt } from './engine.ts'
+import { poses, fields } from './catalog.ts'
+import { asset } from './assets.ts'
+
+/** Local assets are resolved only from the package compiled with the application.
+ * User packs cannot opt in to built-in behavior or supply arbitrary URLs. */
+let core: Pack | undefined
+export function catalog(addon?: Pack): Pack {
+  if (!core) {
+    core = readManifest(manifest)
+    for (const [i, entry] of core.entries.entries()) {
+      const record = manifest.entries[i]
+      entry.builtin = /^B[FHMSW]\d+$/.test(entry.data.code)
+      entry.source = entry.builtin ? 'base' : 'studio'
+      if (entry.kind === 'pose' && /^I\d+$/.test(entry.data.code)) entry.indoor = true
+      if (
+        'credit' in record &&
+        record.credit?.source.startsWith('https://commons.wikimedia.org/wiki/File:')
+      )
+        entry.credit = record.credit
+      const file = 'assets/' + record.file
+      // Lazy access avoids decoding all the JPEGs in the standalone file at startup.
+      Object.defineProperty(entry.visual, 'url', { get: () => asset(file), enumerable: true })
+    }
+    // Keep the built-in book separate from editable local saves and imported text.
+    core.recipeBook = core.looks.map((look, i) => ({
+      title: (
+        String(i + 1).padStart(3, '0') +
+        ' · ' +
+        look.outfit.data.name +
+        ' × ' +
+        look.pose.data.name
+      ).slice(0, 50),
+      recipe: selectLook(
+        fromPreset(
+          look.outfit.builtin && look.pose.builtin && look.scene.builtin ? look.outfit.base : 0,
+        ),
+        look,
+      ),
+    }))
+  }
+  if (!addon) return core
+  const indoor = new Map(core.entries.filter((c) => c.indoor).map((c) => [keyFor(c), c.data.zh]))
+  for (const c of addon.entries) {
+    c.source = 'import'
+    if (indoor.get(keyFor(c)) === c.data.zh) c.indoor = true
+  }
+  const ids = new Set(addon.entries.map(keyFor))
+  const keep = (item: Entry) => !ids.has(keyFor(item))
+  return {
+    title: addon.title,
+    recipeBook: addon.recipeBook ?? core.recipeBook,
+    entries: [...addon.entries, ...core.entries.filter(keep)],
+    looks: [
+      ...addon.looks,
+      ...core.looks.filter((look) => keep(look.outfit) && keep(look.pose) && keep(look.scene as Entry)),
+    ],
+    examples: addon.examples,
+    defaultLocks: addon.defaultLocks,
+    close: addon.close,
+    addon,
+  }
+}
+
+export function keyFor(x: Entry) {
+  return x.kind + '-' + x.data.code
+}
+export function favoriteKey(x: Entry) {
+  const prefix = (x.source ?? 'import') + '-' + keyFor(x)
+  if (x.source === 'base' || x.source === 'studio') return prefix
+  // A local, stable discriminator: don't store the text or temporary blob URL.
+  let id = 5381
+  for (const ch of [x.data.name, x.data.zh, x.data.en, x.group].join('\n'))
+    id = (Math.imul(id, 33) ^ ch.codePointAt(0)!) >>> 0
+  return prefix + '-' + id.toString(36)
+}
+export type Shelf = 'all' | 'import' | 'studio' | 'favorite'
+
+const normalize = (q: string) =>
+  q
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/[\s·_\-]/g, '')
+const aliases = [
+  ['吊带', '细带', '细肩带', 'spaghetti strap', '细吊带'],
+  ['深V', '深开V', 'deep V', 'plunging V'],
+  ['V领', '深V', '交叠V', 'V形领', 'Vneck'],
+  ['蕾丝', '花边', 'lace'],
+  ['丝袜', '连裤袜', '薄丝', 'tights', '袜装'],
+  ['半身', '半身照', '腰部', '到髋'],
+  ['私房', '室内人像', '居家', '家居', '床沿', '梳妆台', '纱帘', '沙发', '暖灯', '更衣镜'],
+  ['短裙', '迷你裙', 'mini skirt', '短款半裙', '短款百褶裙'],
+  ['短裤', 'shorts', '热裤'],
+  ['肩带', '细带', '宽带', '吊带'],
+  ['站姿', '站立', '站在'],
+  ['坐姿', '坐下', '坐在', '坐着', '半坐', '侧坐'],
+  ['裙装', '连衣裙', '礼裙', '裙子', '半裙', '吊带裙', '短裙'],
+  ['杯子', '咖啡杯', '白瓷杯', '茶杯', '捧杯', '递杯'],
+  ['手机', '电话', 'smartphone'],
+].map((row) => row.map(normalize))
+const index = new WeakMap<Entry, string>()
+function searchable(item: Entry) {
+  if (!index.has(item)) {
+    const c = item.data
+    index.set(
+      item,
+      normalize(
+        [
+          c.code,
+          c.name,
+          { outfit: '穿搭服装', pose: '拍照动作', scene: '场景', hair: '发型', face: '外形脸型' }[
+            item.kind
+          ],
+          c.zh,
+          c.en ?? '',
+          c.keywords ?? '',
+          item.kind === 'outfit' ? '' : item.group,
+          ((item.kind === 'pose' && /^I\d+$/.test(c.code)) ||
+            (item.kind === 'outfit' && /^[LV]\d+$/.test(c.code))) &&
+          item.source === 'studio'
+            ? '室内人像 私房'
+            : '',
+          item.context?.join(' ') ?? '',
+          c.shot !== undefined ? ['半身', '全身', '膝下', '近景', '大腿中段'][c.shot] : '',
+        ].join(' '),
+      ),
+    )
+  }
+  return index.get(item)!
+}
+export function matches(item: Entry, query: string) {
+  const combined = query
+    .normalize('NFKC')
+    .replace(/spaghetti\s+strap|mini\s+skirt|深\s+v|v\s+neck|deep\s+v|plunging\s+v/gi, normalize)
+  const q = combined
+    .trim()
+    .split(/[\s,，+]+/)
+    .filter(Boolean)
+    .map(normalize)
+  if (!q.length) return true
+  const raw = searchable(item)
+  return q.every((word) => {
+    if (raw.includes(word) || normalize(item.group) === word) return true
+    const row = aliases.find((v) => v.includes(word))
+    if (!row) return false
+    if (row[0] === normalize('私房') && word !== row[0] && word !== row[1] && word !== row[2])
+      return false
+    return row.some((k) => raw.includes(k))
+  })
+}
+
+const recipeIndex = new WeakMap<Saved, string>()
+export function findRecipes(items: Saved[], query: string) {
+  const norm = (str: string) =>
+    str
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/深\s+v/g, '深v')
+  const words = norm(query).trim().split(/\s+/).filter(Boolean)
+  return items
+    .map((entry, i) => ({ entry, i }))
+    .filter(({ entry }) => {
+      if (!words.length) return true
+      if (!recipeIndex.has(entry)) {
+        const { title, recipe: r } = entry
+        recipeIndex.set(
+          entry,
+          norm(
+            [
+              title,
+              r.subject,
+              r.note,
+              r.edit?.positive,
+              r.edit?.negative,
+              prompt(r).positive,
+              ...(
+                [
+                  'fabric',
+                  'panel',
+                  'cover',
+                  'shoes',
+                  'hosiery',
+                  'style',
+                  'angle',
+                  'frame',
+                  'prop',
+                ] as const
+              ).flatMap((k) => [fields[k][r.parts[k]].name, fields[k][r.parts[k]].en]),
+              r.parts.hosiery > 0 && r.parts.hosiery < 8 ? '丝袜 连裤袜' : '',
+              r.custom.pose?.name || poses[matchingPose(r)]?.name,
+              ...(['face', 'hair', 'outfit', 'scene'] as const).flatMap((k) => [
+                option(r, k).name,
+                option(r, k).zh,
+              ]),
+              ...Object.values(r.custom).flatMap((x) => [x?.code, x?.name, x?.zh, x?.en]),
+            ].join(' '),
+          ),
+        )
+      }
+      const text = recipeIndex.get(entry)!
+      return words.every((word) => text.includes(word))
+    })
+}

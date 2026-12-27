@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
+from standalone import single_file
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:3000/')
@@ -48,7 +49,8 @@ def run():
             assert w <= 1, (page.viewport_size, w)
 
         if args.offline:
-            page.set_content(args.offline.read_text(), wait_until='load', timeout=75000)
+            with single_file(args.offline) as url:
+                page.goto(url, wait_until='networkidle', timeout=90000)
         else:
             page.goto(args.url, wait_until='networkidle')
         assert page.title().startswith('FrameCue')
@@ -218,7 +220,7 @@ def run():
             click('close')
             print('local detection, upload, edits and transfer OK')
         if args.offline:
-            assert not requests, [u[:70] for u in requests]
+            assert requests == [url], [u[:70] for u in requests]
         else:
             assert all(u.startswith(args.url) for u in requests), [u[:70] for u in requests]
         assert not errors, errors

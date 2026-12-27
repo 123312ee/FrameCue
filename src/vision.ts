@@ -6,7 +6,8 @@ import {
   type Report,
   describePose,
   scenePalette,
-  distToBox,
+  contactDistance,
+  contactRadius,
   label,
   areaLabel,
   coarseGesture,
@@ -122,7 +123,7 @@ export async function inspect(
         .landmarks.map((row) => row.map(({ x, y }) => ({ x, y, v: 1 })))
       const contacts = [
         ...hands.flatMap((h) => [h[0], h[8], h[12], h[9]]),
-        ...poses.flatMap((p) => p.slice(15, 17).filter((w) => w.v > 0.62)),
+        ...poses.flatMap((p) => p.slice(15, 17)),
       ]
       const canHold = [
         'cup',
@@ -130,6 +131,7 @@ export async function inspect(
         'bottle',
         'book',
         'cell phone',
+        'suitcase',
         'fork',
         'spoon',
         'banana',
@@ -151,13 +153,9 @@ export async function inspect(
         'hot dog',
       ]
       for (const b of boxes) {
-        const [x, y, w, h] = b.box
         b.near =
-          canHold.includes(b.type) && contacts.some((p) => distToBox(p, b.box, width / height) < 0.045)
-        if (b.type === 'umbrella')
-          b.near = contacts.some(
-            (p) => Math.abs(p.x - (x + w * 0.5)) < w * 0.27 && p.y >= y + h * 0.45 && p.y < y + h + 0.36,
-          )
+          canHold.includes(b.type) &&
+          contacts.some((p) => contactDistance(p, b, width / height) < contactRadius)
       }
       const action = poses[0]
         ? describePose(
