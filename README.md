@@ -2,13 +2,13 @@
 
 **把人物、物品、动作和场景组合成可以直接复制的生图提示词。** 在浏览器里选款、看构图，也可以从一张参考照片开始。图像分析在设备上完成，无需账号和 API 密钥。
 
-[下载与版本记录](https://github.com/123312ee/FrameCue/releases) · [创建图卡包](docs/packs.md) · [提示词示例](docs/prompts.md) · [参与开发](CONTRIBUTING.md) · [English](#english)
+[下载离线版 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.0.0/FrameCue-offline.zip) · [下载静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.0.0/FrameCue-web.zip) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [创建图卡包](docs/packs.md) · [提示词示例](docs/prompts.md) · [参与开发](CONTRIBUTING.md) · [English](#english)
 
 ![FrameCue 桌面创作台，左侧挑人物，中间看样片，右侧复制提示词](docs/studio.png)
 
 ## 第一次试用
 
-1. 打开 [Releases](https://github.com/123312ee/FrameCue/releases)，下载 `FrameCue.html`，保存后用近期版本的桌面浏览器打开。离线文件内含模型，体积较大。手机用户建议用托管的网页版本。
+1. 下载上方离线版（压缩后约 37 MB），解压后用近期版本的桌面浏览器打开 `FrameCue.html`。想试试扩展素材，可直接导入[示例图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.0.0/FrameCue-examples.zip)。手机用户建议使用托管的网页版本。
 2. 在预览下方选「窗边咖啡」。点「动作」尝试双手捧杯，观察人物、手和杯子的位置。
 3. 在「场景」切到街角花店，进入「画面」选全身。选择改变后会出现构图示意。打开三分线可以检查裁切，点「查看图卡」可核对四项原始参考。
 4. 点击「加入对比」固定当前组合。锁住满意的选项，点「随机搭配」，再点「对比方案」。
@@ -76,4 +76,4 @@ npm run dev
 
 FrameCue is a browser-based visual prompt editor for image creators. Pick a character, outfit, pose and scene, inspect an illustrated composition, or extract candidate objects and body landmarks from a reference photo. Export Chinese or English prompts, short SD tags, a pose PNG or COCO-18 JSON. Controls are in Simplified Chinese. Imported text is preserved verbatim.
 
-Download the standalone HTML from [Releases](https://github.com/123312ee/FrameCue/releases), or use Node.js 22.14+ and run `npm ci` followed by `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. This tool produces prompts and pose guides. Connect your own image generation workflow separately.
+Download and unzip the [offline package](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.0.0/FrameCue-offline.zip) and open `FrameCue.html` in a modern browser, or use Node.js 22.14+ and run `npm ci` followed by `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. This tool produces prompts and pose guides. Connect your own image generation workflow separately.
