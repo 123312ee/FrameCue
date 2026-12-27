@@ -56,6 +56,9 @@ def run():
         assert not page.locator('.desk .stage .fashion').count()
         assert has_text('浅蓝高腰')
         screen('studio')
+        click('selection')
+        assert page.locator('dialog .selection-item').count() == 4
+        click('close')
         for width, height in [(320, 640), (390, 844), (720, 950), (768, 1024), (1001, 720), (1280, 768), (1440, 940)]:
             page.set_viewport_size({'width': width, 'height': height})
             fits()

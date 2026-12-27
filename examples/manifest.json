@@ -1,6 +1,7 @@
 {
   "format": "framecue-pack/1",
   "title": "海岸与庭院",
+  "looks": [{ "outfit": "LOOK-A", "pose": "MOVE-A", "scene": "PLACE-B" }],
   "entries": [
     {
       "kind": "outfit",

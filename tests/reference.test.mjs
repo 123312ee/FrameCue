@@ -168,3 +168,38 @@ test('invalid packages, foreign image URLs, out-of-grid selections and unknown c
   )
   assert.equal(readManifest(manifest).entries[0].visual.url, './collection/art.png')
 })
+
+test('optional template locks are validated and retained by gallery randomization', () => {
+  const pack = readManifest({ ...manifest, defaultLocks: ['face', 'ratio', 'face'] })
+  assert.deepEqual(pack.defaultLocks, ['face', 'ratio'])
+  const r = fromPreset(2)
+  const result = shuffleWithCards(r, pack, new Set(pack.defaultLocks), () => 0.01)
+  assert.equal(result.parts.face, 2)
+  assert.equal(result.ratio, r.ratio)
+  assert.equal(result.custom.outfit.code, 'out-1')
+  assert.throws(() => readManifest({ ...manifest, defaultLocks: ['unknown'] }))
+})
+
+test('gallery chooses curated outfit, pose and location as a unit when unlocked', () => {
+  const pose = { ...card, kind: 'pose', code: 'move', base: 4 }
+  const scene = { ...card, kind: 'scene', code: 'florist', base: 4 }
+  const items = {
+    ...manifest,
+    entries: [card, pose, scene],
+    looks: [{ outfit: card.code, pose: 'move', scene: 'florist' }],
+  }
+  const pack = readManifest(items)
+  const n = shuffleWithCards(fromPreset(0), pack, new Set(), () => 0.83)
+  assert.equal(n.parts.prop, 4)
+  assert.equal(n.parts.scene, 4)
+  assert.equal(n.parts.light, 4)
+  assert.equal(n.custom.pose.code, 'move')
+  assert.equal(n.custom.outfit.code, card.code)
+  assert.equal(shuffleWithCards(n, pack, new Set(['scene', 'left'])).custom.scene.code, 'florist')
+  assert.throws(() =>
+    readManifest({ ...items, looks: [{ outfit: 'move', pose: 'move', scene: 'florist' }] }),
+  )
+  const textScene = { base: 1, code: 'office', name: '书房', zh: '优雅简约的书房' }
+  const more = readManifest({ ...items, looks: [{ ...items.looks[0], scene: textScene }] })
+  assert.equal(shuffleWithCards(n, more, new Set()).custom.scene.code, 'office')
+})

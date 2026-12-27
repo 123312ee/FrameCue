@@ -24,7 +24,7 @@ import {
 } from './engine.ts'
 import { groups, sidebar, stage, inspector, mobile, header, btn, type Workspace } from './studio.ts'
 import * as dialogs from './dialogs.ts'
-import { readPack, readManifest, selectEntry, shuffleWithCards } from './packs.ts'
+import { readPack, readManifest, selectEntry, shuffleWithCards, selectLook } from './packs.ts'
 import { scan, analyze, scanner, mountScan, syncScan, draftText, aspect } from './scan.ts'
 import { transfer } from './interpret.ts'
 import { poseDocument, renderSkeleton, studioPose, fromLandmarks } from './skeleton.ts'
@@ -562,10 +562,14 @@ function dispatch(todo: string) {
     case 'choose-pack':
       choose('.zip,application/zip', importPack)
       break
+    case 'selection':
+      popup(dialogs.selection(s))
+      break
     case 'example': {
       const ex = s.pack?.examples[i]
       if (ex) {
         navigate('studio')
+        s.pack?.defaultLocks.forEach((k) => s.locks.add(k))
         assign(structuredClone(ex.recipe))
       }
       break
@@ -590,16 +594,31 @@ function dispatch(todo: string) {
     case 'detail': {
       galleryScroll = modal.querySelector('.pop-text')?.scrollTop || 0
       const t = s.pack?.entries[i]
-      if (t) popup(dialogs.entry(t, i))
+      if (t && s.pack) popup(dialogs.entry(t, i, s.pack))
       break
     }
     case 'back-gallery':
       openGallery(gallery, true)
       break
+    case 'apply-look': {
+      const look = s.pack?.looks[i]
+      if (look) {
+        const base = s.pack?.examples.some((x) => x.recipe.note === r.note) ? { ...r, note: '' } : r
+        const next = selectLook(base, look)
+        navigate('studio')
+        assign(next)
+        notify('已匹配穿搭、动作和场景')
+      }
+      break
+    }
     case 'apply-entry': {
       const item = s.pack?.entries[i]
       if (item) {
-        const n = selectEntry(r, item)
+        const base =
+          s.pack?.examples.some((x) => x.recipe.note === r.note) && !['face', 'hair'].includes(item.kind)
+            ? { ...r, note: '' }
+            : r
+        const n = selectEntry(base, item)
         s.section = { face: 0, hair: 0, outfit: 1, pose: 2, scene: 3 }[item.kind]
         navigate('studio')
         assign(n)
@@ -757,9 +776,10 @@ if (document.querySelector('meta[name="framecue-collection"]')) {
     .then((data) => {
       if (s.pack) return
       s.pack = readManifest(data)
-      if (s.recipe === before && !past.length && s.pack.examples[0] && page === 'studio')
+      if (s.recipe === before && !past.length && s.pack.examples[0] && page === 'studio') {
+        s.pack.defaultLocks.forEach((k) => s.locks.add(k))
         assign(structuredClone(s.pack.examples[0].recipe), false)
-      else render()
+      } else render()
     })
     .catch(() => notify('预载素材包没有就绪，可以通过「我的方案」导入 ZIP。'))
 }

@@ -1,5 +1,5 @@
 import { safe as esc, svgIcon as icon, sampleSource } from './assets.ts'
-import { sample, btn, glyph, active } from './studio.ts'
+import { sample, btn, glyph } from './studio.ts'
 import { presets } from './catalog.ts'
 import { motionFor, describe, startDraft, type Draft } from './interpret.ts'
 import { type Report, type Point } from './observations.ts'

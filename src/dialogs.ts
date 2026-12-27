@@ -12,7 +12,7 @@ import {
 import { ratios, poses, fields } from './catalog.ts'
 import { svgIcon as icon, safe as esc, standalone, cell } from './assets.ts'
 import { glyph, btn, active, packThumb, plate, inspector, type Workspace } from './studio.ts'
-import { type Entry } from './packs.ts'
+import { type Entry, type Pack } from './packs.ts'
 import { thumbnail } from './drawing.ts'
 
 export const body = (title: string, inner: string, css = '') =>
@@ -212,12 +212,14 @@ export function gallery(s: Workspace, k: Extend | 'all', query = '', topic = '')
     'gallery',
   )
 }
-export function entry(a: Entry, i: number) {
+export function entry(a: Entry, i: number, pack: Pack) {
+  const look = pack.looks.find((l) => l.outfit === a || l.pose === a || l.scene === a)
   return body(
     a.data.code + ' · ' + a.data.name,
     `<div class="pop-text">
  <div class="entry-art">${packThumb(a.visual)}</div>
  <p>${esc(a.data.zh)}</p>
+ ${look ? `<div class="look-pair"><small>${esc([look.outfit.data.name, look.pose.data.name, look.scene.data.name].join(' · '))}</small>${btn('apply-look/' + pack.looks.indexOf(look), '套用整组', 'wand-sparkles', 'link small')}</div>` : ''}
  <div class="row gap">${btn('back-gallery', '返回图库', 'arrow-left', 'plain flex1') + btn('apply-entry/' + i, '采用这张图卡', 'check', 'primary flex1')}</div>
  </div>`,
   )
@@ -230,5 +232,38 @@ export function skeleton(fromPhoto: boolean) {
  <div class="bones"></div><p>${fromPhoto ? '使用当前参考图里选中的人物。遮挡、不确定或画面外的关节不连线。' : '按当前画幅和构图示意导出。需要完整的腿部和脚踝时，请先改为全身景别。'}</p>
  <p>采用 COCO 18 点顺序。PNG 可用作姿势参考，JSON 供支持相同点序的工具读取。仅含人体骨架，不含原图、表情或手指关键点。</p>
  <div class="row gap">${btn('bones-json', '关键点 JSON', 'file-json', 'plain flex1') + btn('bones-png', '骨架图 PNG', 'download', 'primary flex1')}</div></div>`,
+  )
+}
+
+export function selection(s: Workspace) {
+  const r = s.recipe
+  const values = (['face', 'outfit', 'pose', 'scene'] as const)
+    .map((kind, i) => {
+      const custom = r.custom[kind]
+      const match = s.pack?.entries.find(
+        (o) => o.kind === kind && o.data.code === custom?.code && o.data.zh === custom?.zh,
+      )
+      const head = ['人物', '穿搭', '动作', '场景'][i]
+      const name = kind === 'pose' ? poseName(r) : option(r, kind).name
+      const desc = kind === 'pose' ? custom?.zh || prompt(r, 'zh').blocks[2].text : option(r, kind).zh
+      const view = match
+        ? packThumb(match.visual)
+        : kind === 'pose'
+          ? thumbnail(r.parts)
+          : packThumb({
+              ...cell(
+                kind === 'face' ? 'faces' : kind === 'outfit' ? 'clothes' : 'scenes',
+                r.parts[kind],
+              ),
+              aspect: 1,
+            })
+      return `<div class="selection-item"><div class="selection-art" style="--card-ratio:${match?.visual.aspect || 1}">${view}</div><div><div class="selection-line"><small>${head}${custom && !match ? ' · 相近样式' : ''}</small>${btn('goto/' + i, '调整', 'pencil-line', 'link small')}</div><strong>${esc(name)}</strong>
+  <p>${esc(desc)}${kind === 'face' ? ' · ' + esc(option(r, 'hair').name) : ''}</p></div></div>`
+    })
+    .join('')
+  return body(
+    '当前搭配图卡',
+    `<div class="pop-text"><p>分开查看每项参考。人物图卡里的服装和背景不会自动带入提示词。</p><div class="selection-list">${values}</div></div>`,
+    'lineup',
   )
 }

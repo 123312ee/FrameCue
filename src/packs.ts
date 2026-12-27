@@ -25,7 +25,15 @@ export type Entry = {
   posture?: Partial<Parts>
 }
 export type Example = { title: string; photo: Visual; recipe: Recipe }
-export type Pack = { title: string; entries: Entry[]; examples: Example[]; close: () => void }
+export type Look = { outfit: Entry; pose: Entry; scene: { data: Custom; base: number } }
+export type Pack = {
+  looks: Look[]
+  title: string
+  entries: Entry[]
+  examples: Example[]
+  defaultLocks: Lock[]
+  close: () => void
+}
 const fail = (): never => {
   throw Error('素材包格式不正确，请使用含 manifest.json 的 FrameCue ZIP')
 }
@@ -142,7 +150,36 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
           recipe: readRecipe(ex.recipe),
         })
     }
-    return { title: clean(json.title, 60) || '我的图卡', entries, examples, close }
+    const defaultLocks: Lock[] = []
+    if (json.defaultLocks !== undefined) {
+      if (!Array.isArray(json.defaultLocks) || json.defaultLocks.length > 17) fail()
+      for (const lock of json.defaultLocks) {
+        if (typeof lock !== 'string' || (lock !== 'ratio' && !Object.hasOwn(fields, lock))) fail()
+        if (!defaultLocks.includes(lock)) defaultLocks.push(lock)
+      }
+    }
+    const looks: Look[] = []
+    if (json.looks !== undefined) {
+      if (!Array.isArray(json.looks) || json.looks.length > 3000) fail()
+      const index = new Map(entries.map((x) => [x.data.code, x]))
+      for (const item of json.looks) {
+        if (typeof item !== 'object' || !item) fail()
+        const outfit = index.get(item.outfit),
+          pose = index.get(item.pose)
+        if (!outfit || !pose || outfit.kind !== 'outfit' || pose.kind !== 'pose') return fail()
+        let scene: Look['scene']
+        if (typeof item.scene === 'string') {
+          const card = index.get(item.scene)
+          if (!card || card.kind !== 'scene') return fail()
+          scene = card
+        } else {
+          if (!item.scene || !integer(item.scene.base, fields.scene.length)) return fail()
+          scene = { base: item.scene.base, data: readCustom(item.scene) }
+        }
+        looks.push({ outfit, pose, scene })
+      }
+    }
+    return { title: clean(json.title, 60) || '我的图卡', entries, examples, defaultLocks, looks, close }
   } catch (e) {
     close()
     throw e
@@ -176,9 +213,23 @@ export function identifyExample(r: Recipe, pack?: Pack) {
  * retain its copy after only part of the geometry has been substituted. */
 export function shuffleWithCards(r: Recipe, pack: Pack, locks: Set<Lock>, rng = Math.random): Recipe {
   let n = shuffle(r, locks, rng)
-  if (!locks.has('style')) n.parts.style = r.parts.style
-  if (!locks.has('build')) n.parts.build = r.parts.build
+  const canMove = !actionParts.some((k) => locks.has(k))
+  const relevant = pack.looks.filter(
+    (a) =>
+      (!locks.has('outfit') || a.outfit.data.code === r.custom.outfit?.code) &&
+      (!locks.has('scene') || a.scene.data.code === r.custom.scene?.code) &&
+      (canMove || !r.custom.pose || a.pose.data.code === r.custom.pose.code),
+  )
+  const different = relevant.filter(
+    (a) =>
+      a.outfit.data.code !== r.custom.outfit?.code ||
+      a.pose.data.code !== r.custom.pose?.code ||
+      a.scene.data.code !== r.custom.scene?.code,
+  )
+  const pool = different.length ? different : relevant
+  if (pool.length) n = selectLook(n, pool[Math.floor(rng() * pool.length)], locks)
   for (const kind of ['face', 'hair', 'outfit', 'scene', 'pose'] as const) {
+    if (pool.length && kind !== 'face' && kind !== 'hair') continue
     if (kind === 'pose' ? actionParts.some((k) => locks.has(k)) || locks.has('frame') : locks.has(kind))
       continue
     const items = pack.entries.filter((a) => a.kind === kind && a.data.code !== r.custom[kind]?.code)
@@ -187,4 +238,16 @@ export function shuffleWithCards(r: Recipe, pack: Pack, locks: Set<Lock>, rng = 
     n = selectEntry(n, picked, locks)
   }
   return fixSome(n, locks)
+}
+
+export function selectLook(r: Recipe, look: Look, locks = new Set<Lock>()) {
+  let result = structuredClone(r)
+  if (!locks.has('outfit')) result = selectEntry(result, look.outfit, locks)
+  if (!locks.has('scene')) {
+    result.custom.scene = { ...look.scene.data }
+    result.parts.scene = look.scene.base
+    if (!locks.has('light')) result.parts.light = look.scene.base
+  }
+  if (!actionParts.some((k) => locks.has(k))) result = selectEntry(result, look.pose, locks)
+  return result
 }

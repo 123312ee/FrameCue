@@ -303,7 +303,6 @@ function clothes(
   p: Parts,
   body: ReturnType<typeof posture>,
   cloth: string,
-  color: string,
   accent: string,
   stroke: string,
   white: string,
@@ -518,7 +517,7 @@ export function drawing(recipe: Recipe, mini = false) {
     p = recipe.parts,
     { custom } = recipe
   const { body, w, vh, ox, oy } = geometry(recipe, mini)
-  const { dx, dy, width, head, turn, arms, feet, seated } = body
+  const { dx, dy, head, turn, arms, feet, seated } = body
   const ref = (n: string) => `url(#${id}${n})`
   const color = custom.outfit?.swatch || colors[p.outfit],
     dark = tint(color, -0.37),
@@ -629,7 +628,7 @@ export function drawing(recipe: Recipe, mini = false) {
   }
   for (const a of arms) if (a.hand === 8) content += armDrawing(a)
   const accent = shape === 'coat' || shape === 'dress' ? cloth : ref('legs')
-  content += clothes(p, body, cloth, color, accent, dark, white, skin, shape, custom.outfit)
+  content += clothes(p, body, cloth, accent, dark, white, skin, shape, custom.outfit)
   if (p.hair === 1)
     content += g(
       pos(head),

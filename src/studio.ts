@@ -263,7 +263,7 @@ export function stage(s: Workspace) {
  <span class="photo-caption" title="${modeinfo}">${icon(im.diagram ? 'pencil-ruler' : 'image', 13)}${tag}</span>
  </div></div>
  <div class="variants">
- <div class="variant-label"><span>${esc(title)}</span><small title="${modeinfo}">${im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div>
+ <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])
    .slice(0, 6)
    .map((a, n) =>

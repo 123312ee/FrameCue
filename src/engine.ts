@@ -247,6 +247,17 @@ export function shuffle(r: Recipe, locks: Set<Lock>, rng = Math.random): Recipe 
     angle: pick(3),
     ...p.parts,
   }
+  // Coherent defaults for motion and weather, before explicit locks win.
+  if (p.parts.prop === 3 || p.parts.legs === 8) {
+    values.outfit = 3
+    values.scene = values.light = 3
+  } else if (p.parts.prop === 2) {
+    values.scene = values.light = 2
+    values.outfit = 2
+  } else if (p.parts.prop === 1 || p.parts.prop === 5) {
+    values.scene = values.light = rng() > 0.25 ? 1 : 4
+  }
+  if (locks.has('scene') && !locks.has('light')) values.light = r.parts.scene
   if (r.custom.pose && actionParts.some((k) => locks.has(k)))
     for (const k of actionParts) values[k] = r.parts[k]
   const n = change(r, values, locks)
