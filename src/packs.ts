@@ -19,6 +19,7 @@ import {
 } from './engine.ts'
 import { asset, type Tile } from './assets.ts'
 import { details, cropRank } from './wardrobe.ts'
+import { pixels, serializeTask, type ImageTask } from './token-plan.ts'
 import { compatible } from './support.ts'
 export type Visual = Tile & { aspect: number }
 export type Entry = {
@@ -34,7 +35,8 @@ export type Entry = {
   context?: string[]
   credit?: { author: string; source: string }
 }
-export type Example = Saved & { photo: Visual }
+export type Comparison = { photo: Visual; extension: string; task: ImageTask }
+export type Example = Saved & { photo: Visual; comparison?: Comparison }
 export type Look = {
   outfit: Entry
   pose: Entry
@@ -201,7 +203,35 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
           format: 'framecue/1',
           items: [{ title, recipe: ex.recipe, shot: ex.shot }],
         })
-        examples.push({ ...saved, photo: visual(ex) })
+        const sample: Example = { ...saved, photo: visual(ex) }
+        // Bind a reference to one exact instruction. A different draft, model
+        // or size must never inherit this picture as its generated result.
+        if (ex.comparison !== undefined) {
+          const pair = ex.comparison
+          if (
+            !pair ||
+            typeof pair !== 'object' ||
+            Object.keys(pair).sort().join(',') !== 'file,model,prompt,size'
+          )
+            return fail()
+          const { model, size, prompt } = pair
+          if (
+            typeof prompt !== 'string' ||
+            !prompt ||
+            prompt !== saved.recipe.edit?.positive.trim() ||
+            ![pixels(saved.recipe.ratio, false), pixels(saved.recipe.ratio, true)].includes(size)
+          )
+            return fail()
+          const task = { model, size, prompt }
+          serializeTask(task)
+          const [w, h] = size.split('*').map(Number)
+          sample.comparison = {
+            task,
+            photo: visual({ file: pair.file, aspect: w / h }),
+            extension: pair.file.slice(pair.file.lastIndexOf('.')),
+          }
+        }
+        examples.push(sample)
       }
     }
     const defaultLocks: Lock[] = []
@@ -277,19 +307,47 @@ export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
   delete n.edit
   return n
 }
+function sameSelection(r: Recipe, b: Recipe) {
+  return (
+    r.ratio === b.ratio &&
+    r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
+    r.propName === b.propName &&
+    (Object.keys(b.parts) as Part[]).every((k) => b.parts[k] === r.parts[k]) &&
+    extensionKeys.every((k) => b.custom[k]?.zh === r.custom[k]?.zh) &&
+    r.subject === b.subject
+  )
+}
+
+export function comparisonFor(r: Recipe, task: ImageTask, pack?: Pack) {
+  return pack?.examples.find(
+    ({ comparison: pair, recipe }) =>
+      pair &&
+      task.model === pair.task.model &&
+      task.size === pair.task.size &&
+      task.prompt === pair.task.prompt &&
+      sameSelection(r, recipe),
+  )?.comparison
+}
 export function identifyExample(r: Recipe, pack?: Pack) {
   if (!pack) return
-  return pack.examples.find((x) => {
-    const b = x.recipe
-    return (
-      r.ratio === b.ratio &&
-      r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
-      !r.propName &&
-      (Object.keys(b.parts) as Part[]).every((k) => b.parts[k] === r.parts[k]) &&
-      extensionKeys.every((k) => b.custom[k]?.zh === r.custom[k]?.zh) &&
-      r.subject === b.subject
+  // Several examples can share a composition but differ in text or model.
+  // Prefer the selected object, then its exact wording before a visual match.
+  const exact = pack.examples.find((ex) => ex.recipe === r)
+  if (exact) return exact
+  let first: Example | undefined
+  for (const ex of pack.examples) {
+    const b = ex.recipe
+    if (!sameSelection(r, b)) continue
+    if (
+      r.note === b.note &&
+      r.edit?.lang === b.edit?.lang &&
+      r.edit?.positive === b.edit?.positive &&
+      r.edit?.negative === b.edit?.negative
     )
-  })
+      return ex
+    first ??= ex
+  }
+  return first
 }
 
 /** Prefer imported cards when available. An imported pose is atomic: never

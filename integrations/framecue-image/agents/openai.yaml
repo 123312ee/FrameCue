@@ -1,0 +1,5 @@
+interface:
+  display_name: "FrameCue 单张试拍"
+  short_description: "手动提交一份出图单，用个人百炼 Token Plan 生成一张图片"
+policy:
+  allow_implicit_invocation: false

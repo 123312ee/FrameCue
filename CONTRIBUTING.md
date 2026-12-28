@@ -31,14 +31,27 @@ npm start
 .venv/bin/python tests/studio.py --webkit
 .venv/bin/python tests/studio.py --offline FrameCue.html
 .venv/bin/python tests/saved_views.py
+.venv/bin/python tests/saved_views.py --webkit
 .venv/bin/python tests/camera-browser.py
 .venv/bin/python tests/camera-browser.py --firefox
 .venv/bin/python tests/camera-browser.py --webkit
+.venv/bin/python tests/plan-browser.py --scan
+.venv/bin/python tests/plan-browser.py --offline FrameCue.html
+.venv/bin/python tests/plan-browser.py --firefox
+.venv/bin/python tests/plan-browser.py --webkit
 ```
 
 已有本机 Chromium 时可加 `--chromium /path/to/chromium`。测试使用全新临时上下文，验证移动端、锁定、比较、复制、方案往返、骨架导出及静物和人体识别。`--screenshots .test/screens` 会保存界面截图。`--skip-models` 仅用于快速检查 UI。请不要对有私人图卡的站点运行公开截图流程。
 
 `tests/studio.py` 检查检索、多部位穿搭、组合编号、搭配册、手改稿及窄屏布局。`tests/saved_views.py` 检查多标签页保存与删除、停用标签后的去重、长稿备份和分页搜索。`--offline` 在随机回环端口只提供生成的单个 HTML，加载完成就关闭服务，检查后续操作没有发起第二个 HTTP 请求。这个测试不覆盖系统文件管理器或不同浏览器对 `file://` 的策略。
+
+## 智能体交接测试
+
+在项目根目录执行 `python3 -IS tests/agent_test.py`。它只使用模拟凭据与本地响应，检查技能对请求格式、变量冲突、结果地址、文件完整性和下载凭据隔离的处理。
+
+网页端只读取当前方案的文字和画幅。`tests/plan-browser.py` 检查复制、下载、手机布局、对照成图与异步状态，支持服务版和单文件版。`--scan` 还会加载本地视觉模型。测试无需套餐密钥，不请求第三方推理服务。
+
+修改 `src/token-plan.ts`、`src/plan*.ts`、`integrations/framecue-image/` 或 `tools/pack-agent.mjs` 时，请核对网页与 ZIP 导出的模型、地址、变量名、尺寸和单张参数一致。测试使用虚拟凭据和本地响应。勿提交实际配置、私人出图单、临时下载地址或模型返回内容。参见 [接入指南](docs/token-plan.md)。
 
 ## 可选试拍测试
 

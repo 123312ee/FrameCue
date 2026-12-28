@@ -1629,6 +1629,7 @@ button:disabled {
   }
 }
 
+.shot .pair-mark,
 .shot .trial-mark {
   position: absolute;
   inset: auto auto 2px 2px;

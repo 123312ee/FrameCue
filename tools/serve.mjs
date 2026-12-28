@@ -5,6 +5,13 @@ import { readFile, realpath, stat } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { imageFiles } from './collection-files.mjs'
+
+// The interactive agent runs separately. Keep these out of the web service
+// and its optional renderer even if both were launched from the same shell.
+delete process.env.QWEN_TOKEN_PLAN_API_KEY
+delete process.env.QWEN_TOKEN_PLAN_APIKEY
+
 function arg(name, fallback) {
   const n = process.argv.indexOf('--' + name)
   if (n < 0) return fallback
@@ -68,10 +75,8 @@ if (extra) {
   if (info.format !== 'framecue-pack/1' || !Array.isArray(info.entries))
     throw Error('Not a FrameCue collection')
   listed.set('/collection/manifest.json', manifest)
-  for (const item of [...info.entries, ...(info.examples || [])]) {
-    if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg)$/.test(item.file))
-      throw Error('Unsupported image')
-    listed.set('/collection/' + item.file, await inside(base, item.file))
+  for (const file of imageFiles(info)) {
+    listed.set('/collection/' + file, await inside(base, file))
   }
   console.log('Serving the selected collection. Use only on trusted networks or behind authentication.')
 }

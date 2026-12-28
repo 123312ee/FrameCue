@@ -2,6 +2,7 @@
 import { open, readFile, realpath, unlink } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { imageFiles } from './collection-files.mjs'
 import { extractPack, readManifest } from '../src/packs.ts'
 
 const [archive, output] = process.argv.slice(2)
@@ -16,7 +17,7 @@ for (const destination of ['dist', 'assets', 'licenses', 'docs', 'examples', 'sr
 const { manifest, files } = extractPack(await readFile(archive))
 const check = readManifest(manifest, files)
 check.close()
-const images = new Set([...manifest.entries, ...(manifest.examples || [])].map((e) => e.file))
+const images = imageFiles(manifest)
 const source = await readFile(resolve(root, 'FrameCue.html'), 'utf8')
 const marker = source.indexOf('<script type="application/octet-stream" data-pack="')
 if (marker < 0 || source.slice(0, source.indexOf('</head>')).includes('name="framecue-collection"'))

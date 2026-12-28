@@ -241,7 +241,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
    ${error ? `<div class="shot-alert" role="alert">${icon('triangle-alert', 17)}<span>${esc(error)}</span></div>` : ''}
    ${result ? receipt(result) : preferences(setup, r, !!running || !!failed, draft)}
    <p class="shot-privacy">${icon('shield-check', 15)}<span>${running ? '可关弹窗继续选款。允许浏览器临时存储时，刷新当前标签页可继续查看进度。请保留本页。' : result ? '本页保留最近 8 张。存为方案会记住搭配和种子，图片请另存 PNG 或长按保存。' : '只向当前工作台发送图卡编号、选项和可选的示意关节点。照片和自填文字留在浏览器。小模型可能画错脸、手和衣料。'}</span></p>
-   </div></div></div><div class="shot-actions">${actions}</div>`
+   </div></div></div><div class="shot-actions">${!running && !failed && !result ? btn('plan/open', '用千问', 'sparkles', 'link small plan-jump', 'title="使用百炼 Token Plan"') : ''}${actions}</div>`
     const before = modal.querySelector('.shot-content')?.scrollTop ?? 0
     const focused = document.activeElement?.getAttribute('data-do')
     show(body(label, view, 'camera-window'))

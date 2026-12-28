@@ -1,8 +1,8 @@
 # FrameCue 镜语
 
-**从一件衣服开始，搭好人物、动作和光线。** 在浏览器里选款、预览、生成中英文提示词或 SD 标签。也可以从参考图提取物品和可见姿势。安装[可选的生图服务](docs/renderer.md)后，同一个工作台能直接生成照片或插画，无需第三方 API 密钥。
+**从一件衣服开始，搭好人物、动作和光线。** 在浏览器里选款、预览、生成中英文提示词或 SD 标签。也可以从参考图提取物品和可见姿势。安装[可选的生图服务](docs/renderer.md)后，同一个工作台能直接生成照片或插画，无需第三方 API 密钥。持有百炼 Token Plan 的用户可以将单张指令交给自己的智能体，再把成图带回工作台。
 
-[下载离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.2.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.2.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.2.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
+[下载离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.3.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
 
 ![在搭配板里核对人物、服装、场景、动作与鞋袜，右边是同步生成的中文提示词](docs/board.png)
 
@@ -15,6 +15,18 @@
 5. 选择语言，复制提示词。需要手动调整时点「编辑」，正向词和负面词可以一起另存。请在自己的生图工具中设置对应的画幅、参考图和图像种子。
 
 **样片**是预先生成的参考图片。**构图**用插画估计裁切、身形和关节位置。**搭配板**并排展示图卡和微调细节。**生成图片**仅在已启动模型的版本显示。静态网站和单文件版保留前面三种视图和全部提示词编辑能力。
+
+## 用百炼 Token Plan 试一张
+
+选好搭配后打开「千问生图」。选择千问 Image 3.0 Pro、万相 2.7 或万相 2.7 Pro，确认画幅、尺寸和要发送的文字。可在这里临时改稿，不影响保存的方案。
+
+1. 第一次使用时，在「首次配置」里选择 Qwen Code 或 Codex。先看 [接入指南](docs/token-plan.md)，也可下载 [配置、技能与单张示例](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-TokenPlan.zip)。
+2. 点「复制指令」，粘贴到自己的智能体对话，核对后执行一次。生成消耗套餐额度。个人版的输入和生成内容会用于模型优化，提交前请移除私人信息。
+3. 把保存的成图拖到「对照成图」。最近四份指令和导入结果保留到本页关闭或刷新。支持 PNG、JPEG、WebP。
+
+![创作台显示人像搭配、千问图像模型、尺寸和只发送文字的说明](docs/token-plan.png)
+
+静态站点和单文件版都能准备指令、下载设置和对照结果。FrameCue 不读取套餐密钥，也不代发生成请求。根据[百炼使用规范](https://help.aliyun.com/zh/model-studio/token-plan-permissions-and-usage)，请在本人交互使用的智能体中执行。
 
 ## 在工作台试拍
 
@@ -71,8 +83,8 @@
 
 「灵感」每页最多显示六套，自动略过重复、与锁定项冲突或缺少必要支撑物的方案。可以导出一页 TXT 或 JSON。「我的方案」支持搜索标题、图卡编号和文字，一次可导入最多 500 套，JSON 上限 32 MiB。收藏与方案保存在当前浏览器。长稿很多时可能先遇到浏览器的存储配额，请按页面提示导出备份。
 
-- [示例图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.2.0/FrameCue-examples.zip)可以直接拖入页面，或在「素材库 → 导入图卡」选择 ZIP。
-- [完整图卡 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.2.0/FrameCue-cards.zip) 供二次创作，内容与内置图卡相同。正常使用无需再次导入。
+- [示例图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-examples.zip)可以直接拖入页面，或在「素材库 → 导入图卡」选择 ZIP。
+- [完整图卡 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-cards.zip) 供二次创作，内容与内置图卡相同。正常使用无需再次导入。
 - [创建自己的素材包](docs/packs.md)介绍图卡、姿势支点、内衬字段与离线嵌入。想扩充取景思路，可看[穿搭练习与资料来源](docs/inspiration.md)。
 - [八个 GitHub 项目的对比](docs/review.md)记录了组合、标签和姿势导出的取舍与验证方法。
 
@@ -105,6 +117,7 @@ npm run dev
 | `npm run setup` | 仅准备模型缓存，位置在 `.cache/models/` |
 | `npm run check` | 类型检查、单元测试和标准构建 |
 | `npm run build` | 生成可独立托管的 `dist/`，支持部署在子目录 |
+| `npm run pack:agent -- FrameCue-TokenPlan.zip` | 导出智能体配置、技能、说明和两份独立的出图单示例 |
 | `npm run export:book -- FrameCue-prompts.md` | 按序导出公开搭配册的中文、英文、SD 标签和负面词 |
 | `npm run build:offline` | 另生成包含代码、许可证、图像解析模型与样片的单文件 `FrameCue.html` |
 | `npm start -- --host 127.0.0.1 --port 3100` | 在指定端口服务已构建的站点 |
@@ -122,6 +135,8 @@ npm run dev
 
 FrameCue is a local-first visual prompt studio with a Simplified Chinese interface. Explore 364 cards, 174 coordinated looks, 8 illustrated body types and 5 aspect ratios. Extract objects and gestures in your browser. Export bilingual prompts, Stable Diffusion tags and COCO-18 poses.
 
+Use the [Token Plan guide](docs/token-plan.md) to prepare a one-image instruction for your own interactive Qwen Code or Codex session. Review the text before submitting it. Personal plan content may be used for model improvement and calls consume credits. FrameCue handles the returned image locally and never needs your API key.
+
 The optional [local renderer](docs/renderer.md) runs a latent diffusion model on your machine. It supports seeded trials, an optional pose guide and reproducible training on original garment flats. Model weights have separate licenses and are downloaded explicitly. No camera image, custom text or uploaded photo is sent to the renderer.
 
-Unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.2.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).
+Unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).

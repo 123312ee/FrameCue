@@ -60,7 +60,7 @@ export const logo = `<svg aria-hidden="true" width="36" height="36" viewBox="0 0
 export function header(page: string, count: number) {
   return `<header><div class="topline">
  <div class="brand">${logo}<strong>FrameCue</strong></div>
- <nav aria-label="主导航">${btn('page/studio', '创作台', 'panels-top-left', 'top-tab', active(page === 'studio'))}${btn('extras/all', '素材库', 'images', 'top-tab')}${btn('page/scan', '图像解析', 'scan-line', 'top-tab', active(page === 'scan'))}</nav>
+ <nav aria-label="主导航">${btn('page/studio', '创作台', 'panels-top-left', 'top-tab', active(page === 'studio'))}${btn('extras/all', '素材库', 'images', 'top-tab')}${btn('page/scan', '图像解析', 'scan-line', 'top-tab', active(page === 'scan'))}${btn('plan/open', '千问生图', 'sparkles', 'top-tab plan-tab', 'aria-haspopup="dialog"')}</nav>
  <div class="tools">${glyph('help', '使用说明', 'circle-help')}${btn('library', `<span>我的方案</span>${count ? `<b>${count}</b>` : ''}`, 'folder-heart', 'my-work', 'aria-label="我的方案与素材包"')}${page === 'studio' ? btn('save', '<span>保存方案</span>', 'bookmark-plus', 'dark save', 'aria-label="保存方案"') : ''}</div>
  </div></header>`
 }
@@ -306,14 +306,18 @@ export function stage(s: Workspace) {
  ${boardMode ? '' : `<span class="photo-caption" title="${modeinfo}">${icon(im.diagram ? 'pencil-ruler' : 'image', 13)}${tag}</span>`}
  </div></div>
  <div class="variants">
- <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
+ <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])
    .slice(0, 8)
    .map((a, n) =>
      btn(
        'example/' + n,
        packThumb(a.photo) +
-         (a.shot ? '<span class="trial-mark">' + icon('aperture', 12) + '</span>' : ''),
+         (a.shot
+           ? '<span class="trial-mark">' + icon('aperture', 12) + '</span>'
+           : a.comparison
+             ? '<span class="pair-mark">' + icon('columns-2', 12) + '</span>'
+             : ''),
        '',
        'shot',
        active(example === a) + ` title="套用${esc(a.title)}" aria-label="套用${esc(a.title)}"`,

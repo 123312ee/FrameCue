@@ -25,6 +25,7 @@ const js = (
     bundle: true,
     platform: 'browser',
     target: 'es2022',
+    loader: { '.md': 'text', '.yaml': 'text' },
     write: false,
     minify: true,
     legalComments: 'inline',
@@ -32,7 +33,9 @@ const js = (
 ).outputFiles[0].text
 const css = (
   await Promise.all(
-    ['src/style.css', 'src/details.css', 'src/camera.css'].map((n) => readFile(n, 'utf8')),
+    ['src/style.css', 'src/details.css', 'src/camera.css', 'src/plan.css'].map((n) =>
+      readFile(n, 'utf8'),
+    ),
   )
 ).join('\n')
 await writeFile('dist/app.js', js)

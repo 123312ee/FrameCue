@@ -1,6 +1,7 @@
 import { asset, safe as esc, saveData, standalone } from './assets.ts'
 import { paintIcons } from './icons.ts'
 import { createCamera } from './camera.ts'
+import { createPlan } from './plan.ts'
 import { capabilities } from './shoot.ts'
 import { poses, partNames, ratios, type Part } from './catalog.ts'
 import {
@@ -118,6 +119,15 @@ const camera = createCamera({
   notice: notify,
   apply: assign,
   copy,
+})
+const plan = createPlan({
+  studio: s,
+  modal,
+  show: popup,
+  copy,
+  choose,
+  notice: notify,
+  scan: () => (page === 'scan' ? { text: draftText(), canvas: scan.canvas } : undefined),
 })
 function notify(msg: string) {
   clearTimeout(timer)
@@ -422,6 +432,7 @@ function choose(accept: string, callback: (file: File) => void) {
 function inspectPhoto(file: File | number) {
   if (scan.busy) return notify('上一张图片仍在解析')
   if (page !== 'scan') navigate('scan')
+  plan.clearSource()
   void analyze(file, () => {
     if (page === 'scan') render(true)
   })
@@ -452,7 +463,7 @@ async function importPack(file: File) {
     notify('素材包无法读取，请检查 ZIP、manifest.json 和图片。')
   }
 }
-async function copy(text: string) {
+async function copy(text: string, message = '已复制到剪贴板', current: () => boolean = () => true) {
   if (!text.trim()) {
     notify('暂无可复制的内容')
     return
@@ -461,6 +472,7 @@ async function copy(text: string) {
     if (!navigator.clipboard?.writeText) throw Error()
     await navigator.clipboard.writeText(text)
   } catch {
+    if (!current()) return
     const field = document.createElement('textarea')
     field.value = text
     field.style.cssText = 'position:fixed;opacity:0;left:0;top:0'
@@ -483,7 +495,7 @@ async function copy(text: string) {
       return
     }
   }
-  notify('已复制到剪贴板')
+  if (current()) notify(message)
 }
 function scanAction(cmd: string, index: number) {
   switch (cmd) {
@@ -495,6 +507,7 @@ function scanAction(cmd: string, index: number) {
       break
     case 'clear-scan':
       if (!scan.busy) {
+        plan.clearSource()
         Object.assign(scan, { canvas: undefined, report: undefined, d: undefined, error: '', title: '' })
         render()
       }
@@ -527,6 +540,11 @@ async function dispatch(todo: string) {
   const i = Number(arg),
     r = s.recipe
   switch (cmd) {
+    case 'plan':
+      if (arg === 'open' && page === 'scan' && scan.busy)
+        return notify('图片正在解析，完成后再打开千问生图。')
+      await plan.act(arg)
+      break
     case 'shot':
       await camera.act(arg, extra)
       break
@@ -1070,6 +1088,7 @@ document.addEventListener(
 )
 document.addEventListener('change', (e) => {
   const el = e.target as HTMLSelectElement | HTMLInputElement
+  if (el.id.startsWith('plan-')) return plan.edit(el)
   if (el.dataset.field) set(el.dataset.field as Part, Number(el.value))
   if (el.hasAttribute('data-ratio')) pickRatio(Number(el.value))
   if (el.id === 'pack-topic') {
@@ -1117,6 +1136,7 @@ document.addEventListener('focusin', (e) => {
 })
 document.addEventListener('input', (e) => {
   const el = e.target as HTMLInputElement | HTMLTextAreaElement
+  if (el.id === 'plan-text') return plan.edit(el)
   if (el.hasAttribute('data-note')) {
     if (el.dataset.fresh) {
       historyPush()
@@ -1180,11 +1200,12 @@ document.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('paste', (e) => {
-  if (modal.open) return
+  if (modal.open && !plan.open()) return
   const img = Array.from(e.clipboardData?.files || []).find((f) => f.type.startsWith('image/'))
   if (img) {
     e.preventDefault()
-    inspectPhoto(img)
+    if (plan.open()) void plan.accept(img)
+    else inspectPhoto(img)
   }
 })
 document.addEventListener('dragover', (e) => {
@@ -1201,6 +1222,7 @@ document.addEventListener('drop', (e) => {
   document.body.classList.remove('dragging')
   const file = e.dataTransfer?.files[0]
   if (!file) return
+  if (plan.open()) return void plan.accept(file)
   if (/\.zip$/i.test(file.name)) void importPack(file)
   else if (/\.json$/i.test(file.name)) importSaved(file)
   else if (!modal.open) inspectPhoto(file)
@@ -1256,9 +1278,14 @@ if (document.querySelector('meta[name="framecue-collection"]')) {
           page === 'studio'
         ) {
           s.pack.defaultLocks.forEach((k) => s.locks.add(k))
-          const first = s.pack.addon.examples[0]
+          // A shareable fragment can open the first packaged comparison.
+          // No prompts, settings or external URLs are accepted from a link.
+          const compare =
+            location.hash === '#compare' && s.pack.addon.examples.find((ex) => ex.comparison)
+          const first = compare || s.pack.addon.examples[0]
           assign(structuredClone(first.recipe), false)
           if (first.shot) camera.recall(first.shot)
+          if (compare) plan.showExample(compare)
         } else render()
       }
       install()

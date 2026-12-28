@@ -24,6 +24,7 @@ export function help() {
   return body(
     '使用 FrameCue',
     `<div class="pop-text">
+ <h3>用百炼 Token Plan 生图</h3><p>点顶部「千问生图」，选择千问或万相，核对后把指令发给你自己的 Qwen Code 或 Codex。首次使用可下载配置或技能。成图后点「对照成图」在本页比较。网页不接收密钥，也不会代你扣费。</p>
  <h3>从样片开始</h3><p>点击预览下方的照片可套用整套搭配。在「我的方案 → 搭配册」里可以按编号查看整组构图、复制提示词或下载整册。搭配册独立于本机保存。选择头像时会一起换发型，单独改发型可以保留脸型。点锁可以在随机搭配时保留选项，手动选择仍可修改。</p>
  <h3>从素材库挑一张图</h3><p>上方可在外形、发型、穿搭、动作和场景之间切换。输入「吊带 短裙」可同时匹配两项。点心形收藏。点图卡可采用一项，或把配套的穿搭、动作和场景一起带回创作台。</p>
  <h3>看构图，调动作</h3><p>选项变化后会显示相近的服装轮廓和姿势。构图是绘制的示意，机位、材质和光线以提示词为准。样片为预先生成的效果参考。编辑、复制和导出提示词都在本机完成。</p>
@@ -33,7 +34,7 @@ export function help() {
  <h3>保存文字版本</h3><p>在提示词旁点「编辑」，可调整正文、负面词，或在 SD 格式里调标签权重。另存手改稿后，切换语言仍可回到原稿。修改参数会恢复自动生成，保存的版本可从「我的方案」载入。</p>
  <h3>从照片提取细节</h3><p>在图像解析中选择、粘贴或拖入照片。物品框和关节仅作候选。核对文字后可复制，也可以把估算出的动作和取景带到创作台。</p>
  <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 500 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
- <p class="version">FrameCue 1.2 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+ <p class="version">FrameCue 1.3 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
   )
 }
 export function naming(r: Recipe) {
@@ -158,7 +159,7 @@ export function copyOptions() {
   return body(
     '复制与导出',
     `<div class="pop-text opts">
- ${btn('copy', '复制正向提示词', 'copy', 'plain') + btn('copy-negative', '复制负面提示词', 'circle-minus', 'plain') + btn('copy-all', '复制正向和负面词', 'copy-plus', 'plain') + btn('expand-prompt', '编辑后复制', 'file-pen-line', 'plain') + btn('download', '下载 TXT', 'file-down', 'plain') + btn('current-json', '导出当前方案 JSON', 'file-json', 'plain') + btn('bones', '导出姿势骨架', 'person-standing', 'plain')}
+ ${btn('copy', '复制正向提示词', 'copy', 'plain') + btn('copy-negative', '复制负面提示词', 'circle-minus', 'plain') + btn('copy-all', '复制正向和负面词', 'copy-plus', 'plain') + btn('expand-prompt', '编辑后复制', 'file-pen-line', 'plain') + btn('download', '下载 TXT', 'file-down', 'plain') + btn('current-json', '导出当前方案 JSON', 'file-json', 'plain') + btn('bones', '导出姿势骨架', 'person-standing', 'plain') + btn('plan/open', '千问生图', 'sparkles', 'plain')}
  </div>`,
   )
 }

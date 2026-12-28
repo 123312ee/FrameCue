@@ -1,6 +1,6 @@
 {
   "name": "framecue-studio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A local-first visual prompt studio with on-device pose and object analysis.",
   "license": "Unlicense",
   "type": "module",
@@ -20,6 +20,7 @@
     "format": "prettier --write src/*.ts src/*.css tools/*.mjs art/*.mjs tests/*.mjs",
     "format:check": "prettier --check src/*.ts src/*.css tools/*.mjs art/*.mjs tests/*.mjs",
     "export:book": "node --experimental-strip-types tools/export-book.mjs",
+    "pack:agent": "node --experimental-strip-types tools/pack-agent.mjs",
     "pack:offline": "node --experimental-strip-types tools/embed.mjs",
     "pack:cards": "node --experimental-strip-types tools/pack.mjs"
   },

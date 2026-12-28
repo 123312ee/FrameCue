@@ -7,8 +7,10 @@ from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:3000/')
-parser.add_argument('--chromium')
-parser.add_argument('--firefox', action='store_true')
+browser_choice = parser.add_mutually_exclusive_group()
+browser_choice.add_argument('--chromium')
+browser_choice.add_argument('--firefox', action='store_true')
+browser_choice.add_argument('--webkit', nargs='?', const='')
 args = parser.parse_args()
 
 
@@ -116,7 +118,11 @@ def check(browser):
 
 
 with sync_playwright() as pw:
-    browser = pw.firefox.launch() if args.firefox else pw.chromium.launch(
-        executable_path=args.chromium, args=['--disable-dev-shm-usage'])
+    if args.webkit is not None:
+        browser = pw.webkit.launch(executable_path=args.webkit or None)
+    elif args.firefox:
+        browser = pw.firefox.launch()
+    else:
+        browser = pw.chromium.launch(executable_path=args.chromium, args=['--disable-dev-shm-usage'])
     check(browser)
     browser.close()
