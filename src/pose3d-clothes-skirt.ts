@@ -1,19 +1,22 @@
+import { scallopTrim } from './pose3d-clothes-neckline.ts'
 import { wrapBorder } from './pose3d-clothes-quju.ts'
 import { weaveTypes } from './pose3d-clothes-texture.ts'
 import { type Clothes } from './pose3d-clothes.ts'
-import { type Sculpt, dim, tau } from './pose3d-mesh.ts'
+import { type Ring, type Sculpt, dim, tau } from './pose3d-mesh.ts'
 import {
   X,
   add,
   clamp,
   cross,
   dot,
+  len,
   local,
   mix,
   mul,
   perpendicular,
   sub,
   unit,
+  type Leg,
   type Rig,
   type V,
 } from './pose3d-rig.ts'
@@ -49,11 +52,64 @@ function fold(c: Clothes, f: number, t: number) {
   return strength * amount * (Math.cos(t * n + 0.38 * f) + 0.19 * Math.sin(t * 3 - 2 * f))
 }
 
+// Width and depth on their own miss a leg running diagonally through an
+// oval skirt. Intersect each tapered leg capsule with the current ring plane
+// and move the cloth out only where the leg reaches its supporting tangent.
+function legClearance(r: Rig, c: Clothes, up: V) {
+  if (r.mode !== 'stand') return
+  // A relaxed stance already has ease in both axes. A coat also has to
+  // clear the trousers all the way up to the hip seam.
+  const inclination = (leg: Leg) => dot(unit(sub(leg.knee, leg.ankle)), up)
+  if (!c.coat && r.legs.every((leg) => inclination(leg) > 0.82)) return
+  const kick = r.legs.find((leg) => inclination(leg) < 0.35 && leg.ankle[2] < leg.knee[2])
+  const drop = kick ? mul(up, -len(sub(kick.knee, kick.ankle))) : undefined
+  // Match the exposed start of the thigh mesh in figure(), including
+  // the added thickness of a trouser leg. All distances are in cm.
+  const start = (c.coat ? Math.min(0.78, c.hem * 0.72) : Math.min(0.71, c.hem * 0.63)) - 0.066
+  const girth = r.fit.girth * (c.coat ? 1.09 : 1)
+  const segment = (a: V, b: V, shin: boolean) => {
+    const d = sub(b, a)
+    return { a, d, rise: dot(d, up), inv: 1 / dot(d, d), lo: shin ? 0 : start, shin }
+  }
+  const parts = r.legs.flatMap((leg) => {
+    const thigh = segment(leg.hip, leg.knee, false)
+    return leg === kick ? [thigh] : [thigh, segment(leg.knee, leg.ankle, true)]
+  })
+  function clear(point: V, out: V) {
+    let offset = 0
+    for (const { a, d, rise, inv, lo, shin } of parts) {
+      const s = sub(point, a)
+      const u = clamp(dot(s, d) * inv, lo, 1)
+      // A taper from the knee to the ankle would cut through the calf.
+      const width = shin
+        ? Math.max(3.22, 6.79 - 5.69 * Math.abs(u - 0.33))
+        : Math.max(4.85, Math.min(9.47 - 1.88 * u, 10.52 - 5.8 * u))
+      const radius = width * girth + 0.53
+      const height = dot(s, up)
+      const span = dot(d, out)
+      // The outer tangent lies farther along a slanted limb than the
+      // centreline crossing. At its ends use the rounded cap instead.
+      const shift = (radius * Math.sign(rise) * span) / (Math.hypot(span, rise) || 1)
+      const center = clamp((height + shift) / (rise || 0.001), lo, 1)
+      const dy = height - center * rise
+      if (Math.abs(dy) > radius) continue
+      const pressure = span * center - dot(s, out) + Math.sqrt(radius * radius - dy * dy)
+      const ease = 0.89
+      if (pressure <= -ease) continue
+      const delta = pressure < ease ? (pressure + ease) ** 2 / (4 * ease) : pressure
+      offset = Math.max(offset, delta)
+    }
+    return offset ? add(point, mul(out, offset)) : point
+  }
+  return { kick, drop, clear }
+}
+
 // Start at the same seam as the bodice. Standing, supine and side-lying
 // garments hang around the swept pair of legs, widening into the hem.
 function hanging(r: Rig, c: Clothes, biasCut: boolean): Station {
   const [a, b] = r.legs
   const up = unit(sub(r.root, mix(a.knee, b.knee)))
+  const { kick, drop, clear } = legClearance(r, c, up) ?? {}
   const across = perpendicular(up, r.mode === 'side' ? r.body[0] : X)
   const forward = cross(across, up)
   const at = local(r.root, r.body)
@@ -62,12 +118,26 @@ function hanging(r: Rig, c: Clothes, biasCut: boolean): Station {
   return (f, t, lift = 0) => {
     const u = round(Math.sin(t)),
       v = round(Math.cos(t))
+    // A lifted heel can take a calf almost horizontal. Gather that side
+    // above the knee and let the opposite panel keep its full length.
+    if (kick && f > 0.53) {
+      const side = kick === a ? -1 : 1
+      const q = clamp((u * side - v + 0.58) / 0.88, 0, 1)
+      const gathered = 0.53 + (f - 0.53) / (1 + 3.3 * (f - 0.53))
+      f += (gathered - f) * q * q * (3 - 2 * q)
+    }
     if (f < 0) {
       const s = clamp(1 + f / 0.36, 0, 1)
       const w = waist + (hips + 1.7 - waist) * Math.sin(1.57 * s) ** (c.qipao ? 1.21 : 1)
-      return at((w + lift) * u, 16 * (1 - s), (8.87 + 2.31 * s + lift) * v - 0.87 * s)
+      const seam = at((w + lift) * u, 16 * (1 - s), (8.87 + 2.31 * s + lift) * v - 0.87 * s)
+      if (!clear || !c.coat || f <= -0.35) return seam
+      return clear(seam, unit(add(mul(across, u / w), mul(forward, v / (8.87 + 2.31 * s)))))
     }
-    const pose = (k: typeof a) => (f < 1 ? mix(k.hip, k.knee, f) : mix(k.knee, k.ankle, f - 1))
+    const pose = (k: typeof a) => {
+      if (f < 1) return mix(k.hip, k.knee, f)
+      if (k === kick && drop) return add(k.knee, mul(drop, f - 1))
+      return mix(k.knee, k.ankle, f - 1)
+    }
     const l = pose(a),
       h = pose(b)
     const compress =
@@ -100,7 +170,7 @@ function hanging(r: Rig, c: Clothes, biasCut: boolean): Station {
       11.37 + extra * 0.68 + (c.coat ? 1.12 : 0),
       Math.abs(dot(span, forward)) * 0.5 + legSpace + 2.04,
     )
-    const point = add(
+    let point = add(
       mix(l, h),
       add(
         mul(across, u * (halfWidth + drape + lift)),
@@ -122,10 +192,40 @@ function hanging(r: Rig, c: Clothes, biasCut: boolean): Station {
     // The underside draws back towards the seat as the knees flex.
     if (r.mode === 'squat' || r.plan?.base === 'both-up' || r.plan?.base === 'sit')
       point[2] -= Math.max(0, -v) * f * 10.4
+    if (clear) point = clear(point, unit(add(mul(across, u / halfWidth), mul(forward, v / halfDepth))))
     // A knee-level flare cannot go through the floor.
     if (r.mode !== 'seat') point[1] = Math.max(r.seat + 0.42, point[1])
     return point
   }
+}
+
+function parallelLap(r: Rig, c: Clothes) {
+  if (r.mode !== 'seat' || !c.skirted || c.hem >= 1) return false
+  const [a, b] = r.legs
+  return Math.abs(a.knee[1] - b.knee[1]) < 1 && Math.abs(a.knee[0] + b.knee[0]) < 1
+}
+
+// A seated thigh rests on top of the cloth. Compress the contact side of
+// the oval, preserving the top of the thigh, its width and the knee joint.
+// The signed axis follows the same hinge orientation as Sculpt.chain.
+export function seatedThigh(r: Rig, c: Clothes, leg: Leg, front: V, profile: Ring[]): Ring[] {
+  if (!parallelLap(r, c)) return profile
+  const { hip, knee, ankle } = leg
+  const axis = unit(sub(knee, hip))
+  const across = unit(cross(axis, unit(sub(ankle, knee))))
+  const depth = cross(across, axis)
+  const vertical = dot(depth, front) < 0 ? -depth[1] : depth[1]
+  if (Math.abs(vertical) < 0.75) return profile
+  return profile.map((row) => {
+    const [f, width, d = width] = row
+    const p = mix(hip, knee, f)
+    const bottom = p[1] - Math.hypot(across[1] * width, vertical * d)
+    // Allow a centimetre for the cloth and binding. Ease the oval back
+    // to its resting shape as the thigh extends beyond the cushion.
+    const contact = clamp((30 - p[2]) / 6, 0, 1)
+    const pressure = clamp((r.seat + 1 - bottom) / (2 * Math.abs(vertical)), 0, d * 0.3) * contact
+    return pressure ? [f, width, d - pressure, Math.sign(vertical) * pressure] : row
+  })
 }
 
 // Sitting needs a distinct quarter bend at the waist. The crown follows
@@ -140,6 +240,7 @@ function seated(r: Rig, c: Clothes): Station {
   const crown = Math.max(a.knee[1], b.knee[1])
   const base = Math.min(a.knee[1], b.knee[1])
   const end = mix(a.knee, b.knee)
+  const kneeLength = parallelLap(r, c) && c.hem >= 0.95
   const rise = clamp(crown - rootY, -7, 22)
   const length = Math.max(24, end[2])
   const centerX = end[0]
@@ -214,6 +315,8 @@ function seated(r: Rig, c: Clothes): Station {
       p[0] += (mx + width * x - p[0]) * circle
       p[1] += (y2 - sideDrop * 0.32 * edge - p[1]) * (top > 0 ? down : circle)
       p[2] += (front - p[2]) * circle
+      // The back of a knee-length panel turns down clear of both thighs.
+      if (kneeLength) p[1] -= 3.9 * under * turn
       if (lift && extension > 0) {
         const q = extension / (c.hem - 1)
         const distance = (p[0] - instep) / 15.5
@@ -278,6 +381,30 @@ function scalloped(r: Rig, raw: Station, end: number): Station {
     point[1] = Math.max(point[1], 0.24)
     return point
   }
+}
+
+// Reuse the neckline's stitch spacing and relief, inverted along the hem.
+// Anchor the lace to the actual last two polygon rings, even on a seated
+// bias or a separate fabric overlay. The lining and hem stay continuous.
+function matchingTrim(m: Sculpt, n: number, edge: (i: number, t: number) => V, color: number) {
+  const rim = Array.from({ length: n }, (_, j) => edge(0, (tau * j) / n))
+  const frame = rim.map((p, j) => {
+    const tangent = sub(rim[(j + 1) % n], rim[(j + n - 1) % n])
+    const up = unit(sub(edge(1, (tau * j) / n), p))
+    return { up, out: unit(cross(tangent, up)) }
+  })
+  scallopTrim(
+    m,
+    (height, t, lift = 0.3) => {
+      const j = (1 - t / tau) * n,
+        i = Math.floor(j)
+      const at = (k: number) =>
+        add(rim[k], add(mul(frame[k].up, -height), mul(frame[k].out, lift * 0.64)))
+      return mix(at(i % n), at((i + 1) % n), j - i)
+    },
+    () => 0,
+    color,
+  )
 }
 
 export function skirt(m: Sculpt, r: Rig, look: Clothes) {
@@ -391,22 +518,16 @@ export function skirt(m: Sculpt, r: Rig, look: Clothes) {
     )
     return
   }
-  if (c.choice.active && c.choice.panel === 4) {
-    m.weave(c.finish, c.full ? 132 : 107, () =>
-      m.rings(
-        5,
-        n,
-        (i, t) => {
-          const q = station(end - i * 0.046, t)
-          q[0] += 0.73 * Math.sin(t)
-          q[1] += isSeat ? 0.73 * Math.cos(t) : 0
-          q[2] += 0.92 * Math.cos(t)
-          return q
-        },
-        dim(c.lower, 1.19),
-      ),
-    )
+  const applied = c.choice.active && c.choice.panel === 4
+  const edge = (i: number, t: number) => {
+    if (!applied) return draped(height(i), t)
+    const q = station(end - i * 0.046, t)
+    q[0] += 0.73 * Math.sin(t)
+    q[1] += isSeat ? 0.73 * Math.cos(t) : 0
+    q[2] += 0.92 * Math.cos(t)
+    return q
   }
+  if (applied) m.weave(c.finish, c.full ? 132 : 107, () => m.rings(5, n, edge, dim(c.lower, 1.19)))
   if (c.coat && r.mode === 'stand') coatDetails(m, station, c, end, look.lower)
   if (c.line && /扇骨|金线.*胯/.test(c.text)) {
     // The flat drawing opens eight rays from a clasp at the wearer's
@@ -450,6 +571,9 @@ export function skirt(m: Sculpt, r: Rig, look: Clothes) {
     m.ball(gold(-0.178, knot, 0.86), 1.12, 0xffdd99, undefined, 8)
   }
   if (c.quju) return wrapBorder(m, c, station, end)
+  const lace = c.slipNeck?.scallop
+  if (lace !== undefined && /(?:裙边|裙摆|下摆)(?:与|和)领(?:口|边)呼应/.test(c.text))
+    return matchingTrim(m, n, edge, lace)
   for (const offset of c.stripes ? [0.026, 0.095] : [0.012]) {
     const at = (t: number) => station(Math.max(0, end - offset), t)
     m.path(

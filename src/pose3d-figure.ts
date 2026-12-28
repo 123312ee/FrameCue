@@ -22,10 +22,11 @@ import {
 import { Sculpt, dim, type Ring } from './pose3d-mesh.ts'
 
 import { skin, neck, portrait } from './pose3d-portrait.ts'
+import { umbrellaGrip } from './pose3d-umbrella.ts'
 
 import { petalSleeve } from './pose3d-clothes-petal-sleeve.ts'
 import { shoes } from './pose3d-clothes-shoes.ts'
-import { skirt, skirtExtent } from './pose3d-clothes-skirt.ts'
+import { seatedThigh, skirt, skirtExtent } from './pose3d-clothes-skirt.ts'
 import { bodice, wardrobe, type Clothes } from './pose3d-clothes.ts'
 
 function restingHand(r: Rig, a: Arm, c: Clothes): Arm {
@@ -445,7 +446,8 @@ function arms(m: Sculpt, r: Rig, c: Clothes) {
         dim(lower, 0.88),
       )
     m.ball(wrist, 2.37 * l, skin, undefined, 9)
-    hand(m, restingHand(r, a, c))
+    if (r.prop === 2 && (a.hand === 6 || a.hand === 14)) umbrellaGrip(m, a, r.anchor, skin)
+    else hand(m, restingHand(r, a, c))
   }
 }
 
@@ -489,7 +491,7 @@ function legs(m: Sculpt, r: Rig, c: Clothes, recipe: Recipe) {
         hip,
         knee,
         ankle,
-        exposed,
+        divide ? exposed : seatedThigh(r, c, leg, front, exposed),
         [
           [0, 4.73 * f],
           [0.12, 4.89 * f, 5.04 * f, -0.25],

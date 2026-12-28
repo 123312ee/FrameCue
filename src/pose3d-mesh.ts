@@ -39,6 +39,8 @@ export type Mesh = {
   rgb: Uint32Array
   index: Uint32Array
   bodyEnd: number
+  // Clear umbrella film has color but no opaque depth.
+  canopy?: V
   // Per vertex [packed material + angular repeats, U in turns, V in repeats].
   fabric?: Float32Array
 }

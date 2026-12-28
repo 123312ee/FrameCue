@@ -1,6 +1,6 @@
 {
   "name": "framecue-studio",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "A local-first visual prompt studio with on-device pose and object analysis.",
   "license": "Unlicense",
   "type": "module",

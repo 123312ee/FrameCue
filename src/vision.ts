@@ -16,7 +16,7 @@ type ModelSet = { object: ObjectDetector; pose: PoseLandmarker; hand: HandLandma
 let pending: Promise<ModelSet> | undefined
 let idle: number | undefined
 let busy = false
-async function openModels(progress: (text: string) => void) {
+async function resources() {
   const simd = await FilesetResolver.isSimdSupported()
   const prefix = 'vision/vision_wasm_' + (simd ? '' : 'nosimd_') + 'internal'
   const wasm = { wasmLoaderPath: asset(prefix + '.js'), wasmBinaryPath: asset(prefix + '.wasm') }
@@ -25,6 +25,61 @@ async function openModels(progress: (text: string) => void) {
     if (!res.ok) throw Error('模型文件未就绪')
     return { modelAssetBuffer: new Uint8Array(await res.arrayBuffer()), delegate: 'CPU' as const }
   }
+  return { wasm, opts }
+}
+async function openPose({ wasm, opts }: Awaited<ReturnType<typeof resources>>) {
+  return PoseLandmarker.createFromOptions(wasm, {
+    baseOptions: await opts('pose.task'),
+    runningMode: 'IMAGE',
+    numPoses: 3,
+    minPoseDetectionConfidence: 0.43,
+    minPosePresenceConfidence: 0.45,
+  })
+}
+function landmarks(pose: PoseLandmarker, input: HTMLCanvasElement): Point[][] {
+  return pose
+    .detect(input)
+    .landmarks.map((row) => row.map(({ x, y, visibility }) => ({ x, y, v: visibility ?? 1 })))
+}
+// The proof reader needs no palette, object or hand models. A warm scanner
+// can lend its tracker for one synchronous frame, without touching its draft.
+// If the user closes and immediately reopens a proof while WebAssembly
+// initializes, the new view waits rather than reporting a missing model.
+// Settled entries hold neither the photo nor the returned landmarks.
+let waiting = Promise.resolve()
+export function inspectPosition(input: HTMLCanvasElement, valid: () => boolean) {
+  const work = waiting.then(() => readPosition(input, valid))
+  waiting = work.then(
+    () => undefined,
+    () => undefined,
+  )
+  return work
+}
+async function readPosition(input: HTMLCanvasElement, valid: () => boolean): Promise<Point[][]> {
+  await frame()
+  if (!valid()) return []
+  if (busy) throw Error('另一张图片仍在分析，稍后可重试。')
+  busy = true
+  clearTimeout(idle)
+  let kit: ModelSet | undefined
+  let own: PoseLandmarker | undefined
+  try {
+    if (pending) kit = await pending
+    const pose = kit?.pose ?? (own = await openPose(await resources()))
+    return valid() ? landmarks(pose, input) : []
+  } finally {
+    busy = false
+    if (kit) {
+      const cached = kit
+      idle = window.setTimeout(() => release(cached), 150000)
+    }
+    own?.close()
+  }
+}
+
+async function openModels(progress: (text: string) => void) {
+  const files = await resources()
+  const { wasm, opts } = files
   let object: ObjectDetector | undefined, pose: PoseLandmarker | undefined
   try {
     progress('读取物品模型')
@@ -35,13 +90,7 @@ async function openModels(progress: (text: string) => void) {
       maxResults: 18,
     })
     progress('读取姿势模型')
-    pose = await PoseLandmarker.createFromOptions(wasm, {
-      baseOptions: await opts('pose.task'),
-      runningMode: 'IMAGE',
-      numPoses: 3,
-      minPoseDetectionConfidence: 0.43,
-      minPosePresenceConfidence: 0.45,
-    })
+    pose = await openPose(files)
     progress('读取手部模型')
     const hand = await HandLandmarker.createFromOptions(wasm, {
       baseOptions: await opts('hands.task'),
@@ -110,9 +159,7 @@ export async function inspect(
       }
       progress('分析肩、肘、腕和腿部姿势')
       await frame()
-      const poses = kit.pose
-        .detect(input)
-        .landmarks.map((row) => row.map(({ x, y, visibility }) => ({ x, y, v: visibility ?? 1 })))
+      const poses = landmarks(kit.pose, input)
       const area = (row: Point[]) =>
         Math.abs(row[11].x - row[12].x) * Math.abs((row[23].y + row[24].y - row[11].y - row[12].y) / 2)
       poses.sort((a, b) => area(b) - area(a))

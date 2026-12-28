@@ -310,16 +310,20 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
     m.path(path, widths, ink(c), m.envelope ? 5 : n)
   }
   const closed = recipe.custom.pose?.view === 'closed' && !recipe.custom.pose.headEdited
+  const drop = r.downward?.drop ?? 0
   for (const s of sides) {
     m.ball(at(s * 7, -1, 0.02), [0.94, 2.31, 1.24], paint(0xe9ae9d), face, 8)
     if (!m.envelope) m.ball(at(s * 7.56, -0.95, 0.35), [0.444, 1.58, 0.7], paint(0xcc8c7f), face, 7)
     m.ball(at(s * 7.47, -3.06, 0.59), 0.385, gold, face, 6)
     const center = 3.145 * f.width
     const x = (a: number) => s * (center + a * f.half)
-    const axis = (a: number) => 0.199 + f.lift * a - 0.008 * a * a
+    const axis = (a: number) => 0.199 + (f.lift - 0.73 * drop) * a - 0.008 * a * a
     const span = (a: number) => Math.max(0, 1 - a * a) ** 0.735
-    const upper = (a: number) => axis(a) + (closed ? -0.214 : f.aperture * (1 - 0.17 * a)) * span(a)
-    const lower = (a: number) => axis(a) - f.aperture * (0.81 + 0.13 * a) * span(a)
+    // The upper lid follows a lowered iris more than the lower lid. Ease
+    // the outer corners as the gaze drops so the lashes don't flare upward.
+    const upper = (a: number) =>
+      axis(a) + (closed ? -0.214 : f.aperture * (1 - 0.17 * a) * (1 - 2 * drop)) * span(a)
+    const lower = (a: number) => axis(a) - (f.aperture * (0.81 + 0.13 * a) + 0.2 * drop) * span(a)
     const cornea = (a: number, y: number, d: number) => {
       const h = (y - axis(a)) / f.aperture
       return front(x(a), y, 0.078 + 0.166 * Math.max(0, 1 - 0.87 * a * a - 0.57 * h * h) + d)
@@ -330,9 +334,10 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
         20,
         3,
         (a, v) => cornea(a, lower(a) * (1 - v) + upper(a) * v, 0),
-        (a, v) => ink(blend(0xfff2e9, 0xa97977, 0.2 * a * a + 0.33 * v ** 4)),
+        (a, v) => ink(blend(0xfff2e9, 0xa97977, 0.2 * a * a + 0.33 * v ** 4 + 0.5 * drop)),
       )
       const irisX = -0.052,
+        irisY = 0.269 - drop,
         irisRadius = 0.819 / f.half
       patch(
         m,
@@ -341,26 +346,35 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
         (q, v) => {
           const a = irisX + q * irisRadius
           const half = 0.836 * Math.sqrt(Math.max(0, 1 - q * q))
-          const low = Math.max(lower(a), 0.269 - half)
-          const high = Math.min(upper(a), 0.269 + half)
+          const low = Math.max(lower(a), irisY - half)
+          const high = Math.max(low, Math.min(upper(a), irisY + half))
           return cornea(a, low + (high - low) * v, 0.046)
         },
         (q, v) => {
           if (m.envelope) return 0x382126
           const edge = soft((Math.abs(q) - 0.73) / 0.23)
-          const middle = spot(q / 0.53, (v - 0.55) / 0.32)
+          const middle = spot(q / 0.53, (v - 0.55 + 0.36 * drop) / 0.32)
           const color = blend(f.eye, 0xc57b47, spot(q / 0.84, (v - 0.225) / 0.265))
           return ink(blend(color, 0x211a21, edge + 0.61 * v + 1.9 * middle))
         },
       )
-      m.ball(
-        cornea(irisX - 0.135 * s, 0.496, m.envelope ? 0.33 : 0.112),
+      const glint = (a: number, y: number, lift: number, size: number, c: number) => {
+        // Keep reflections inside the narrowing eye, including narrow lids
+        // on a smiling face. They travel with the iris, not the cheek.
+        if (drop) {
+          size = Math.min(size, (upper(a) - lower(a)) * 0.21)
+          y = clamp(y, lower(a) + size, upper(a) - size)
+        }
+        m.ball(cornea(a, y, lift), size, ink(c), face, 5)
+      }
+      glint(
+        irisX - 0.135 * s,
+        0.496 - 0.9 * drop,
+        m.envelope ? 0.33 : 0.112,
         m.envelope ? 0.186 : 0.138,
-        ink(0xfffcf4),
-        face,
-        5,
+        0xfffcf4,
       )
-      if (!m.envelope) m.ball(cornea(irisX + 0.163 * s, 0.03, 0.092), 0.072, ink(0xffe8ce), face, 5)
+      if (!m.envelope) glint(irisX + 0.163 * s, 0.03 - 0.55 * drop, 0.092, 0.072, 0xffe8ce)
       stroke(
         10,
         (u) => {
@@ -385,7 +399,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       (u) => {
         const a = 2.21 * u - 1
         if (a <= 1) return cornea(a, upper(a), 0.069)
-        return front(x(a), upper(1) + (a - 1) * 1.29, 0.121)
+        return front(x(a), upper(1) + (a - 1) * (1.29 - 2.08 * drop), 0.121)
       },
       (u) => 0.014 + 0.123 * Math.sin(Math.PI * u) ** 0.56 * (0.57 + u),
       0x361f26,
@@ -418,7 +432,8 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
           1.992 +
           f.browRise +
           f.brow * Math.sin(Math.PI * u * 0.92) +
-          (0.13 + f.browTilt) * u -
+          (0.13 + f.browTilt) * u +
+          drop * (0.68 - 1.9 * u) -
           0.32 * soft((u - 0.69) / 0.31)
         return front(s * q, y, 0.092)
       },

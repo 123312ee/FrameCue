@@ -673,6 +673,24 @@
   align-items: center;
   gap: 6px;
 }
+.prod-lens > span {
+  width: 100%;
+  line-height: 1.55;
+}
+.prod-lens button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  margin-block: -4px;
+  padding-inline: 4px;
+  color: var(--accent);
+}
+.prod-lens button:disabled {
+  color: var(--soft);
+  cursor: default;
+  opacity: 1;
+}
 .prod-lens svg {
   color: var(--accent);
 }

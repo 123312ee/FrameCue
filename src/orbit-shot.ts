@@ -1,4 +1,4 @@
-// A one-off camera snapshot, independent of saved recipe state. Data in
+// The transient camera includes the projected mesh. Only lens data goes into a saved view. Data in
 // projection is exactly the export projection, not a fit of the preview PNG.
 import {
   type Recipe,
@@ -15,12 +15,14 @@ import type { Mesh } from './pose3d-mesh.ts'
 import { poseDocument } from './skeleton.ts'
 import { orbitMotion } from './orbit-motion.ts'
 import { fields, ratios } from './catalog.ts'
+import { frameSize } from './saved-view.ts'
 import { keywords } from './tags.ts'
 import { buildPhrase } from './drawing.ts'
 
 export type ViewSettings = {
   view: Camera
   follow: boolean
+  size?: { w: number; h: number }
   depth: boolean
   bones: boolean
   move: boolean
@@ -87,7 +89,14 @@ export function captureOrbit(
             : 'near eye level'
   const lens = label + ' · ' + pitch
   const n = gcd(w, h)
-  const ratio = follow ? ratios[r.ratio] : w / n + ':' + h / n
+  // A borrowed 9:16 canvas is rounded to 1013 × 1800. Keep the
+  // familiar model preset while retaining the original projection.
+  const standard = ratios.find((label) => {
+    const [x, y] = label.split(':').map(Number)
+    const grid = frameSize(x, y)
+    return grid.w === w && grid.h === h
+  })
+  const ratio = follow ? ratios[r.ratio] : (standard ?? w / n + ':' + h / n)
   let x0 = w,
     y0 = h,
     x1 = 0,

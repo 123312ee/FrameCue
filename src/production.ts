@@ -4,19 +4,28 @@ import { direction, shotChecks } from './direction.ts'
 import { renderSegments } from './segment-images.ts'
 import { paintIcons } from './icons.ts'
 import { readResultImage } from './result-image.ts'
-import { cardCanvas } from './shot-guide.ts'
+import { cardCanvas, renderComparison } from './shot-guide.ts'
 import { productionImages, productionZip, toPNG, type Files } from './production-assets.ts'
-import { type Language, type Recipe } from './engine.ts'
-import { sampleOrbit } from './sample-view.ts'
-import type { Orbit } from './orbit-shot.ts'
+import { snapshot, type Language, type Recipe, type Saved } from './engine.ts'
+import { saveView } from './saved-view.ts'
+import { replayOrbit, sampleOrbit } from './sample-view.ts'
+import { orbitFrame, type Orbit } from './orbit-shot.ts'
 import { comparisonPanel, inspectPair, type Compared } from './compare-detail.ts'
 import { unsafeText } from './plan-options.ts'
+import { openPoseCheck } from './pose-check.ts'
+import type { Point } from './observations.ts'
+
+export type CameraOptions = Pick<Saved, 'language' | 'locks'> & {
+  references: boolean
+  compareTo?: Recipe
+}
 
 type Host = {
   modal: HTMLDialogElement
   state: Workspace
   open: (html: string) => void
   notify: (message: string) => void
+  save: (item: Saved) => Promise<boolean>
   copy: (text: string, message: string, valid: () => boolean) => Promise<unknown>
 }
 const tabs = {
@@ -54,17 +63,19 @@ export function createProduction(h: Host) {
   const open = async (
     recipe: Recipe,
     orbit?: Orbit,
-    back?: () => void,
+    back?: (next?: CameraOptions) => void,
     compare = false,
     language = h.state.lang,
+    options?: CameraOptions,
   ) => {
     const r = structuredClone(recipe)
+    const locks = options ? options.locks : recipe === h.state.recipe ? [...h.state.locks] : undefined
     const pack = h.state.pack
     const from3d = Boolean(orbit)
     orbit ??= sampleOrbit(r, pack)
     let selectedPart = 'all'
     let lang = language,
-      refs = true,
+      refs = options?.references ?? true,
       busy = false,
       zoom = false
     const starter = direction(r, lang, refs, orbit)
@@ -90,6 +101,7 @@ export function createProduction(h: Host) {
         <section class="prod-stage" aria-label="核对预览">
           <div class="prod-meta"><strong>${esc(context)}</strong><span></span>
           ${btn('produce/zoom', '', 'maximize-2', 'icon', 'disabled aria-label="放大查看" title="放大查看"')}
+          ${btn('produce/check', '校对动作', 'scan-line', 'plain minor prod-check', 'hidden title="仅在本机检测成图的关节位置"')}
           ${btn('produce/picture', '下载此图', 'download', 'plain minor', 'disabled')}</div>
           <div class="prod-art" aria-busy="true"><div class="prod-loading" role="status">正在绘制预览…</div></div>
           <div class="prod-inspect" role="group" aria-label="同步放大对照" hidden></div>
@@ -116,16 +128,29 @@ export function createProduction(h: Host) {
     const current = () => panel.isConnected && h.modal.open
     const rail = $('.prod-rail'),
       art = $('.prod-art')
+    let savingView = false
+    const saved = new Set<string>()
+    const saveKey = () => lang + ':' + refs
+    function saveLabel() {
+      const button = control('save-orbit')
+      if (!button) return
+      const done = saved.has(saveKey())
+      button.disabled = savingView || done
+      button.setAttribute('aria-busy', String(savingView))
+      button.lastChild!.textContent = savingView ? '保存中…' : done ? '已存机位' : '保存机位'
+    }
     let files: Files | undefined,
       tab: Tab = 'composition'
     let rendered = false,
       imported: Compared = false,
       reading = false
     function enable() {
+      saveLabel()
       control('zip').disabled = busy || (refs && !files?.sheet)
       control('picture').disabled = busy || !files
       control('zoom').disabled = !files
       control('upload').disabled = !files || reading
+      control('check').disabled = !files || reading
       control('zip').setAttribute('aria-busy', String(busy))
       control('zip').lastChild!.textContent = busy ? '正在打包…' : refs ? '下载出图包' : '下载文字包'
     }
@@ -189,7 +214,7 @@ export function createProduction(h: Host) {
             : '完整指令'
       $('.prod-read').innerHTML =
         `${warn.length ? '<div class="prod-alert">' + warn.map((t) => '<p>' + esc(t) + '</p>').join('') + '</div>' : ''}
-        ${orbit ? `<div class="prod-lens"><strong>${icon('box', 16)}${from3d ? '沿用 3D 视角' : '样片 3D 视角'}</strong><span>环绕 ${Math.round(orbit.settings.view.yaw)}°　俯仰 ${orbit.lift}°　缩放 ${Math.round(orbit.settings.view.zoom * 100)}%</span></div>` : ''}
+        ${orbit ? `<div class="prod-lens"><strong>${icon('box', 16)}${from3d ? '沿用 3D 视角' : '样片 3D 视角'}</strong>${btn('produce/save-orbit', '保存机位', 'bookmark-plus', 'link small', 'title="将搭配、机位和指令选项存入我的方案，图片请另存"')}<span>环绕 ${Math.round(orbit.settings.view.yaw)}°　俯仰 ${orbit.lift}°　缩放 ${Math.round(orbit.settings.view.zoom * 100)}%</span></div>` : ''}
         ${partial || r.accents?.light === 'XL047' || dir.edited || lang === 'sd' ? '' : `<div class="prod-fabric"><strong>${icon('swatch-book', 17)}${esc(dir.material.label)}</strong><p>${esc(dir.material.text)}</p></div>`}
         <div class="prod-line"><b>${intro}</b><small>${Array.from(part.text).length} 字符</small></div>
         <p class="prod-positive" lang="${lang === 'zh' ? 'zh' : 'en'}">${esc(part.text)}</p>
@@ -206,12 +231,19 @@ export function createProduction(h: Host) {
       $('.prod-read').scrollTop = 0
       enable()
     }
+    const measured = new WeakMap<HTMLCanvasElement, Point[][]>()
+    let baseline: HTMLCanvasElement | undefined
+    let trial: HTMLCanvasElement | undefined
+    const tabName = (key: Tab) =>
+      key === 'compare' && imported === 'original' ? '同机位对照' : tabs[key]
     let importedImage: HTMLCanvasElement | undefined
     let stopDetail: (() => void) | undefined
     function inspect() {
       stopDetail?.()
       stopDetail = undefined
       const result = importedImage || files?.sample
+      control('check').hidden =
+        !(tab === 'compare' && result && imported !== 'original') && !(tab === 'sample' && files?.sample)
       if (zoom && tab === 'compare' && files?.compare && result) {
         stopDetail = inspectPair(
           $('.prod-inspect'),
@@ -232,7 +264,9 @@ export function createProduction(h: Host) {
       }
       const caption = $('.prod-caption')
       const id = files?.publicInput
-      if (tab === 'compare' && imported === 'trial' && !zoom)
+      if (tab === 'compare' && imported === 'original' && !zoom)
+        caption.textContent = '左为当前搭配，右为原方案。机位参数相同，人物大小随动作和道具调整。'
+      else if (tab === 'compare' && imported === 'trial' && !zoom)
         caption.textContent = '右图为本地试拍，花束缺失，鞋型改变。试拍只读选款参数。'
       else if (tab === 'compare' && !zoom && !imported && id !== 430)
         caption.textContent += ' 放大可对照局部。'
@@ -243,6 +277,11 @@ export function createProduction(h: Host) {
             : '右图为 ChatGPT 成片。放大看花束和纱袖。'
         caption.insertAdjacentHTML('beforeend', btn('produce/trial', '看本地试拍', '', 'prod-original'))
       }
+      if (!zoom && imported !== 'original' && tab === 'compare' && baseline)
+        caption.insertAdjacentHTML(
+          'beforeend',
+          btn('produce/baseline', '恢复同机位对照', '', 'prod-original'),
+        )
       if (!zoom && imported && tab === 'compare' && files?.sample)
         caption.insertAdjacentHTML(
           'beforeend',
@@ -264,7 +303,7 @@ export function createProduction(h: Host) {
       tab = which
       art.classList.toggle('is-map', tab === 'pose' || tab === 'matte')
       pic.setAttribute('role', 'img')
-      pic.setAttribute('aria-label', tabs[which] + ' · ' + title)
+      pic.setAttribute('aria-label', tabName(which) + ' · ' + title)
       art.replaceChildren(pic)
       inspect()
       $('.prod-meta span').textContent = pic.width + ' × ' + pic.height
@@ -287,7 +326,9 @@ export function createProduction(h: Host) {
         .map((k) =>
           btn(
             'produce/view/' + k,
-            '<canvas width="132" height="102" aria-hidden="true"></canvas><span>' + tabs[k] + '</span>',
+            '<canvas width="132" height="102" aria-hidden="true"></canvas><span>' +
+              tabName(k) +
+              '</span>',
             '',
             'prod-tile',
             active(false),
@@ -386,8 +427,28 @@ export function createProduction(h: Host) {
     }
     action = async (cmd, arg) => {
       if (!current()) return
+      if (cmd === 'save-orbit' && orbit && !savingView) {
+        const key = saveKey()
+        if (saved.has(key)) return
+        const name = '3D · ' + Math.round(orbit.settings.view.yaw) + '° · ' + title
+        const item = snapshot(r, lang, name, locks)
+        item.orbit = saveView(orbit, refs)
+        savingView = true
+        saveLabel()
+        try {
+          if (await h.save(item)) saved.add(key)
+        } finally {
+          savingView = false
+          if (current()) saveLabel()
+        }
+        return
+      }
       if (cmd === 'back' && back) {
-        back()
+        back(orbit ? { ...options, locks, language: lang, references: refs } : undefined)
+        return
+      }
+      if (cmd === 'baseline' && baseline && !reading) {
+        pair(baseline, 'original')
         return
       }
       if (cmd === 'revert' && files?.sample && !reading) {
@@ -398,7 +459,7 @@ export function createProduction(h: Host) {
         reading = true
         enable()
         try {
-          const trial = await cardCanvas({
+          trial ??= await cardCanvas({
             url: asset('assets/trial-flowers.png'),
             cols: 1,
             rows: 1,
@@ -412,6 +473,31 @@ export function createProduction(h: Host) {
           reading = false
           if (current()) enable()
         }
+        return
+      }
+      if (cmd === 'check' && files && !reading) {
+        const result =
+          tab === 'sample'
+            ? files.sample
+            : tab === 'compare' && imported !== 'original'
+              ? importedImage || files.sample
+              : undefined
+        if (result)
+          void openPoseCheck({
+            target: files.doc,
+            sketch: files.composition,
+            photo: result,
+            cache: measured,
+            label:
+              tab === 'sample' || !imported
+                ? '参考成片'
+                : imported === 'trial'
+                  ? '本地试拍'
+                  : '我的成图',
+            lang,
+            title,
+            valid: current,
+          })
         return
       }
       if (cmd === 'upload') {
@@ -474,6 +560,7 @@ export function createProduction(h: Host) {
           const selected = tab
           const crop = art.querySelector<HTMLCanvasElement>('canvas.is-cropped')
           const suffix =
+            (selected === 'compare' && imported === 'original' ? '-same-view' : '') +
             (selected === 'compare' && imported === 'trial' ? '-trial-28471' : '') +
             (crop ? '-detail' : '')
           const b = await toPNG(crop ?? files[tab]!)
@@ -504,7 +591,25 @@ export function createProduction(h: Host) {
     if (!current()) return
     try {
       const data = await productionImages(r, pack, 1500, orbit)
-      if (current()) tabsReady(data, compare && data.compare ? 'compare' : undefined)
+      if (!current()) return
+      // Reproject the other recipe through this camera. Never label a
+      // simulated wardrobe as a photograph or include it in the ZIP.
+      if (orbit && options?.compareTo) {
+        try {
+          const other = options.compareTo
+          const baselineView = replayOrbit(other, saveView(orbit, refs))
+          if (!baselineView) throw Error()
+          baseline = await renderComparison(orbitFrame(other, baselineView), baselineView.guide, pack)
+          if (!current()) return
+          data.compare = comparisonPanel(data.composition, baseline, 'original')
+          imported = 'original'
+          importedImage = baseline
+        } catch {
+          if (!current()) return
+          h.notify('这个机位下原方案不可见，仅显示当前搭配。')
+        }
+      }
+      tabsReady(data, (baseline || compare) && data.compare ? 'compare' : undefined)
     } catch {
       if (!current()) return
       art.innerHTML = '<p class="prod-loading" role="status">预览未能加载，仍可使用文字指令。</p>'
@@ -516,7 +621,12 @@ export function createProduction(h: Host) {
   }
   return {
     fromBook: (r: Recipe, lang: Language, back: () => void) => open(r, undefined, back, true, lang),
-    fromOrbit: (r: Recipe, orbit: Orbit, back: () => void) => open(r, orbit, back),
+    fromOrbit: (
+      r: Recipe,
+      orbit: Orbit,
+      back: (next?: CameraOptions) => void,
+      options?: CameraOptions,
+    ) => open(r, orbit, back, false, options?.language ?? h.state.lang, options),
     act: async (cmd: string, arg?: string) => (cmd === 'open' ? open(h.state.recipe) : action(cmd, arg)),
     release: () => {
       action = async () => {}

@@ -1,3 +1,4 @@
+import { readNeck, slipHeight, scallopTrim } from './pose3d-clothes-neckline.ts'
 import { pearlTrim, floralTrim } from './pose3d-clothes-trim.ts'
 import { crossedCollar } from './pose3d-clothes-quju.ts'
 // Derive cuts from the authored material and garment descriptions. No
@@ -81,7 +82,12 @@ export function wardrobe(recipe: Recipe, skin: number) {
     !/贴颈圆领|对襟细带|细带系结/.test(upper) &&
     /吊带|肩带|细带|双带|带裙|肩绳/.test(upper)
   const deep = /深\s*v|深开|深领/i.test(upper)
-  const vneck = deep || /交领|交叠领|裹身|斜襟|V领|交叉领|裹式|交叉V/i.test(text) || c?.neck === 'wrap'
+  const frontNeck = readNeck(upper, c?.upperCutEn || c?.cutEn || c?.en || '', top)
+  const vneck =
+    !!frontNeck ||
+    deep ||
+    /交领|交叠领|裹身|斜襟|V领|交叉领|裹式|交叉V/i.test(text) ||
+    c?.neck === 'wrap'
   const crossed = /交叉肩带|后背交叉|后背成X|后肩交叉|交叉背带|背带交叉/i.test(text)
   const openBack = /露背|后背开|后腰系|背部开口|敞背/.test(text)
   const scoop = /弧形领|船领|弧领|垂领|圆领/.test(text)
@@ -89,6 +95,24 @@ export function wardrobe(recipe: Recipe, skin: number) {
   const wide = c?.neck === 'wide' || /一字领|方领|大圆领|宽领/.test(text)
   const open = jacket || /敞穿|夹克.*内搭|开衫.*内搭|开襟.*内搭/.test(text)
   const stand = qipao || (!shirt && !lapel && (c?.neck === 'stand' || /高领|立领/.test(text)))
+  const slipNeck =
+    straps &&
+    !deep &&
+    !off &&
+    !halter &&
+    !openBack &&
+    !crossed &&
+    !lapel &&
+    !shirt &&
+    !vest &&
+    !robe &&
+    !sweet &&
+    !swim &&
+    !stand &&
+    !pearlNeck &&
+    !/交叉|交叠|交领|裹身|裹式|斜襟|宽肩带|宽带|两根平行|成对细带|双肩带|两根细带|双带/.test(upper)
+      ? frontNeck
+      : undefined
   const sleeve =
     strapless && !off ? 'bare' : c?.sleeve || ['long', 'long', 'long', 'short', 'long', 'short'][i]
   const coat = shape === 'coat' || (shape === 'pants' && lapel && !vest && !/连体/.test(upper))
@@ -211,6 +235,7 @@ export function wardrobe(recipe: Recipe, skin: number) {
     halter,
     deep,
     vneck,
+    slipNeck,
     scoop,
     sweet,
     wide,
@@ -317,6 +342,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     if (z < 0 && c.openBack) return 31 + 9 * u
     const low = c.off || c.straps || c.strapless || c.halter
     if (z < 0) return low ? 41.4 : 48.6
+    if (c.slipNeck) return slipHeight(t, c.slipNeck)
     if (c.deep || c.vneck || c.lapel) {
       const edge = c.deep ? 32.4 : c.lapel ? 33.8 : 38
       const side = low || c.sleeve === 'bare' ? 41.6 : 48.7
@@ -332,7 +358,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     if (c.scoop || c.wide) return Math.min(48.68, 42.6 + u * u * 11.31)
     return Math.min(49.23, 46.82 + u * u * 9.9)
   }
-  const n = m.envelope ? 16 : c.quju ? 56 : 40
+  const n = m.envelope ? 16 : c.slipNeck ? 48 : c.quju ? 56 : 40
   // Base and high waistband meet the upper panel at natural waist level.
   const waistY = c.coat || c.skirted ? 16 : 13.7
   const baseRows = m.envelope ? 5 : 7
@@ -394,9 +420,10 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   if (!m.envelope && !c.stand && !c.quju)
     piping(
       neckline,
-      c.pearlNeck ? 0.23 : 0.36,
-      c.pearlNeck || c.lapel || c.open ? dim(c.top, 0.92) : c.trim,
+      c.slipNeck ? 0.22 : c.pearlNeck ? 0.23 : 0.36,
+      c.slipNeck?.scallop ?? (c.pearlNeck || c.lapel || c.open ? dim(c.top, 0.92) : c.trim),
     )
+  if (!m.envelope && c.slipNeck?.scallop) scallopTrim(m, surface, neckline, c.slipNeck.scallop)
   if (!m.envelope && c.pearlNeck) pearlTrim(m, r, surface, neckline)
   if (!m.envelope && c.applique) floralTrim(m, r, surface)
   if (c.stand) {
@@ -433,9 +460,12 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     for (const s of sides)
       for (const inward of double ? [0, 1.89] : [0]) {
         const d = d0 - inward
-        const start = (c.off ? 0.94 : 0.71) * s
+        const start = (c.slipNeck?.angle ?? (c.off ? 0.94 : 0.71)) * s
         const a = neckline(start) - 0.26
-        const x = chest * (c.off ? 0.833 : 0.717) - inward
+        const x =
+          (c.slipNeck
+            ? Math.abs(round(Math.sin(start))) * width(a)[0]
+            : chest * (c.off ? 0.833 : 0.717)) - inward
         const b = neckline(Math.PI - start)
         const points: V[] = []
         for (let i = 0; i <= 8; i++) {
@@ -443,7 +473,15 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
             y = a + (48.68 - a) * f
           points.push(surface(y, xAt(y, s * (x + (d - x) * f)), 0.29))
         }
-        points.push(at(s * d, c.halter ? 50.9 : c.off ? 49.08 : 49.66, 0.01))
+        if (c.slipNeck) {
+          // Keep narrow straps flush over the shoulder instead of folding at a single vertex.
+          const z = width(48.68)[1] * round(Math.cos(xAt(48.68, d)))
+          for (let j = 1; j < 6; j++) {
+            const q = j / 6
+            const y = 48.68 + 0.67 * Math.sin(Math.PI * q)
+            points.push(at(d * s, y, z * Math.cos(Math.PI * q)))
+          }
+        } else points.push(at(s * d, c.halter ? 50.9 : c.off ? 49.08 : 49.66, 0.01))
         for (let i = 0; i <= 12; i++) {
           const f = i / 12,
             y = 48.68 + (b - 48.68) * f
@@ -451,7 +489,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
         }
         m.path(
           points,
-          thick ? 1.49 : c.halter ? 0.97 : double ? 0.46 : 0.61,
+          thick ? 1.49 : c.halter ? 0.97 : c.slipNeck ? 0.39 : double ? 0.46 : 0.61,
           c.off ? dim(c.top, 0.84) : c.top,
           6,
         )
@@ -486,16 +524,22 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   if (c.choice.active && c.choice.panel === 5) {
     // A backed overshirt falls open in front, preserving the selected top.
     const base = blend(c.top, cream, 0.33)
-    m.weave(c.finish, 86, () =>
+    // A ring closes at its last point. For the V cut, return along an
+    // inner lining rather than spanning the opening with a flat triangle.
+    const fold = c.slipNeck ? 2 : 1
+    m.weave(c.finish, 86 * fold, () =>
       m.rings(
         15,
-        n,
+        n * fold,
         (i, t) => {
           const lift = i / 14
           const cut = 0.61 - 0.18 * lift
-          const a = cut + t * (1 - cut / Math.PI)
-          const y = 10.5 + lift * (neckline(a) - 10.5)
-          return surface(y, a, 1.08 + 1.79 * (1 - lift) ** 3)
+          const sweep = fold === 2 ? 2 * Math.min(t, tau - t) : t
+          const a = cut + sweep * (1 - cut / Math.PI)
+          const drop = c.slipNeck?.scallop ? 1.83 : c.slipNeck ? 0.54 : 0
+          const y = 10.5 + lift * (neckline(a) - drop - 10.5)
+          const turn = fold === 2 && t > Math.PI ? 0.27 : 0
+          return surface(y, a, 1.08 + 1.79 * (1 - lift) ** 3 - turn)
         },
         (i, t) => (i === 0 || t < 0.01 ? dim(base, 0.78) : base),
       ),
@@ -635,7 +679,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     }
     if (c.vest)
       for (const y of [17, 21, 25, 29]) m.ball(surface(y, 0, 0.58), 0.79, dim(c.top, 0.51), body, 8)
-  } else if (c.vneck && !c.one) {
+  } else if (c.vneck && !c.one && !c.slipNeck) {
     for (const k of [0, 1, 2]) {
       m.path(
         Array.from({ length: 15 }, (_, i) => {

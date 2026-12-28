@@ -44,6 +44,7 @@ const css = (
       'src/pose3d.css',
       'src/reference.css',
       'src/production.css',
+      'src/pose-check.css',
     ].map((n) => readFile(n, 'utf8')),
   )
 ).join('\n')

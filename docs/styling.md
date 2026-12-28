@@ -26,7 +26,7 @@
 | 家具和布光 | 「场景」 | 家具可以提供座面或其他支点。布光覆盖场景的默认光线，改变提示词和合成预览。 |
 | 曲裾、褙子等传统款的鞋 | 「穿搭 → 鞋履」 | 内置 18 张历代汉服在「沿用穿搭」时使用玄色布履。另选鞋款可覆盖，画外的鞋不写入自动指令。 |
 | 蕾丝、雪纺、网纱等 | 「穿搭」中的面料和内衬 | 看小样和区域示意，换料后原款图仍用来参考版型。 |
-| 旋转、平移和裁切 | 「3D → 按此视角出图」 | 当前机位带入指令和控制图。自由镜头不会覆盖保存的搭配。 |
+| 旋转、平移和裁切 | 「3D → 按此视角出图」 | 当前机位带入指令和控制图。点[保存机位](reusable-camera.md)后可套到其他搭配。 |
 
 ![原款、织物小样与衣物区域](swatches.png)
 
@@ -42,7 +42,7 @@
 
 ## 带走素材
 
-- [2,015 个原始参考视角](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-views.zip)按 564 组归档。解压后用 `index.csv` 查编号，或用 `catalog.json` 读中英文说明和相对路径。多个机位可能对应同一套服装或动作。
-- [主图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-cards.zip)可用作[自建图卡包](packs.md)的参考。使用公开版无需重复导入。
+- [2,015 个原始参考视角](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-views.zip)按 564 组归档。解压后用 `index.csv` 查编号，或用 `catalog.json` 读中英文说明和相对路径。多个机位可能对应同一套服装或动作。
+- [主图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-cards.zip)可用作[自建图卡包](packs.md)的参考。使用公开版无需重复导入。
 - [预览和实测出图](production.md)说明如何把一组搭配送给外部模型、回看手部和面料、导出原始实测输入。
 - [来源和许可](reference-sources.md)记录筛选时发现的角度错误、删除的图片和原项目版本。

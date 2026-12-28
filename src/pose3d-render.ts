@@ -16,6 +16,7 @@ import type { Mesh } from './pose3d-mesh.ts'
 import { clothTile, satinLight } from './pose3d-clothes-texture.ts'
 import { finish } from './pose3d-shading.ts'
 import { smoothContours } from './pose3d-contours.ts'
+import { clearCanopy } from './pose3d-umbrella.ts'
 
 export { finish, smoothContours }
 
@@ -259,6 +260,7 @@ export function raster(
     }
   }
   if (focus) portraitSamples(mesh, projection, w, h, pixels, focus, color)
+  if (mesh.canopy && !shaded) clearCanopy(mesh.canopy, projection, w, h, pixels, depth)
 }
 
 /** Resolve tiny lashes, flyaways and highlights in a full-length view. Sample

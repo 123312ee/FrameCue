@@ -1,3 +1,4 @@
+import { readSavedView, type SavedView } from './saved-view.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
 import { lineMotionId, frameAllowed } from './shisei.ts'
 import { readAccents, sameAccents, accentText, accentKinds, selected, type Accents } from './accents.ts'
@@ -108,6 +109,7 @@ export type Saved = {
   title: string
   recipe: Recipe
   shot?: TrialSettings
+  orbit?: SavedView
   language?: Language
   plan?: PlanSettings
   locks?: Lock[]
@@ -318,6 +320,10 @@ export function readSaved(obj: unknown): Saved[] {
       )
         throw Error('保存语言与手改稿不匹配')
       item.language = s.language as Language
+    }
+    if (s.orbit != null) {
+      if (s.shot != null || s.plan != null) throw Error('机位方案不能同时包含试拍或千问设置。')
+      item.orbit = readSavedView(s.orbit, item.recipe.ratio)
     }
     if (s.plan != null) {
       const plan = s.plan
@@ -656,12 +662,22 @@ export function shuffle(r: Recipe, locks: Set<Lock>, rng = Math.random): Recipe 
   if (r.ratio !== n.ratio) delete n.edit
   return fixSome(n, locks)
 }
+// Cards with the same Chinese caption can still change a translated
+// instruction, garment panel or action. Compare fields, not insertion order.
+function changedCard(a?: Custom, b?: Custom) {
+  if (!a || !b) return a !== b
+  const names = new Set([...Object.keys(a), ...Object.keys(b)] as (keyof Custom)[])
+  for (const key of names)
+    if (a[key] !== b[key] && JSON.stringify(a[key]) !== JSON.stringify(b[key])) return true
+  return false
+}
 export function diff(a: Recipe, b: Recipe) {
   const out = keys
-    .filter((k) => a.parts[k] !== b.parts[k] || option(a, k).zh !== option(b, k).zh)
+    .filter(
+      (k) => a.parts[k] !== b.parts[k] || changedCard(a.custom[k as Extend], b.custom[k as Extend]),
+    )
     .map((k) => partNames[k])
-  if (a.custom.pose?.zh !== b.custom.pose?.zh || a.custom.pose?.headEdited !== b.custom.pose?.headEdited)
-    out.push('动作图卡')
+  if (changedCard(a.custom.pose, b.custom.pose)) out.push('动作图卡')
   if (a.propName !== b.propName) out.push('道具名称')
   if (
     a.edit?.positive !== b.edit?.positive ||
@@ -674,6 +690,17 @@ export function diff(a: Recipe, b: Recipe) {
   if (a.note !== b.note) out.push('补充描述')
   if (!sameAccents(a, b)) out.push('配饰与布景')
   return out
+}
+
+function clearScreenSides(s: string) {
+  if (!/画面[左右](?:前臂|[手脚臂肘腿膝肩])/.test(s)) return s
+  const prose = s.replace(/画面([左右])(?=前臂|[手脚臂肘腿膝肩])/g, '画面$1侧的')
+  if (/(?:人物|模特|她的?)[左右]/.test(s)) return prose
+  // Do not reinterpret an explicitly anatomical side or a body landmark.
+  return prose
+    .replace(/空出的([左右])臂/g, '画面$1侧空出的手臂')
+    .replace(/([，。])([左右])(前臂|手|臂|肘|腕|脚|膝)(?!侧)/g, '$1画面$2侧的$3')
+    .replace(/(画面[左右]侧的)臂(?!部)/g, '$1手臂')
 }
 
 export type Prompt = {
@@ -1065,6 +1092,17 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
       actionWords = custom.bodyKeywords ? [custom.bodyKeywords, txt('head')] : [poseTags(p, r.propName)]
     } else if (tags && custom.keywords) {
       actionWords = [custom.keywords]
+      if (
+        p.head === 3 &&
+        !closed &&
+        !hiddenEyes &&
+        !back &&
+        /低头|垂眸|低眸|低下头|视线.{0,6}向下/.test(custom.gazeZh ?? custom.zh) &&
+        !/looking down|downcast|lower(?:ed|ing) (?:the )?(?:gaze|eyes)|eyes lowered|eyes closed/i.test(
+          custom.keywords,
+        )
+      )
+        actionWords.push(txt('head'))
     } else if (custom.headEdited && gesture) {
       actionWords = [gesture, txt('head')]
     } else if (gesture && gaze && custom.poseMood !== undefined && custom.poseMood !== p.mood) {
@@ -1073,6 +1111,10 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
       actionWords = [!zh && custom.en ? custom.en : custom.zh]
     }
   }
+  // Some action cards use viewer-relative shorthand and then shorten
+  // 'the other arm' to a bare side. Resolve the convention without swapping
+  // sides, altering anatomical cues or rewriting a manual prompt.
+  if (zh && custom && p.frame === 1) actionWords = actionWords.map(clearScreenSides)
   const action = section('动作', ...actionWords)
   const env = r.custom.scene
   const lighting = accentText(r, 'light', lang)
@@ -1115,10 +1157,12 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
             : 'full figure in frame with room around the hands and feet'
           : txt('frame')
   const margins =
-    !custom && p.frame !== 3
+    (!custom && p.frame !== 3) || (p.frame === 1 && p.prop === 2 && !r.propName)
       ? p.prop === 2
         ? zh
-          ? '伞沿外留出空间'
+          ? p.frame === 1
+            ? '保留完整伞顶，伞沿外留出空间'
+            : '伞沿外留出空间'
           : 'space around the full canopy'
         : [p.left, p.right].includes(9)
           ? zh

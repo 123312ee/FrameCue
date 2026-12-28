@@ -198,5 +198,17 @@ export function orbitMotion(r: Recipe, rig: Rig, points: Point[], lang: 'zh' | '
   }
   if (r.parts.prop && (points[4].v || points[7].v) && (rig.contact !== 'vase' || r.propName))
     words.push(r.propName || props[r.parts.prop][zh ? 'zh' : 'en'])
+  if (points[14].v || points[15].v) {
+    if (rig.downward) {
+      if (sd) words.push('looking down')
+      else if (rig.downward.step && points[10].v)
+        words.push(
+          zh ? '低头确认鞋尖前的干地' : 'looking down at the dry ground ahead of the leading foot',
+        )
+      else words.push(zh ? '下巴微收，目光向下' : 'chin lowered, eyes looking down')
+    } else if (r.custom.pose?.headEdited && r.parts.head === 4 && rig.face[2][1] > 0) {
+      words.push(zh ? '下巴微抬，目光向上' : 'looking up')
+    }
+  }
   return words.join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
 }

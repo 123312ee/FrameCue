@@ -18,6 +18,7 @@ import {
   type Lock,
   type Language,
 } from './engine.ts'
+import { changesFromBook } from './library.ts'
 import { board } from './board.ts'
 import { capabilities } from './shoot.ts'
 import { compatible } from './support.ts'
@@ -330,6 +331,8 @@ export function stage(s: Workspace) {
     im = plate(r, s.mode, s.camera, s.showGrid, s.pack)
   const example = identifyExample(r, s.pack)
   const hasSample = i >= 0 || !!example
+  const edits = changesFromBook(r, s.pack)
+  const origin = r.basedOn ? (edits === undefined ? '源自 ' : edits.length ? '改自 ' : '') : ''
   const title = example
     ? (r.basedOn ? (r.builtInBook ? '内置 #' : '#') + String(r.basedOn).padStart(3, '0') + ' · ' : '') +
       example.title
@@ -369,7 +372,7 @@ export function stage(s: Workspace) {
  ${boardMode ? '' : `<span class="photo-caption" title="${modeinfo}">${icon(im.diagram ? 'pencil-ruler' : 'image', 13)}${tag}</span>`}
  </div></div>
  <div class="variants">
- <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
+ <div class="variant-label"><span title="${esc(origin + title)}">${esc(origin + title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
  <div class="sample-strip" role="group" aria-label="搭配样片">
  ${btn('more-shots/-1', '', 'chevron-left', 'shot-arrow prev', 'aria-label="查看前面的样片" disabled')}
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])

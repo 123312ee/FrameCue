@@ -1,3 +1,4 @@
+import { lensSummary } from './saved-view.ts'
 import { referenceCode, viewCount, views } from './shisei.ts'
 import { anglePanel } from './reference-panel.ts'
 import { accents, accentKinds, accentNames, selected, type Accent } from './accents.ts'
@@ -32,6 +33,7 @@ import {
 import { type Entry, type Pack } from './packs.ts'
 import {
   favoriteKey,
+  changesFromBook,
   isSelected,
   matches,
   findRecipes,
@@ -87,13 +89,14 @@ export function help(studio: boolean) {
  <h3>生成图片</h3><p>${capabilities.has('photo') ? '在提示词旁点「内置试拍」。快速模式适合看配色，精细模式会增加分辨率和步数。打开「跟随构图」可以参考关节位置。种子留空会随机，固定种子后可比较不同参数。模型使用图卡和数字选项，忽略手写内容和照片。AI 结果仅保留在本页，请在刷新前下载。' : '此版本可离线选款、预览构图和复制提示词。需要在页面直接生图时，可按开源仓库 docs/renderer.md 安装模型，并启用生图服务。单文件离线版不包含模型权重。'}</p>
  <h3>搭配板和穿搭细节</h3><p>搭配板并排展示原图卡。穿搭页能分别调整布料、内衬、透光位置和鞋袜。完整内衬只让外层透光，局部拼接保留不透的主衣身，最小遮挡保留固定不透明裁片。用构图估计整体比例和裁切，手指、透明度与细节以出图为准。</p>
  <h3>保留一个动作或一件衣服</h3><p>打开「素材库」，点穿搭、动作或场景图卡，再点「智能搭配」。点顶部的保留项可以固定或放开选项。点构图可读完整提示词，返回后仍能选其他方案。偏好只保存在当前浏览器。在「偏好」里可以暂停或清空反馈。</p>
- <h3>检查动作和视角</h3><p>点「3D」，拖动旋转、双指缩放，在「骨架」里看关节。跟随画幅时，骨架和人台按取景框下载。点「按此视角出图」把机位、缩放、平移和裁切带到出图准备。点击返回箭头可继续转动人台。原方案保持不变。</p>
+ <h3>检查动作和视角</h3><p>点「3D」，拖动旋转、双指缩放，在「骨架」里看关节。跟随画幅时，骨架和人台按取景框下载。点「按此视角出图」把机位、缩放、平移和裁切带到出图准备。点击返回箭头可继续转动人台。点「保存机位」，以后就能在「我的方案」里打开它，或对另一套搭配使用「套用机位」。</p>
+ <h3>预览和成图差在哪儿</h3><p>在「出图准备」打开参考成片，或点「对照我的成图」。点「校对动作」在本机比较手腕、手肘和腿的位置。检测不准时可手动标点。校对图需单独下载。手指、服装和物品请放大看。</p>
  <h3>补配饰或布景</h3><p>在「穿搭」加配饰与静物，在「场景」选家具与布光。物件在环境里摆放，保留人物的手势。选择一项布光后将覆盖场景光线。可在「搭配板」查看选中的物件。</p>
  <h3>批量比较搭配</h3><p>点「灵感」预览一批候选。可只换一类或挑整组，同样的素材、起始方案、锁定项和灵感批次能重现本批。查固定编号请打开「搭配册」。更换场景时会核对动作需要的支撑物。</p>
  <h3>保存文字版本</h3><p>在提示词旁点「编辑」，可调整正文、负面词，或在 SD 格式里调标签权重。另存手改稿后，切换语言仍可回到原稿。修改参数会恢复自动生成，保存的版本可从「我的方案」载入。</p>
  <h3>从照片提取细节</h3><p>在图像解析中选择、粘贴或拖入照片。物品框和关节仅作候选。核对文字后可复制，也可以把估算出的动作和取景带到创作台。</p>
  <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 500 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
- </details><p class="version">FrameCue 1.5 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+ </details><p class="version">FrameCue 1.5.1 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
     'first-steps',
   )
 }
@@ -129,11 +132,11 @@ export function savedResults(s: Workspace, items: Saved[], query: string, page: 
       ({
         entry: a,
         i,
-      }) => `<div class="saved-item"><div class="mini-preview">${plate(a.recipe, 'auto', 0, false, s.pack).markup}</div>
- <div class="saved-title"><button type="button" data-do="resume/${i}" class="resume" aria-label="继续编辑${esc(a.title)}"><strong title="${esc(a.title)}">${esc(a.title)}</strong>
-<small>${esc([a.recipe.basedOn && !a.title.startsWith('#' + String(a.recipe.basedOn).padStart(3, '0')) ? (a.recipe.builtInBook ? '源自内置 #' : '源自 #') + String(a.recipe.basedOn).padStart(3, '0') : '', languageNames[savedLanguage(a, s.lang)], a.plan ? '千问方案' : a.shot ? '试拍方案' : a.recipe.edit ? '手改稿' : '', a.locks?.length ? '锁定 ' + a.locks.length + ' 项' : '', ratios[a.recipe.ratio]].filter(Boolean).join(' · '))}</small>
-<small>${esc([option(a.recipe, 'outfit').name, poseName(a.recipe)].join(' · '))}</small></button>
- <div>${btn('load/' + i, '使用', '', 'link tiny')}${btn('compare-saved/' + i, '与当前对比', '', 'link tiny')}${btn('export-one/' + i, '导出', '', 'link tiny')}</div></div>${glyph('remove/' + i, '删除方案', 'trash-2')}</div>`,
+      }) => `<div class="saved-item"><div class="mini-preview"${a.orbit ? ` data-saved-view="${i}"` : ''}>${a.orbit ? icon('box', 18) : plate(a.recipe, 'auto', 0, false, s.pack).markup}</div>
+ <div class="saved-title"><button type="button" data-do="resume/${i}" class="resume" aria-label="${a.orbit ? '打开机位' : '继续编辑'}${esc(a.title)}"><strong title="${esc(a.title)}">${esc(a.title)}</strong>
+<small>${esc([a.recipe.basedOn && !a.title.startsWith('#' + String(a.recipe.basedOn).padStart(3, '0')) ? (a.recipe.builtInBook ? '源自内置 #' : '源自 #') + String(a.recipe.basedOn).padStart(3, '0') : '', languageNames[savedLanguage(a, s.lang)], a.orbit ? (a.orbit.references ? '配合参考图' : '纯文字') : a.plan ? '千问方案' : a.shot ? '试拍方案' : a.recipe.edit ? '手改稿' : '', a.locks?.length ? '锁定 ' + a.locks.length + ' 项' : '', a.orbit ? lensSummary(a.orbit) : ratios[a.recipe.ratio]].filter(Boolean).join(' · '))}</small>
+<small>${esc(a.orbit ? [option(a.recipe, 'scene').name, '缩放 ' + Math.round(a.orbit.view.zoom * 100) + '%', a.orbit.view.upper ? '上身' : ''].filter(Boolean).join(' · ') : [option(a.recipe, 'outfit').name, poseName(a.recipe)].join(' · '))}</small></button>
+ <div>${btn('load/' + i, a.orbit ? '打开机位' : '使用', '', 'link tiny')}${a.orbit ? btn('borrow-view/' + i, '套用机位', '', 'link tiny', 'title="保留当前搭配，与原方案同机位对照"') : ''}${a.orbit ? btn('recipe-only/' + i, '只用搭配', '', 'link tiny', 'title="只把原搭配载入创作台，不使用保存的机位"') : btn('compare-saved/' + i, '与当前对比', '', 'link tiny')}${btn('export-one/' + i, '导出', '', 'link tiny')}</div></div>${glyph('remove/' + i, '删除方案', 'trash-2')}</div>`,
     )
     .join('')
   return `<div class="shelf-row saved-pager"><small role="status">${query.trim() ? '找到 ' + matches.length + ' / ' : ''}${items.length} 套方案</small>${pager}</div>
@@ -539,6 +542,10 @@ export function skeleton(fromPhoto: boolean) {
 
 export function selection(s: Workspace) {
   const r = s.recipe
+  const edits = changesFromBook(r, s.pack)
+  const origin = edits?.length
+    ? `<p class="selection-origin"><strong>改自 ${r.builtInBook ? '内置 ' : ''}#${String(r.basedOn).padStart(3, '0')}</strong>　${esc(edits.join('、'))}已变化。要保留当前组合，请保存方案。</p>`
+    : ''
   const values = (['face', 'outfit', 'pose', 'scene'] as const)
     .map((kind, i) => {
       const custom = r.custom[kind]
@@ -575,7 +582,7 @@ export function selection(s: Workspace) {
     .join('')
   return body(
     '当前搭配图卡',
-    `<div class="pop-text"><p>分开查看每项参考。人物图卡里的服装和背景不会自动带入提示词。</p><div class="selection-list">${values}</div>${
+    `<div class="pop-text">${origin}<p>分开查看每项参考。人物图卡里的服装和背景不会自动带入提示词。</p><div class="selection-list">${values}</div>${
       r.accents
         ? `<div class="selected-set">${accentKinds
             .map((k) => {

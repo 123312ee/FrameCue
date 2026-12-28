@@ -6,13 +6,15 @@
 
 ![桌面版同屏检查公园坐姿、原图、服装材质与提示词](production.png)
 
+**成图回来后**，用[校对动作](position.md)查看上臂、手腕、膝踝的位置偏移，或下载标有两组关节的校对图。换衣服再拍，可以[保存机位并查看两套搭配](reusable-camera.md)。
+
 ## 三套搭配的出图实测
 
 ### 425　公园长椅与格纹露肩裙
 
 ![左侧为当前组合预览，右侧为实际生成的公园长椅照片](park-comparison.png)
 
-[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-425.zip) · [成图 PNG](../assets/guide-park.png) · [选款板示例](production-sheet.png)
+[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-425.zip) · [成图 PNG](../assets/guide-park.png) · [选款板示例](production-sheet.png)
 
 先对照画面左侧搭在膝上的手，再看另一只手有没有撑在座面上。左膝叠在右膝上，悬空的脚在画面偏左，落地的脚在偏右。原图保留了这些关系，也保留了礼帽、蓬袖、裙摆两圈棕色饰带、短袜、玛丽珍鞋与逆光。格纹大小和面料纹理有差别，真人感成片的光线比日常随手拍更精致。
 
@@ -20,7 +22,7 @@
 
 ![左侧为当前礼服人台和大提琴，右侧为当时实际生成的舞厅照片](gown-comparison.png)
 
-[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-413.zip) · [成图 PNG](../assets/guide-413.png) · [查看衣料和腰线](gown-detail.png)
+[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-413.zip) · [成图 PNG](../assets/guide-413.png) · [查看衣料和腰线](gown-detail.png)
 
 采用后打开「3D」，已带入跟随 3:4 画幅、环绕 −38°、俯仰 5°、缩放 100% 和零平移。点击「按此视角出图」可查看这一机位的指令、骨架和深度。改变角度或裁切时，旧成片会退出当前机位的对照。
 
@@ -34,7 +36,7 @@
 
 ![左边是新版花店预览，右边是用实测原包生成的照片](flower-comparison.png)
 
-[实际输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-430.zip) · [ChatGPT 原图](../assets/guide-430.png) · [桌面操作图](flower-desk.png)
+[实际输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-430.zip) · [ChatGPT 原图](../assets/guide-430.png) · [桌面操作图](flower-desk.png)
 
 | 要核对什么 | 用中文原文加三张图 | 用内置试拍的图卡参数和关节坐标 |
 | --- | --- | --- |
@@ -90,6 +92,6 @@
 | `shot.json` | 语言、画幅、检查提示和可用的分段说明。自选机位另有 `orbit` 和投影尺寸。手改稿不附带自动分段。 |
 | `先读我.txt` | 该次输出的使用说明。 |
 
-文字包只保留两份文本、`shot.json` 与说明。姿势图和深度图必须同尺寸、同裁切，禁止只翻转其中一张。出图包供其他工具使用。要回到 FrameCue 编辑搭配，请另存方案和用到的图卡包。自由机位的旋转和平移只记录到当次出图包，普通保存方案不会存下自由镜头。
+文字包只保留两份文本、`shot.json` 与说明。姿势图和深度图必须同尺寸、同裁切，禁止只翻转其中一张。出图包供其他工具使用。要回到 FrameCue 编辑搭配，请另存方案和用到的图卡包。普通「保存方案」不保存手动旋转和平移。要复用镜头，在「3D → 按此视角出图」里点[保存机位](reusable-camera.md)，再从「我的方案」导出 JSON。出图包里的 `shot.json` 供外部工具使用，不能作为方案文件导入。
 
 **隐私提醒**　选款板可能包含个人照片，提示词和参数可能含有自填内容。发给第三方前请先核实授权和目标服务的数据政策。

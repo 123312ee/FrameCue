@@ -6,6 +6,7 @@ import { linePoseId } from './shisei.ts'
 import { linePlan, type Gesture, type Plan } from './pose3d-patterns.ts'
 import { ratios } from './catalog.ts'
 import { need } from './support.ts'
+import { umbrellaBounds, umbrellaPalm } from './pose3d-umbrella.ts'
 import manifest from '../art/studio.json' with { type: 'json' }
 
 export const cameraDistance = 342
@@ -418,6 +419,8 @@ function lowerBody(
 // and manual limb edits never inherit a prop or hand shape by accident.
 const contacts = new Map<string, readonly [name: string, left?: Gesture, right?: Gesture]>([
   ['M20', ['clap', 'clap', 'clap']],
+  ['M41', ['puddle']],
+  ['M42', ['rain', undefined, 'open']],
   ['M48', ['strings', undefined, 'point']],
   ['M49', ['volley']],
   ['M50', ['wipe', 'wipe']],
@@ -503,8 +506,22 @@ export function poseRig(recipe: Recipe) {
   const head = at(0, 64 + neck, mode === 'prone' ? -6 : 1)
   const glance = turnRight && !pose?.headEdited && /看向镜头|toward the lens/i.test(pose?.zh || '')
   const aim = !pose?.headEdited && (contact === 'strings' ? -28 : contact === 'curtain' ? 28 : 0)
-  const look = rear ? 0 : glance ? 4 : aim || [0, 0, 35, -3, 0, -39, -35][p.head]
-  const nod = [0, 1, 0, 20, -18, 4, 0][p.head]
+  // A saved pose may carry its own face basis or closed eyes. A manual
+  // head choice supersedes that intent, even when selecting "down" again.
+  const down =
+    p.head === 3 &&
+    (pose?.headEdited || (!plan && pose?.view !== 'closed' && pose?.view !== 'occluded' && !rear))
+  const step = down && !pose?.headEdited && contact === 'puddle'
+  const downward = down ? { step, drop: step ? 0.56 : 0.33 } : undefined
+  let look = rear ? 0 : glance ? 4 : aim || [0, 0, 35, -3, 0, -39, -35][p.head]
+  const nod = step ? 35 : [0, 1, 0, 20, -18, 4, 0][p.head]
+  if (step) {
+    // Aim a few centimetres past the leading toe. Share the vertical turn
+    // between neck and eyes instead of rotating the entire face to the floor.
+    const lead = legs[0]
+    const mark = local(lead.ankle, lead.shoe)(0, -6, 26)
+    look = clamp(Math.atan2(mark[0] - head[0], mark[2] - head[2]) / rad(1), -14, 14)
+  }
   const rest = plan
     ? axes(...plan.face)
     : axes(0, mode === 'prone' ? 20 : mode === 'supine' ? -90 : 0, mode === 'side' ? 71 : 0)
@@ -546,6 +563,10 @@ export function poseRig(recipe: Recipe) {
   ][prop]
   // A short-handled bag hangs in front of the seat edge, clear of its legs.
   function objectAnchor(): V {
+    if (prop === 2) {
+      const reach = hands.includes(14) ? (both ? 35 : 44) : both ? 27.5 : 22.2
+      return add(root, [(both ? 13.2 : 19.25) * sign, 35.8, reach])
+    }
     switch (contact) {
       case 'vase':
         return add(root, [5.5, 36, 34])
@@ -908,7 +929,9 @@ export function poseRig(recipe: Recipe) {
         place(headAt(14, -3, 10), Y, Z, outwardLow)
         break
       case 'open':
-        place(add(shoulder, [2, -8, 55]), Z, Y, outwardLow)
+        if (contact === 'rain')
+          place(add(root, [s * 38.6, 56.9, 13]), [s, 0.16, 0.15], Y, [s * 0.57, -1, 0.18])
+        else place(add(shoulder, [2, -8, 55]), Z, Y, outwardLow)
         break
       case 'flower':
         place(headAt(4.8, -10.8, 7), [s * 0.82, 0.84, 0], [-s, 1, 0], [s, -0.5, 0.14])
@@ -977,6 +1000,23 @@ export function poseRig(recipe: Recipe) {
         place(at(s * 11, 46, 10), [-s, 0.08, -0.16], away, outwardLow)
         break
     }
+    if (prop === 2 && grips[i]) {
+      // A supporting palm meets the butt of the handle. Two closed hands
+      // stack along the same shaft, never on top of one another.
+      if (hand === 7) {
+        const pair = hands.every((h) => h === 7)
+        place(
+          add(anchor, [pair ? s * 3.3 : 0, pair ? -10.57 : -11.17, 0]),
+          [pair ? 0 : -s * 0.68, 0, 1],
+          Y,
+          outwardLow,
+        )
+      } else {
+        const stacked = both && !hands.includes(7)
+        const level = stacked ? (i === primary ? 0.64 : -6.92) : 0
+        place(umbrellaPalm(anchor, s, level), [-s * 1.3, 1.94, 3.54], inward, [s * 0.46, -1, 0])
+      }
+    }
     const forward = unit(direction)
     const [elbow, wrist] = bend(shoulder, sub(target, mul(forward, 4.2)), bendToward, upper, lower)
     return {
@@ -1008,6 +1048,7 @@ export function poseRig(recipe: Recipe) {
     collar,
     head,
     face,
+    downward,
     rear,
     prop,
     anchor,
@@ -1095,6 +1136,8 @@ export function fittedRig(recipe: Recipe, rig: Rig) {
   }
   includeHeadwear()
   include(rig.head, recipe.parts.hair === 4 ? 17 : 14)
+  const fullUmbrella = rig.prop === 2 && frame === 1
+  if (fullUmbrella) umbrellaBounds(rig.anchor, include)
   if (rig.contact && rig.racket) {
     const racket = local(rig.anchor, rig.racket)
     for (let i = 0; i < 16; i++) {
@@ -1116,7 +1159,9 @@ export function fittedRig(recipe: Recipe, rig: Rig) {
       include(add(l.ankle, mul(l.shoe[2], 16)), 6)
     }
   // Preserve the source framing, including raised fingers and shoe tips.
-  let scale = Math.min((0.89 * w) / (right - left), (0.91 * h) / (bottom - top))
+  let scale = fullUmbrella
+    ? Math.min((0.926 * w) / (right - left), (0.93 * h) / (bottom - top))
+    : Math.min((0.89 * w) / (right - left), (0.91 * h) / (bottom - top))
   let cx = w / 2 - ((left + right) * scale) / 2
   let cy = half ? 0.975 * h - bottom * scale : h / 2 - ((top + bottom) * scale) / 2
   if (frame === 3 || (!half && frame !== 1)) {
@@ -1211,13 +1256,15 @@ export function projectBody(
   const rear = facing < 0.05
   const profile = facing < 0.33 ? Math.sign(dot(front, rig.face[0])) : 0
   const face = local(rig.head, rig.face)
+  // COCO marks the visible eye opening, not the full travel of the pupil.
+  const eyeY = 0.27 - (rig.downward?.drop ?? 0) * 0.5
   const points = [
     face(0, -2, 9.6),
     rig.collar,
     ...rig.arms.flatMap((a) => [a.shoulder, a.elbow, a.wrist]),
     ...rig.legs.flatMap((l) => [l.hip, l.knee, l.ankle]),
-    face(-3, 0.27, 7.7),
-    face(3, 0.27, 7.7),
+    face(-3, eyeY, 7.7),
+    face(3, eyeY, 7.7),
     face(-7.3, -1, 0),
     face(7.3, -1, 0),
   ]

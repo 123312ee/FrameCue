@@ -76,7 +76,11 @@ test('mood changes keep eyes on the intended target without restoring the origin
     assert.doesNotMatch(block(r, 'en'), /smil/i)
     assert.ok(block(r, 'zh').includes(c.gazeZh))
     assert.ok(block(r, 'en').includes(c.gazeEn))
-    assert.ok(block(r, 'zh').includes(c.bodyZh))
+    const motion = c.bodyZh
+      .replace('画面左手在耳高处扶着门边，右手提', '画面左侧的手在耳高处扶着门边，画面右侧的手提')
+      .replace('画面右手环住花束', '画面右侧的手环住花束')
+    assert.ok(block(r, 'zh').includes(motion))
+    assert.ok(block(original, 'zh').includes(motion))
     assert.equal(block(change(r, { mood: original.parts.mood }), 'zh'), block(original, 'zh'))
     const locked = selectLook(change(fromPreset(0), { mood: 4 }), look(code), new Set(['mood']))
     assert.equal(block(locked, 'en'), block(r, 'en'))

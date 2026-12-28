@@ -3,7 +3,7 @@ import { referenceCode, viewCount } from './shisei.ts'
 import trialPoses from '../art/trial-poses.json' with { type: 'json' }
 import manifest from '../art/studio.json' with { type: 'json' }
 import { readManifest, selectEntry, selectLook, type Pack, type Entry } from './packs.ts'
-import { fromPreset, type Recipe, type Saved, matchingPose, option, prompt } from './engine.ts'
+import { diff, fromPreset, type Recipe, type Saved, matchingPose, option, prompt } from './engine.ts'
 import { poses, fields } from './catalog.ts'
 import { asset } from './assets.ts'
 
@@ -300,6 +300,15 @@ export function recentLook(entry: Saved) {
   const outfit = entry.recipe.custom.outfit
   return !!outfit && recentOutfits.get(outfit.code) === outfit.zh
 }
+// A book number is provenance. An edited look must not appear to be a
+// preset someone else can recover by just typing the same number.
+export function changesFromBook(r: Recipe, pack?: Pack) {
+  if (!r.basedOn) return
+  const entries = r.builtInBook ? catalog().recipeBook : pack?.recipeBook
+  const original = entries?.find((entry, i) => bookNumber(entry, i) === r.basedOn)
+  return original ? diff(original.recipe, r) : undefined
+}
+
 export function findBook(items: Saved[], query: string) {
   const n = lookNumber(query)
   return n === undefined
@@ -339,6 +348,7 @@ export function findRecipes(items: Saved[], query: string) {
               r.basedOn ? `#${r.basedOn} #${String(r.basedOn).padStart(3, '0')} 第${r.basedOn}组` : '',
               entry.language === 'en' ? '英文 English' : entry.language === 'sd' ? 'SD 标签' : '中文',
               entry.plan ? '千问 ' + entry.plan.model : '',
+              entry.orbit ? '机位 3d 视角 camera ' + Math.round(entry.orbit.view.yaw) + '°' : '',
               r.subject,
               r.note,
               ...accentKinds.flatMap((k) => {

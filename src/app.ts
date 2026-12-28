@@ -3,8 +3,9 @@ import { bindReferencePanel } from './reference-panel.ts'
 import { changeAccents } from './accents.ts'
 import { asset, safe as esc, saveData, standalone } from './assets.ts'
 import { materialPanel } from './material-panel.ts'
-import { createProduction } from './production.ts'
-import { sampleOrbit, sampleView } from './sample-view.ts'
+import { createProduction, type CameraOptions } from './production.ts'
+import { renderSavedThumbnails } from './saved-thumbs.ts'
+import { replayOrbit, sampleOrbit, sampleView } from './sample-view.ts'
 import type { ViewSettings } from './orbit-shot.ts'
 import { cameraGuide, enrichStage, enrichTiles } from './shot-guide.ts'
 import { createRecommendations } from './recommendations.ts'
@@ -56,6 +57,7 @@ import * as dialogs from './dialogs.ts'
 import { DraftShelf, originalWording, type Wording, type EditDraft } from './drafts.ts'
 import { unsafeText } from './plan-options.ts'
 import { Saving, addSaved, includesSaved } from './saving.ts'
+import { mergeSaved } from './saved-merge.ts'
 import { recipes, hearts, removeSaved } from './storage.ts'
 import { catalog, favoriteKey, bookNumber, findBook, isSelected, type Shelf } from './library.ts'
 import {
@@ -165,17 +167,37 @@ function peekPose(r: Recipe) {
     if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
   })
 }
-function poseViewer(r: Recipe, previous?: () => void, settings?: ViewSettings) {
-  popup(pose3dPanel(r, !!previous))
+// View previews are separate from studio editing. Reopening the camera must
+// not replace the current outfit or discard a draft in the workspace.
+function restoreCamera(item: Saved, borrow: boolean) {
+  if (!item.orbit) return
+  const r = borrow ? s.recipe : item.recipe
+  const shot = replayOrbit(r, item.orbit)
+  if (!shot) {
+    notify('这个机位看不到当前动作，请先缩小画面或换一个机位。')
+    return
+  }
+  const options: CameraOptions = {
+    references: item.orbit.references,
+    language: borrow ? s.lang : savedLanguage(item),
+    locks: borrow ? [...s.locks] : item.locks,
+    compareTo: borrow ? item.recipe : undefined,
+  }
+  const back = (next = options) => poseViewer(r, showLibrary, shot.settings, next)
+  void production.fromOrbit(r, shot, back, options)
+  resumePreview = () => void production.act('back')
+}
+function poseViewer(r: Recipe, previous?: () => void, settings?: ViewSettings, options?: CameraOptions) {
+  popup(pose3dPanel(r, !!previous, !!settings?.size))
   resumePreview = previous
   disposePose = mountPose3d(
     modal,
     r,
     notify,
     (orbit) => {
-      const back = () => poseViewer(r, previous, orbit.settings)
-      void production.fromOrbit(r, orbit, back)
-      resumePreview = back
+      const back = (next = options) => poseViewer(r, previous, orbit.settings, next)
+      void production.fromOrbit(r, orbit, back, options)
+      resumePreview = () => void production.act('back')
     },
     settings ?? sampleView(r, s.pack),
   )
@@ -204,7 +226,23 @@ const picker = createAccentPicker({
     else close()
   },
 })
-const production = createProduction({ modal, state: s, open: popup, notify, copy })
+const production = createProduction({
+  modal,
+  state: s,
+  open: popup,
+  notify,
+  copy,
+  save: async (item) => {
+    const result = await appendSaved(item)
+    if (result && !recipes.temporary)
+      notify(
+        result === 'exists'
+          ? '已在「我的方案」中。'
+          : '搭配和机位已存入「我的方案」。可从那里导出 JSON。',
+      )
+    return !!result
+  },
+})
 const suggestions = createRecommendations({
   studio: s,
   peekPose,
@@ -256,6 +294,7 @@ function showLibrary() {
   visibleDrafts = drafts.entries.slice()
   saved = recipes.read()
   popup(dialogs.library(s, saved, recipes.temporary, visibleDrafts, drafts.volatile))
+  renderSavedThumbnails(modal, saved, s.pack)
 }
 let installCards: (() => void) | undefined
 // Always resolve actions against the book that supplied the visible rows.
@@ -266,7 +305,9 @@ const bookState = (): Workspace =>
   inStudioBook && s.pack?.addon?.recipeBook ? { ...s, pack: catalog() } : s
 const sourceRecipe = (recipe: Recipe) => ({
   ...structuredClone(recipe),
-  ...(bookState() !== s && recipe.basedOn ? { builtInBook: true as const } : {}),
+  ...(recipe.basedOn && bookState().pack?.recipeBook === catalog().recipeBook
+    ? { builtInBook: true as const }
+    : {}),
 })
 let bookQuery = '',
   bookPosition = 0,
@@ -298,10 +339,11 @@ function openBook(position = 0, query = '', typing = false) {
   } else popup(html)
 }
 function savedPage(page = 0) {
-  const box = modal.querySelector('#saved-results')
+  const box = modal.querySelector<HTMLElement>('#saved-results')
   const field = modal.querySelector<HTMLInputElement>('#search-saved')
   if (!box || !field) return
   box.innerHTML = dialogs.savedResults(s, saved, field.value, page)
+  renderSavedThumbnails(box, saved, s.pack)
   paintIcons()
   const scroller = modal.querySelector('.pop-text')
   if (scroller) scroller.scrollTop = 0
@@ -826,10 +868,18 @@ async function importSaved(file: File) {
     if (file.size > maxBackupMiB * 1024 * 1024) throw Error(`方案文件最大为 ${maxBackupMiB} MiB`)
     const items = readSaved(JSON.parse(await file.text()))
     if (items.some(unsafeText)) return notify('方案疑似包含密钥或控制字符，未导入。请检查 JSON 后再试。')
-    if (!(await store((list) => [...items, ...list]))) return
+    let added = 0
+    const ok = await store((list) => {
+      const next = mergeSaved(list, items)
+      added = next.length - list.length
+      return next
+    })
+    if (!ok) return
     render()
     showLibrary()
-    if (!recipes.temporary) notify('已导入 ' + items.length + ' 套方案')
+    const skipped = items.length - added
+    const report = '已导入 ' + added + ' 套方案' + (skipped ? '，跳过 ' + skipped + ' 套重复项' : '')
+    notify(report + (recipes.temporary ? '。暂存在本页，请先导出全部备份。' : ''))
   } catch (e) {
     notify(e instanceof SyntaxError ? '无法读取 JSON，请检查文件。' : (e as Error).message)
   }
@@ -1524,10 +1574,16 @@ async function dispatch(todo: string) {
     case 'saved-page':
       savedPage(i)
       break
+    case 'borrow-view':
+    case 'recipe-only':
     case 'resume':
     case 'load': {
       const item = saved[i]
       if (!item) return
+      if (item.orbit && cmd !== 'recipe-only') {
+        restoreCamera(item, cmd === 'borrow-view')
+        break
+      }
       navigate('studio')
       loadVersion(item, true)
       break

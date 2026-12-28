@@ -1,3 +1,4 @@
+import { frameSize } from './saved-view.ts'
 import { safe, saveData, svgIcon as icon } from './assets.ts'
 import { angles, poses, fields, ratios } from './catalog.ts'
 import { matchingPose, option, type Recipe } from './engine.ts'
@@ -31,7 +32,7 @@ function control(name: string, label: string, min: number, max: number) {
     <span data-value="${name}"></span>
   </label>`
 }
-export function pose3dPanel(recipe: Recipe, preview = false) {
+export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false) {
   const pose = recipe.custom.pose
   const title = pose?.name || poses[matchingPose(recipe)]?.name || '自由组合'
   const line = linePoseId(recipe)
@@ -71,6 +72,7 @@ export function pose3dPanel(recipe: Recipe, preview = false) {
       <div class="pose-format" role="group" aria-label="预览与导出画幅">
         <span>画幅</span>
         <div class="pose-stops">
+          ${storedFrame ? '<button type="button" data-orbit="format" value="stored" aria-pressed="false" title="使用保存时的画幅">原画幅</button>' : ''}
           <button type="button" data-orbit="format" value="viewport" aria-pressed="true">当前视窗</button>
           <button type="button" data-orbit="format" value="selected" aria-pressed="false" title="预览和导出使用所选画幅">跟随 ${ratios[recipe.ratio]}</button>
         </div>
@@ -94,15 +96,24 @@ export function pose3dPanel(recipe: Recipe, preview = false) {
 
 // Fit the actual output rectangle inside the stage. Its matte is outside
 // the canvas, so all three exports use the same picture area as the preview.
-export function poseViewport(width: number, height: number, ratio?: number) {
+export function poseViewport(
+  width: number,
+  height: number,
+  ratio?: number,
+  fixed?: ViewSettings['size'],
+) {
   const selected = ratio !== undefined
   const [a, b] = selected
     ? ratios[ratio].split(':').map(Number)
     : [Math.max(width, 1), Math.max(height, 1)]
-  const w = Math.max(1, Math.round((1800 * a) / Math.max(a, b)))
-  const h = Math.max(1, Math.round((1800 * b) / Math.max(a, b)))
+  const { w, h } = fixed ?? frameSize(a, b)
   const fit = Math.min(Math.max(1, width - 14) / w, Math.max(1, height - 14) / h)
-  return { w, h, screenW: selected ? w * fit : width, screenH: selected ? h * fit : height }
+  return {
+    w,
+    h,
+    screenW: selected || fixed ? w * fit : width,
+    screenH: selected || fixed ? h * fit : height,
+  }
 }
 
 const normalize = (degrees: number) =>
@@ -138,12 +149,14 @@ export function mountPose3d(
   const startView = () => camera(start.yaw, start.pitch, rig.id?.startsWith('U'))
   let view = restored ? { ...restored.view } : startView()
   let follow = restored?.follow ?? false
+  let fixed = restored?.size
   let box = poseViewport(stage.clientWidth, stage.clientHeight)
   function layout() {
-    box = poseViewport(stage.clientWidth, stage.clientHeight, follow ? recipe.ratio : undefined)
-    stage.classList.toggle('framed', follow)
-    canvas.style.width = follow ? box.screenW + 'px' : ''
-    canvas.style.height = follow ? box.screenH + 'px' : ''
+    box = poseViewport(stage.clientWidth, stage.clientHeight, follow ? recipe.ratio : undefined, fixed)
+    const framed = follow || !!fixed
+    stage.classList.toggle('framed', framed)
+    canvas.style.width = framed ? box.screenW + 'px' : ''
+    canvas.style.height = framed ? box.screenH + 'px' : ''
     const text = box.w + ' × ' + box.h + ' px'
     if (size.value !== text) size.value = text
   }
@@ -227,7 +240,11 @@ export function mountPose3d(
               : angle === closestAngle(Number(b.value)),
           ),
         )
-      if (k === 'format') b.setAttribute('aria-pressed', String(follow === (b.value === 'selected')))
+      if (k === 'format')
+        b.setAttribute(
+          'aria-pressed',
+          String(b.value === (fixed ? 'stored' : follow ? 'selected' : 'viewport')),
+        )
       if (k === 'depth') b.setAttribute('aria-pressed', String(depth))
       if (k === 'upper') b.setAttribute('aria-pressed', String(view.upper))
       if (k === 'move' || k === 'bones')
@@ -241,6 +258,7 @@ export function mountPose3d(
     hint.hidden =
       depth ||
       follow ||
+      fixed !== undefined ||
       bones ||
       move ||
       view.zoom > 1.04 ||
@@ -309,7 +327,7 @@ export function mountPose3d(
             recipe,
             mesh,
             rig,
-            { view, follow, bones, depth, move },
+            { view, follow, bones, depth, move, ...(fixed ? { size: fixed } : {}) },
             box.w,
             box.h,
           )
@@ -331,6 +349,7 @@ export function mountPose3d(
           return save(button.dataset.orbit)
         case 'format':
           follow = button.value === 'selected'
+          fixed = button.value === 'stored' ? restored?.size : undefined
           layout()
           break
         case 'upper':

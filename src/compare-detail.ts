@@ -40,7 +40,7 @@ export function detailTargets(doc: Skeleton) {
   })
 }
 
-export type Compared = boolean | 'trial'
+export type Compared = boolean | 'trial' | 'original'
 function draw(target: Picture, stage: Picture, actual: Picture, local: Compared, focus = full) {
   const ctx = target.getContext('2d')!
   const w = (target.width - 64) / 2,
@@ -52,12 +52,16 @@ function draw(target: Picture, stage: Picture, actual: Picture, local: Compared,
   for (const [i, image] of [stage, actual].entries()) {
     const left = 24 + i * (w + 16)
     const label = !i
-      ? '组合预览'
-      : local === 'trial'
-        ? '内置试拍 · 28471'
-        : local
-          ? '我的成图'
-          : '参考成片'
+      ? local === 'original'
+        ? '当前搭配'
+        : '组合预览'
+      : local === 'original'
+        ? '原方案 · 同机位'
+        : local === 'trial'
+          ? '内置试拍 · 28471'
+          : local
+            ? '我的成图'
+            : '参考成片'
     ctx.fillStyle = '#292e34'
     ctx.font = '600 28px Arial, sans-serif'
     ctx.fillText(label + (scale === 1 ? '' : ' · 局部 ' + scale + '×'), left, 47)

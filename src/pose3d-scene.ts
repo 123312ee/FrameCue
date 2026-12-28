@@ -1,7 +1,8 @@
 import { stillLife } from './pose3d-still.ts'
 import type { Recipe } from './engine.ts'
 import { axes, add, local, mul, poseRig, type Rig, type V } from './pose3d-rig.ts'
-import { ellipse, Sculpt, dim, tau } from './pose3d-mesh.ts'
+import { ellipse, Sculpt, dim } from './pose3d-mesh.ts'
+import { heldUmbrella } from './pose3d-umbrella.ts'
 import { visible } from './accents.ts'
 import { figure } from './pose3d-figure.ts'
 import { heldBouquet, heldCup } from './pose3d-held.ts'
@@ -47,24 +48,9 @@ function heldObject(m: Sculpt, r: Rig) {
     case 1:
       heldCup(m, r)
       break
-    case 2: {
-      const silver = 0x808e93,
-        top = at(0, 63, 0)
-      m.rod(at(0, -8, 0), top, 0.63, silver)
-      m.path(
-        [at(0, -3, 0), at(0, -13, 0), at(s * 3, -15, 0), at(s * 5, -13, 0), at(s * 5, -10, 0)],
-        1.14,
-        ink,
-      )
-      ring(at(0, 40, 0), 51, 51, 0.29, blue)
-      for (let i = 0; i < 10; i++) {
-        const a = (i * tau) / 10,
-          edge = (w: number, h: number) => at(w * Math.cos(a), h, w * Math.sin(a))
-        m.path([top, edge(17, 61), edge(33, 56), edge(45, 48), edge(51, 40)], 0.36, silver, 5)
-        m.rod(at(0, 40, 0), edge(33, 56), 0.18, silver, 5)
-      }
+    case 2:
+      heldUmbrella(m, o)
       break
-    }
     case 3: {
       const stem = r.racket
       if (!stem) break
@@ -490,5 +476,7 @@ export function poseScene(recipe: Recipe) {
   model.endActor()
   supports(model, rig, recipe)
   stillLife(model, rig, recipe)
-  return { rig, mesh: model.finish() }
+  const mesh = model.finish()
+  if (rig.prop === 2) mesh.canopy = rig.anchor
+  return { rig, mesh }
 }

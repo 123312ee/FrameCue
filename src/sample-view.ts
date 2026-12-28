@@ -1,5 +1,6 @@
 // Some published examples use an explicitly chosen camera. Only the built-in
 // example carries that metadata, never an arbitrary book number or user URL.
+import { resumeView, type SavedView } from './saved-view.ts'
 import { ratios } from './catalog.ts'
 import type { Recipe } from './engine.ts'
 import { identifyExample, type Pack } from './packs.ts'
@@ -25,6 +26,20 @@ export function sampleOrbit(r: Recipe, pack?: Pack, edge = 1800) {
   const scale = Math.min(2048, Math.max(100, edge)) / Math.max(a, b)
   const { mesh, rig } = poseScene(r)
   return captureOrbit(r, mesh, rig, settings, Math.round(a * scale), Math.round(b * scale))
+}
+
+export function replayOrbit(r: Recipe, saved: SavedView, edge?: number) {
+  const settings = resumeView(saved, r.ratio)
+  const { mesh, rig } = poseScene(r)
+  const k = edge ? Math.min(1, edge / Math.max(saved.width, saved.height)) : 1
+  return captureOrbit(
+    r,
+    mesh,
+    rig,
+    settings,
+    Math.max(1, Math.round(saved.width * k)),
+    Math.max(1, Math.round(saved.height * k)),
+  )
 }
 
 /** Never show a prior result as a match after the user pans, rotates,

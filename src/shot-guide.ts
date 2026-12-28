@@ -66,6 +66,11 @@ function layer(a: Uint8ClampedArray, w: number, h: number) {
   ctx.putImageData(image, 0, 0)
   return c
 }
+// Keep the original aspect for comparison thresholds. A downsampled canvas
+// has rounded pixel dimensions, which can shift an image across the limit.
+const sources = new WeakMap<HTMLCanvasElement, { width: number; height: number }>()
+export const sourceSize = (canvas: HTMLCanvasElement) => sources.get(canvas) ?? canvas
+
 /** No screenshots or remote requests. Decode one card from the same verified
  * local sheet as the studio. Fit inside the frame unless the user asks to fill. */
 export async function cardCanvas(visual: Visual) {
@@ -86,6 +91,8 @@ export async function cardCanvas(visual: Visual) {
     c.width,
     c.height,
   )
+  // The cross-products preserve the ratio even on an uneven sprite grid.
+  sources.set(c, { width: img.naturalWidth * visual.rows, height: img.naturalHeight * visual.cols })
   return c
 }
 export function drawFit(
@@ -190,6 +197,13 @@ export function stageArt(
   lightSubject(ctx, actor, light)
   finishPicture(ctx, light, r.parts.style)
   return c
+}
+// An A/B preview only needs the lit composition. Avoid allocating another
+// pose, depth image and reference sheet while the primary one is on screen.
+export async function renderComparison(r: Recipe, g: Guide, pack?: Pack) {
+  const place = await sceneCard(r, pack).catch(() => undefined)
+  const actor = layer(surface(g, true).pixels, g.w, g.h)
+  return stageArt(actor, r, place, g)
 }
 export async function guideImages(r: Recipe, pack?: Pack, edge = 1500, snapshot?: Guide) {
   const g = snapshot || cameraGuide(r, edge, pack)
