@@ -101,6 +101,18 @@ def test(browser):
     def hit(action):
         page.locator(f'button[data-do="{action}"]:visible').first.click()
 
+    def suspend_polling_until_reload():
+        # A backgrounded page can be refreshed before its next 800 ms poll.
+        # Hold that timer on the outgoing document so the mock does not try
+        # to fulfill a fetch for a WebKit document that's being destroyed.
+        # Navigation restores the real timers. The POST is still acknowledged,
+        # and all progress and result requests run on the new document.
+        page.evaluate("""() => {
+            const timer = window.setTimeout.bind(window)
+            window.setTimeout = (fn, ms, ...args) =>
+              timer(fn, ms === 800 ? 60000 : ms, ...args)
+        }""")
+
     def sizes():
         return page.evaluate("""() => {
           const visible = el=>el.getBoundingClientRect().width>0
@@ -119,6 +131,7 @@ def test(browser):
     page.locator("#shot-seed").fill("7003")
     hit("shot/fine")
     hit("shot/pose")
+    suspend_polling_until_reload()
     hit("shot/run")
     page.locator(".shot-progress").wait_for()
     # A slow browser must be able to finish clicking the background button
@@ -361,6 +374,7 @@ def test(browser):
     # stale adapter or joint options from the now-expired task.
     state.update(hold=True, outcome="done", reason=None)
     page.locator("#shot-seed").fill("813")
+    suspend_polling_until_reload()
     hit("shot/run")
     page.wait_for_function("()=>Boolean(sessionStorage.getItem('framecue.pending/1'))")
     assert posts[-1]["view"] == "front" and posts[-1]["headEdit"]
