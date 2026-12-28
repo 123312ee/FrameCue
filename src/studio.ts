@@ -15,9 +15,10 @@ import {
   type Language,
 } from './engine.ts'
 import { board } from './board.ts'
+import { capabilities } from './shoot.ts'
 import { compatible } from './support.ts'
 import { details, fabricRule } from './wardrobe.ts'
-import { drawing, thumbnail, propIcon } from './drawing.ts'
+import { drawing, thumbnail, propIcon, buildThumbnail } from './drawing.ts'
 import { identifyExample, type Pack, type Visual } from './packs.ts'
 
 export const groups = [
@@ -107,6 +108,22 @@ function chips(s: Workspace, k: Part, name = '', css = '') {
   const custom = s.recipe.custom[k as Extend]
   return `<section>${label(s, k, name, k === 'hair' && s.pack ? btn('extras/hair', '素材库 ' + icon('chevron-right', 14), '', 'link tiny') : '')}
  <div class="chips ${css}">${fields[k].map((c, i) => btn('set/' + k + '/' + i, c.name, '', 'chip', active(!custom && s.recipe.parts[k] === i) + ` title="${c.zh}"`)).join('')}</div>${custom ? btn('extras/' + k, esc(custom.name), 'check', 'pack-value') : ''}</section>`
+}
+function figureChoices(s: Workspace) {
+  const current = s.recipe.parts.build
+  return `<section>${label(s, 'build', '身形')}
+  <div class="build-grid">${fields.build
+    .map((c, i) =>
+      btn(
+        'set/build/' + i,
+        `<span class="pic">${buildThumbnail(i)}${i === current ? check : ''}</span><span class="choice-name">${esc(c.name)}</span>`,
+        '',
+        'choice',
+        active(current === i) + ` title="${esc(c.zh)}"`,
+      ),
+    )
+    .join('')}</div>
+  <p class="detail muted build-caption">${esc(fields.build[current].zh)}。</p></section>`
 }
 function selectField(s: Workspace, k: Part) {
   return `<div>${label(s, k)}<label class="select"><select data-field="${k}" aria-label="${partNames[k]}">${fields[k].map((a, i) => `<option value="${i}" ${i === s.recipe.parts[k] ? 'selected' : ''}>${a.name}</option>`).join('')}</select>${icon('chevron-down', 14)}</label></div>`
@@ -203,7 +220,7 @@ export function sidebar(s: Workspace) {
       cards(s, 'face', 'faces', '人物样式') +
       chips(s, 'hair', '发型', 'three') +
       chips(s, 'mood') +
-      chips(s, 'build', '身形', 'four') +
+      figureChoices(s) +
       `<section><button class="subject" type="button" data-do="subject">${icon('user-round', 16)}<span>${esc(s.recipe.subject || defaultSubject)}</span>${icon('pencil-line', 15)}</button></section>`
   if (n === 1)
     content =
@@ -260,8 +277,15 @@ export function stage(s: Workspace) {
   const r = s.recipe,
     i = matchingPreset(r),
     im = plate(r, s.mode, s.camera, s.showGrid, s.pack)
-  const title = identifyExample(r, s.pack)?.title || titleFor(r)
-  const tag = im.general ? '仅作样片对照' : im.diagram ? '实时构图' : '参考样片'
+  const example = identifyExample(r, s.pack)
+  const title = example?.title || titleFor(r)
+  const tag = im.general
+    ? '仅作样片对照'
+    : im.diagram
+      ? '实时构图'
+      : example?.shot
+        ? '试拍样片 · 种子 ' + example.shot.seed
+        : '参考样片'
   const boardMode = s.mode === 'board'
   const modeinfo = boardMode
     ? '搭配板展示各张图卡，发型、表情和衣物微调另列'
@@ -284,15 +308,15 @@ export function stage(s: Workspace) {
  <div class="variants">
  <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])
-   .slice(0, 6)
+   .slice(0, 8)
    .map((a, n) =>
      btn(
        'example/' + n,
-       packThumb(a.photo),
+       packThumb(a.photo) +
+         (a.shot ? '<span class="trial-mark">' + icon('aperture', 12) + '</span>' : ''),
        '',
        'shot',
-       active(identifyExample(r, s.pack) === a) +
-         ` title="套用${esc(a.title)}" aria-label="套用${esc(a.title)}"`,
+       active(example === a) + ` title="套用${esc(a.title)}" aria-label="套用${esc(a.title)}"`,
      ),
    )
    .join(
@@ -300,6 +324,16 @@ export function stage(s: Workspace) {
    )}${presets.map((p, n) => btn('preset/' + n, sample(n), '', 'shot', active(i === n) + ` aria-label="套用${p.name}" title="套用${p.name}"`)).join('')}</div>
  <div class="stage-ops">${btn('random', s.pack?.addon ? '图库随机' : '随机搭配', 'shuffle', 'dark flex1')}${btn('mix', '灵感', 'dices', 'plain mix-trigger', 'title="批量搭配与局部变化"')}${btn('compare', s.compare ? '对比方案' : '加入对比', 'columns-2', 'plain')}${glyph('undo', '撤销', 'undo-2', !s.undo ? 'disabled' : '')}${glyph('redo', '重做', 'redo-2', !s.redo ? 'disabled' : '')}</div>
  </div>`
+}
+function shutter() {
+  if (!capabilities.has('photo')) return ''
+  return btn(
+    'shot/open',
+    '<span data-shot-label>生成图片</span>',
+    'aperture',
+    'dark launch-shot',
+    'aria-label="打开生图工作台"',
+  )
 }
 export function inspector(s: Workspace, compact = false) {
   const r = s.recipe,
@@ -337,7 +371,7 @@ export function inspector(s: Workspace, compact = false) {
  ${issues.length > 1 ? btn('fix-all', '调整未锁定项', 'wand-sparkles', 'link small') : ''}
  ${issues.length ? issues.map((a, i) => `<div class="issue"><strong>${esc(a.title)}</strong><p>${esc(a.body)}</p>${Object.keys(a.changes).some((k) => s.locks.has(k as Part) && a.changes[k as Part] !== r.parts[k as Part]) ? '<small>需要先解锁关联选项</small>' : btn('fix/' + i, '调整这项', 'wand-sparkles', 'link tiny')}</div>`).join('') : '<p>已检查手势与道具、姿态与景别、场景与光线。模型仍可能画错手指，出图后请检查细节。</p>'}
  </details></div>
- <div class="copy-area">${btn('copy', '复制提示词', 'copy', 'primary flex1')}${glyph('options', '其他复制方式', 'chevron-down', 'copy-more')}</div>`
+ <div class="copy-area">${shutter()}${btn('copy', '复制提示词', 'copy', 'primary flex1')}${glyph('options', '其他复制方式', 'chevron-down', 'copy-more')}</div>`
 }
 export function mobilePrompt(s: Workspace) {
   const count = problems(s.recipe).length + reviewNotes(s.recipe).length
@@ -350,5 +384,5 @@ export function mobilePrompt(s: Workspace) {
 }
 export function mobile(s: Workspace) {
   const im = plate(s.recipe, s.mode, s.camera, false, s.pack)
-  return `<div class="mobile-bar"><button class="mini-follow" data-do="full" aria-label="查看当前组合大图"><span class="mini-box">${im.markup}</span><span>${icon('maximize-2', 12)}${s.mode === 'board' ? '搭配板' : im.diagram ? '构图' : '样片'}</span></button>${mobilePrompt(s)}${btn('copy', '复制提示词', 'copy', 'primary flex1')}</div>`
+  return `<div class="mobile-bar"><button class="mini-follow" data-do="full" aria-label="查看当前组合大图"><span class="mini-box">${im.markup}</span><span>${icon('maximize-2', 12)}${s.mode === 'board' ? '搭配板' : im.diagram ? '构图' : '样片'}</span></button>${mobilePrompt(s)}${shutter()}${btn('copy', '复制提示词', 'copy', 'primary flex1')}</div>`
 }

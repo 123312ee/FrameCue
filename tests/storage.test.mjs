@@ -82,3 +82,26 @@ test('deduplication retains the first enabled tag and its adjusted weight', () =
   tags[0].active = true
   assert.equal(markDuplicates(tags)[2].duplicate, true)
 })
+
+test('local trial settings survive JSON and storage without image URLs or unknown keys', async () => {
+  const shot = { pass: 'fine', seed: 2147483647, adapt: true, pose: false }
+  const item = { ...row('试拍'), shot }
+  const { a, b } = make()
+  await a.update(() => [item])
+  assert.deepEqual(b.read(), [item])
+  const parse = (extra) => readSaved(JSON.parse(exportSaved([{ ...item, shot: { ...shot, ...extra } }])))
+  assert.deepEqual(parse({ url: 'blob:temporary', localFile: 'not-present.png' }), [item])
+  assert.equal(parse({ pass: 'quick', seed: 0 })[0].shot.seed, 0)
+  for (const bad of [
+    { seed: -1 },
+    { seed: 2 ** 31 },
+    { seed: 0.1 },
+    { seed: '5' },
+    { pose: 'false' },
+    { adapt: 0 },
+    { pass: 'test' },
+  ]) {
+    assert.throws(() => parse(bad), /试拍参数/)
+  }
+  assert.deepEqual(readSaved(JSON.parse(exportSaved([row('legacy')]))), [row('legacy')])
+})

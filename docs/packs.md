@@ -12,7 +12,7 @@ npm run pack:cards -- examples/manifest.json FrameCue-examples.zip assets
 
 打开「我的方案 → 导入素材包」，选择 ZIP。进入「打开图库 → 已导入」，找到海风红开衫、抬手迎风和竹影窗棂。在图卡详情点「套用整组」，检查三项是否一起切换。也可以把 ZIP 直接拖进页面。
 
-[示例清单](../examples/manifest.json)演示基础格式。[内置图库](../art/studio.json)包含 316 张卡，按编号搜索 `V01`、`M09`、`R01` 可以看到剪裁、动作和场景的完整写法。
+[示例清单](../examples/manifest.json)演示基础格式。[内置图库](../art/studio.json)包含 364 张卡，按编号搜索 `V01`、`M09`、`R01` 可以看到剪裁、动作和场景的完整写法。
 
 ### 自制一套窗边搭配
 
@@ -107,6 +107,7 @@ npm run pack:cards -- examples/manifest.json FrameCue-examples.zip assets
 | --- | --- |
 | 更换视线 | `bodyZh/bodyEn` 只写身体、手势和道具，`bodyKeywords` 写相应短标签。有 `bodyZh` 时调整头部会保留这段动作。旧卡没有此字段，调整头部会改用分部描述。改动躯干、手臂、腿或道具后会退出整张动作卡，改用分部描述。 |
 | 更换表情 | `gazeZh/gazeEn` 只写头部朝向、视线和闭眼状态，避免固定笑容。与 `posture.mood`、身体分段配合，能在更换表情后保留注视目标。 |
+| 按景别写动作 | 半身可填 `waistZh/waistEn/waistKeywords`，大腿中段填 `thighZh/thighEn/thighKeywords`，膝下填 `kneeZh/kneeEn/kneeKeywords`。各组只写这个范围内可见的动作、道具和支点，另用 `gazeKeywords` 写视线标签。全身沿用完整描述。 |
 | 切到近景 | 从其他景别切到正面或侧面近景时，`closeZh/closeEn/closeKeywords` 只写拍到上胸时仍可见的手势和道具局部。完整动作保留在原始描述里。 |
 | 指定镜头 | 在动作卡顶层填 `shot`（0 半身、1 全身、2 七分身、3 近景、4 大腿中段）与 `angle`（0 平视、1 微俯拍、2 低机位、3 垂直俯拍）。同时提供 `posture` 对象，顶层编号优先于对象里的 `frame/angle`。匹配时可用 `shotZh/shotEn` 写双语取景说明。 |
 | 保留遮挡或角度 | `fixedShot: true` 适合被沙发等遮挡、拉远仍看不到下肢的动作。提示词会限制最宽景别。`fixedAngle: true` 用于必须采用特定机位的动作，搭配检查会提示角度不符。 |
@@ -154,11 +155,13 @@ npm run pack:offline -- Window.zip Window.local.html
 
 可选的 `examples` 数组用于展示可直接套用的样片。每项含 `title`、图片字段和 `recipe`。在创作台导出当前方案 JSON，取 `items[0].recipe` 即可。预载完成时，如果创作台仍处于初始状态，会自动套用第一张样片。手动导入 ZIP 后可在「我的方案」点击样片。套用样片会添加 `defaultLocks` 指定的锁，例如 `["face","hair","ratio"]`。没有样片时不自动加锁。锁影响随机搭配，仍可手选或解除。
 
+样片和搭配册的条目都可以在 `recipe` 同级带上 `shot` 对象。建议用工作台的「存为方案」和「导出」得到参数。例如 `{"pass":"quick","seed":271814,"pose":true,"adapt":true}` 表示快速试拍、固定种子、跟随构图和服装适配。可选 `quick` 或 `fine`，种子范围为 0 到 2147483647。两个开关均为布尔值。采用时只恢复可用的控制项，始终需要手动点击生成。该对象与动作卡内表示景别的数字 `shot` 分属不同位置。
+
 ### 附带一本搭配册
 
 在「我的方案」里导出需要的方案，将整份 JSON 对象放入清单的 `recipeBook` 字段，保留 `format: "framecue/1"` 和 `items`。打开后在「我的方案 → 搭配册」中查看。册子可按编号、服装、动作、场景和提示词搜索。点击「导出整册」可以另存。浏览、预览或套用都不会写入本机存稿，点「保存方案」才会新增一条。导入时用标准方案校验每一条记录，名称、手改稿和其他文本都作为普通文字处理。
 
-每册最多 300 套。嵌入素材包时，整个 `manifest.json` 仍需在 2 MiB 以内，可先移除 JSON 的缩进与多余空格。单独使用「导入方案」时，文件上限为 32 MiB。没有 `recipeBook` 时，搭配册显示随程序自带的 126 组。导入图卡包会替换上一个手动载入的包。下载和备份时，请把素材与方案分别保存。
+每册最多 500 套。嵌入素材包时，整个 `manifest.json` 仍需在 2 MiB 以内，可先移除 JSON 的缩进与多余空格。单独使用「导入方案」时，文件上限为 32 MiB。没有 `recipeBook` 时，搭配册显示随程序自带的 174 组。导入图卡包会替换上一个手动载入的包。下载和备份时，请把素材与方案分别保存。
 
 ### 格式和大小
 

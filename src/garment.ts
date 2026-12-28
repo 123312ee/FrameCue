@@ -7,6 +7,23 @@ import { fabricRule } from './wardrobe.ts'
 export type V = [number, number]
 export type Limb = { shoulder: V; elbow: V; wrist: V; hand: number }
 export type Leg = { hip: V; knee: V; ankle: V }
+// Bust, waist and hips are half-widths in sketch units. Shoulder and limb
+// factors scale their respective joints independently of the garment style.
+export type Figure = {
+  shoulder: number
+  bust: number
+  waist: number
+  hips: number
+  arm: number
+  thigh: number
+  calf: number
+  length: number
+  neck: number
+}
+export function legLevel(y: number, seated: boolean, fit: Figure) {
+  const joint = seated ? 253 : 247
+  return joint + (y - joint) * fit.length
+}
 export const sides = [-1, 1] as const
 export function path(d: string, fill: string, stroke = 'none', width = 1, opacity = 1) {
   return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}" stroke-linejoin="round" stroke-linecap="round"/>`
@@ -30,6 +47,7 @@ export function limb(start: V, end: V, w1: number, w2: number, color: string, be
 }
 
 type Body = {
+  fit: Figure
   dx: number
   dy: number
   width: number
@@ -42,10 +60,13 @@ type Body = {
 // The legacy card vocabulary has only four silhouettes and three sleeve lengths.
 // Resolve finer distinctions from the original cut, never from an outfit ID.
 function neckOf(c: Custom, text: string) {
-  if (/单肩|单袖/.test(text)) return 'one'
+  if (/平口无肩带|无肩带平口/.test(text)) return 'straight'
+  if (/单肩|单袖|斜肩/.test(text)) return 'one'
   if (/一字肩|露肩|双肩下/.test(text)) return 'off'
   if (c.neck === 'halter' || /挂脖/.test(text)) return 'halter'
   if (/吊带|细肩带|窄肩带/.test(text)) return 'straps'
+  if (/心形领/.test(text)) return 'sweetheart'
+  if (/下层方领/.test(text)) return 'crew'
   if (/方领/.test(text)) return 'square'
   if (/驳领/.test(text)) return 'lapel'
   if (/翻领|尖领|古巴领|海军领|水手领|开领/.test(text)) return 'collar'
@@ -66,7 +87,10 @@ function sleeveOf(c: Custom, text: string) {
 function hemOf(lower: string, text: string) {
   if (lower === 'shorts') return /百慕大|及膝/.test(text) ? 'bermuda' : 'short'
   if (lower === 'trousers') return /及小腿|小腿中/.test(text) ? 'calf' : 'ankle'
-  if (lower === 'skort' || /短(?:褶|百褶|A字)?裙|短摆|膝上/.test(text)) return 'short'
+  // A lined dress can describe both its short foundation and a longer overlay.
+  if (/外层[^，。]{0,18}(?:脚踝|及踝)/.test(text)) return 'ankle'
+  if (/(?:外罩|斜向下摆)[^，。]{0,18}小腿/.test(text)) return 'midi'
+  if (lower === 'skort' || /短(?:褶|百褶|A字|伞)?裙|短摆|膝上/.test(text)) return 'short'
   // On mermaid gowns “below the knee” describes where the flare begins.
   if (/鱼尾/.test(text)) return 'ankle'
   if (/及膝/.test(text)) return 'knee'
@@ -89,7 +113,7 @@ function cutOf(c: Custom) {
   const hem = hemOf(lower, text)
   const pleats = /百褶|褶裙|密褶|短褶|压褶|放射状细褶/.test(text)
   const full = /大摆|钟形|宽裙摆|圆摆|伞裙/.test(text)
-  const fitted = /直筒裙|直身|铅笔|旗袍|郁金香/.test(text)
+  const fitted = /直筒裙|直身|铅笔|旗袍|郁金香|包臀|包身|贴胯|贴着腰胯|贴身裙|修身裙|紧身裙/.test(text)
   const wide = /阔腿|裤腿宽|宽褶裙裤/.test(text)
   return { neck, sleeve, lower, hem, pleats, full, fitted, wide, text }
 }
@@ -108,6 +132,7 @@ const tags: Record<string, string> = {
   flower:
     line('M-2 10Q8 11 16 0M8 7C2 -1 0 6 8 7C15 14 15 7 8 7Z', gleam, 1.4) +
     ellipse(8, 7, 1.6, 1.6, gold),
+  diamond: line('M0 7L7 0L14 7L7 14Z', gleam, 1.4) + ellipse(7, 7, 1.1, 1.1, gold),
   mesh: line('M0 0L14 14M0 14L14 0M0 7L7 0M0 7L7 14M7 0L14 7M7 14L14 7', gleam, 1.05),
   voile: line('M4 0V14M10 0V14', gleam, 2, 0.56),
   chiffon: line('M5 0Q12 6 5 14', gleam, 2.6, 0.64),
@@ -120,22 +145,27 @@ function textile(p: Parts, c: Custom, key: string, rear: boolean) {
   const id = key + 'weave-'
   const { active, fabric, cover, panel } = fabricRule(p)
   const motif = (text: string) =>
-    /格纹|千鸟格|小格/.test(text)
-      ? 'check'
-      : /圆点|星点/.test(text)
-        ? 'dot'
-        : /横条|海魂/.test(text)
-          ? 'horizontal'
-          : /条纹/.test(text)
-            ? 'stripe'
-            : /雏菊|碎花|小花|印花/.test(text)
-              ? 'flower'
-              : ''
+    /菱格/.test(text)
+      ? 'diamond'
+      : /格纹|千鸟格|小格/.test(text)
+        ? 'check'
+        : /圆点|波点|星点|星芒/.test(text)
+          ? 'dot'
+          : /横条|海魂/.test(text)
+            ? 'horizontal'
+            : /条纹/.test(text)
+              ? 'stripe'
+              : /雏菊|碎花|小花|印花|叶纹|花藤|花枝|瓷花/.test(text)
+                ? 'flower'
+                : ''
   const same = c.lower === c.swatch || !c.lower
   const clauses = c.zh.split(/[，。]/)
   const split = same ? -1 : clauses.findIndex((clause) => /裙|裤/.test(clause))
   const original = motif(split < 0 ? c.zh : clauses.slice(0, split).join(''))
   const second = split < 0 ? '' : motif(clauses.slice(split).join(''))
+  const localSleeve = /只在泡袖|肩袖布满|半透雪纺袖|肩袖散布|罩衫是透光/.test(c.zh)
+  const localSide = /侧腰菱形/.test(c.zh)
+  const overlaySkirt = /半透明雪纺(?:裹裙|只在膝下)|网纱仅作外罩/.test(c.zh)
   const current = ['', 'voile', 'chiffon', 'flower', 'organza', 'mesh'][fabric]
   const used = new Set<string>()
   function overlay(d: string, area: 'upper' | 'sleeve' | 'bottom' | 'side' | 'hem' | 'yoke') {
@@ -148,8 +178,15 @@ function textile(p: Parts, c: Custom, key: string, rear: boolean) {
         (panel === 3 && rear && area === 'upper') ||
         (panel === 4 && area === 'hem') ||
         (panel === 5 && (area === 'upper' || area === 'sleeve')))
-    if ((area === 'side' || area === 'hem' || area === 'yoke') && !apply) return ''
-    const standard = area === 'bottom' ? second || (same ? original : '') : original
+    let standard = ''
+    if (area === 'side' && localSide) standard = 'diamond'
+    else if (area === 'bottom' && overlaySkirt) standard = /网纱/.test(c.zh) ? 'mesh' : 'chiffon'
+    else if (localSleeve && (area === 'sleeve' || (area === 'yoke' && /肩袖/.test(c.zh))))
+      standard = original || 'chiffon'
+    else if (!localSleeve && !localSide) {
+      if (area === 'bottom') standard = second || (same ? original : '')
+      if (area === 'upper' || area === 'sleeve') standard = original
+    }
     const tag = apply ? current : active ? '' : standard
     if (!tag) return ''
     used.add(tag)
@@ -168,7 +205,6 @@ function textile(p: Parts, c: Custom, key: string, rear: boolean) {
 type Drape = {
   b: Body
   cut: Cut
-  rate: number
   cloth: string
   lower: string
   white: string
@@ -178,28 +214,64 @@ type Drape = {
   weave: ReturnType<typeof textile>
 }
 
-// Work in shoulder-local coordinates. The two shoulder points land exactly on
-// the arm sockets even when one is lifted, and the waist recentres over the hips.
-function bodice({ b, cut, rate, cloth, lower, white, skin, dark, rear, weave }: Drape) {
-  const { dx, dy, width, slope } = b,
-    { neck, text } = cut
+// Necklines use shoulder-local coordinates. Invert the shear at the waist so
+// the two edges meet the belt exactly even when one shoulder is raised.
+export function bodiceOutline(
+  { dx, dy, width, slope, fit }: Pick<Body, 'dx' | 'dy' | 'width' | 'slope' | 'fit'>,
+  rear = false,
+) {
   const h = 77 - dy * 0.6,
-    w = (31 * rate) / width
-  const transform = `matrix(${width} ${slope / 44} ${(-dx * 0.63) / h} 1 ${dx} ${127 + dy})`
+    tilt = slope / 44,
+    lean = (-dx * 0.63) / h,
+    bust = (fit.bust - (rear ? Math.max(0, fit.bust - 37) * 0.55 : 0)) / fit.shoulder
+  const transform = `matrix(${width} ${tilt} ${lean} 1 ${dx} ${127 + dy})`
+  const waist = (s: number, depth = 0): V => {
+    const x = (s * fit.waist - lean * depth) / (width - lean * tilt)
+    return [x, h + depth - tilt * x]
+  }
+  const [lx, ly] = waist(-1),
+    [rx, ry] = waist(1)
   const top = 'M-44 0Q-29 -6 -13 -14L-13 -21H13L13 -14Q29 -6 44 0'
-  const base = `${top}Q44 28 38 47T${w} ${h + 13}L${-w} ${h + 13}Q${-w + 3} ${h - 14} -39 47Q-45 25 -44 0Z`
+  const base =
+    top +
+    `C43 14 ${bust} 18 ${bust} 32C${bust} 49 ${rx} ${ry - 17} ${rx} ${ry}` +
+    `L${waist(1, 11)}L${waist(-1, 11)}L${lx} ${ly}` +
+    `C${lx} ${ly - 17} ${-bust} 49 ${-bust} 32C${-bust} 18 -43 14 -44 0Z`
+  const darts = sides.map((s) => {
+    const [x, y] = waist(s),
+      edge = s * bust,
+      inset = x - s * 7
+    return {
+      panel: `M${edge} 32C${edge} 49 ${x} ${y - 17} ${x} ${y}H${inset}Q${inset} 53 ${edge - 9 * s} 32Z`,
+      stitch: `M${edge - 9 * s} 32Q${inset} 53 ${inset} ${y - 2}`,
+    }
+  })
+  return { transform, base, darts }
+}
+
+function bodice({ b, cut, cloth, lower, white, skin, dark, rear, weave }: Drape) {
+  const { neck, text } = cut
+  const { transform, base, darts } = bodiceOutline(b, rear)
+  const deepV = !rear && /深[VＶ]/i.test(text)
   let detail = path(base, cloth, dark, 0.65) + weave.overlay(base, 'upper')
+  if (/肩袖/.test(text)) detail += weave.overlay('M-43 0Q0 -24 43 0V21H-43Z', 'yoke')
   if (/吊带|单肩|挂脖|细肩带/.test(text) && !/一侧有长袖/.test(text) && cut.sleeve === 'bare')
     detail += weave.overlay('M-39 9Q0 3 39 9L37 28H-37Z', 'yoke')
-  const side = `M-38 15Q-37 38 -31 48L${-w + 9} ${h}H${-w}Q${-w + 2} 57 -38 47Q-43 28 -42 15Z`
-  detail += mirror(
-    weave.overlay(side, 'side') + line(`M-37 33Q-29 55 ${-w + 7} ${h - 2}`, seam, 1.3, 0.21),
-  )
+  for (const { panel, stitch } of darts)
+    detail += weave.overlay(panel, 'side') + line(stitch, seam, 1.3, 0.21)
   // This line runs from the left armhole to the right. The skin fill is
   // restricted to the shoulder yoke. All bodices retain a fully lined base.
   let edge: string
   let trim = ''
   switch (neck) {
+    case 'straight':
+      edge = 'M-44 19H44'
+      trim +=
+        line('M-42 22H42', gleam, 6) + mirror(path('M-40 27L-30 28Q-17 57 -22 74Q-28 52 -40 27', gleam))
+      break
+    case 'sweetheart':
+      edge = rear ? 'M-44 0Q0 16 44 0' : 'M-44 0L-32 -4Q-20 -3 0 18Q20 -3 32 -4L44 0'
+      break
     case 'one':
       edge = 'M-44 14Q-4 12 25 -10L44 0'
       trim += line('M-40 20Q-3 16 29 -7M-38 27Q0 20 31 -4', gleam, 1.2, 0.44)
@@ -227,24 +299,34 @@ function bodice({ b, cut, rate, cloth, lower, white, skin, dark, rear, weave }: 
         ? 'M-44 19Q-20 7 0 21Q20 7 44 19'
         : /方领/.test(text)
           ? 'M-44 19L-28 14H28L44 19'
-          : /V形/.test(text)
+          : /V形|V领/.test(text)
             ? 'M-44 17L-28 10L0 25L28 10L44 17'
             : 'M-44 17L-28 12Q0 23 28 12L44 17'
-      const strap = /两组|双带/.test(text) ? 'M-25 15L-26 -8M-32 16L-33 -5' : 'M-27 15L-29 -7'
+      const strap =
+        rear && /交叉肩带/.test(text)
+          ? 'M-27 15L29 -7'
+          : /两组|双带|平行细带/.test(text)
+            ? 'M-25 15L-26 -8M-32 16L-33 -5'
+            : 'M-27 15L-29 -7'
       trim += mirror(
         line(strap, dark, 5) +
           line(strap, cloth, 3.2) +
           (/方扣|矩形扣/.test(text) ? path('M-34 3H-23V9H-34Z', 'none', gold, 1.8) : ''),
       )
-      if (/堆领|荡领/.test(text)) trim += line('M-30 14Q3 38 30 14M-23 23Q0 42 23 23', gleam, 1.6, 0.65)
+      if (/肩带顶端.{0,10}蝴蝶结/.test(text))
+        trim += mirror(path('M25 -6Q40 -17 33 -4Q40 5 25 -6Q12 4 18 -5Q10 -16 25 -6Z', cloth, dark, 0.9))
+      if (!rear && /堆领|荡领|垂成三道弧褶/.test(text))
+        trim += line('M-30 14Q3 38 30 14M-23 23Q0 42 23 23', gleam, 1.6, 0.65)
       break
     }
     case 'halter':
-      edge = 'M-44 22Q-23 9 -14 -13Q0 -10 14 -13Q23 9 44 22'
+      edge = deepV
+        ? 'M-44 22Q-23 9 -14 -13L0 30L14 -13Q23 9 44 22'
+        : 'M-44 22Q-23 9 -14 -13Q0 -10 14 -13Q23 9 44 22'
       trim +=
         path('M-14 -17Q0 -13 14 -17L15 -8Q0 -5 -15 -8Z', cloth, dark, 0.9) +
         mirror(line('M-7 -5L-26 24M-7 -5L-16 25', gleam, 1.3, 0.48))
-      if (!rear && /圆环/.test(text))
+      if (!rear && /圆环|小金环/.test(text))
         trim += path('M-6 -7a6 6 0 1 0 12 0a6 6 0 1 0 -12 0', 'none', gold, 2.3)
       break
     case 'square':
@@ -263,7 +345,7 @@ function bodice({ b, cut, rate, cloth, lower, white, skin, dark, rear, weave }: 
       break
     case 'lapel':
     case 'wrap':
-      edge = 'M-44 0L-19 -12L0 21L19 -12L44 0'
+      edge = deepV ? 'M-44 0L-21 -12L0 31L21 -12L44 0' : 'M-44 0L-19 -12L0 21L19 -12L44 0'
       if (!rear) {
         if (neck === 'lapel')
           trim +=
@@ -300,12 +382,22 @@ function bodice({ b, cut, rate, cloth, lower, white, skin, dark, rear, weave }: 
     edge = 'M-44 0L-19 -12Q0 -4 19 -12L44 0'
   detail +=
     path(edge + 'L44 0Q26 -9 13 -14V-23H-13V-14Q-26 -9 -44 0Z', skin) +
-    line(edge, /花边|蕾丝|银白/.test(text) ? gleam : dark, 1.9, 0.85) +
+    line(edge, /花边|蕾丝|银白|白滚条/.test(text) ? gleam : dark, 1.9, 0.85) +
     trim
   if (!rear && /衬衫|开衫|夹克|短外套|纽扣|前襟|门襟/.test(text) && neck !== 'one') {
     detail += line('M0 16V76', dark, 1.7, 0.39)
     for (let i = 0; i < 4; i++) detail += ellipse(0, 20 + 15 * i, 2.1, 2.1, gold)
   }
+  if (!rear && /下层方领/.test(text)) detail += line('M-23 -3V18H23V-3', gleam, 1.7, 0.84)
+  if (!rear && /拉链/.test(text)) {
+    const zip = /斜拉链/.test(text) ? 'M-14 26L12 72' : 'M0 -4V36'
+    detail += line(zip, seam, 3.4, 0.7) + line(zip, gleam, 1.4, 0.86)
+  }
+  if (!rear && /月牙|腰部留小椭圆/.test(text)) {
+    const opening = ellipse(-23, 56, 4, 10, skin) + line('M-20 45Q-14 55 -20 66', gleam, 1.2, 0.76)
+    detail += /两侧腰/.test(text) ? mirror(opening) : opening
+  }
+  if (/短罩衫/.test(text)) detail += mirror(line('M-25 2L-19 66L0 75', white, 8))
   if (/背带裤/.test(text))
     detail +=
       mirror(line('M-29 -6L-19 32', lower, 8)) +
@@ -317,12 +409,32 @@ function bodice({ b, cut, rate, cloth, lower, white, skin, dark, rear, weave }: 
       path('M-16 -15Q-37 -25 -43 3L-10 12Z', cloth, dark, 1.3) + line('M-11 9L-14 38', gleam, 1.85),
     )
   if (/长披带|短披风/.test(text)) detail += ellipse(26, -3, 3, 3, gold)
-  return g(transform, detail)
+  // A short top can end just above the waistband. Keep its bottom edge well
+  // below the neckline and the lower garment on its original high waist.
+  const gap = /中段腰腹/.test(text) ? 15 : /一线腰腹|窄条腰线|腰间留一线/.test(text) ? 7 : 0
+  if (!gap) return g(transform, detail)
+  const x = b.dx * 0.37,
+    y = 204 + b.dy * 0.4,
+    w = b.fit.waist
+  const top = x + (b.dx * 0.63 * gap) / (77 - b.dy * 0.6)
+  const band = `M${top - w} ${y - gap}Q${top} ${y + 3 - gap} ${top + w} ${y - gap}`
+  return (
+    g(transform, detail) +
+    path(`${band}L${x + w} ${y + 5}H${x - w}Z`, skin) +
+    line(band, /白色滚边/.test(text) ? gleam : dark, 1.7)
+  )
 }
 
 // Capes and ribbons hang from a shoulder behind both the arms and the skirt.
 function backPanel({ b, cut, cloth, dark }: Drape) {
   const { text } = cut
+  if (/燕尾/.test(text))
+    return path(
+      `M${b.dx * 0.37 + b.fit.waist} 205Q60 215 73 ${legLevel(b.seated ? 342 : 394, b.seated, b.fit)}L29 307Z`,
+      cloth,
+      dark,
+      0.7,
+    )
   if (/长披带/.test(text))
     return g(
       pos(b.arms[1].shoulder),
@@ -356,11 +468,12 @@ function tube(len: number, start: number, end: number, full = 0, cap = true) {
     'Z'
   )
 }
-function sleeveOn({ cut, rate, cloth, white, lower, weave }: Drape, a: Limb, i: number) {
+function sleeveOn({ b, cut, cloth, white, lower, weave, skin }: Drape, a: Limb, i: number) {
+  const rate = b.fit.arm
   const { neck, sleeve, text } = cut
   if (sleeve === 'bare' || (neck === 'one' && i === 0)) return ''
   const { shoulder, elbow, wrist } = a
-  const fabric = /叠在本白|内搭(?:白色|米白|象牙白)|奶白插肩/.test(text) ? white : cloth
+  const fabric = /叠在本白|内搭(?:白色|米白|象牙白)|奶白插肩|象牙白敞襟/.test(text) ? white : cloth
   const puff = sleeve === 'puff',
     bell = sleeve === 'bell',
     lantern = sleeve === 'lantern'
@@ -389,6 +502,8 @@ function sleeveOn({ cut, rate, cloth, white, lower, weave }: Drape, a: Limb, i: 
       0.95,
       0.22,
     )
+    if (start === shoulder && /肩窗/.test(text))
+      layers += ellipse(0, 10, 8 * rate, 12, seam) + ellipse(0, 10, 6.5 * rate, 10.5, skin)
     if (last)
       layers +=
         line(border, /球衫|运动翻领/.test(text) ? lower : seam, 5, 0.31) + line(border, gleam, 1.7, 0.7)
@@ -411,13 +526,15 @@ function sleeveOn({ cut, rate, cloth, white, lower, weave }: Drape, a: Limb, i: 
   return `<g data-sleeve="${sleeve}">${upper}${forearm}</g>`
 }
 
-function trouserLeg({ b, cut, rate, lower, weave }: Drape, i: number) {
+function trouserLeg({ b, cut, lower, weave }: Drape, i: number) {
   const { hip, knee, ankle } = b.feet[i]
   const { wide, hem, text } = cut
   const short = cut.lower === 'shorts'
-  const thigh = (wide ? 26 : 24) * rate,
-    joint = (short ? 19 : wide ? 23 : 18) * rate
-  const end = (wide ? 24 : /束脚|锥形/.test(text) ? 11 : 16) * rate
+  const thigh = (wide ? 26 : 24) * b.fit.thigh,
+    joint = short ? 19 * b.fit.thigh : (wide ? 23 : 18) * b.fit.calf
+  const end = (wide ? 24 : /微喇/.test(text) ? 21 : /束脚|锥形/.test(text) ? 11 : 16) * b.fit.calf
+  const shortCut = /泳装短裤|平角短裤|热裤/.test(text)
+  const length = hem === 'bermuda' ? 0.91 : b.seated ? (shortCut ? 0.6 : 0.77) : shortCut ? 0.38 : 0.54
   const piece = (a: V, z: V, r1: number, r2: number, last: boolean) => {
     const { len, place } = segment(a, z)
     const d = tube(len, r1, r2, wide || short ? 0 : 1)
@@ -436,39 +553,58 @@ function trouserLeg({ b, cut, rate, lower, weave }: Drape, i: number) {
       line(`M1 3L1 ${len - (last ? 7 : 0)}`, gleam, 1, 0.31)
     return place(layers)
   }
-  const upper = piece(
-    hip,
-    from(hip, knee, short ? (hem === 'bermuda' ? 0.91 : b.seated ? 0.77 : 0.54) : 1),
-    thigh,
-    joint,
-    short,
-  )
+  const upper = piece(hip, from(hip, knee, short ? length : 1), thigh, joint, short)
   const lowerLeg = short
     ? ''
     : piece(knee, from(knee, ankle, hem === 'calf' ? 0.46 : 0.93), joint, end, true)
   return `<g data-leg="${i}">${upper}${lowerLeg}</g>`
 }
 
-function skirt({ b, cut, rate, lower, weave }: Drape, wx: number, wy: number, w: number) {
+/** The visible leg begins at the garment's actual hem. Widen the hem where a
+ * stride crosses it, then use its curve as the clip for both legs and shoes. */
+export function hemLine(
+  { feet, fit }: Pick<Body, 'feet' | 'fit'>,
+  shift: number,
+  y: number,
+  minimum: number,
+  tilt = 0,
+) {
+  let radius = minimum
+  const include = (a: V, z: V, r: number) => {
+    if (a[1] === z[1]) return
+    const t = (y - a[1]) / (z[1] - a[1])
+    if (t >= 0 && t <= 1) radius = Math.max(radius, Math.abs(from(a, z, t)[0] - shift) + r)
+  }
+  for (const { hip, knee, ankle } of feet) {
+    include(hip, knee, 22 * fit.thigh)
+    include(knee, ankle, 15 * fit.calf)
+  }
+  const at = (t: number): V => [shift + radius * t, y + tilt * t + 6 * (1 - t * t)]
+  const edge = `M${at(-1)}Q${shift} ${y + 12} ${at(1)}`
+  const below = `${edge}H250V600H-250V${y - tilt}Z`
+  return { radius, at, edge, below }
+}
+
+function skirt({ b, cut, lower, weave }: Drape, wx: number, wy: number, w: number) {
   const { hem, full, pleats, fitted, text } = cut
-  const { seated, feet } = b,
+  const { seated, feet, fit } = b,
+    rate = fit.hips / 44,
     [{ knee: l }, { knee: r }] = feet
   const short = hem === 'short',
     fish = !seated && hem === 'ankle' && /鱼尾/.test(text),
     tulip = /花苞/.test(text)
   const lengths = seated ? [285, 302, 344, 384] : [304, 354, 394, 457]
-  const y = lengths[short ? 0 : hem === 'knee' ? 1 : hem === 'midi' ? 2 : 3]
+  const y = legLevel(lengths[short ? 0 : hem === 'knee' ? 1 : hem === 'midi' ? 2 : 3], seated, fit)
   const shift = (l[0] + r[0]) * 0.5 * (short ? 0.55 : 1)
   const spread = Math.max(Math.abs(l[0] - shift), Math.abs(r[0] - shift))
-  const room = Math.max(48 * rate, spread + (short ? 19 : 27) * rate)
-  const radius = Math.max(
+  const room = Math.max((fitted ? 43 : 48) * rate, spread + (short ? 19 : fitted ? 21 : 27) * rate)
+  const minimum = Math.max(
     room,
-    ((short ? (pleats ? 77 : 63) : full ? 99 : fitted ? 48 : 68) + (fish ? 14 : 0)) * rate,
+    ((fitted ? 44 : short ? (pleats ? 77 : 63) : full ? 99 : 68) + (fish ? 14 : 0)) * rate,
   )
   const hip = (tulip ? 81 : 46) * rate
-  const tilt = /斜摆|斜襟短裙/.test(text) ? 10 : 0
-  const at = (t: number): V => [shift + radius * t, y + tilt * t + 6 * (1 - t * t)]
-  const edge = `M${at(-1)}Q${shift} ${y + 12} ${at(1)}`
+  const tilt = /斜向下摆/.test(text) ? 22 : /斜摆|斜襟短裙|一侧比另一侧/.test(text) ? 10 : 0
+  const { at, edge, radius, below } = hemLine(b, shift, y, minimum, tilt)
   const control = (s: number): V => {
     const extra = short && seated ? 8 * s : 0
     const target = shift + s * radius
@@ -476,22 +612,36 @@ function skirt({ b, cut, rate, lower, weave }: Drape, wx: number, wy: number, w:
   }
   // Trace both sides from the waist. Reverse the right curve so the hem
   // remains continuous when the knees shift together on a seat.
+  const flare = legLevel(384, seated, fit),
+    sweep = legLevel(426, seated, fit)
+  const fittedSide = (s: number) => {
+    const x = wx + s * w,
+      hipX = s * fit.hips,
+      mid = (249 + y) / 2
+    return s < 0
+      ? `C${x} ${wy + 13} ${hipX} 224 ${hipX} 249Q${hipX} ${mid} ${at(-1)}`
+      : `Q${hipX} ${mid} ${hipX} 249C${hipX} 224 ${x} ${wy + 13} ${x} ${wy}`
+  }
   const left =
     `M${wx - w} ${wy}` +
     (fish
-      ? `C${-hip} 255 ${shift - room} 345 ${shift - room} 384Q${shift - room} 426 ${at(-1)}`
-      : `C${-hip} ${wy + 28} ${control(-1)} ${at(-1)}`)
+      ? `C${-hip} 255 ${shift - room} ${flare - 39} ${shift - room} ${flare}Q${shift - room} ${sweep} ${at(-1)}`
+      : fitted
+        ? fittedSide(-1)
+        : `C${-hip} ${wy + 28} ${control(-1)} ${at(-1)}`)
   const right = fish
-    ? `Q${shift + room} 426 ${shift + room} 384C${shift + room} 345 ${hip} 255 ${wx + w} ${wy}`
-    : `C${control(1)} ${hip} ${wy + 28} ${wx + w} ${wy}`
+    ? `Q${shift + room} ${sweep} ${shift + room} ${flare}C${shift + room} ${flare - 39} ${hip} 255 ${wx + w} ${wy}`
+    : fitted
+      ? fittedSide(1)
+      : `C${control(1)} ${hip} ${wy + 28} ${wx + w} ${wy}`
   const d = `${left}Q${shift} ${y + 12} ${at(1)}${right}Z`
   let layers = path(d, lower, seam, 0.5) + weave.overlay(d, 'bottom')
-  const count = pleats ? 11 : full ? 7 : 4
+  const count = fitted && !fish ? 2 : pleats ? 11 : full ? 7 : 4
   for (let i = 1 - count; i < count; i++) {
     const t = i / count
     if (/马面/.test(text) && Math.abs(t) < 0.34) continue
     const start: V = [wx + t * w, wy + 6]
-    const middle: V = [shift + t * room, fish ? 387 : wy + (y - wy) * 0.46]
+    const middle: V = [shift + t * room, fish ? flare + 3 : wy + (y - wy) * 0.46]
     const fold = `M${start}Q${middle} ${at(t)}`
     layers +=
       path(`${fold}L${at(t + 0.48 / count)}Z`, seam, 'none', 1, pleats ? 0.18 : 0.075) +
@@ -519,20 +669,22 @@ function skirt({ b, cut, rate, lower, weave }: Drape, wx: number, wy: number, w:
   )
   layers += g('translate(0 -4)', line(edge, gleam, /蕾丝|织带|宽折边/.test(text) ? 4 : 1.5, 0.7))
   if (cut.lower === 'skort') layers += g('translate(0 -9)', line(edge, gleam, 2, 0.85))
-  return layers
+  return { layers, below }
 }
 
 function waist(stage: Drape) {
-  const { b, cut, rate, lower, weave, rear } = stage
+  const { b, cut, lower, weave, rear } = stage
   const x = b.dx * 0.37,
     y = 204 + b.dy * 0.4,
-    w = 31.5 * rate
+    w = b.fit.waist
   const pants = cut.lower === 'trousers' || cut.lower === 'shorts'
   const waistline = `M${x - w} ${y}Q${x} ${y + 5} ${x + w} ${y}`
-  let layers = ''
+  let layers = '',
+    below = ''
   if (pants) {
-    const r = 20 + 24 * rate
-    const top = `${waistline}Q${r} 224 ${r} 247Q0 264 ${-r} 247Q${-r} 224 ${x - w} ${y}Z`
+    const r = b.fit.hips
+    const hipY = b.feet[0].hip[1]
+    const top = `${waistline}C${x + w} ${y + 12} ${r} 224 ${r} ${hipY}Q0 ${hipY + 20} ${-r} ${hipY}C${-r} 224 ${x - w} ${y + 12} ${x - w} ${y}Z`
     layers +=
       path(top, lower) +
       weave.overlay(top, 'bottom') +
@@ -543,30 +695,25 @@ function waist(stage: Drape) {
         0.62,
       )
     if (!rear) layers += ellipse(x, y + 8, 2.3, 2.3, gold)
-  } else layers = skirt(stage, x, y, w)
+  } else {
+    const skirtPiece = skirt(stage, x, y, w)
+    layers = skirtPiece.layers
+    below = skirtPiece.below
+  }
   const belt = `${waistline}v9Q${x} ${y + 14} ${x - w} ${y + 9}Z`
   layers += path(belt, lower, seam, 0.52) + g('translate(0 2)', line(waistline, gleam, 1.3, 0.47))
   if (!rear && /腰带|方扣|腰封|腰头/.test(cut.text))
     layers += path(`M${x - 6} ${y + 2}h12v9h-12Z`, 'none', gold, 1.55)
-  return `<g data-lower="${cut.lower}" data-hem="${cut.hem}">${layers}</g>`
+  return { lowerBody: `<g data-lower="${cut.lower}" data-hem="${cut.hem}">${layers}</g>`, below }
 }
 
-export function garment(
-  c: Custom,
-  p: Parts,
-  b: Body,
-  id: string,
-  rate: number,
-  dark: string,
-  rear: boolean,
-) {
+export function garment(c: Custom, p: Parts, b: Body, id: string, dark: string, rear: boolean) {
   const cut = cutOf(c),
     weave = textile(p, c, id, rear)
   const ref = (s: string) => `url(#${id}${s})`
   const stage: Drape = {
     b,
     cut,
-    rate,
     dark,
     weave,
     rear,
@@ -575,18 +722,20 @@ export function garment(
     lower: ref('legs'),
     white: ref('white'),
   }
+  const { lowerBody, below } = waist(stage)
   return {
     defs: weave.defs,
+    below,
     back: backPanel(stage),
-    torso: `<g data-neck="${cut.neck}">${bodice(stage)}${waist(stage)}</g>`,
+    torso: `<g data-neck="${cut.neck}">${bodice(stage)}${lowerBody}</g>`,
     split: cut.lower === 'trousers' || cut.lower === 'shorts',
     trousers: cut.lower === 'trousers',
     ankle: (knee: V, ankle: V) =>
       limb(
         from(knee, ankle, cut.hem === 'calf' ? 0.38 : 0.85),
         ankle,
-        (cut.hem === 'calf' ? 12 : 9) * rate,
-        8 * rate,
+        (cut.hem === 'calf' ? 12 : 9) * b.fit.calf,
+        8 * b.fit.calf,
         hosieryColor(p.hosiery) || stage.skin,
         1,
       ),

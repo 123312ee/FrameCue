@@ -24,11 +24,100 @@ export const hairs = rows(`
 高马尾|深色高马尾，头顶蓬松，鬓边有碎发|a high dark ponytail with loose wisps at the temples
 高丸子头|蜜糖棕高丸子头，发丝松松垂在耳前|a loose honey brown topknot with tendrils by the ears
 黑色低髻|黑发低低挽于颈后，耳前留一缕弧形碎发|a low black chignon with a curved strand beside the ear`)
-export const builds = rows(`
-自然匀称|身形自然匀称|natural proportions
-修长纤细|身形修长，四肢纤细，线条舒展|a slender long-limbed silhouette
-运动健美|肩背有力量，手臂和小腿有自然肌肉线条|an athletic build with toned arms and calves
-自然曲线|身形有自然曲线，上围丰满，比例协调|a curvy figure with a full bust and balanced proportions`)
+// A rear view and a tighter crop need their own wording. Keep those pieces with
+// the full descriptions so the picker and the prompt use the same vocabulary.
+export type BuildTraits = readonly [front: string, back: string, hips: string, legs: string]
+export const buildTraits = [
+  {
+    name: '自然匀称',
+    zh: ['身形自然匀称', '肩背放松，轮廓自然', '', ''],
+    en: ['natural proportions', 'a relaxed shoulder line', '', ''],
+  },
+  {
+    name: '修长纤细',
+    zh: ['身形修长，手臂纤细', '肩背纤细，手臂修长', '', '双腿线条舒展'],
+    en: ['a slender frame with slim arms', 'a narrow back and long arms', '', 'long, slender legs'],
+  },
+  {
+    name: '运动健美',
+    zh: ['肩背有力量，手臂线条清晰', '肩背结实，手臂线条清晰', '', '小腿有自然的肌肉线条'],
+    en: [
+      'an athletic build with strong shoulders and toned arms',
+      'a strong back and toned arms',
+      '',
+      'defined calves',
+    ],
+  },
+  {
+    name: '自然曲线',
+    zh: ['上围丰满，腰线自然内收', '肩背舒展，腰线自然内收', '臀线圆润，腰臀比例协调', '双腿纤细'],
+    en: [
+      'a curvy figure with a full bust and a gently tapered waist',
+      'relaxed shoulders and a gently tapered waist',
+      'rounded hips in proportion to the waist',
+      'slender legs',
+    ],
+  },
+  {
+    name: '高挑曲线',
+    zh: ['身姿高挑，肩颈修长，上围饱满', '身姿高挑，肩颈修长', '腰臀曲线柔和', '双腿修长'],
+    en: [
+      'a tall frame with a long neck and full bust',
+      'a tall frame with a long neck',
+      'a soft curve from waist to hips',
+      'long legs',
+    ],
+  },
+  {
+    name: '小巧曲线',
+    zh: ['身形小巧，肩线窄，上围饱满', '身形小巧，肩背窄而舒展', '腰线清晰，臀线圆润', '双腿匀称'],
+    en: [
+      'a petite adult frame with narrow shoulders and a full bust',
+      'a petite adult frame with narrow shoulders',
+      'a defined waist and rounded hips',
+      'well-proportioned legs',
+    ],
+  },
+  {
+    name: '芭蕾身姿',
+    zh: [
+      '颈部修长，肩线舒展，手臂有舞者般的线条',
+      '肩胛轮廓柔和，后颈修长',
+      '腰胯线条流畅',
+      '双腿修长有力',
+    ],
+    en: [
+      'a dancer’s long neck, open shoulders and lean arms',
+      'a long neck and softly defined shoulder blades',
+      'a smooth line from waist to hips',
+      'long, toned legs',
+    ],
+  },
+  {
+    name: '力量曲线',
+    zh: ['肩臂结实，上围饱满，腰线清晰', '肩背有力，腰线清晰', '臀线饱满圆润', '大腿结实，小腿线条利落'],
+    en: [
+      'strong shoulders and arms, a full bust and a defined waist',
+      'a strong back and a defined waist',
+      'full, rounded hips',
+      'strong thighs and sculpted calves',
+    ],
+  },
+] as const
+export function describeBuild(
+  [front, back, hips, legs]: BuildTraits,
+  frame = 1,
+  rear = false,
+  separator = ', ',
+) {
+  if (frame === 3) return ''
+  return [rear ? back : front, frame !== 0 && hips, frame === 1 && legs].filter(Boolean).join(separator)
+}
+export const builds: Option[] = buildTraits.map(({ name, zh, en }) => ({
+  name,
+  zh: describeBuild(zh, 1, false, '，'),
+  en: describeBuild(en),
+}))
 export const moods = rows(`
 浅笑|闭唇浅笑，眼尾微弯|a warm closed-lip smile reaching the eyes
 平静|双唇自然轻合，眉头放松，神情平静|calm, relaxed brows and lips lightly pressed together

@@ -1,6 +1,6 @@
 import manifest from '../art/studio.json' with { type: 'json' }
-import { readManifest, selectLook, type Pack, type Entry } from './packs.ts'
-import { fromPreset, type Saved, matchingPose, option, prompt } from './engine.ts'
+import { readManifest, selectEntry, selectLook, type Pack, type Entry } from './packs.ts'
+import { fromPreset, type Recipe, type Saved, matchingPose, option, prompt } from './engine.ts'
 import { poses, fields } from './catalog.ts'
 import { asset } from './assets.ts'
 
@@ -25,6 +25,20 @@ export function catalog(addon?: Pack): Pack {
       Object.defineProperty(entry.visual, 'url', { get: () => asset(file), enumerable: true })
     }
     // Keep the built-in book separate from editable local saves and imported text.
+    const entries = core.entries
+    const faces = entries.filter((e) => e.kind === 'face')
+    const hair = entries.filter((e) => e.kind === 'hair')
+    const cast = (r: Recipe, i: number) => {
+      if (i < 6) return r
+      // The original six presets stay intact. The remaining pages alternate
+      // models, and a new block pairs the same face with different hair.
+      const n = i - 6
+      const round = Math.floor(n / faces.length)
+      const a = selectEntry(r, faces[(n * 5 + round) % faces.length])
+      const b = selectEntry(a, hair[(n * 7 + round * 3) % hair.length])
+      b.parts.build = [3, 4, 1, 5, 3, 6, 2, 7, 4, 3, 0, 1][(n + round * 5) % 12]
+      return b
+    }
     core.recipeBook = core.looks.map((look, i) => ({
       title: (
         String(i + 1).padStart(3, '0') +
@@ -33,13 +47,40 @@ export function catalog(addon?: Pack): Pack {
         ' × ' +
         look.pose.data.name
       ).slice(0, 50),
-      recipe: selectLook(
-        fromPreset(
-          look.outfit.builtin && look.pose.builtin && look.scene.builtin ? look.outfit.base : 0,
+      recipe: cast(
+        selectLook(
+          fromPreset(
+            look.outfit.builtin && look.pose.builtin && look.scene.builtin ? look.outfit.base : 0,
+          ),
+          look,
         ),
-        look,
+        i,
       ),
     }))
+    // Pair each unedited, locally generated sample with the exact public look
+    // and settings used to render it. Do not alter the source recipe book.
+    for (const [code, title, file, seed] of [
+      ['T01', '石榴红 · 交叉步', 'trial-garnet.png', 271814],
+      ['T09', '日落橙 · 转身', 'trial-sunset.png', 28471],
+    ] as const) {
+      const item = core.recipeBook.find((x) => x.recipe.custom.outfit?.code === code)!
+      const recipe = structuredClone(item.recipe)
+      recipe.parts.build = 3
+      core.examples.push({
+        title,
+        recipe,
+        shot: { pass: 'quick', seed, pose: true, adapt: true },
+        photo: {
+          get url() {
+            return asset('assets/' + file)
+          },
+          cols: 1,
+          rows: 1,
+          index: 0,
+          aspect: 3 / 4,
+        },
+      })
+    }
   }
   if (!addon) return core
   const indoor = new Map(core.entries.filter((c) => c.indoor).map((c) => [keyFor(c), c.data.zh]))
@@ -57,7 +98,7 @@ export function catalog(addon?: Pack): Pack {
       ...addon.looks,
       ...core.looks.filter((look) => keep(look.outfit) && keep(look.pose) && keep(look.scene as Entry)),
     ],
-    examples: addon.examples,
+    examples: [...addon.examples, ...core.examples],
     defaultLocks: addon.defaultLocks,
     close: addon.close,
     addon,
@@ -83,6 +124,7 @@ const normalize = (q: string) =>
     .toLowerCase()
     .normalize('NFKC')
     .replace(/[\s·_\-]/g, '')
+const canonical = (q: string) => normalize(q).replace(/^(spaghettistrap|miniskirt|sidecutout)s$/, '$1')
 const aliases = [
   ['吊带', '细带', '细肩带', 'spaghetti strap', '细吊带'],
   ['深V', '深开V', 'deep V', 'plunging V'],
@@ -99,55 +141,76 @@ const aliases = [
   ['裙装', '连衣裙', '礼裙', '裙子', '半裙', '吊带裙', '短裙'],
   ['杯子', '咖啡杯', '白瓷杯', '茶杯', '捧杯', '递杯'],
   ['手机', '电话', 'smartphone'],
+  ['紧身', '修身', '包身', '贴身', 'bodycon', 'fitted'],
+  ['露背', '开背', '美背', '低背', '后背镂空', 'open back', 'backless'],
+  ['透视', '透纱', '半透明', '轻透', '薄透', '透明外层', '薄纱', '网纱', 'sheer'],
+  ['侧腰', '腰侧', '腰部镂空', 'side cutout'],
+  ['露肩', '一字肩', '斜肩', 'off shoulder'],
+  ['泳装', '泳衣', '泳裤', '比基尼', 'swimsuit', 'bikini'],
 ].map((row) => row.map(normalize))
-const index = new WeakMap<Entry, string>()
+// Keep Latin word boundaries: "in place" is not lace and "short sleeves" are not shorts.
+const latin = (q: string) =>
+  ' ' +
+  q
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(
+      /\b(spaghetti straps?|mini skirts?|deep v|plunging v|v neck|open back|body con|side cutouts?|off shoulder)\b/g,
+      canonical,
+    )
+    .replace(/\b(spaghettistrap|miniskirt|sidecutout)s\b/g, '$1') +
+  ' '
+const index = new WeakMap<Entry, { raw: string; words: string }>()
 function searchable(item: Entry) {
   if (!index.has(item)) {
     const c = item.data
-    index.set(
-      item,
-      normalize(
-        [
-          c.code,
-          c.name,
-          { outfit: '穿搭服装', pose: '拍照动作', scene: '场景', hair: '发型', face: '外形脸型' }[
-            item.kind
-          ],
-          c.zh,
-          c.en ?? '',
-          c.keywords ?? '',
-          item.kind === 'outfit' ? '' : item.group,
-          ((item.kind === 'pose' && /^I\d+$/.test(c.code)) ||
-            (item.kind === 'outfit' && /^[LV]\d+$/.test(c.code))) &&
-          item.source === 'studio'
-            ? '室内人像 私房'
-            : '',
-          item.context?.join(' ') ?? '',
-          c.shot !== undefined ? ['半身', '全身', '膝下', '近景', '大腿中段'][c.shot] : '',
-        ].join(' '),
-      ),
-    )
+    const all = [
+      c.code,
+      item.kind === 'outfit' && item.source === 'studio' && /^T\d{2}$/.test(c.code) ? '新款' : '',
+      c.name,
+      { outfit: '穿搭服装', pose: '拍照动作', scene: '场景', hair: '发型', face: '外形脸型' }[item.kind],
+      c.zh,
+      c.en ?? '',
+      c.keywords ?? '',
+      item.kind === 'outfit' ? '' : item.group,
+      ((item.kind === 'pose' && /^I\d+$/.test(c.code)) ||
+        (item.kind === 'outfit' && /^[LV]\d+$/.test(c.code))) &&
+      item.source === 'studio'
+        ? '室内人像 私房'
+        : '',
+      item.context?.join(' ') ?? '',
+      c.shot !== undefined ? ['半身', '全身', '膝下', '近景', '大腿中段'][c.shot] : '',
+    ].join(' ')
+    index.set(item, { raw: normalize(all), words: latin(all) })
   }
   return index.get(item)!
 }
 export function matches(item: Entry, query: string) {
   const combined = query
     .normalize('NFKC')
-    .replace(/spaghetti\s+strap|mini\s+skirt|深\s+v|v\s+neck|deep\s+v|plunging\s+v/gi, normalize)
+    .replace(
+      /spaghetti\s+straps?|mini\s+skirts?|深\s+v|v\s+neck|deep\s+v|plunging\s+v|open\s+back|body\s+con|side\s+cutouts?|off\s+shoulder/gi,
+      canonical,
+    )
   const q = combined
     .trim()
     .split(/[\s,，+]+/)
     .filter(Boolean)
-    .map(normalize)
+    .map(canonical)
   if (!q.length) return true
-  const raw = searchable(item)
+  const { raw, words } = searchable(item)
+  const includes = (term: string) =>
+    /^[a-z]+$/.test(term)
+      ? words.includes(' ' + term + ' ') || normalize(item.data.code).startsWith(term)
+      : raw.includes(term)
   return q.every((word) => {
-    if (raw.includes(word) || normalize(item.group) === word) return true
+    if (includes(word) || normalize(item.group) === word) return true
     const row = aliases.find((v) => v.includes(word))
     if (!row) return false
     if (row[0] === normalize('私房') && word !== row[0] && word !== row[1] && word !== row[2])
       return false
-    return row.some((k) => raw.includes(k))
+    return row.some(includes)
   })
 }
 
@@ -177,6 +240,8 @@ export function findRecipes(items: Saved[], query: string) {
               prompt(r).positive,
               ...(
                 [
+                  'build',
+                  'mood',
                   'fabric',
                   'panel',
                   'cover',

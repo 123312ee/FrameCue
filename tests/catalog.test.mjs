@@ -34,9 +34,9 @@ const dir = (file) => new URL('../assets/' + file, import.meta.url)
 test('every public tile resolves to a bundled file with bilingual text and a valid cell', () => {
   assert.deepEqual(
     ['face', 'hair', 'outfit', 'pose', 'scene'].map((k) => cards(k).length),
-    [18, 18, 102, 120, 58],
+    [18, 18, 150, 120, 58],
   )
-  assert.equal(pack.looks.length, 126)
+  assert.equal(pack.looks.length, 174)
   const refs = manifest.entries
   assert.equal(new Set(refs.map((x) => x.code)).size, refs.length)
   for (const [i, c] of refs.entries()) {
@@ -95,6 +95,30 @@ test('search separates garment attributes from group names and distinguishes dee
   assert.deepEqual(outfits('深 V'), outfits('deep V'))
   assert.ok(!outfits('深 V').some((c) => ['W06', 'W13', 'W31', 'V06'].includes(c)))
   assert.ok(outfits('私房').length >= 30)
+  assert.deepEqual(
+    outfits('新款'),
+    Array.from({ length: 48 }, (_, i) => 'T' + String(i + 1).padStart(2, '0')),
+  )
+  assert.ok(outfits('新款 紧身').length >= 20)
+  assert.ok(outfits('新款 露背').includes('T09'))
+  assert.ok(outfits('新款 泳装').includes('T41'))
+  assert.ok(outfits('半透明').includes('T25'))
+  for (const search of ['spaghetti strap', 'mini skirt', 'side cutout']) {
+    assert.ok(outfits(search).length > 0, search)
+    assert.deepEqual(outfits(search + 's'), outfits(search))
+  }
+  assert.deepEqual(outfits('lace'), outfits('蕾丝'))
+  assert.deepEqual(outfits('shorts'), outfits('短裤'))
+})
+test('the starter book features every face, hair and body type', () => {
+  for (const [key, total] of [
+    ['face', 18],
+    ['hair', 18],
+    ['build', 8],
+  ]) {
+    const values = new Set(pack.recipeBook.map(({ recipe: r }) => r.custom[key]?.code ?? r.parts[key]))
+    assert.equal(values.size, total, key)
+  }
 })
 test('no support-dependent action is stranded, including mirror and sofa actions', () => {
   for (const p of cards('pose'))
@@ -152,7 +176,7 @@ test('when a crop would hide a wrist it is flagged before pose export', () => {
 
 test('the numbered book is searchable by title, code and visible action', () => {
   const book = catalog().recipeBook
-  assert.equal(book.length, 126)
+  assert.equal(book.length, 174)
   for (let i = 0; i < 6; i++) assert.deepEqual(book[i].recipe, fromPreset(i))
   assert.equal(findRecipes(book, 'V12 I01').length, 1)
   assert.equal(findRecipes(book, 'V12 花纹蕾丝').length, 1)
@@ -162,7 +186,7 @@ test('the numbered book is searchable by title, code and visible action', () => 
   const snapshot = structuredClone(book[0])
   const addon = readManifest({ ...manifest, recipeBook: { format: 'framecue/1', items: [snapshot] } })
   assert.equal(catalog(addon).recipeBook.length, 1)
-  assert.equal(catalog().recipeBook.length, 126)
+  assert.equal(catalog().recipeBook.length, 174)
   assert.deepEqual(catalog().recipeBook[0], snapshot)
   assert.throws(() => readManifest({ ...manifest, recipeBook: { format: 'framecue/1', items: [{}] } }))
 })

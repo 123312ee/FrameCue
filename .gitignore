@@ -23,3 +23,15 @@ collection/
 art/wardrobe/*.png
 art/wardrobe/*.json
 art/wardrobe/*.svg
+
+# Local renderer, training data and device-specific results
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+models/
+renders/
+.venv-*/
+*.local.*
+.ruff_cache/

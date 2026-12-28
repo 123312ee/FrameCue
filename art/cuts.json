@@ -1,0 +1,752 @@
+{
+  "BW0": [
+    "open orange cardigan, ivory tank, pale blue trousers",
+    "open orange ribbed cardigan over ivory cotton tank",
+    "open orange cardigan over ivory tank"
+  ],
+  "BW1": [
+    "sage shirt tucked into cream pleated skirt",
+    "sage linen shirt with folded collar",
+    "sage shirt with folded collar"
+  ],
+  "BW2": [
+    "belted camel trench coat and dark straight trousers",
+    "camel double-breasted trench coat with broad lapels",
+    "camel trench coat with broad lapels"
+  ],
+  "BW3": [
+    "white polo and pleated skort, navy trim",
+    "white tennis polo with navy collar piping",
+    "white tennis polo with navy collar trim"
+  ],
+  "BW4": [
+    "faded blue jacket, white tank, straight blue trousers",
+    "faded indigo denim jacket collar over white tank",
+    "faded blue jacket collar over white tank"
+  ],
+  "BW5": [
+    "burgundy stand-collar qipao with golden leaf motifs",
+    "burgundy mandarin-collar qipao with golden embroidery",
+    "burgundy mandarin-collar qipao with golden leaves"
+  ],
+  "W01": [
+    "ivory striped sailor shirt, cuffed blue trousers",
+    "ivory cotton boatneck shirt with navy stripes",
+    "ivory boatneck shirt with navy stripes"
+  ],
+  "W02": [
+    "apricot cardigan, chestnut plaid midi skirt",
+    "apricot cable-knit wool cardigan with ribbed neckline",
+    "apricot cardigan with rounded neckline"
+  ],
+  "W03": [
+    "mustard hoodie and gray-green jogging trousers",
+    "mustard fleece hoodie with cream drawstrings",
+    "mustard hoodie with cream drawstrings"
+  ],
+  "W04": [
+    "indigo overalls over cream crew-neck tee",
+    "cream ribbed tee under indigo denim overall straps",
+    "cream crewneck tee beneath broad indigo overall straps"
+  ],
+  "W05": [
+    "sage leaf-print camp shirt and Bermuda shorts",
+    "sage linen camp shirt with cream leaves",
+    "sage camp shirt with cream leaves"
+  ],
+  "W06": [
+    "berry argyle vest, ivory shirt, navy pleated skirt",
+    "berry argyle V-neck wool vest, ivory collar",
+    "berry argyle V-neck vest over ivory shirt"
+  ],
+  "W07": [
+    "oatmeal split-neck blouse, teal wide-leg trousers",
+    "oatmeal split-neck linen blouse with brown embroidery",
+    "oatmeal split-neck blouse with brown motifs"
+  ],
+  "W08": [
+    "cropped blue jacket over rust floral midi dress",
+    "washed blue denim jacket with pointed collar",
+    "washed blue jacket with pointed collar"
+  ],
+  "W09": [
+    "dark teal pinstriped pantsuit with golden buttons",
+    "teal pinstriped wool blazer with broad lapels",
+    "teal pinstriped blazer with broad lapels"
+  ],
+  "W10": [
+    "mist-blue bow blouse, navy pencil skirt",
+    "mist-blue silk bow blouse with stand collar",
+    "mist-blue bow blouse with stand collar"
+  ],
+  "W11": [
+    "cream round-neck skirt suit with coffee trim",
+    "cream round-neck tweed jacket with coffee braid",
+    "cream round-neck jacket with coffee trim"
+  ],
+  "W12": [
+    "chestnut pinstriped vest, white shirt, camel trousers",
+    "chestnut pinstriped vest over pointed white shirt collar",
+    "chestnut pinstriped vest over white collared shirt"
+  ],
+  "W13": [
+    "mauve crossover dress with square belt buckle",
+    "mauve double-faced wool V-neck wrap dress",
+    "mauve V-neck wrap dress with high crossover"
+  ],
+  "W14": [
+    "belted navy trench, tapered taupe trousers",
+    "navy gabardine trench with broad lapels and epaulettes",
+    "navy trench coat with broad lapels and epaulettes"
+  ],
+  "W15": [
+    "moss green belted shirt dress",
+    "moss green linen shirt dress with pointed collar",
+    "moss green shirt dress with pointed collar"
+  ],
+  "W16": [
+    "black houndstooth jacket and garnet pleated culottes",
+    "black and ivory houndstooth jacket with zip collar",
+    "houndstooth jacket with black stand collar"
+  ],
+  "W17": [
+    "burnt-orange hooded jacket, olive cargo trousers",
+    "burnt-orange hooded shell jacket with slate shoulders",
+    "burnt-orange hooded jacket with slate shoulder panels"
+  ],
+  "W18": [
+    "ice-blue vest, ivory pullover, slate joggers",
+    "ice-blue quilted stand-collar vest, ivory fleece",
+    "ice-blue stand-collar vest over ivory pullover"
+  ],
+  "W19": [
+    "ivory polo and forest green pleated skort",
+    "ivory pique polo with forest green collar",
+    "ivory polo with forest green collar"
+  ],
+  "W20": [
+    "sand safari shirt and brown cargo shorts",
+    "sand cotton safari shirt with camp collar",
+    "sand safari shirt with open camp collar"
+  ],
+  "W21": [
+    "berry half-zip pullover and plum hiking trousers",
+    "berry fleece stand-collar pullover, orange half-zip",
+    "berry high-collar pullover with orange half-zip"
+  ],
+  "W22": [
+    "marine blue sailor jacket and ivory trousers",
+    "blue jacket with yellow-edged ivory sailor collar",
+    "marine blue jacket with ivory sailor collar"
+  ],
+  "W23": [
+    "forest green plaid shirt and khaki cargo trousers",
+    "green and sand plaid flannel shirt collar",
+    "green and sand plaid shirt collar"
+  ],
+  "W24": [
+    "orange varsity jacket, cream sleeves, dark trousers",
+    "orange wool jacket with striped ribbed collar",
+    "orange varsity jacket with striped collar"
+  ],
+  "W25": [
+    "rose floral crossover dress with puff sleeves",
+    "lined rose floral crepe wrap dress, puffed shoulders",
+    "rose floral wrap dress with puffed shoulders"
+  ],
+  "W26": [
+    "sky blue square-neck checked sundress",
+    "sky blue square-neck gingham sundress, puffed shoulders",
+    "sky blue square-neck sundress with puffed shoulders"
+  ],
+  "W27": [
+    "dark cocoa off-shoulder midi dress, golden belt",
+    "dark cocoa crepe off-shoulder dress, folded band",
+    "dark cocoa off-shoulder dress with folded band"
+  ],
+  "W28": [
+    "almond tiered dress with billowing sleeves",
+    "almond square-neck cotton dress with terracotta bow",
+    "almond square-neck dress with terracotta bow"
+  ],
+  "W29": [
+    "olive halter gown with golden clasp",
+    "olive satin halter gown with radiating pleats",
+    "olive high-neck halter gown with radiating pleats"
+  ],
+  "W30": [
+    "lilac dotted dress with rounded ivory collar",
+    "lilac dotted cotton dress with rounded ivory collar",
+    "lilac dotted dress with rounded ivory collar"
+  ],
+  "W31": [
+    "persimmon wrap blouse, flared sleeves, cream trousers",
+    "persimmon linen V-neck wrap blouse",
+    "persimmon V-neck wrap blouse"
+  ],
+  "W32": [
+    "navy dotted swing dress with ivory sash",
+    "navy boatneck poplin dress with ivory dots",
+    "navy boatneck dress with ivory dots"
+  ],
+  "W33": [
+    "peacock blue one-shoulder gown with diagonal pleats",
+    "peacock blue satin one-shoulder gown, diagonal folds",
+    "peacock blue one-shoulder gown with diagonal folds"
+  ],
+  "W34": [
+    "ink-black mermaid gown with sparkling boat neckline",
+    "ink-black velvet boatneck gown with crystal edging",
+    "ink-black boatneck gown with sparkling trim"
+  ],
+  "W35": [
+    "golden apricot star-patterned halter ball gown",
+    "apricot star jacquard halter gown with golden piping",
+    "apricot halter gown with golden star motifs"
+  ],
+  "W36": [
+    "burgundy square-neck gown with puffed shoulders",
+    "burgundy square-neck taffeta gown with puffed shoulders",
+    "burgundy square-neck gown with puffed shoulders"
+  ],
+  "W37": [
+    "pearl white gown with matching short cape",
+    "pearl white round-neck silk gown beneath capelet",
+    "pearl white round-neck gown beneath matching capelet"
+  ],
+  "W38": [
+    "amethyst one-shoulder mermaid gown with fan pleats",
+    "amethyst grosgrain one-shoulder gown with fan pleats",
+    "amethyst one-shoulder gown with fan pleats"
+  ],
+  "W39": [
+    "vermilion off-shoulder gown, oversized side bow",
+    "vermilion taffeta off-shoulder gown with crimson bow",
+    "vermilion off-shoulder gown with crimson bow"
+  ],
+  "W40": [
+    "midnight blue wide-leg jumpsuit with black lapels",
+    "midnight blue jumpsuit with black satin lapels",
+    "midnight blue jumpsuit with black lapels"
+  ],
+  "W41": [
+    "celadon mandarin-collar qipao with magnolias",
+    "celadon silk mandarin-collar qipao with magnolia embroidery",
+    "celadon mandarin-collar qipao with magnolia motifs"
+  ],
+  "W42": [
+    "ivory bamboo-patterned jacket with green trousers",
+    "ivory linen stand-collar jacket with green knots",
+    "ivory stand-collar jacket with green knot buttons"
+  ],
+  "W43": [
+    "scarlet crossover jacket, golden trim, maroon pleated skirt",
+    "scarlet silk-cotton wrap jacket with golden bands",
+    "scarlet crossover jacket with golden bands"
+  ],
+  "W44": [
+    "indigo patterned mandarin-collar blouse, pale blue trousers",
+    "indigo cotton stand-collar blouse with white knots",
+    "indigo stand-collar blouse with diagonal white knots"
+  ],
+  "W45": [
+    "plum mandarin-collar gown with orchid motifs",
+    "plum satin stand-collar gown with orchid embroidery",
+    "plum stand-collar gown with orchid motifs"
+  ],
+  "W46": [
+    "yellow floral vest, ivory blouse, blue pleated skirt",
+    "yellow jacquard vest with ivory-knotted stand collar",
+    "yellow floral stand-collar vest with ivory knots"
+  ],
+  "W47": [
+    "teal wave-patterned wrap dress with pale sash",
+    "deep teal wave jacquard wrap dress",
+    "deep teal wrap dress with jade trim"
+  ],
+  "W48": [
+    "blush blossom jacket with mauve pleated skirt",
+    "blush satin stand-collar jacket with plum piping",
+    "blush stand-collar jacket with plum piping"
+  ],
+  "V01": [
+    "pear green cowl dress with beaded straps",
+    "pear green satin cowl dress with beaded straps",
+    "pear green cowl dress with beaded straps"
+  ],
+  "V02": [
+    "bluebell square-neck mini dress with ivory trim",
+    "lined bluebell square-neck dress with ivory lace",
+    "bluebell square-neck dress with ivory trim"
+  ],
+  "V03": [
+    "muted gold sweetheart sundress with sunray pleats",
+    "muted gold sweetheart taffeta sundress with fan folds",
+    "muted gold sweetheart sundress with fan folds"
+  ],
+  "V04": [
+    "cedar green twin-strap camisole, striped green trousers",
+    "cedar green satin camisole with paired straps",
+    "cedar green camisole with twin straps"
+  ],
+  "V05": [
+    "apricot daisy-print bubble dress with knotted straps",
+    "apricot square-neck cotton dress with knotted straps",
+    "apricot square-neck dress with knotted straps"
+  ],
+  "V06": [
+    "caramel V-neck camisole and brown plaid miniskirt",
+    "caramel ribbed V-neck camisole with slim straps",
+    "caramel V-neck camisole with slender straps"
+  ],
+  "V07": [
+    "hibiscus red wrap dress with knotted neckline",
+    "hibiscus red satin sweetheart dress with narrow straps",
+    "hibiscus red sweetheart dress with narrow straps"
+  ],
+  "V08": [
+    "white cowl dress with celadon straps",
+    "white jacquard cowl dress with celadon straps",
+    "white cowl dress with celadon straps"
+  ],
+  "V09": [
+    "amber plunging wrap dress with side tie",
+    "amber cotton V-neck wrap dress, pleated shoulders",
+    "amber plunging wrap dress with shoulder pleats"
+  ],
+  "V10": [
+    "navy plunging crossover gown with bishop sleeves",
+    "navy crepe V-neck gown, pale blue lapels",
+    "navy plunging gown with pale blue lapels"
+  ],
+  "V11": [
+    "fig purple crossover top and oatmeal trousers",
+    "fig purple cable-knit plunging wrap sweater",
+    "fig purple plunging crossover top"
+  ],
+  "V12": [
+    "yellow dotted plunging minidress with puff sleeves",
+    "lined yellow V-neck dress with ivory lace",
+    "golden yellow dotted V-neck dress, puffed shoulders"
+  ],
+  "V13": [
+    "grape purple plunging romper with shoulder pin",
+    "grape purple V-neck crepe romper, broad straps",
+    "grape purple plunging romper with broad straps"
+  ],
+  "V14": [
+    "pearl gray checked crossover dress with tulip skirt",
+    "pearl gray checked V-neck dress, ivory trim",
+    "pearl gray wrap dress with ivory trim"
+  ],
+  "V15": [
+    "cherry crossover blouse, navy pinstriped mini skirt",
+    "cherry satin V-neck blouse with bronze piping",
+    "cherry plunging wrap blouse with bronze piping"
+  ],
+  "V16": [
+    "blueberry floral wrap maxi dress with pale sash",
+    "blueberry cotton sateen V-neck dress, pale leaves",
+    "blueberry plunging wrap dress with pale leaves"
+  ],
+  "V17": [
+    "white tennis polo and green plaid skort",
+    "white ribbed cotton polo with striped green collar",
+    "white polo with striped green collar"
+  ],
+  "V18": [
+    "lavender off-shoulder blouse, puff sleeves, ivory shorts",
+    "lavender cotton off-shoulder blouse with puff sleeves",
+    "lavender gathered off-shoulder blouse with puff sleeves"
+  ],
+  "V19": [
+    "brown one-shoulder top, chocolate wrap miniskirt",
+    "oak brown faux suede one-shoulder top",
+    "oak brown one-shoulder top with twin buttons"
+  ],
+  "V20": [
+    "grapefruit red square-neck top, blue-gray shorts",
+    "grapefruit red square-neck knit top, apricot trim",
+    "grapefruit red square-neck top with apricot trim"
+  ],
+  "V21": [
+    "lilac boat-neck blouse, slate tiered miniskirt",
+    "lined lilac boatneck blouse with floral lace",
+    "lilac boatneck blouse with floral trim"
+  ],
+  "V22": [
+    "pine green twin-strap camisole and khaki shorts",
+    "pine green linen camisole with buckled straps",
+    "pine green camisole with paired buckled straps"
+  ],
+  "V23": [
+    "beige bow blouse and burnt-orange wrap miniskirt",
+    "beige linen blouse with orange petal collar",
+    "beige blouse with orange petal collar"
+  ],
+  "V24": [
+    "teal halter top with ring, navy striped shorts",
+    "teal pique halter top with golden ring",
+    "teal pleated halter top with golden ring"
+  ],
+  "V25": [
+    "plum one-shoulder minidress with rose-gold pleats",
+    "plum satin one-shoulder dress, rose-gold pleats",
+    "plum one-shoulder dress with rose-gold pleats"
+  ],
+  "V26": [
+    "seafoam green one-shoulder gown with cascading ruffles",
+    "seafoam satin one-shoulder gown with pale flounces",
+    "seafoam one-shoulder gown with pale green flounces"
+  ],
+  "V27": [
+    "carmine off-shoulder minidress with three golden buttons",
+    "carmine knit off-shoulder dress with golden buttons",
+    "carmine off-shoulder dress with folded band"
+  ],
+  "V28": [
+    "silver lilac off-shoulder gown with crescent pin",
+    "silver lilac grosgrain sweetheart gown with crossed bands",
+    "silver lilac sweetheart gown with crossed bands"
+  ],
+  "V29": [
+    "blue single-sleeve dress with overlapping tulip skirt",
+    "blue silk-wool one-shoulder dress, silver piping",
+    "blue one-shoulder dress with silver piping"
+  ],
+  "V30": [
+    "slate off-shoulder blouse with charcoal trousers",
+    "lined slate off-shoulder blouse with ivory lace",
+    "slate off-shoulder blouse with folded ivory trim"
+  ],
+  "V31": [
+    "amber dotted off-shoulder dress with double border",
+    "amber dotted sateen off-shoulder dress, floral trim",
+    "amber dotted off-shoulder dress with flower"
+  ],
+  "V32": [
+    "midnight purple one-shoulder gown with golden stars",
+    "midnight purple jacquard one-shoulder gown, golden stars",
+    "midnight purple one-shoulder gown with golden stars"
+  ],
+  "L01": [
+    "sky blue pajamas with ivory piping",
+    "sky blue cotton pajama shirt with ivory piping",
+    "sky blue pajama shirt with notched collar"
+  ],
+  "L02": [
+    "pink dotted puff-sleeve blouse with matching shorts",
+    "pink crinkled cotton top with cream petal collar",
+    "pink dotted top with cream petal collar"
+  ],
+  "L03": [
+    "belted moss green robe over matching maxi dress",
+    "moss green linen robe with broad shawl collar",
+    "moss green robe with beige-edged shawl collar"
+  ],
+  "L04": [
+    "malt gold Henley with brown drawstring joggers",
+    "malt gold waffle-knit Henley with brown buttons",
+    "malt gold Henley with three brown buttons"
+  ],
+  "L05": [
+    "ivory floral shirt dress with orange buttons",
+    "opaque ivory gauze shirt dress with orange blossoms",
+    "ivory shirt dress with flowered pointed collar"
+  ],
+  "L06": [
+    "indigo bamboo-print wrap blouse, navy culottes",
+    "indigo cotton wrap blouse with wide jade collar",
+    "indigo wrap blouse with wide jade collar"
+  ],
+  "L07": [
+    "sunflower yellow sailor shirt and navy shorts",
+    "yellow cotton top with white sailor collar",
+    "sunflower yellow top with white sailor collar"
+  ],
+  "L08": [
+    "lilac shrug over ivory tiered dress",
+    "lilac knit shrug over ivory square-neck dress",
+    "lilac tied shrug over ivory square-neck dress"
+  ],
+  "L09": [
+    "blackberry purple mermaid gown with floral shoulders",
+    "lined blackberry boatneck gown with floral lace",
+    "blackberry purple boatneck gown with lilac vines"
+  ],
+  "L10": [
+    "aqua star-patterned halter ball gown",
+    "lined aqua halter gown with star mesh",
+    "aqua high-neck halter gown with golden stars"
+  ],
+  "L11": [
+    "tangerine one-shoulder gown with round clasp",
+    "opaque tangerine satin one-shoulder gown, voile drape",
+    "tangerine one-shoulder gown with round clasp"
+  ],
+  "L12": [
+    "emerald mandarin-collar dress with diamond yoke",
+    "lined emerald stand-collar dress with lattice lace",
+    "emerald stand-collar dress with diamond yoke"
+  ],
+  "L13": [
+    "burgundy square-neck dress with dotted bishop sleeves",
+    "opaque burgundy square-neck dress, dotted chiffon sleeves",
+    "burgundy square-neck dress with dotted gathered shoulders"
+  ],
+  "L14": [
+    "ivory off-shoulder gown with embroidered daisies",
+    "opaque ivory off-shoulder gown with embroidered daisies",
+    "ivory off-shoulder gown with tiny daisies"
+  ],
+  "L15": [
+    "dusky violet round-neck gown with short cape",
+    "violet chiffon cape over opaque round-neck gown",
+    "dusky violet round-neck gown with shoulder clasps"
+  ],
+  "L16": [
+    "midnight blue crossover gown with silver stripes",
+    "lined midnight blue wrap gown with silver mesh",
+    "midnight blue V-neck gown with silver trim"
+  ],
+  "T01": [
+    "pomegranate plunging wrap dress with side ruching",
+    "pomegranate red crepe V-neck wrap dress",
+    "pomegranate red plunging wrap dress"
+  ],
+  "T02": [
+    "graphite zip minidress with curved ivory stripes",
+    "graphite rib-knit dress with zipped stand collar",
+    "graphite stand-collar dress with silver zip"
+  ],
+  "T03": [
+    "iris purple sweetheart mermaid gown with petal sleeves",
+    "iris purple satin sweetheart gown with petal sleeves",
+    "iris purple sweetheart gown with petal sleeves"
+  ],
+  "T04": [
+    "honey brown flared jumpsuit with twin clasps",
+    "honey brown twill jumpsuit with narrow lapels",
+    "honey brown sleeveless jumpsuit with narrow lapels"
+  ],
+  "T05": [
+    "mint cardigan and teal A-line miniskirt",
+    "mint ribbed square-neck cardigan with ivory piping",
+    "mint square-neck cardigan with ivory piping"
+  ],
+  "T06": [
+    "indigo square-neck midi dress with ochre topstitching",
+    "indigo denim square-neck dress with ochre stitching",
+    "indigo square-neck dress with broad topstitched straps"
+  ],
+  "T07": [
+    "black cherry long-sleeved minidress with twisted neckline",
+    "black cherry velvet dress with twisted neckline",
+    "black cherry dress with softly twisted neckline"
+  ],
+  "T08": [
+    "ivory tank with black trim and black trousers",
+    "ivory cotton tank with black neck binding",
+    "ivory round-neck tank with black edging"
+  ],
+  "T09": [
+    "sunset orange cowl dress with crossed straps",
+    "sunset orange silk cowl dress with crossed straps",
+    "sunset orange cowl dress with crossed straps"
+  ],
+  "T10": [
+    "moon blue square-neck minidress with double straps",
+    "moon blue satin dress with twin straps",
+    "moon blue square-neck dress with twin straps"
+  ],
+  "T11": [
+    "turquoise plunging halter dress with layered fringe",
+    "turquoise jersey halter dress with golden ring",
+    "turquoise plunging halter dress with golden ring"
+  ],
+  "T12": [
+    "rose bow-strap camisole with berry petal shorts",
+    "rose pink cotton sateen camisole with strap bows",
+    "rose pink camisole with narrow bow straps"
+  ],
+  "T13": [
+    "fitted copper midi dress with golden chain straps",
+    "copper knit slip dress with golden chain straps",
+    "copper slip dress with golden chain straps"
+  ],
+  "T14": [
+    "midnight blue halter jumpsuit with nape bow",
+    "midnight blue crepe halter jumpsuit with nape bow",
+    "midnight blue high-neck halter jumpsuit, nape bow"
+  ],
+  "T15": [
+    "pale sand pleated sundress with scalloped neckline",
+    "pale sand sateen sweetheart sundress with scalloped trim",
+    "pale sand sweetheart sundress with scalloped trim"
+  ],
+  "T16": [
+    "lime cropped camisole, smoky gray flared trousers",
+    "lime knit camisole with silver strap rings",
+    "lime curved-neck camisole with silver strap rings"
+  ],
+  "T17": [
+    "black one-shoulder midi dress, ringed waist cutout",
+    "black double-jersey one-shoulder dress",
+    "black one-shoulder dress with sweeping diagonal neckline"
+  ],
+  "T18": [
+    "coral off-shoulder trumpet gown, broad folded neckline",
+    "coral matte crepe off-shoulder gown, folded band",
+    "coral off-shoulder gown with broad folded band"
+  ],
+  "T19": [
+    "burgundy single-sleeve romper with golden side buckle",
+    "burgundy worsted one-shoulder romper with diagonal neckline",
+    "burgundy one-shoulder romper with diagonal neckline"
+  ],
+  "T20": [
+    "lake blue halter gown with crescent waist cutouts",
+    "lake blue satin halter gown with high collar",
+    "lake blue halter gown with rounded high neckline"
+  ],
+  "T21": [
+    "cream ruffled one-shoulder top and terracotta trousers",
+    "cream cotton-linen one-shoulder top, broad ruffle",
+    "cream one-shoulder top with broad ruffle"
+  ],
+  "T22": [
+    "lilac off-shoulder minidress, crossed ribbons, bell sleeves",
+    "lilac rib-knit off-shoulder dress, crossed ribbons",
+    "lilac off-shoulder dress with crossed ribbons"
+  ],
+  "T23": [
+    "tea green fitted qipao with golden knot buttons",
+    "tea green damask qipao with golden collar knots",
+    "tea green stand-collar qipao with golden knots"
+  ],
+  "T24": [
+    "white cold-shoulder top and black pencil skirt",
+    "white knit crewneck top with oval shoulder openings",
+    "white crewneck top with black-edged shoulder openings"
+  ],
+  "T25": [
+    "marigold square-neck dress with dotted puff sleeves",
+    "opaque marigold square-neck dress, dotted voile sleeves",
+    "marigold square-neck dress with dotted puff sleeves"
+  ],
+  "T26": [
+    "aubergine sheath dress with floral yoke",
+    "opaque aubergine dress with floral lace shoulders",
+    "aubergine crewneck dress with floral shoulders"
+  ],
+  "T27": [
+    "ice blue layered V-neck gown with beads",
+    "ice blue satin V-neck dress with beads",
+    "ice blue beaded V-neck slip dress"
+  ],
+  "T28": [
+    "camellia red square-neck minidress with short cape",
+    "opaque red square-neck dress beneath organza cape",
+    "camellia red square-neck dress with flower clasps"
+  ],
+  "T29": [
+    "sand gold halter gown with starry side panels",
+    "sand gold satin halter gown with radiating tucks",
+    "sand gold halter gown with radiating collar tucks"
+  ],
+  "T30": [
+    "dusty rose scalloped V-neck minidress",
+    "lined dusty rose lace V-neck slip dress",
+    "dusty rose V-neck dress with berry scallops"
+  ],
+  "T31": [
+    "celadon balloon-sleeve wrap blouse and green shorts",
+    "opaque celadon wrap blouse, chiffon balloon sleeves",
+    "celadon wrap blouse with two shoulder tucks"
+  ],
+  "T32": [
+    "navy star-patterned layered dress with long sleeves",
+    "navy star mesh over opaque square-neck dress",
+    "navy crewneck dress with silver star motifs"
+  ],
+  "T33": [
+    "peach cropped wrap top and cuffed indigo shorts",
+    "peach cotton V-neck wrap top, white edging",
+    "peach plunging wrap top with white edging"
+  ],
+  "T34": [
+    "cobalt zip tank and white pleated tennis skort",
+    "cobalt jersey tank with zipped stand collar",
+    "cobalt stand-collar tank with half zip"
+  ],
+  "T35": [
+    "fitted black biker jacket and charcoal shorts",
+    "black faux leather jacket with studded lapels",
+    "black biker jacket with studded lapels"
+  ],
+  "T36": [
+    "jade stand-collar blouse with ivory pleated miniskirt",
+    "jade bamboo jacquard blouse with stand collar",
+    "jade stand-collar blouse with ivory knot buttons"
+  ],
+  "T37": [
+    "belted persimmon safari romper with pointed pocket flaps",
+    "persimmon cotton twill romper with open collar",
+    "persimmon safari romper with topstitched open collar"
+  ],
+  "T38": [
+    "berry argyle camisole with chain-belted plum miniskirt",
+    "berry square-neck argyle knit camisole",
+    "berry square-neck camisole with pink argyle"
+  ],
+  "T39": [
+    "lemon racerback tank and charcoal cycling shorts",
+    "lemon yellow jersey tank with black piping",
+    "lemon yellow crewneck tank with black piping"
+  ],
+  "T40": [
+    "raspberry one-shoulder romper with flowing asymmetric train",
+    "opaque raspberry one-shoulder romper with chiffon flower",
+    "raspberry one-shoulder romper with sculpted flower"
+  ],
+  "T41": [
+    "marine blue halter swim dress with white piping",
+    "opaque marine blue halter swimsuit with white piping",
+    "marine blue V-neck halter swimsuit, white piping"
+  ],
+  "T42": [
+    "mango yellow swim top and matching swim shorts",
+    "lined mango yellow swim top, curved white piping",
+    "mango yellow swim top with curved white trim"
+  ],
+  "T43": [
+    "black and white strapless boyleg swimsuit",
+    "lined black strapless swimsuit with white band",
+    "black strapless swimsuit with straight white band"
+  ],
+  "T44": [
+    "sea green swimsuit with palm-print sarong",
+    "opaque sea green swimsuit, golden strap sliders",
+    "sea green swimsuit with fine adjustable straps"
+  ],
+  "T45": [
+    "vermilion one-shoulder swim dress with golden ring",
+    "lined vermilion one-shoulder swimsuit with golden ring",
+    "vermilion one-shoulder swimsuit with golden ring"
+  ],
+  "T46": [
+    "navy rash guard with matching striped swim shorts",
+    "opaque navy rash guard with white collar zip",
+    "navy rash guard with white collar zip"
+  ],
+  "T47": [
+    "blue floral swimsuit, ivory cover-up, white shorts",
+    "opaque blue floral square-neck swimsuit, ivory voile",
+    "blue floral square-neck swimsuit beneath ivory jacket"
+  ],
+  "T48": [
+    "berry polka-dot halter swim dress with bow",
+    "lined berry dotted sweetheart halter swimsuit",
+    "berry dotted sweetheart swimsuit with halter straps"
+  ]
+}

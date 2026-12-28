@@ -7,7 +7,7 @@ import { fabricRule, swatch } from '../src/wardrobe.ts'
 const languages = ['zh', 'en', 'sd']
 const cards = JSON.parse(
   readFileSync(new URL('../art/studio.json', import.meta.url), 'utf8'),
-).entries.filter((c) => c.kind === 'outfit' && /^[WVL]\d\d$/.test(c.code))
+).entries.filter((c) => c.kind === 'outfit' && /^[WVLT]\d\d$/.test(c.code))
 function outfit(card, parts = {}, view = 'front') {
   const r = fromPreset(card?.base ?? 3)
   if (card) r.custom.outfit = readCustom(card)
@@ -45,7 +45,7 @@ test('legacy cards use the English garment phrase and do not mutate source text'
 })
 
 test('all public cuts keep color and details through five fabrics and three coverage settings', () => {
-  assert.equal(cards.length, 96)
+  assert.equal(cards.length, 144)
   for (const c of cards) {
     const r = outfit(c, { panel: 1 })
     assert.ok(c.cutZh && c.cutEn && c.upperCutZh && c.upperCutEn, c.code)

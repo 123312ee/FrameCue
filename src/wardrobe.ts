@@ -191,7 +191,9 @@ function cardDescription(c: Card, zh: boolean, active: boolean, back: boolean, n
       .filter(
         (s) =>
           /后领|后颈|颈后|交叉肩带|背后|后肩|back collar|nape|straps crossing|at the back/i.test(s) &&
-          !/腰|前襟|胸前|waist|front|bust/i.test(s),
+          !/腰|前襟|前领|胸前|深\s*V|裙摆|裤|鞋|waist|front|bust|deep (?:crossover )?V\b|\b(hem|skirt|shorts|pants|shoes)\b/i.test(
+            s,
+          ),
       )
     return (
       shoulder.join(local ? '，' : ', ') ||
@@ -304,12 +306,17 @@ export function outfitText(r: Recipe, lang: Language, base: string) {
     tag = lang === 'sd',
     near = p.frame === 3
   const view = r.custom.pose?.view
-  const back = view === 'back' || (view === 'turned' && Boolean(c?.backZh || c?.backEn))
+  // 'turned' also covers side glances and slight shoulder angles. Only the
+  // turn-away torso exposes the back, independently of changes to the gaze.
+  const back = view === 'back' || (view !== 'front' && p.torso === 5)
   const active = fabricRule(p).active
   const select = (k: Detail, i: number) => (tag ? keywords[k][i] : fields[k][i][zh ? 'zh' : 'en'])
   let outfit = base
   if (c) {
-    if (active || near || back) outfit = cardDescription(c, zh, active, back, near)
+    // A three-quarter view still shows the ensemble. For older cards with
+    // no rear cut, avoid dropping the skirt or trousers to a generic outline.
+    const useRear = back && (view === 'back' || near || Boolean(c.backZh || c.backEn))
+    if (active || near || useRear) outfit = cardDescription(c, zh, active, useRear, near)
   } else {
     const desc = back
       ? near

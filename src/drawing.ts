@@ -3,11 +3,16 @@
  * process, modify or identify people in photos. Geometry is an approximate guide.
  */
 import { shoeAtAnkle, hosieryColor } from './finishing.ts'
-import { ratios, type Parts } from './catalog.ts'
-import { type Custom, type Recipe } from './engine.ts'
+import { buildTraits, describeBuild, ratios, type Parts } from './catalog.ts'
+import type { Custom, Language, Recipe } from './engine.ts'
+import { buildTags } from './tags.ts'
 import { cropRank } from './wardrobe.ts'
 import {
   garment,
+  bodiceOutline,
+  hemLine,
+  type Figure,
+  legLevel,
   type V,
   type Limb,
   type Leg,
@@ -23,6 +28,95 @@ import {
 } from './garment.ts'
 
 let uid = 0
+export function buildPhrase(index: number, frame: number, back: boolean, lang: Language) {
+  const traits = lang === 'sd' ? buildTags[index] : buildTraits[index]?.[lang]
+  return traits ? describeBuild(traits, frame, back, lang === 'zh' ? '，' : ', ') : ''
+}
+
+// Index order follows catalog.builds. Measurements are illustration controls,
+// independent of the camera angle, the material and the selected pose.
+const figures: Figure[] = [
+  { shoulder: 1, bust: 40, waist: 31, hips: 44, arm: 1, thigh: 1, calf: 1, length: 1, neck: 0 },
+  {
+    shoulder: 0.91,
+    bust: 35,
+    waist: 27,
+    hips: 39,
+    arm: 0.88,
+    thigh: 0.87,
+    calf: 0.87,
+    length: 1.07,
+    neck: 3,
+  },
+  {
+    shoulder: 1.105,
+    bust: 43,
+    waist: 34,
+    hips: 45,
+    arm: 1.12,
+    thigh: 1.08,
+    calf: 1.09,
+    length: 1,
+    neck: 0,
+  },
+  {
+    shoulder: 1.04,
+    bust: 48,
+    waist: 29,
+    hips: 48,
+    arm: 0.96,
+    thigh: 0.98,
+    calf: 0.87,
+    length: 1.03,
+    neck: 1,
+  },
+  {
+    shoulder: 1.02,
+    bust: 45,
+    waist: 30,
+    hips: 46,
+    arm: 0.95,
+    thigh: 0.96,
+    calf: 0.93,
+    length: 1.11,
+    neck: 5,
+  },
+  {
+    shoulder: 0.88,
+    bust: 41,
+    waist: 27,
+    hips: 43,
+    arm: 0.9,
+    thigh: 0.91,
+    calf: 0.91,
+    length: 0.91,
+    neck: -2,
+  },
+  {
+    shoulder: 0.98,
+    bust: 37,
+    waist: 27,
+    hips: 40,
+    arm: 0.9,
+    thigh: 0.91,
+    calf: 0.95,
+    length: 1.08,
+    neck: 6,
+  },
+  {
+    shoulder: 1.09,
+    bust: 47,
+    waist: 32,
+    hips: 50,
+    arm: 1.09,
+    thigh: 1.13,
+    calf: 1.04,
+    length: 1,
+    neck: 2,
+  },
+]
+const figure = (index: number) => figures[index] ?? figures[0]
+
 function tint(color: string, amount: number) {
   const value = parseInt(color.slice(1), 16)
   return (
@@ -39,7 +133,7 @@ function tint(color: string, amount: number) {
 }
 const grad = (id: string, color: string, a = 0.23, b = -0.18) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="95%" y2="24%"><stop stop-color="${tint(color, b)}"/><stop offset=".28" stop-color="${tint(color, a)}"/><stop offset=".63" stop-color="${color}"/><stop offset="1" stop-color="${tint(color, b * 0.92)}"/></linearGradient>`
-function legs(id: number, seat: boolean): Leg[] {
+function legs(id: number, seat: boolean, fit: Figure): Leg[] {
   const layouts: number[][] = [
     [-24, 359, -39, 471, 22, 360, 30, 472],
     [-20, 362, 9, 474, 15, 359, -13, 466],
@@ -55,17 +149,23 @@ function legs(id: number, seat: boolean): Leg[] {
   const layout = layouts[id]
   return sides.map((s, i) => {
     const [x, y, a, b] = layout.slice(i * 4)
-    return { hip: [s * 20, seat ? 253 : 247], knee: [x, y], ankle: [a, b] }
+    const hip = fit.hips - 24 * fit.thigh
+    return {
+      hip: [s * hip, seat ? 253 : 247],
+      knee: [x, legLevel(y, seat, fit)],
+      ankle: [a, legLevel(b, seat, fit)],
+    }
   })
 }
 function posture(p: Parts) {
-  const seated = [5, 6, 7].includes(p.legs),
-    feet = legs(p.legs, seated)
+  const fit = figure(p.build),
+    seated = [5, 6, 7].includes(p.legs),
+    feet = legs(p.legs, seated, fit)
   const dx = [0, 8, -4, -20, 19, 3][p.torso],
     dy = [0, 1, 10, 3, -3, 0][p.torso]
-  const width = [1, 0.91, 1.105, 1.04][p.build] * [1, 0.91, 1, 0.95, 0.97, 0.79][p.torso]
+  const width = fit.shoulder * [1, 0.91, 1, 0.95, 0.97, 0.79][p.torso]
   const slope = [0, 6, 1, -8, 8, 9][p.torso]
-  const head: V = [dx + [0, 2, -3, -4, 5, 5][p.torso], 64 + dy]
+  const head: V = [dx + [0, 2, -3, -4, 5, 5][p.torso], 64 + dy - fit.neck]
   const turn = [0, 10, 4, -4, -7, -11, -6][p.head] + [0, 0, -3, -5, 6, -4][p.torso]
   const arms: Limb[] = sides.map((s, i) => {
     const shoulder: V = [dx + s * 44 * width, 127 + dy + s * slope]
@@ -74,8 +174,8 @@ function posture(p: Parts) {
     const controls: number[][] = [
       [s * 55, 196, s * 62, 263],
       [s * 91, 137 + dy, head[0] + s * 43, head[1] + 20],
-      [s * 67, 182, s * 38, 226],
-      [s * 78, 179, s * 42, 198],
+      [s * 67, 182, dx * 0.18 + s * (fit.hips - 6), 226],
+      [s * 78, 179, dx * 0.37 + s * (fit.waist + 11), 198 + dy * 0.4],
       [s * 87, 140, s * 92, 73],
       [s * 51, 196 + s * 7, -s * 36, 182 - s * 6],
       [s * 60, 199, s * 29, 179],
@@ -118,13 +218,24 @@ function posture(p: Parts) {
     const [ex, ey, wx, wy] = controls[hand]
     return { shoulder, elbow: [ex + dx * 0.48, ey], wrist: [wx, wy], hand }
   })
-  return { dx, dy, width, slope, head, turn, arms, feet, seated }
+  return { dx, dy, width, slope, head, turn, arms, feet, seated, fit }
 }
 export const outfitColors = ['#f04423', '#92aa91', '#bc926a', '#fffefa', '#729ab8', '#9f2338']
 const hairColors = ['#693d29', '#4f2f24', '#201b21', '#37252a', '#885337', '#231d21']
-function faceDetails(p: Parts, hair: string, skin: string, shade: string, closed = false) {
+function faceGeometry(p: Parts) {
   const x = [0, 0, 6, 0, 0, 4, -6][p.head]
   const y = [0, 0, 0, 5, -4, 1, 0][p.head]
+  return {
+    x,
+    y,
+    noseX: x * 1.3,
+    noseY: y * 0.8,
+    sx: [1, 0.99, 0.94, 1.02, 0.99, 0.98][p.face],
+    sy: [1, 0.99, 1.05, 1, 0.94, 1][p.face],
+  }
+}
+function faceDetails(p: Parts, hair: string, skin: string, shade: string, closed = false) {
+  const { x, y, noseX, noseY } = faceGeometry(p)
   const jaw = [18, 16, 16, 21, 17, 16][p.face]
   const eyes = [1, 1, 0.81, 0.94, 1, 0.9][p.face]
   let out = ellipse(-28, 3, 5, 9, shade) + ellipse(28, 3, 5, 9, shade)
@@ -153,7 +264,7 @@ function faceDetails(p: Parts, hair: string, skin: string, shade: string, closed
     out += ellipse(s * 29, 13, 1.5, 2, '#ffe1a6')
   }
   out += g(
-    `translate(${x * 1.3} ${y * 0.8})`,
+    `translate(${noseX} ${noseY})`,
     line('M0 6Q-2 12 -2 13L1 14', '#cc8273', 1.02) +
       line('M2 12L3 12', '#fff6e6', 1.1) +
       (mood === 2
@@ -431,19 +542,15 @@ function clothes(
   white: string,
   skin: string,
   shape: string,
+  rear: boolean,
   custom?: Custom,
 ) {
-  const { dx, dy, width, arms, seated } = body
-  const [l, r] = arms.map((a) => a.shoulder)
-  const b = [40, 36, 41, 44][p.build] * width,
-    w = [30, 26, 31, 29][p.build]
+  const { dx, dy, width, seated, fit } = body
+  const { transform, base } = bodiceOutline(body, rear)
+  const collar = g(transform, path(base, cloth, stroke, 0.8))
   const [wx, wy] = [dx * 0.37, 204 + dy * 0.4]
-  const collar = path(
-    `M${dx - 17} ${112 + dy}Q${dx} ${109 + dy} ${dx + 17} ${112 + dy}L${r}Q${dx + b} 152 ${dx + b} 162 Q${wx + w - 3} 195 ${wx + w} ${wy}L40 236Q0 251-40 236L${wx - w} ${wy}Q${wx - w + 3} 195 ${dx - b} 162Q${dx - b} 152 ${l}Z`,
-    cloth,
-    stroke,
-    0.8,
-  )
+  const w = fit.waist,
+    hip = fit.hips
   let detail = ''
   const neck = path('M-15-31Q-11-5-23 2Q-15 22 0 24Q16 23 23 2Q12-2 15-31Z', skin)
   if ([0, 4].includes(p.outfit) || (custom && shape === 'pants')) {
@@ -515,40 +622,58 @@ function clothes(
         path('M12 86L34 91L33 112L22 95L9 120L10 89', '#b68557', stroke, 0.7)
   }
   const d = `translate(${dx} ${113 + dy}) skewX(${-dx * 0.38}) scale(${Math.min(width, 1.03)} 1)`
-  let lower = ''
+  let lower = '',
+    below = ''
   if (shape === 'pants') {
     lower =
       path(
-        'M-34 211Q0 216 34 211L43 249L35 266L0 252L-35 266L-43 249Z',
+        `M${wx - w} ${wy}Q${wx} ${wy + 5} ${wx + w} ${wy}C${wx + w} ${wy + 12} ${hip} 222 ${hip} 249L${hip - 8} 266L0 258L${8 - hip} 266L${-hip} 249C${-hip} 222 ${wx - w} ${wy + 12} ${wx - w} ${wy}Z`,
         white === cloth ? cloth : accent,
       ) +
-      line('M-32 213Q0 219 32 213', '#673c29', 6) +
-      path('M-7 212H7V220H-7Z', 'none', '#efc576', 1.8) +
-      line('M0 221L0 245M-18 222Q-21 234-38 237M18 222Q21 234 38 237', stroke, 1.1, 0.64)
+      line(`M${wx - w} ${wy + 8}Q${wx} ${wy + 14} ${wx + w} ${wy + 8}`, '#673c29', 6) +
+      (rear
+        ? line('M-34 229H-11L-12 246L-22 251L-33 246ZM34 229H11L12 246L22 251L33 246Z', stroke, 1.1, 0.6)
+        : g(`translate(${wx} ${wy + 11})`, path('M-7 -4H7V4H-7Z', 'none', '#efc576', 1.8)) +
+          line('M0 221L0 245M-18 222Q-21 234-38 237M18 222Q21 234 38 237', stroke, 1.1, 0.64))
   } else {
-    const length = seated
-      ? shape === 'short'
-        ? 286
-        : 312
-      : shape === 'short'
-        ? 290
-        : shape === 'coat'
-          ? 364
-          : p.outfit === 1
-            ? 394
-            : 413
-    const x = seated ? 55 : shape === 'short' ? 65 : shape === 'coat' ? 70 : shape === 'dress' ? 53 : 67
+    const length = legLevel(
+      seated
+        ? shape === 'short'
+          ? 286
+          : 312
+        : shape === 'short'
+          ? 290
+          : shape === 'coat'
+            ? 364
+            : p.outfit === 1
+              ? 394
+              : 413,
+      seated,
+      fit,
+    )
+    const minimum =
+      ((seated ? 55 : shape === 'short' ? 65 : shape === 'coat' ? 70 : shape === 'dress' ? 53 : 67) *
+        hip) /
+      44
     const shift = seated && p.legs === 6 ? 33 : 0
+    const hem = hemLine(body, shift, length, minimum)
+    const x = hem.radius
+    below = hem.below
     lower = path(
-      `M-30 206 Q-47 232 ${-x + shift} ${length}Q${shift} ${length + 10} ${x + shift} ${length}Q47 232 30 206Z`,
+      `M${wx - w} ${wy}C${wx - w} ${wy + 12} ${-hip} 225 ${-hip} 249Q${-hip} ${(249 + length) / 2} ${hem.at(-1)}Q${shift} ${length + 12} ${hem.at(1)}Q${hip} ${(249 + length) / 2} ${hip} 249C${hip} 225 ${wx + w} ${wy + 12} ${wx + w} ${wy}Z`,
       accent,
       stroke,
       0.8,
     )
     if (!custom && [1, 3].includes(p.outfit)) {
       for (let k = -4; k <= 4; k++)
-        lower += line(`M${k * 6.4} 221L${shift + (k * x) / 5} ${length + 1}`, '#9e948d', 1.7, 0.42)
-      lower += line('M-31 212Q0 215 31 212', accent, 10)
+        lower += line(
+          `M${wx + (k * w) / 5} ${wy + 15}L${shift + (k * x) / 5} ${length + 1}`,
+          '#9e948d',
+          1.7,
+          0.42,
+        )
+      lower += line(`M${wx - w + 2} ${wy + 7}Q${wx} ${wy + 11} ${wx + w - 2} ${wy + 7}`, accent, 10)
     } else if (shape === 'dress')
       lower += line(
         `M-30 220Q20 229 32 217 M31 248Q${41 + shift} 288 ${shift + 41} ${length - 5}`,
@@ -558,24 +683,71 @@ function clothes(
       )
     else lower += line(`M-4 221L-7 ${length}`, stroke, 1.5, 0.5)
   }
-  return collar + lower + g(d, detail)
+  if (rear) detail = line('M-14 -1Q0 8 14 -1M0 5V87', stroke, 1.1, 0.6)
+  return { torso: collar + lower + g(d, detail), below }
+}
+
+/** Same stance, fitted dress and scale for every build. The bodice and legs
+ * share their measurements with the large preview to make comparison useful. */
+export function buildThumbnail(index: number) {
+  const fit = figure(index),
+    { arm, thigh, calf, shoulder, waist: w, hips: h } = fit
+  const { base, transform } = bodiceOutline({ fit, dx: 0, dy: 0, width: shoulder, slope: 0 })
+  const skin = '#dba080',
+    cloth = '#354457',
+    accent = '#f6784e'
+  const feet = legs(0, false, fit)
+  const hem = legLevel(300, false, fit)
+  let body = ellipse(0, legLevel(488, false, fit), 80, 8, '#233245', 0.1)
+  for (const [i, side] of sides.entries()) {
+    const { hip, knee, ankle } = feet[i]
+    const socket: V = [side * 44 * shoulder, 127],
+      elbow: V = [side * 65, 194],
+      wrist: V = [side * 71, 260]
+    body +=
+      limb(hip, knee, 22 * thigh, 13 * calf, skin) +
+      limb(knee, ankle, 13 * calf, 8 * calf, skin, 7 * calf) +
+      g(pos(ankle) + ` scale(${side} 1)`, path('M-9-3H7L28 11Q32 17 26 17H-10Z', cloth)) +
+      limb(socket, elbow, 12 * arm, 9 * arm, skin) +
+      limb(elbow, wrist, 9 * arm, 6 * arm, skin) +
+      ellipse(wrist[0], wrist[1] + 7, 6, 13, skin)
+  }
+  body +=
+    line('M0 69V121', skin, 24) +
+    g(transform, path(base, cloth)) +
+    path(
+      `M${-w} 204C${-w} 220 ${-h} 225 ${-h} 247L${-h + 2} ${hem}Q0 ${hem + 8} ${h - 2} ${hem}L${h} 247C${h} 225 ${w} 220 ${w} 204Z`,
+      cloth,
+    ) +
+    line(`M${-w} 206Q0 210 ${w} 206`, accent, 8) +
+    g(
+      `translate(0 ${64 - fit.neck})`,
+      ellipse(-4, -35, 18, 16, cloth) +
+        ellipse(0, -6, 30, 36, cloth) +
+        path('M-24-7Q-3-9 6-23Q11-9 25-4C24 17 9 33 0 33C-12 33-24 16-24-7Z', skin),
+    )
+  return `<svg class="build-art" viewBox="0 0 64 128" aria-hidden="true">${g('translate(32 1) scale(.24)', body)}</svg>`
 }
 
 /** A compact version for pose swatches. Uses the same elbow, wrist, knee
  * and ankle geometry as the larger preview. */
 export function thumbnail(p: Parts) {
-  const { arms, feet, head, dx, dy, turn, seated } = posture(p)
+  const pose = posture(p)
+  const { arms, feet, head, dx, dy, turn, seated, fit } = pose
+  const { arm, thigh, calf, waist: w, hips: h } = fit
   const main = '#384452',
     back = '#808b97',
     spot = '#fc6137'
-  const body = path(
-    `M${arms[0].shoulder}Q${dx} ${105 + dy} ${arms[1].shoulder}L26 200L40 253H-40L-26 200Z`,
-    main,
-  )
-  return `<svg class="figure-mini" viewBox="-194 -32 388 552" aria-hidden="true">${seated ? line('M-68 398V270H66V398', '#c8c6c2', 14) : ''}
- ${feet.map(({ hip, knee, ankle }, i) => limb(hip, knee, 24, 16, i ? main : back) + limb(knee, ankle, 16, 11, i ? main : back) + line(`M${ankle}l${i ? 19 : -19} 12`, i ? main : back, 20)).join('')}
+  const { transform, base } = bodiceOutline(pose)
+  const x = dx * 0.37,
+    y = 204 + dy * 0.4
+  const body =
+    g(transform, path(base, main)) +
+    path(`M${x - w} ${y}Q${-h} 225 ${-h} 253H${h}Q${h} 225 ${x + w} ${y}Z`, main)
+  return `<svg class="figure-mini" viewBox="-194 -32 388 560" aria-hidden="true">${seated ? line('M-68 398V270H66V398', '#c8c6c2', 14) : ''}
+ ${feet.map(({ hip, knee, ankle }, i) => limb(hip, knee, 24 * thigh, 16 * calf, i ? main : back) + limb(knee, ankle, 16 * calf, 11 * calf, i ? main : back) + line(`M${ankle}l${i ? 19 : -19} 12`, i ? main : back, 20)).join('')}
  ${body}${g(pos(head) + ' rotate(' + turn + ')', ellipse(0, 0, 37, 43, main) + ellipse([0, 0, 25, 0, 0, 18, -25][p.head], [1, 0, 0, 21, -22, 0, 0][p.head], 10, 8, '#f5e1c5'))}
- ${arms.map(({ shoulder, elbow, wrist }, i) => limb(shoulder, elbow, 17, 13, i ? back : main) + limb(elbow, wrist, 14, 10, i ? back : main) + ellipse(wrist[0], wrist[1], 14, 15, spot)).join('')}
+ ${arms.map(({ shoulder, elbow, wrist }, i) => limb(shoulder, elbow, 17 * arm, 13 * arm, i ? back : main) + limb(elbow, wrist, 14 * arm, 10 * arm, i ? back : main) + ellipse(wrist[0], wrist[1], 14, 15, spot)).join('')}
  ${p.prop ? ellipse(arms.find((a) => a.hand === 6)?.wrist[0] || 0, 184, 22, 23, spot, 0.4) : ''}</svg>`
 }
 /** A fixed occluder limits how far out we can frame a pose. Keep tighter
@@ -593,30 +765,58 @@ function geometry(recipe: Recipe, mini = false) {
   const frame = effectiveFrame(recipe)
   const pose = recipe.custom.pose
   const body = posture(p)
-  const { arms, head, seated } = body
+  const { arms, head, seated, fit } = body
   const [rw, rh] = ratios[recipe.ratio].split(':').map(Number)
   const aspect = rw / rh
-  const top = p.prop === 2 ? -80 : arms.some((a) => a.hand === 9) ? -42 : p.hair === 4 ? -17 : 1
-  const limits = [281, seated ? 448 : 516, seated ? 343 : 393, 153, seated ? 290 : 321]
+  const headTop = (p.hair === 4 ? -17 : 1) - fit.neck
+  const top = frame === 3 ? headTop : p.prop === 2 ? -80 : arms.some((a) => a.hand === 9) ? -42 : headTop
+  const level = (y: number) => legLevel(y, seated, fit)
+  const floorLimit = Math.max(level(seated ? 448 : 516), p.prop === 14 ? 506 : 0)
+  const limits = [281, floorLimit, level(seated ? 343 : 393), 153 - fit.neck, level(seated ? 290 : 321)]
   const end = limits[frame]
   const sideSpace =
     Math.max(...arms.flatMap((a) => [Math.abs(a.elbow[0]) + 17, Math.abs(a.wrist[0]) + 23])) * 2
   const propSpace =
     p.prop === 2 ? 392 : p.prop === 3 ? 275 : p.prop === 14 ? 270 : p.prop === 15 ? 228 : 0
-  const w = Math.max(
-    (end - top) * aspect,
-    mini ? 213 : frame === 3 ? 125 : Math.max(sideSpace, propSpace, frame === 1 ? 213 : 180),
-  )
+  const cameraView = camera(p.angle)
+  let w: number,
+    ox = 0
+  if (frame === 3) {
+    // A vertical close-up can lose both shoulder landmarks on wider builds.
+    // Keep a small margin at the sockets, centering the face within that range.
+    const [left, right] = arms.map(({ shoulder }) => cameraView.apply(shoulder)[0])
+    w = Math.max((end - top) * aspect, 90, right - left + 8)
+    const faceX = cameraView.apply(head)[0]
+    ox = Math.max(right + 4 - w / 2, Math.min(faceX, left - 4 + w / 2))
+  } else {
+    w = Math.max(
+      (end - top) * aspect,
+      mini ? 213 : Math.max(sideSpace, propSpace, frame === 1 ? 213 : 160),
+    )
+  }
   const vh = w / aspect
-  const ox = frame === 3 ? head[0] : 0
-  let oy = top - Math.max(0, vh - (end - top)) * (frame === 1 ? 0.55 : 0.15)
+  const above = frame === 1 ? 0.55 : frame === 3 ? 0.45 : 0.15
+  let oy = top - Math.max(0, vh - (end - top)) * above
   // A narrow canvas can grow taller to keep an outstretched wrist in view.
   // Put any excess above the subject instead of uncovering the hidden legs.
   if (pose?.fixedShot && pose.shot !== undefined && pose.shot !== 1)
     oy = Math.min(oy, limits[pose.shot] - vh)
-  return { body, w, vh, ox, oy }
+  return { body, w, vh, ox, oy, cameraView }
 }
-/** COCO-18 right/left joints are anatomical. The drawn figure faces the viewer. */
+// Use the SVG transform order for the control points as well as the drawing.
+function camera(angle: number) {
+  const scale = angle === 1 ? 0.956 : angle === 2 ? 1.018 : 1
+  const tilt = angle === 1 ? -0.9 : angle === 2 ? 0.9 : 0
+  const offset = angle === 1 ? 8 : angle === 2 ? -4 : 0
+  const shear = Math.tan((tilt * Math.PI) / 180)
+  return {
+    transform: `translate(0 ${offset}) skewX(${tilt}) scale(1 ${scale})`,
+    apply: ([x, y]: V): V => [x + shear * y * scale, y * scale + offset],
+  }
+}
+
+/** COCO-18 sides are anatomical. Keep unclamped coordinates for crop warnings;
+ * `v` indicates whether the point belongs in an exported pose or control map. */
 export function studioJoints(recipe: Recipe) {
   const {
     body: { head, turn, arms, feet },
@@ -624,38 +824,40 @@ export function studioJoints(recipe: Recipe) {
     vh,
     ox,
     oy,
+    cameraView,
   } = geometry(recipe)
-  const { angle, head: direction } = recipe.parts
-  const project = ([x, y]: V) => {
-    const v = angle === 1 ? 0.956 : angle === 2 ? 1.018 : 1
-    const nx = x + Math.tan(((angle === 1 ? -0.9 : angle === 2 ? 0.9 : 0) * Math.PI) / 180) * y * v
-    const ny = y * v + (angle === 1 ? 8 : angle === 2 ? -4 : 0)
-    return { x: (nx - ox + w / 2) / w, y: (ny - oy) / vh, v: 1 }
-  }
+  const { x, y, sx, sy, noseX, noseY } = faceGeometry(recipe.parts)
+  const rear = recipe.custom.pose?.view === 'back'
+  const order = rear ? [1, 0] : [0, 1]
   const t = (turn * Math.PI) / 180
-  const face = (x: number, y: number): V => [
-    head[0] + x * Math.cos(t) - y * Math.sin(t),
-    head[1] + x * Math.sin(t) + y * Math.cos(t),
+  const face = (u: number, v: number): V => [
+    head[0] + u * sx * Math.cos(t) - v * sy * Math.sin(t),
+    head[1] + u * sx * Math.sin(t) + v * sy * Math.cos(t),
   ]
-  const target = [0, 0, 6, 0, 0, 4, -6][direction],
-    height = [0, 0, 0, 5, -4, 1, 0][direction]
-  return [
-    face(target, 11 + height),
+  const points = [
+    face(noseX, 12 + noseY),
     from(arms[0].shoulder, arms[1].shoulder, 0.5),
-    ...arms.flatMap((a) => [a.shoulder, a.elbow, a.wrist]),
-    ...feet.flatMap((a) => [a.hip, a.knee, a.ankle]),
-    face(-12 + target, 3 + height),
-    face(12 + target, 3 + height),
-    face(-28, 4),
-    face(28, 4),
-  ].map(project)
+    ...order.flatMap((i) => [arms[i].shoulder, arms[i].elbow, arms[i].wrist]),
+    ...order.flatMap((i) => [feet[i].hip, feet[i].knee, feet[i].ankle]),
+    face(-12 + x, 3 + y),
+    face(12 + x, 3 + y),
+    face(-28, 3),
+    face(28, 3),
+  ]
+  return points.map((point, index) => {
+    const [px, py] = cameraView.apply(point)
+    const x = (px - ox + w / 2) / w,
+      y = (py - oy) / vh
+    const hidden = rear && (index === 0 || index >= 14)
+    return { x, y, v: !hidden && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? 1 : 0 }
+  })
 }
 export function drawing(recipe: Recipe, mini = false) {
   const id = 'art' + uid++,
     p = recipe.parts,
     { custom } = recipe
-  const { body, w, vh, ox, oy } = geometry(recipe, mini)
-  const { dx, dy, head, turn, arms, feet, seated } = body
+  const { body, w, vh, ox, oy, cameraView } = geometry(recipe, mini)
+  const { dx, dy, head, turn, arms, feet, seated, fit } = body
   const ref = (n: string) => `url(#${id}${n})`
   const color = custom.outfit?.swatch || outfitColors[p.outfit],
     dark = tint(color, -0.37),
@@ -678,14 +880,31 @@ export function drawing(recipe: Recipe, mini = false) {
   const overpants = ['pants', 'coat'].includes(shape),
     shoeColor = p.outfit === 5 ? '#391d2c' : '#fffbed'
   const legcolor = overpants ? ref('legs') : hosieryColor(p.hosiery) || skin
-  const rate = [1, 0.88, 1.11, 1.03][p.build]
+  const { arm: rate, thigh, calf } = fit
   const outfit = custom.outfit?.shape
-    ? garment(custom.outfit, p, body, id, rate, dark, custom.pose?.view === 'back')
+    ? garment(custom.outfit, p, body, id, dark, custom.pose?.view === 'back')
     : undefined
-  let content = ellipse(0, seated ? 423 : 494, 105, 9, '#1f2638', 0.21)
+  const accent = shape === 'coat' || shape === 'dress' ? cloth : ref('legs')
+  const { torso, below } =
+    outfit ??
+    clothes(
+      p,
+      body,
+      cloth,
+      accent,
+      dark,
+      white,
+      skin,
+      shape,
+      custom.pose?.view === 'back',
+      custom.outfit,
+    )
+  const clip = below ? `<clipPath id="${id}hem"><path d="${below}"/></clipPath>` : ''
+  const floor = Math.max(...feet.map(({ ankle }) => ankle[1])) + 18
+  let content = ellipse(0, floor, 105, 9, '#1f2638', 0.21)
   if (seated)
     content +=
-      line('M-65 405L-56 265V186M55 183V265L65 405', '#573d2b', 8) +
+      line(`M-65 ${floor - 18}L-56 265V186M55 183V265L65 ${floor - 18}`, '#573d2b', 8) +
       path('M-67 180H66V225H-67Z', '#956846') +
       line('M-70 268H70', '#d6a476', 18)
   if (p.torso === 3)
@@ -693,6 +912,7 @@ export function drawing(recipe: Recipe, mini = false) {
       path('M-139 -88H-81V541H-139Z', p.scene === 5 ? '#753124' : '#9b8470') +
       line('M-88-60V530', '#f4ccb0', 3, 0.55)
   if (outfit) content += outfit.back
+  if (clip) content += `<g clip-path="${ref('hem')}">`
   for (const [i, { hip, knee, ankle }] of feet.entries()) {
     const k = i ? 1 : -1
     if (outfit?.trousers) content += outfit.ankle(knee, ankle)
@@ -702,24 +922,24 @@ export function drawing(recipe: Recipe, mini = false) {
         content += limb(
           hip,
           knee,
-          (outfit?.split ? 21 : 23) * rate,
-          (overpants ? 18 : 13) * rate,
+          (outfit?.split ? 21 : 23) * thigh,
+          (overpants ? 18 : 13) * calf,
           legcolor,
           outfit?.split ? 1 : 2,
         )
       content += limb(
         knee,
         ankle,
-        (overpants ? 18 : 13) * rate,
-        (overpants ? 15 : 8) * rate,
+        (overpants ? 18 : 13) * calf,
+        (overpants ? 15 : 8) * calf,
         legcolor,
-        overpants ? 0 : 7,
+        overpants ? 0 : 7 * calf,
       )
     }
     if (outfit) content += outfit.leg(i)
     else if (overpants)
       content += line(
-        `M${hip[0] + k * 16} ${hip[1] + 8}L${knee[0] + k * 14} ${knee[1]}L${ankle[0] + k * 11} ${ankle[1]}`,
+        `M${hip[0] + k * 16 * thigh} ${hip[1] + 8}L${knee[0] + k * 14 * calf} ${knee[1]}L${ankle[0] + k * 11 * calf} ${ankle[1]}`,
         '#e5dbca',
         0.95,
         0.75,
@@ -727,9 +947,9 @@ export function drawing(recipe: Recipe, mini = false) {
     if (!overpants && [8, 9, 10].includes(p.hosiery)) {
       const edge = from(knee, ankle, p.hosiery === 9 ? 0.55 : 0.8)
       const sock = p.hosiery === 9 ? '#9697a2' : '#fff9ed'
-      content += limb(edge, ankle, p.hosiery === 9 ? 13 : 10, 9, sock)
+      content += limb(edge, ankle, (p.hosiery === 9 ? 13 : 10) * calf, 9 * calf, sock)
       content += g(
-        pos(edge) + ' rotate(' + angle(edge, ankle) + ')',
+        pos(edge) + ` rotate(${angle(edge, ankle)}) scale(${calf} 1)`,
         line('M-10 0H10', p.hosiery === 10 ? '#2c4660' : '#d3c8bc', 1.7) +
           (p.hosiery === 10 ? line('M-10 3H10', '#2c4660', 1.7) : ''),
       )
@@ -751,9 +971,9 @@ export function drawing(recipe: Recipe, mini = false) {
             line('M-10 14L27 15M12 4L7 9M17 6L13 11', '#948779', 1.05),
     )
   }
-  const translate =
-    pos(head) +
-    ` rotate(${turn}) scale(${[1, 0.99, 0.94, 1.02, 0.99, 0.98][p.face]} ${[1, 0.99, 1.05, 1, 0.94, 1][p.face]})`
+  if (clip) content += '</g>'
+  const { sx, sy } = faceGeometry(p)
+  const translate = pos(head) + ` rotate(${turn}) scale(${sx} ${sy})`
   let back = ellipse(0, -3, 36, 43, hair)
   if (p.hair === 0) back += path('M-34-18Q-52 58-31 49Q1 39 33 48Q46 29 34-21Z', hair)
   if (p.hair === 1 || p.hair === 2)
@@ -793,15 +1013,14 @@ export function drawing(recipe: Recipe, mini = false) {
         limb(shoulder, elbow, 15.2 * rate, 12 * rate, cloth, 1) +
         limb(elbow, hem, 12 * rate, 9 * rate, cloth, 2)
     out += g(
-      pos(hem) + ` rotate(${short ? angle(shoulder, elbow) : angle(elbow, wrist)})`,
+      pos(hem) + ` rotate(${short ? angle(shoulder, elbow) : angle(elbow, wrist)}) scale(${rate} 1)`,
       line(short ? 'M-14 3H14' : 'M-9 4H9', rolled ? bright : cloth, short ? 6 : 9) +
         line(short ? 'M-14 6H14' : 'M-9 7H9', p.outfit === 3 ? '#2b3c50' : dark, 1.2),
     )
     return out
   }
   for (const a of arms) if (a.hand === 8) content += armDrawing(a)
-  const accent = shape === 'coat' || shape === 'dress' ? cloth : ref('legs')
-  content += outfit?.torso ?? clothes(p, body, cloth, accent, dark, white, skin, shape, custom.outfit)
+  content += torso
   if (p.hair === 1)
     content += g(
       pos(head),
@@ -825,10 +1044,6 @@ export function drawing(recipe: Recipe, mini = false) {
   for (const a of arms) if (a.hand !== 8) content += armDrawing(a)
   if (p.prop) content += props(p.prop, arms, id)
   arms.forEach((a, i) => (content += hands(a, i === 0 ? -1 : 1, skin, '#cf8f70')))
-  if (p.angle === 1 || p.angle === 2)
-    content = g(
-      `translate(0 ${p.angle === 1 ? 8 : -4}) skewX(${p.angle === 1 ? -0.9 : 0.9}) scale(1 ${p.angle === 1 ? 0.956 : 1.018})`,
-      content,
-    )
-  return `<svg class="fashion" viewBox="${ox - w / 2} ${oy} ${w} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="人物构图示意"><defs>${defs}${outfit?.defs() ?? ''}</defs>${content}</svg>`
+  if (p.angle === 1 || p.angle === 2) content = g(cameraView.transform, content)
+  return `<svg class="fashion" viewBox="${ox - w / 2} ${oy} ${w} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="人物构图示意"><defs>${defs}${clip}${outfit?.defs() ?? ''}</defs>${content}</svg>`
 }

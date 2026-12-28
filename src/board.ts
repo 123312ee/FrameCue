@@ -61,11 +61,12 @@ export function board(r: Recipe, pack?: Pack) {
   }
   const trims = trimArt(r)
   const hair = option(r, 'hair').name
-  const names = [option(r, 'face').name, hair, option(r, 'outfit').name, option(r, 'scene').name]
+  const shape = fields.build[p.build].name
+  const names = [option(r, 'face').name, hair, shape, option(r, 'outfit').name, option(r, 'scene').name]
   const rule = fabricRule(p)
   return `<div class="plate board" style="--ar:0.8;aspect-ratio:4/5" role="img" aria-label="搭配板 · ${esc(names.join(' · '))}">
  <div class="board-page"><div class="board-head"><strong>FrameCue</strong><span>${[ratios[r.ratio], fields.frame[p.frame].name, fields.style[p.style].name].join('　')}</span></div>
- <div class="board-cells">${pic('face', '外形')}${pic('outfit', '穿搭')}${pic('scene', '场景')}${pic('pose', '动作')}</div>
+ <div class="board-cells">${pic('face', '外形 · ' + shape)}${pic('outfit', '穿搭')}${pic('scene', '场景')}${pic('pose', '动作')}</div>
  <div class="board-foot"><div class="b-info"><b>${esc(hair)} · ${fields.mood[p.mood].name}</b>
  <small>${esc(rule.active ? [fields.cover[rule.cover].name, rule.panel ? fields.panel[rule.panel].name : ''].filter(Boolean).join(' · ') : fields.light[p.light].name)}</small></div>${trims}</div>
  </div></div>`

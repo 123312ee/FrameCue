@@ -31,11 +31,28 @@ npm start
 .venv/bin/python tests/studio.py --webkit
 .venv/bin/python tests/studio.py --offline FrameCue.html
 .venv/bin/python tests/saved_views.py
+.venv/bin/python tests/camera-browser.py
+.venv/bin/python tests/camera-browser.py --firefox
+.venv/bin/python tests/camera-browser.py --webkit
 ```
 
 已有本机 Chromium 时可加 `--chromium /path/to/chromium`。测试使用全新临时上下文，验证移动端、锁定、比较、复制、方案往返、骨架导出及静物和人体识别。`--screenshots .test/screens` 会保存界面截图。`--skip-models` 仅用于快速检查 UI。请不要对有私人图卡的站点运行公开截图流程。
 
 `tests/studio.py` 检查检索、多部位穿搭、组合编号、搭配册、手改稿及窄屏布局。`tests/saved_views.py` 检查多标签页保存与删除、停用标签后的去重、长稿备份和分页搜索。`--offline` 在随机回环端口只提供生成的单个 HTML，加载完成就关闭服务，检查后续操作没有发起第二个 HTTP 请求。这个测试不覆盖系统文件管理器或不同浏览器对 `file://` 的策略。
+
+## 可选试拍测试
+
+使用 Python 3.12 运行 `python -BS tests/renderer_test.py`。它只依赖标准库，验证生成参数、景别取舍、服装朝向、固定词表、安装文件清单和训练图集。`tests/camera-browser.py` 在纯静态服务上模拟传输，验证取消、后台绘制、同种子复用、未通过检查时的界面、延迟加载的图卡顺序和本地备注保护。该测试使用项目插画作为传输样本，不评判出图质量。
+
+安装好模型后，`.venv/bin/python tests/renderer-clips.py` 会使用真实 CLIP 分词器检查公开搭配册。174 组方案分别覆盖原配、近景、视线调整、全身曲线与换料 5 种输入，核对 870 条提示词的长度、衣物词位置、画外信息与人物保留情况。该命令不执行扩散推理。
+
+真实试拍需先按 [生图指南](docs/renderer.md) 安装模型，另开终端执行以下命令。请用只含公开图卡的本机服务。单次请求会消耗推理资源，脚本不会在检查未通过时自动重试。示例目录需要尚不存在。
+
+```sh
+.venv/bin/python tests/camera-live.py --look 6 --seed 18527 --output .test/qipao
+```
+
+`--fine`、`--pose`、`--no-pose`、`--adapt`、`--no-adapt` 可用于逐项对比。该测试会真实执行生成、检查、下载、对照与缓存复用。不要将测试输出目录、模型权重或私人提示词提交到仓库。
 
 ## 代码导航
 
@@ -43,6 +60,8 @@ npm start
 | --- | --- |
 | `src/catalog.ts` 和 `src/tags.ts` | 稳定的选项编号、中英文描述与短标签 |
 | `src/engine.ts`、`src/support.ts` | 编排提示词、锁、支点与取景检查、方案校验 |
+| `src/camera.ts`、`src/shoot.ts`、`tools/render-server.mjs` | 试拍面板、选项传输、排队和临时结果 |
+| `renderer/`、`art/camera.json` | 权重校验、训练、模型词表、推理和成图检查 |
 | `src/library.ts`、`src/mix.ts`、`src/storage.ts` | 图卡与搭配册、确定性组合、标签解析、本地保存 |
 | `src/controls.ts`、`src/board.ts`、`src/finishing.ts` | 穿搭面板、搭配板、鞋袜示意与批量候选 |
 | `src/wardrobe.ts`、`src/garment.ts` | 按裁切和角度编排服装、生成织物色样与轮廓 |

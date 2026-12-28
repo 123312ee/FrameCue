@@ -361,3 +361,24 @@ test('an impossible shuffle stops retrying and returns an independent copy of th
   assert.notEqual(result, b)
   assert.notEqual(result.edit, b.edit)
 })
+
+test('fashion search honors English word boundaries and Chinese cut aliases', () => {
+  const sample = (en) => pack([card('outfit', 'Z01', '衣物', { en })]).entries[0]
+  for (const [en, query] of [
+    ['holds the cuff in place', '蕾丝'],
+    ['a red necklace', 'lace'],
+    ['short sleeves', '短裤'],
+    ['short sleeves', 'shorts'],
+    ['white shorts', 'shirt'],
+  ])
+    assert.equal(matches(sample(en), query), false, en)
+  for (const [en, query] of [
+    ['black fitted top', '紧身'],
+    ['pieces of lace', '蕾丝'],
+    ['shorts', '短裤'],
+    ['a dress with an open-back', '露背'],
+    ['side cutout', '侧腰'],
+    ['spaghetti straps', '吊带'],
+  ])
+    assert.equal(matches(sample(en), query), true, en)
+})

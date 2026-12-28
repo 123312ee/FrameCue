@@ -1,0 +1,173 @@
+[
+  {
+    "repo": "Lykon/dreamshaper-8-lcm",
+    "revision": "4645d8bc6a8e6b106d21606d63e8460cdad4f1a6",
+    "folder": "lcm",
+    "license": "CreativeML Open RAIL-M",
+    "files": [
+      {
+        "name": "feature_extractor/preprocessor_config.json",
+        "size": 548,
+        "sha256": "6536797f78e533c899ba0fbc64575d87be8c1c9204dd68396790dc6347534bed"
+      },
+      {
+        "name": "model_index.json",
+        "size": 624,
+        "sha256": "6cb265a1e507f1912e5c313aefc22b1b7de5d93c733d04f7ed332f2968cef830"
+      },
+      {
+        "name": "safety_checker/config.json",
+        "size": 692,
+        "sha256": "a476c773d57fd2acc712cf1878eb1e23295331190d631e47e82771370cd3312f"
+      },
+      {
+        "name": "safety_checker/model.safetensors",
+        "size": 1215979664,
+        "sha256": "fb351a5ded815c3ff744968ad9c6b218d071b9d313d04f35e813b84b4c0ffde8"
+      },
+      {
+        "name": "scheduler/scheduler_config.json",
+        "size": 374,
+        "sha256": "046682b1586a024906e65fbe98cd9960fc7b4b2138381f3ee32a65429e37513b"
+      },
+      {
+        "name": "text_encoder/config.json",
+        "size": 560,
+        "sha256": "10bddfdedc5621be3f4563750b70e0a29f464b8a2b2cc8f51e70e118934522cb"
+      },
+      {
+        "name": "tokenizer/merges.txt",
+        "size": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      {
+        "name": "tokenizer/special_tokens_map.json",
+        "size": 586,
+        "sha256": "6a757fc443f84ad1def3b893aac3858178f2a1513e3cf97b35ff131b5d88edd5"
+      },
+      {
+        "name": "tokenizer/tokenizer_config.json",
+        "size": 704,
+        "sha256": "7eb36a76a02551ce8583dbee08d062e672997a5fe1db82ebc642d88c7e79cc96"
+      },
+      {
+        "name": "tokenizer/vocab.json",
+        "size": 1059962,
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+      },
+      {
+        "name": "unet/config.json",
+        "size": 1778,
+        "sha256": "8dc20d0d5bfa8c1e2e43cca57e1dfe43b85bf099ec9a1aeabf83895901e1450a"
+      },
+      {
+        "name": "vae/config.json",
+        "size": 601,
+        "sha256": "c3b1cc063b68106756b455960b024493b4ff5a200e848b80bd492b0e7221ba09"
+      }
+    ]
+  },
+  {
+    "repo": "SG161222/Realistic_Vision_V6.0_B1_noVAE",
+    "revision": "9a857a696b9aabbf509073e0aa55ec8200b6ef7d",
+    "folder": "rv",
+    "license": "CreativeML Open RAIL-M",
+    "files": [
+      {
+        "name": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+        "size": 2132625894,
+        "sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7"
+      }
+    ]
+  },
+  {
+    "repo": "stabilityai/sd-vae-ft-mse",
+    "revision": "31f26fdeee1355a5c34592e401dd41e45d25a493",
+    "folder": "vae",
+    "license": "MIT",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 547,
+        "sha256": "92d3dfb746fca211a2c9e019e285f8597412211728dce3c5bcf4eda0f2d62e7e"
+      },
+      {
+        "name": "diffusion_pytorch_model.safetensors",
+        "size": 334643276,
+        "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815"
+      }
+    ]
+  },
+  {
+    "repo": "latent-consistency/lcm-lora-sdv1-5",
+    "revision": "cf2fced511dbe7e26c8d1d397e728fbab875db4b",
+    "folder": "lcmlora",
+    "license": "OpenRAIL++",
+    "files": [
+      {
+        "name": "pytorch_lora_weights.safetensors",
+        "size": 134621556,
+        "sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4"
+      }
+    ]
+  },
+  {
+    "repo": "madebyollin/taesd",
+    "revision": "614f76814bbe30edbe2e627ace1c2234c81a2c0e",
+    "folder": "taesd",
+    "license": "MIT",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 597,
+        "sha256": "3ebefd1aa96ac474cc6430fe6ea81febccf7ee82461715691ee9315c884adeef"
+      },
+      {
+        "name": "diffusion_pytorch_model.safetensors",
+        "size": 9793292,
+        "sha256": "db169d69145ec4ff064e49d99c95fa05d3eb04ee453de35824a6d0f325513549"
+      }
+    ]
+  },
+  {
+    "repo": "lllyasviel/control_v11p_sd15_openpose",
+    "revision": "9ae9f970358db89e211b87c915f9535c6686d5ba",
+    "folder": "control",
+    "license": "OpenRAIL",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 999,
+        "sha256": "aa6fecc8745c0d0b26f0d2ca0f686600c8b33177c667d44eb41a51e56e44a697"
+      },
+      {
+        "name": "diffusion_pytorch_model.fp16.safetensors",
+        "size": 722598642,
+        "sha256": "b25b1125e870275550b2a7de289056cb3c236c01c293bd5ba883657b1c006e3e"
+      }
+    ]
+  },
+  {
+    "repo": "Falconsai/nsfw_image_detection",
+    "revision": "96cb0d0342c7afb80cab76ecc58b265fa44da256",
+    "folder": "guard",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "name": "config.json",
+        "size": 724,
+        "sha256": "cd8c0a19566f199b5c64da402f1d6a9daf80d094fe6536befb060a2cc59449c2"
+      },
+      {
+        "name": "model.safetensors",
+        "size": 343223968,
+        "sha256": "97b2ce64ec146884b37f98ee7944ca4891aa72f6827dc0cb10684a1cbecd5830"
+      },
+      {
+        "name": "preprocessor_config.json",
+        "size": 325,
+        "sha256": "a34861a24e781942424ad790b82bc99348404a2e64ea882de88c40905851698d"
+      }
+    ]
+  }
+]

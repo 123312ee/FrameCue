@@ -5,8 +5,9 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 ## Artwork and references
 
 - clothes.png, coast.png, faces.png, heads.png, interiors.png, scenes.png and stories.png are original AI-generated examples of fictitious people, objects or settings, offered under the project license to the extent applicable.
-- wardrobe.png, evening.png and lounge.png contain original garment illustrations. gestures.png contains original pose illustrations. Their drawing scripts, the card catalog and the prompt examples are distributed under the project license.
+- wardrobe.png, evening.png, lounge.png and atelier.png contain original garment illustrations. gestures.png contains original pose illustrations. Their drawing scripts, the card catalog and the prompt examples are distributed under the project license.
 - sc01.jpg through sc40.jpg are photographs from Wikimedia Commons made available by their contributors under CC0 1.0. Individual authors, permanent source links, rendition URLs and file hashes are recorded in licenses/Scenes.md and licenses/Scenes.json. The standalone build embeds both files.
+- assets/trial-garnet.png and assets/trial-sunset.png were generated with the optional local renderer from public FrameCue looks T01 and T09. docs/camera.png shows the first result in the studio. The subjects are fictional. The training report contains metrics for garment drawings only.
 - The research links in the documentation are for reference only. Linked sites and materials remain the work of their respective authors.
 
 ## Runtime and models
@@ -18,4 +19,18 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 - Lucide icons. Lucide contributors and Feather contributors, ISC and MIT.
 - fflate. Arjun Barrett and contributors, MIT.
 
-Runtime and model files are used unmodified. The source release downloads pinned public models during build. Model URLs and SHA-256 hashes appear in tools/prepare.mjs. License texts are included in licenses/. No claim of endorsement is made.
+The browser analysis runtime and MediaPipe models are used unmodified. The source release downloads pinned public models during build. Model URLs and SHA-256 hashes appear in tools/prepare.mjs. License texts are included in licenses/. No claim of endorsement is made.
+
+## Optional renderer
+
+Running the renderer downloads additional models only through the explicit setup command. These weights and their derivatives keep their own terms. They are outside the public source and static downloads. Review the license and use conditions at each pinned source before installing. Releases do not include an inference account, hosted API access or a pretrained adapter.
+
+- SG161222 / Realistic Vision V6.0 B1, CreativeML Open RAIL-M. https://huggingface.co/SG161222/Realistic_Vision_V6.0_B1_noVAE
+- Lykon / DreamShaper 8 LCM, CreativeML Open RAIL-M. Only the SD 1.5 pipeline configurations, tokenizer, feature processor and safety checker are used. https://huggingface.co/Lykon/dreamshaper-8-lcm
+- Stability AI / SD VAE ft-MSE, MIT. https://huggingface.co/stabilityai/sd-vae-ft-mse
+- Latent Consistency / LCM-LoRA SD v1.5, OpenRAIL++. https://huggingface.co/latent-consistency/lcm-lora-sdv1-5
+- madebyollin / TAESD, MIT. https://huggingface.co/madebyollin/taesd
+- Falconsai / NSFW image detection, Apache-2.0. https://huggingface.co/Falconsai/nsfw_image_detection
+- lllyasviel / ControlNet v1.1 OpenPose, OpenRAIL. https://huggingface.co/lllyasviel/control_v11p_sd15_openpose
+
+Exact revisions, sizes and SHA-256 digests are listed in renderer/models.lock.json. The optional garment training corpus consists exclusively of the four FrameCue illustration atlases identified in renderer/garments.lock.json. Python dependencies in renderer/requirements.txt retain the licenses of their authors.

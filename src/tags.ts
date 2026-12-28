@@ -1,4 +1,30 @@
-import { type Parts, type Part, ratios } from './catalog.ts'
+import { type Parts, type Part, type BuildTraits, describeBuild, ratios } from './catalog.ts'
+
+export const buildTags: BuildTraits[] = [
+  ['natural proportions', 'relaxed shoulders', '', ''],
+  ['slender build, slim arms', 'narrow back, long arms', '', 'long slender legs'],
+  ['athletic build, toned arms', 'athletic back, toned arms', '', 'defined calves'],
+  [
+    'curvy build, full bust, tapered waist',
+    'relaxed shoulders, tapered waist',
+    'rounded hips',
+    'slender legs',
+  ],
+  ['tall, long neck, full bust', 'tall, long neck', 'curved waist and hips', 'long legs'],
+  [
+    'petite adult, narrow shoulders, full bust',
+    'petite adult, narrow shoulders',
+    'defined waist, rounded hips',
+    'balanced legs',
+  ],
+  [
+    'dancer physique, long neck, lean arms',
+    'dancer physique, long neck',
+    'slim hips',
+    'long toned legs',
+  ],
+  ['strong arms, full bust, defined waist', 'strong back, defined waist', 'full hips', 'muscular legs'],
+]
 
 /** Short, portable conditioning tags, independent of any checkpoint/LoRA. */
 export const keywords: Record<Part, string[]> = {
@@ -18,7 +44,7 @@ export const keywords: Record<Part, string[]> = {
     'honey brown messy bun',
     'black hair, low chignon',
   ],
-  build: ['natural proportions', 'slender build', 'athletic build', 'curvy build, full bust'],
+  build: buildTags.map((traits) => describeBuild(traits)),
   mood: ['gentle smile', 'calm expression', 'open smile', 'focused expression', 'composed expression'],
   outfit: [
     'open vermilion knit cardigan, ivory tank top, light blue jeans, thin belt',
@@ -186,8 +212,10 @@ export function poseTags(p: Parts, propName?: string) {
     if (p.left === p.right && p.left === 5) arms.push('crossed arms')
     else if (p.left === p.right && p.left === 6) arms.push('two-handed grip')
     else {
-      arms.push('frame left ' + keywords.left[p.left])
-      arms.push('frame right ' + keywords.right[p.right])
+      const arm = (side: 'left' | 'right') =>
+        p[side] === 11 && (p.frame === 0 || p.frame === 4) ? 'forearm lowered' : keywords[side][p[side]]
+      arms.push('frame left ' + arm('left'))
+      arms.push('frame right ' + arm('right'))
     }
     if (p.prop) arms.push(propName || keywords.prop[p.prop])
     if (p.frame === 1) arms.push(keywords.legs[p.legs])

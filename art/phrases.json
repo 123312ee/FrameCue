@@ -1,0 +1,736 @@
+{
+  "outfit": {
+    "BW0": "orange ribbed cardigan, ivory tank and light blue jeans",
+    "BW1": "sage linen shirt tucked into cream pleated skirt",
+    "BW2": "belted khaki trench coat with dark straight trousers",
+    "BW3": "white tennis polo with navy trim and pleated skort",
+    "BW4": "light blue denim jacket, white tank and straight jeans",
+    "BW5": "crimson mandarin collar qipao with gold leaf embroidery",
+    "W01": "ivory and navy striped sailor shirt, cuffed blue jeans",
+    "W02": "apricot cable knit cardigan, chestnut plaid midi skirt",
+    "W03": "mustard fleece hoodie with gray green joggers",
+    "W04": "indigo denim overalls over a cream ribbed tee",
+    "W05": "sage leaf print camp shirt and matching Bermuda shorts",
+    "W06": "berry argyle vest, white shirt and navy pleated skirt",
+    "W07": "oatmeal embroidered blouse with teal wide-leg trousers",
+    "W08": "cropped blue denim jacket over rust floral midi dress",
+    "W09": "dark teal pinstriped pantsuit with gold buttons",
+    "W10": "pale blue silk bow blouse, navy pencil skirt",
+    "W11": "cream tweed jacket and matching skirt with brown trim",
+    "W12": "chestnut pinstripe waistcoat, white shirt and camel trousers",
+    "W13": "mauve wool wrap dress with square waist buckle",
+    "W14": "navy belted trench coat with taupe ankle trousers",
+    "W15": "moss green linen shirt dress with matching belt",
+    "W16": "black and white houndstooth jacket, red pleated culottes",
+    "W17": "orange hooded rain jacket with green cargo trousers",
+    "W18": "ice blue quilted vest, ivory fleece and slate joggers",
+    "W19": "ivory polo with forest green pleated tennis skort",
+    "W20": "sand safari shirt with brown cargo shorts",
+    "W21": "berry fleece pullover, orange zipper and plum hiking trousers",
+    "W22": "sea blue sailor jacket with ivory canvas trousers",
+    "W23": "green plaid flannel shirt and khaki cargo trousers",
+    "W24": "orange varsity jacket with cream sleeves and dark jeans",
+    "W25": "rose red floral wrap dress with puff sleeves",
+    "W26": "sky blue gingham sundress with square neckline",
+    "W27": "brown off-shoulder midi dress with gold belt",
+    "W28": "almond tiered cotton dress with balloon sleeves",
+    "W29": "olive satin halter gown with gold waist clasp",
+    "W30": "lilac polka dot dress with rounded ivory collar",
+    "W31": "persimmon wrap blouse with flared sleeves and cream trousers",
+    "W32": "navy polka dot swing dress with ivory sash",
+    "W33": "peacock blue satin one-shoulder gown with diagonal pleats",
+    "W34": "black velvet mermaid gown with crystal neckline",
+    "W35": "golden apricot star jacquard halter ball gown",
+    "W36": "burgundy taffeta square-neck gown with puffed shoulders",
+    "W37": "pearl white silk gown with matching short cape",
+    "W38": "amethyst mermaid gown with pleated asymmetrical neckline",
+    "W39": "vermilion off-shoulder taffeta gown with large shoulder bow",
+    "W40": "midnight blue tailored jumpsuit with black satin lapels",
+    "W41": "lined celadon qipao with magnolia embroidery",
+    "W42": "ivory Chinese jacket with bamboo print and green trousers",
+    "W43": "scarlet crossover jacket, gold trim and maroon pleated skirt",
+    "W44": "indigo tie-dye mandarin collar blouse, light blue trousers",
+    "W45": "plum satin mandarin collar gown with embroidered orchids",
+    "W46": "yellow jacquard vest, ivory blouse and blue pleated skirt",
+    "W47": "dark teal wave jacquard wrap dress with pale sash",
+    "W48": "pink plum blossom jacket and mauve pleated skirt",
+    "V01": "lined pear green satin cowl dress with beaded straps",
+    "V02": "lined blue minidress with ivory lace trim",
+    "V03": "lined gold pleated sundress with sweetheart neckline",
+    "V04": "cedar green satin double-strap top with striped green trousers",
+    "V05": "apricot daisy print dress with knotted straps, bubble hem",
+    "V06": "caramel ribbed V-neck camisole with brown plaid miniskirt",
+    "V07": "hibiscus red satin wrap dress with knotted neckline",
+    "V08": "white jacquard cowl dress with pale blue straps",
+    "V09": "amber cotton V-neck wrap dress with side tie",
+    "V10": "navy crossover gown with balloon sleeves and ruffled hem",
+    "V11": "fig purple cable knit wrap sweater and oatmeal trousers",
+    "V12": "lined yellow polka dot V-neck dress with puff sleeves",
+    "V13": "grape purple V-neck romper with gold shoulder brooch",
+    "V14": "pearl gray checked crossover dress with white trim",
+    "V15": "cherry satin wrap blouse and navy striped miniskirt",
+    "V16": "blueberry floral V-neck maxi dress with ribbon tie",
+    "V17": "white ribbed tennis polo and green plaid skort",
+    "V18": "lavender off-shoulder puff sleeve blouse and ivory shorts",
+    "V19": "brown one-shoulder suede top and chocolate wrap miniskirt",
+    "V20": "grapefruit red square-neck top with blue gray shorts",
+    "V21": "lined lilac lace trim blouse with slate tiered miniskirt",
+    "V22": "pine green camisole with brass buckles and khaki shorts",
+    "V23": "beige linen tie blouse and burnt orange wrap miniskirt",
+    "V24": "teal halter top with gold ring and striped shorts",
+    "V25": "plum satin one-shoulder minidress with rose gold pleats",
+    "V26": "seafoam green satin gown with ruffled shoulder",
+    "V27": "carmine off-shoulder minidress with gold buttons",
+    "V28": "silver lilac crossover gown with crescent brooch",
+    "V29": "blue single-sleeve dress with overlapping tulip skirt",
+    "V30": "lined gray blue lace collar blouse and charcoal trousers",
+    "V31": "amber polka dot off-shoulder dress with double hem",
+    "V32": "midnight purple one-shoulder jacquard gown with gold stars",
+    "L01": "sky blue cotton pajama set with ivory piping",
+    "L02": "pink dotted puff sleeve blouse with matching bloomer shorts",
+    "L03": "belted moss green robe over matching opaque maxi dress",
+    "L04": "tan waffle knit henley and brown drawstring joggers",
+    "L05": "opaque ivory floral shirt dress with orange buttons",
+    "L06": "indigo bamboo print wrap blouse and navy culottes",
+    "L07": "yellow sailor collar shirt with navy shorts",
+    "L08": "lilac knit shrug over lined cream tiered dress",
+    "L09": "opaque blackberry mermaid gown with floral lace sleeves",
+    "L10": "lined aqua halter gown with star mesh overlay",
+    "L11": "opaque orange one-shoulder gown with gauze shoulder drape",
+    "L12": "lined emerald mandarin collar dress with lace sleeves",
+    "L13": "lined burgundy square-neck dress with dotted chiffon sleeves",
+    "L14": "lined ivory off-shoulder gown with embroidered organza hem",
+    "L15": "opaque violet gown with short gradient chiffon cape",
+    "L16": "lined midnight blue wrap gown with silver mesh sleeves",
+    "T01": "fitted pomegranate V-neck wrap dress with side ruching",
+    "T02": "graphite ribbed zip dress with curved ivory stripes",
+    "T03": "purple sweetheart mermaid gown with layered petal sleeves",
+    "T04": "honey brown flared jumpsuit with double gold clasp",
+    "T05": "mint pearl button cardigan and teal A-line miniskirt",
+    "T06": "indigo denim square-neck dress with ochre topstitching",
+    "T07": "dark cherry velvet minidress with knotted neckline",
+    "T08": "ivory fitted tank with black trim and black trousers",
+    "T09": "lined sunset orange cowl dress with crossed spaghetti straps",
+    "T10": "lined moon blue minidress with double silver-trimmed straps",
+    "T11": "turquoise halter dress with gold ring and layered fringe",
+    "T12": "pink bow strap camisole with wine petal shorts",
+    "T13": "fitted copper midi dress with gold chain straps",
+    "T14": "midnight blue halter jumpsuit with tied neck bow",
+    "T15": "ivory pleated sundress with scalloped shell neckline",
+    "T16": "lime cropped camisole with silver rings and flared trousers",
+    "T17": "black one-shoulder dress with silver ring waist cutout",
+    "T18": "coral off-shoulder trumpet gown with wide folded neckline",
+    "T19": "burgundy single-sleeve romper with gold hip buckle",
+    "T20": "lake blue halter gown with crescent waist cutouts",
+    "T21": "cream ruffled one-shoulder top and terracotta wide-leg trousers",
+    "T22": "lilac off-shoulder minidress with crossed ribbons and bell sleeves",
+    "T23": "tea green qipao with gold knot buttons",
+    "T24": "white cold-shoulder top with black belted pencil skirt",
+    "T25": "lined golden yellow dress with dotted voile puff sleeves",
+    "T26": "lined aubergine sheath dress with floral lace sleeves",
+    "T27": "lined ice blue dress with flowing chiffon hem",
+    "T28": "opaque red square-neck minidress with short organza cape",
+    "T29": "lined gold halter dress with star mesh trim",
+    "T30": "lined dusty rose minidress with scalloped lace trim",
+    "T31": "opaque celadon blouse, chiffon balloon sleeves and green shorts",
+    "T32": "lined navy dress with star embroidered mesh sleeves",
+    "T33": "peach wrap crop top and cuffed indigo denim shorts",
+    "T34": "cobalt zip tank with white pleated tennis skort",
+    "T35": "black faux leather biker jacket and charcoal shorts",
+    "T36": "jade knot button blouse with ivory pleated miniskirt",
+    "T37": "belted persimmon safari romper with large flap pockets",
+    "T38": "berry argyle camisole with chain-belted plum miniskirt",
+    "T39": "lemon yellow racerback tank with charcoal cycling shorts",
+    "T40": "lined raspberry one-shoulder romper with asymmetric chiffon train",
+    "T41": "opaque marine blue halter swim dress with white piping",
+    "T42": "lined mango yellow swim top with high-waisted swim shorts",
+    "T43": "lined black and white strapless one-piece swimsuit",
+    "T44": "opaque sea green swimsuit with palm print sarong",
+    "T45": "lined orange one-shoulder swim dress with gold ring",
+    "T46": "opaque navy rash guard and matching swim shorts",
+    "T47": "lined blue floral swimsuit, ivory gauze jacket, white shorts",
+    "T48": "lined purple polka dot halter swim dress"
+  },
+  "face": {
+    "BF0": "petite oval face, bright eyes",
+    "BF1": "heart-shaped face, round eyes",
+    "BF2": "long face, defined jawline",
+    "BF3": "high cheekbones, bright eyes",
+    "BF4": "short face, small chin",
+    "BF5": "tapered jaw, upturned eyes",
+    "A01": "oval face, almond eyes",
+    "A02": "heart-shaped face, upturned eyes",
+    "A03": "long face, almond eyes",
+    "A04": "high cheekbones, tapered chin",
+    "A05": "short oval face, curved eyes",
+    "A06": "arched brows, narrow chin",
+    "A07": "fine jawline, angular brows",
+    "A08": "narrow face, thin brows",
+    "A09": "tapered chin, upturned eyes",
+    "A10": "rounded chin, small dimples",
+    "A11": "long oval face, narrow eyes",
+    "A12": "heart-shaped face, thin lips"
+  },
+  "hair": {
+    "BH0": "chestnut jaw-length bob, light bangs",
+    "BH1": "long side-parted chocolate brown curls",
+    "BH2": "long straight center-parted black hair",
+    "BH3": "high dark ponytail, loose wisps",
+    "BH4": "honey brown tousled high bun",
+    "BH5": "low black bun, curled tendril",
+    "H01": "dark brown bob, wispy fringe",
+    "H02": "chestnut half-up hair, black ribbon",
+    "H03": "black waves tucked behind one ear",
+    "H04": "caramel layered curls, curtain bangs",
+    "H05": "short brown waves, pearl hairclip",
+    "H06": "loose dark brown side braid",
+    "H07": "black pixie cut, side bangs",
+    "H08": "long center-parted cocoa brown waves",
+    "H09": "black topknot, loose curled tendrils",
+    "H10": "honey brown low side ponytail",
+    "H11": "black hime cut, blunt bangs",
+    "H12": "ash brown chignon, curtain bangs"
+  },
+  "scene": {
+    "BS0": "white railing overlooking sea",
+    "BS1": "wood-paneled cafe by window",
+    "BS2": "rain-slick city street at night",
+    "BS3": "outdoor turquoise tennis court",
+    "BS4": "street corner flower stall",
+    "BS5": "traditional Chinese courtyard, lattice windows",
+    "R01": "sunlit white window curtains",
+    "R02": "pink wall, arched mirror",
+    "R03": "sunlit bed, ivory linens",
+    "R04": "oatmeal sofa, peach cushion",
+    "R05": "light wood vanity, perfumes",
+    "R06": "green velvet reading chair",
+    "R07": "city lights beyond window",
+    "R08": "wooden archway, framed mirror",
+    "R09": "olive bedspread, bedside lamp",
+    "R10": "curved burgundy velvet sofa",
+    "R11": "walnut vanity, round mirror",
+    "R12": "rainy window, paper lamp",
+    "SC01": "narrow vintage bookstore aisle",
+    "SC02": "round library reading table",
+    "SC03": "red brick corner kitchen",
+    "SC04": "woodworking shop, wooden workbench",
+    "SC05": "skylit atrium, glass railings",
+    "SC06": "blue-walled decorative lamp showroom",
+    "SC07": "gilded vaulted entrance hall",
+    "SC08": "indoor pool, curved lights",
+    "SC09": "subway platform, stone bench",
+    "SC10": "vintage wood-paneled train compartment",
+    "SC11": "steel bridge at dusk",
+    "SC12": "snowy street, star lights",
+    "SC13": "snowy intersection under streetlights",
+    "SC14": "riverside cherry blossoms, red lanterns",
+    "SC15": "narrow canal, stone bridge",
+    "SC16": "lantern-lit red brick alley",
+    "SC17": "courtyard with carved columns",
+    "SC18": "vaulted stone gallery corridor",
+    "SC19": "castle spiral stone staircase",
+    "SC20": "vermilion torii gate path",
+    "SC21": "timber cottage, flower boxes",
+    "SC22": "moss-covered stone arch ruins",
+    "SC23": "gilded antique mirror gallery",
+    "SC24": "stone archway, cream wall",
+    "SC25": "glass greenhouse, tropical foliage",
+    "SC26": "winding bamboo forest boardwalk",
+    "SC27": "wooden bridge, autumn maples",
+    "SC28": "vine-covered pergola, moss garden",
+    "SC29": "red rose garden arch",
+    "SC30": "multicolored tulip garden beds",
+    "SC31": "rows of purple lavender",
+    "SC32": "golden tree-lined autumn avenue",
+    "SC33": "snowy pine forest trail",
+    "SC34": "boardwalk beside turquoise lake",
+    "SC35": "wooden pier, mountain lake",
+    "SC36": "sunlit rippled sand dunes",
+    "SC37": "sunbeams through misty firs",
+    "SC38": "cabin beneath snowy peaks",
+    "SC39": "rain-wet curved wooden footbridge",
+    "SC40": "leafless branches in night fog"
+  },
+  "pose": {
+    "BM00": [
+      "tucking hair behind ear, other hand pocketed",
+      "tilting head, touching hair"
+    ],
+    "BM01": [
+      "leaning forward seated, cradling a white mug",
+      "leaning toward camera"
+    ],
+    "BM02": [
+      "looking up beneath a clear umbrella",
+      "looking upward"
+    ],
+    "BM03": [
+      "crouching forward, gripping tennis racket with both hands",
+      "leaning forward, looking right"
+    ],
+    "BM04": [
+      "looking down, holding a wrapped bouquet upright",
+      "lowering gaze"
+    ],
+    "BM05": [
+      "leaning against pillar, folding arms, crossing ankles",
+      "looking back over shoulder"
+    ],
+    "BM06": [
+      "leaning forward with both hands behind back",
+      "leaning forward, tilting head"
+    ],
+    "BM07": [
+      "resting one hand on waist, crossing ankles",
+      "angling one shoulder forward"
+    ],
+    "BM08": [
+      "turning away, touching opposite shoulder, glancing back",
+      "glancing over one shoulder"
+    ],
+    "BM09": [
+      "stretching arms sideways, raising chin",
+      "lifting chin toward sky"
+    ],
+    "BM10": [
+      "stepping forward and waving toward camera",
+      "facing the camera"
+    ],
+    "BM11": [
+      "jogging, lifting one knee and looking left",
+      "leaning forward, looking left"
+    ],
+    "BM12": [
+      "stretching sideways with both arms overhead",
+      "looking up between arms"
+    ],
+    "BM13": [
+      "kicking one heel back and waving",
+      "tilting head toward shoulder"
+    ],
+    "BM14": [
+      "sitting with legs crossed, touching knee, looking right",
+      "turning head right"
+    ],
+    "BM15": [
+      "sitting sideways, leaning cheek against knuckles",
+      "resting cheek on knuckles"
+    ],
+    "BM16": [
+      "reading a blue book seated, knees together",
+      "bowing head slightly"
+    ],
+    "BM17": [
+      "sitting sideways, offering coffee toward camera",
+      "leaning toward camera"
+    ],
+    "BM18": [
+      "checking phone, free hand on waist",
+      "looking down to one side"
+    ],
+    "BM19": [
+      "walking with a leather handbag, looking left",
+      "turning head left"
+    ],
+    "BM20": [
+      "sitting upright, resting both hands on knees",
+      "facing straight ahead"
+    ],
+    "BM21": [
+      "reaching overhead to serve with tennis racket",
+      "raising chin beside lifted arm"
+    ],
+    "BM22": [
+      "cradling a bouquet while tucking hair back",
+      "tucking hair by ear"
+    ],
+    "BM23": [
+      "reading a book with legs crossed",
+      "looking down, shoulders angled"
+    ],
+    "M01": [
+      "waiting with hands pocketed, ankles crossed, looking left",
+      "looking left"
+    ],
+    "M02": [
+      "picking a thread from the opposite shoulder",
+      "pinching thread at shoulder"
+    ],
+    "M03": [
+      "stepping aside, bracing doorway and looking right",
+      "looking right past doorframe"
+    ],
+    "M04": [
+      "cupping ear with hand and tilting head",
+      "cupping hand behind ear"
+    ],
+    "M05": [
+      "shifting weight left at curb, looking right",
+      "turning head right"
+    ],
+    "M06": [
+      "leaning against wall, massaging opposite shoulder",
+      "pressing fingertips against opposite shoulder"
+    ],
+    "M07": [
+      "stepping around flowerbed, brushing leaves with fingertips",
+      "leaning forward, looking down"
+    ],
+    "M08": [
+      "pressing both palms against glass beside face",
+      "framing face with palms"
+    ],
+    "M09": [
+      "reaching overhead to part a curtain",
+      "looking up beside curtain"
+    ],
+    "M10": [
+      "supporting elbow, hovering knuckles beside lips",
+      "holding knuckles beside lips"
+    ],
+    "M11": [
+      "crossing feet, extending left arm, turning shoulders right",
+      "turning shoulders right"
+    ],
+    "M12": [
+      "bending right with left arm reaching diagonally upward",
+      "looking toward raised arm"
+    ],
+    "M13": [
+      "snapping fingers beside ear, lifting one heel",
+      "snapping fingers beside ear"
+    ],
+    "M14": [
+      "sliding low toward left with bent knees",
+      "looking left, leaning forward"
+    ],
+    "M15": [
+      "crossing forearms to touch opposite shoulders",
+      "touching both opposite shoulders"
+    ],
+    "M16": [
+      "twisting midstep, one arm overhead, glancing back",
+      "looking back past raised arm"
+    ],
+    "M17": [
+      "tapping left heel forward, raising right forearm",
+      "looking left, wrist raised"
+    ],
+    "M18": [
+      "kicking right heel back, spreading both arms",
+      "tilting head left"
+    ],
+    "M19": [
+      "turning away with hand on hip, glancing back",
+      "glancing back over shoulder"
+    ],
+    "M20": [
+      "lifting right knee, palms apart before clapping",
+      "raising palms beside ears"
+    ],
+    "M21": [
+      "gripping bench edge seated, knees together, looking up",
+      "opening shoulders, looking up"
+    ],
+    "M22": [
+      "sitting with legs crossed, brushing crumbs off knee",
+      "leaning forward, looking down"
+    ],
+    "M23": [
+      "twisting back on bench, knees angled right",
+      "looking back over shoulder"
+    ],
+    "M24": [
+      "stretching seated, right arm overhead, left arm sideways",
+      "lifting one shoulder"
+    ],
+    "M25": [
+      "hugging both arms around torso while seated",
+      "holding opposite shoulder"
+    ],
+    "M26": [
+      "sitting sideways, tapping rhythm with two raised fingers",
+      "turning head right"
+    ],
+    "M27": [
+      "lifting a white mug from side table",
+      "lowering gaze"
+    ],
+    "M28": [
+      "raising hand beside ear while holding open book",
+      "raising palm beside ear"
+    ],
+    "M29": [
+      "holding bouquet, patting empty seat, looking left",
+      "turning head left"
+    ],
+    "M30": [
+      "leaning forward seated, recording voice message on phone",
+      "leaning forward, lowering gaze"
+    ],
+    "M31": [
+      "raising one white mug toward camera in toast",
+      "looking toward camera"
+    ],
+    "M32": [
+      "balancing white mug on open palm, looking down",
+      "lowering gaze"
+    ],
+    "M33": [
+      "parting curtain rightward while holding a white mug",
+      "turning left beside raised arm"
+    ],
+    "M34": [
+      "holding book open, reaching toward higher bookshelf",
+      "looking up toward fingertips"
+    ],
+    "M35": [
+      "lifting open book into light with both hands",
+      "leaning forward, lifting gaze"
+    ],
+    "M36": [
+      "pressing curled book page flat, looking right",
+      "turning head right"
+    ],
+    "M37": [
+      "photographing window display with upright phone",
+      "leaning forward, looking down"
+    ],
+    "M38": [
+      "waving at front camera of upright phone",
+      "waving beside ear"
+    ],
+    "M39": [
+      "tightening twine around a bouquet angled left",
+      "looking down, leaning forward"
+    ],
+    "M40": [
+      "cradling bouquet against forearm, looking right",
+      "looking right"
+    ],
+    "M41": [
+      "stepping over puddle under clear umbrella, arm extended",
+      "looking down beside umbrella shaft"
+    ],
+    "M42": [
+      "catching rain with upturned palm beyond umbrella",
+      "turning right toward raised palm"
+    ],
+    "M43": [
+      "looking back over shoulder under clear umbrella",
+      "glancing back beside umbrella shaft"
+    ],
+    "M44": [
+      "carrying handbag, knocking on door at frame left",
+      "knocking beside ear"
+    ],
+    "M45": [
+      "lowering handbag beside bench while seated",
+      "looking down to one side"
+    ],
+    "M46": [
+      "sidestepping with handbag, extending left arm for balance",
+      "leaning forward, looking right"
+    ],
+    "M47": [
+      "holding handbag, turning back with hand near collarbone",
+      "turning back, nodding slightly"
+    ],
+    "M48": [
+      "pressing tennis racket strings with fingertip",
+      "looking down toward fingertips"
+    ],
+    "M49": [
+      "drawing racket back after volley, turning right",
+      "following ball rightward"
+    ],
+    "M50": [
+      "wiping temple with wrist while holding tennis racket",
+      "wiping temple with wrist"
+    ],
+    "M51": [
+      "framing eyes with thumbs and index fingers",
+      "framing eyes with fingers"
+    ],
+    "M52": [
+      "calling out through cupped hands",
+      "cupping hands around mouth"
+    ],
+    "M53": [
+      "sliding both doors apart and stepping through",
+      "leaning through doorway"
+    ],
+    "M54": [
+      "covering ears with palms, spreading elbows",
+      "covering both ears"
+    ],
+    "M55": [
+      "checking pulse with two fingertips at wrist",
+      "tilting head down"
+    ],
+    "M56": [
+      "tucking hair, touching opposite shoulder and turning right",
+      "smoothing hair behind ear"
+    ],
+    "M57": [
+      "supporting elbow, touching opposite shoulder, turning right",
+      "touching opposite shoulder"
+    ],
+    "M58": [
+      "reaching up wall, bending sideways toward right",
+      "looking left beside raised arm"
+    ],
+    "M59": [
+      "raising right arm, opposite hand near collarbone",
+      "lifting arm beside head"
+    ],
+    "M60": [
+      "folding arms low, tucking hands beneath elbows",
+      "leaning forward, looking down"
+    ],
+    "I01": [
+      "standing sideways, looping a tie around gathered curtain",
+      "looking down beside curtain"
+    ],
+    "I02": [
+      "lifting billowing curtain on open palm, looking left",
+      "turning toward curtain at left"
+    ],
+    "I03": [
+      "leaning beside window, tucking hair behind ear",
+      "tucking hair behind ear"
+    ],
+    "I04": [
+      "turning camera focus ring beside window",
+      "lowering gaze beside window"
+    ],
+    "I05": [
+      "sitting with open fan, looking right through window",
+      "looking right through window"
+    ],
+    "I06": [
+      "stretching right, raising palm into window light",
+      "raising palm above brow"
+    ],
+    "I07": [
+      "fastening hair clip above ear in mirror",
+      "clipping hair above ear"
+    ],
+    "I08": [
+      "carrying handbag through doorway, pausing to look back",
+      "looking back beside doorframe"
+    ],
+    "I09": [
+      "balancing red apple on palm beside mirror",
+      "tilting head beside mirror"
+    ],
+    "I10": [
+      "smoothing opposite shoulder in mirror, looking down",
+      "smoothing opposite shoulder"
+    ],
+    "I11": [
+      "folding a paper note beside doorway",
+      "looking down beside doorway"
+    ],
+    "I12": [
+      "leaning on doorframe, touching earlobe, listening",
+      "touching earlobe beside doorframe"
+    ],
+    "I13": [
+      "sitting on bed edge, smoothing sheet outward",
+      "leaning forward, looking down"
+    ],
+    "I14": [
+      "sitting at bed corner, cradling bouquet above knees",
+      "tilting head toward camera"
+    ],
+    "I15": [
+      "leaning forward, lifting bedspread corner with fingertips",
+      "leaning forward, looking down"
+    ],
+    "I16": [
+      "sitting on bed, turning back, brushing hair aside",
+      "turning back, brushing hair aside"
+    ],
+    "I17": [
+      "sitting on bed, spreading fingers in window light",
+      "raising hand beside ear"
+    ],
+    "I18": [
+      "patting pillow against headboard, turning right",
+      "turning head right"
+    ],
+    "I19": [
+      "tracing sofa armrest with fingertips, looking left",
+      "leaning and looking left"
+    ],
+    "I20": [
+      "sitting with legs crossed, holding open folding fan",
+      "tilting head slightly"
+    ],
+    "I21": [
+      "leaning over sofa back and waving",
+      "waving beside ear"
+    ],
+    "I22": [
+      "leaning into sofa, holding open book, looking right",
+      "leaning left, looking right"
+    ],
+    "I23": [
+      "leaning forward seated, moving sofa cushion rightward",
+      "leaning forward, looking down"
+    ],
+    "I24": [
+      "sitting on sofa, reviewing photo on camera",
+      "leaning forward, looking down"
+    ],
+    "I25": [
+      "fastening earring while seated at vanity mirror",
+      "fastening earring beside mirror"
+    ],
+    "I26": [
+      "smelling perfume on wrist, supporting opposite elbow",
+      "lifting wrist near chin"
+    ],
+    "I27": [
+      "sitting at vanity, pressing cap onto lipstick",
+      "lowering gaze"
+    ],
+    "I28": [
+      "combing hair beside ear, looking right toward mirror",
+      "combing hair beside ear"
+    ],
+    "I29": [
+      "holding short bouquet above vase at vanity",
+      "tilting head down"
+    ],
+    "I30": [
+      "leaning forward, sliding stool beneath vanity",
+      "leaning forward, looking down"
+    ],
+    "I31": [
+      "holding book open, reaching for lamp pull cord",
+      "hooking fingertip around lamp cord"
+    ],
+    "I32": [
+      "sitting upright, tightening camera wrist strap",
+      "looking down toward right"
+    ],
+    "I33": [
+      "lifting ribbon bookmark from open book while seated",
+      "lowering gaze"
+    ],
+    "I34": [
+      "reclining in armchair with mug and crossed ankles",
+      "leaning back, lifting gaze"
+    ],
+    "I35": [
+      "unfolding travel map across knees, looking right",
+      "turning head right"
+    ],
+    "I36": [
+      "casting finger shadows on wall, touching jaw",
+      "raising hand, touching jaw"
+    ]
+  }
+}

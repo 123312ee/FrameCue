@@ -1,0 +1,624 @@
+{
+  "M01": {
+    "waistZh": "肩膀一前一后，双手分别滑进两侧衣袋，拇指勾住袋口，肘尖略向后收",
+    "waistEn": "One shoulder leads. Both hands slip into separate pockets, thumbs hooked outside and elbows slightly back",
+    "waistKeywords": "both hands in pockets, elbows back",
+    "gazeKeywords": "looking left",
+    "thighZh": "一条腿斜跨到另一条腿前方，肩膀一前一后。两手分别滑进两侧衣袋，拇指勾住袋口，肘尖略向后收",
+    "thighEn": "One leg crosses in front of the other, one shoulder leading. Both hands slip into separate pockets, thumbs hooked outside and elbows slightly back",
+    "thighKeywords": "both hands in pockets, crossed thighs"
+  },
+  "M04": {
+    "lastFrame": 0,
+    "waistZh": "身体微侧，重心偏向画面右边，右侧手掌藏在背后。另一手在耳后拢成浅弧，小指贴近耳垂，前臂竖起",
+    "waistEn": "The torso turns slightly and weight shifts toward frame right. The hand on that side stays behind the back. The other hand cups the ear from behind, little finger beside the lobe and forearm upright",
+    "waistKeywords": "cupped ear, free hand behind back",
+    "gazeKeywords": "head tilted toward raised hand, looking at viewer"
+  },
+  "M05": {
+    "waistZh": "在路沿内侧等候，重心刚移到画面左侧。左手留在口袋，右臂随惯性轻摆，停在身侧",
+    "waistEn": "Waiting by the curb, she shifts her weight toward frame left. The hand on that side stays in a pocket while the free arm swings to a stop at her side",
+    "waistKeywords": "weight shift, one hand in pocket, free arm swinging",
+    "gazeKeywords": "looking right",
+    "thighZh": "在路沿内侧站定，双腿略分开，重心刚移到画面左腿。左手留在口袋，右臂随惯性轻摆，指尖停在大腿外侧",
+    "thighEn": "She stands just inside the curb with legs slightly apart and shifts her weight toward frame left. The hand on that side stays in a pocket while the free arm swings to a stop beside the thigh",
+    "thighKeywords": "wide stance, weight shift, one hand in pocket"
+  },
+  "M06": {
+    "waistZh": "肩胛骨靠住墙面，腰背略离墙。画面左掌贴住腰侧，另一手绕过胸前，指腹轻按左肩上缘的衣料",
+    "waistEn": "The shoulder blades rest against a wall with a small gap behind the waist. The palm at frame left rests on the waist. The other hand crosses the chest, fingertips pressing into the fabric atop that shoulder",
+    "waistKeywords": "wall lean, shoulder massage, hand on waist",
+    "gazeKeywords": "looking left"
+  },
+  "M07": {
+    "waistZh": "沿花坛的弧边侧身前倾，画面左手收在腰后，另一臂垂向身旁的叶尖",
+    "waistEn": "She leans slightly forward along the curved edge of a planter, the hand at frame left behind the waist and the free arm reaching down toward a leaf",
+    "waistKeywords": "forward lean, reaching past leaves, hand behind back",
+    "gazeKeywords": "looking down at a leaf",
+    "thighZh": "沿花坛弧边斜跨一步，重心仍在后腿。从髋部略前倾，画面左手收在腰后，另一手沿身侧下垂，指尖擦过大腿旁的叶尖",
+    "thighEn": "She crosses one leg in front of the other along a curved planter, weight still on the rear leg. She leans forward from the hips, the hand at frame left behind the waist and the free fingertips grazing a leaf beside the thigh",
+    "thighKeywords": "cross step, grazing a leaf, hand behind back"
+  },
+  "M09": {
+    "waistZh": "侧身站在帘缝边，画面左臂举过头顶，手指夹住帘边向外带开一小段。另一手按在腰侧，帘布沿抬起的手臂外侧垂下",
+    "waistEn": "She angles toward a gap in the curtain. The arm at frame left reaches overhead to draw its edge aside a few inches. The other hand rests at the waist, with the curtain falling outside the raised arm",
+    "waistKeywords": "one arm raised, drawing a curtain, hand at waist",
+    "gazeKeywords": "looking up"
+  },
+  "M11": {
+    "waistZh": "画面左臂伸向侧方，手背和前臂成一条线，右手落在髋骨上，肩线轻轻扭向右侧",
+    "waistEn": "The arm at frame left extends sideways in a continuous line through the wrist. The other hand rests on the hip as the shoulders twist right",
+    "waistKeywords": "one arm extended sideways, hand at hip, shoulder twist",
+    "gazeKeywords": "looking right",
+    "thighZh": "支撑腿站直，另一腿斜跨在前。画面左臂伸向侧方，手背和前臂成一条线，右手落在髋骨上，肩线轻轻扭向右侧",
+    "thighEn": "The supporting leg stays straight as the other crosses in front. The arm at frame left extends sideways in a continuous line through the wrist. The other hand rests on the hip as the shoulders twist right",
+    "thighKeywords": "cross step, one arm extended, hand at hip"
+  },
+  "M12": {
+    "waistZh": "腰向画面右边轻弯。左臂从耳外伸向斜上方，右臂沿肩高向外拉长，左掌向内，右掌向下，双肘放松",
+    "waistEn": "The waist curves toward frame right. The arm at frame left reaches up past the ear, palm inward. The other stretches sideways at shoulder height, palm down, both elbows soft",
+    "waistKeywords": "diagonal stretch, one arm overhead, opposite arm extended",
+    "gazeKeywords": "chin up, watching the raised hand",
+    "thighZh": "双腿分开站稳，腰向画面右边轻弯。左臂从耳外伸向斜上方，右臂沿肩高向外拉长，左掌向内，右掌向下，双肘放松",
+    "thighEn": "Standing with legs apart, she bends toward frame right. The arm at frame left reaches up past the ear, palm inward. The other stretches sideways at shoulder height, palm down, both elbows soft",
+    "thighKeywords": "wide stance, diagonal stretch, one arm overhead, opposite arm extended"
+  },
+  "M13": {
+    "waistZh": "重心移向画面左侧，左手举在耳旁，中指刚从拇指上滑下，右手在髋侧轻轻打拍子",
+    "waistEn": "Weight shifts toward frame left. The hand on that side snaps beside the ear, middle finger slipping off the thumb. The other hand taps a beat on the hip",
+    "waistKeywords": "finger snap beside ear, tapping hip",
+    "gazeKeywords": "looking at viewer",
+    "thighZh": "画面左腿承重，右腿轻轻后摆。左手举在耳旁，中指刚从拇指上滑下，右手在髋侧轻轻打拍子",
+    "thighEn": "The leg at frame left bears the weight while the other swings back. The hand at frame left snaps beside the ear, middle finger slipping off the thumb. The other hand taps a beat on the hip",
+    "thighKeywords": "finger snap, leg swinging back, tapping hip"
+  },
+  "M14": {
+    "waistZh": "身体压低向画面左方滑移。左臂沿肩线伸出，另一前臂横收腰前，掌心贴近对侧肋骨",
+    "waistEn": "The body glides low toward frame left. One arm leads at shoulder height while the trailing forearm folds across the waist, palm near the opposite ribs",
+    "waistKeywords": "lateral glide, one arm extended, forearm across waist",
+    "gazeKeywords": "looking left",
+    "kneeZh": "双膝微屈，身体压低向画面左方滑移。左臂沿肩线伸出，另一前臂横收腰前，掌心贴近对侧肋骨",
+    "kneeEn": "Both knees soften as the body glides low toward frame left. One arm leads at shoulder height while the trailing forearm folds across the waist, palm near the opposite ribs",
+    "kneeKeywords": "lateral glide, bent knees, forearm across waist"
+  },
+  "M15": {
+    "waistZh": "身体随节拍微沉，两手分别搭住对侧肩头。小臂在胸前交成叉，画面右边伸来的前臂叠在外面，肘尖相对",
+    "waistEn": "She dips slightly on the beat. Each hand lands on the opposite shoulder. The forearms cross at the chest, the one from frame right passing in front, elbows angled inward",
+    "waistKeywords": "crossed forearms, hands on opposite shoulders",
+    "gazeKeywords": "chin lowered",
+    "thighZh": "双腿分开站稳，身体随节拍微沉。两手分别搭住对侧肩头，小臂在胸前交成叉，画面右边伸来的前臂叠在外面，肘尖相对",
+    "thighEn": "She stands with legs apart, dipping on the beat. Each hand lands on the opposite shoulder. The forearms cross at the chest, the one from frame right passing in front, elbows angled inward",
+    "thighKeywords": "crossed forearms, hands on opposite shoulders, wide stance",
+    "kneeZh": "双腿分开，膝盖随节拍微屈。两手分别搭住对侧肩头，小臂在胸前交成叉，画面右边伸来的前臂叠在外面，肘尖相对",
+    "kneeEn": "In a wide stance, her knees soften on the beat. Each hand lands on the opposite shoulder. The forearms cross at the chest, the one from frame right passing in front, elbows angled inward",
+    "kneeKeywords": "wide stance, bent knees, forearms crossed to opposite shoulders"
+  },
+  "M16": {
+    "waistZh": "上身随步子向远处拧转。画面左臂划到肩高，右臂还举在头顶，两个肘都略弯，双手错开高低",
+    "waistEn": "The torso turns away in mid-stride. The arm at frame left sweeps to shoulder height while the other stays overhead, elbows soft and hands at different heights",
+    "waistKeywords": "turning in motion, asymmetric arms, one arm overhead",
+    "gazeKeywords": "over-the-shoulder glance"
+  },
+  "M17": {
+    "waistZh": "身体随节拍向画面左前方轻摆，左手贴住腰侧。右肘向外抬到肩高，前臂竖起，手腕向外轻折，指尖停在耳朵外侧",
+    "waistEn": "She sways toward frame left on the beat, one hand anchored at the waist. The other elbow lifts outward to shoulder height, forearm vertical with the wrist flexed beside the ear",
+    "waistKeywords": "rhythmic sway, hand at waist, bent wrist beside ear",
+    "gazeKeywords": "looking left",
+    "thighZh": "画面左腿向前伸出，重心还在后腿。左手贴住腰侧，右肘向外抬到肩高，前臂竖起，手腕向外轻折，指尖停在耳朵外侧",
+    "thighEn": "The leg at frame left reaches forward, weight still on the rear leg. The hand on the leading side anchors the waist. The other elbow lifts outward, forearm vertical with the wrist flexed beside the ear",
+    "thighKeywords": "rhythmic stride, hand at waist, bent wrist"
+  },
+  "M18": {
+    "waistZh": "重心偏向画面左侧，双臂向肩外打开保持平衡。两边掌心压低，手腕随节拍轻轻下沉",
+    "waistEn": "She balances toward frame left. Both arms open at shoulder level, palms pressing down as the wrists dip on the beat",
+    "waistKeywords": "balancing, arms out at shoulder height, palms down",
+    "gazeKeywords": "head tilted left, looking at viewer",
+    "thighZh": "画面左腿支撑，另一条腿向后轻摆。两臂向肩外打开，掌心压低，手腕随动作轻轻下沉",
+    "thighEn": "The leg at frame left supports her as the other swings back. Both arms open at shoulder level, palms pressing down as the wrists dip with the movement",
+    "thighKeywords": "single leg balance, leg swinging back, arms out",
+    "kneeZh": "画面左腿站稳，右膝向后屈起。两臂向肩外打开，掌心压低，手腕随踢步轻轻下沉",
+    "kneeEn": "She balances on the leg at frame left, the opposite knee bent back. Both arms open at shoulder level, palms pressing down as the wrists dip with the kick",
+    "kneeKeywords": "single leg balance, right knee bent, arms out",
+    "gazeZh": "头稍偏向画面左侧，眼睛看镜头",
+    "gazeEn": "The head tilts toward frame left, eyes on the lens"
+  },
+  "M19": {
+    "waistZh": "髋部已停住，双肩仍向远处转。画面左手按住髋侧，另一手沿腰线绕到身后，只露出弯曲的手肘",
+    "waistEn": "The hips stop before the shoulders finish turning away. The hand at frame left rests on the hip and the other slips behind the waist, leaving only the bent elbow visible",
+    "waistKeywords": "pivot finish, hand on hip, one hand behind back",
+    "gazeKeywords": "looking back over shoulder",
+    "thighZh": "重心落在后腿，另一腿斜跨在前。髋部已停住，双肩仍向远处转。画面左手按住髋侧，另一手沿腰线绕到身后，只露出弯曲的手肘",
+    "thighEn": "One leg crosses in front of the other, weight on the rear leg. The hips stop before the shoulders finish turning away. The hand at frame left rests on the hip and the other slips behind the waist, leaving only the bent elbow visible",
+    "thighKeywords": "pivot finish, crossed thighs, one hand behind back"
+  },
+  "M20": {
+    "waistZh": "上身随节奏略向前送，两手从肩外举到耳边，掌心相对，指尖朝上，停在合掌前仍分开的瞬间",
+    "waistEn": "The torso pulses forward on the beat. Both hands rise just outside the ears, palms facing one another and fingers up, still apart before the clap",
+    "waistKeywords": "rhythmic lean, open palms beside ears, pre-clap gesture",
+    "gazeKeywords": "looking at viewer",
+    "thighZh": "画面右侧大腿随节奏抬起，上身略向前送。两手从肩外举到耳边，掌心相对，指尖朝上，停在合掌前仍分开的瞬间",
+    "thighEn": "The thigh at frame right lifts on the beat as the torso inclines forward. Both hands rise just outside the ears, palms facing one another and fingers up, still apart before the clap",
+    "thighKeywords": "raised thigh, open palms, pre-clap gesture",
+    "kneeZh": "画面右膝随节奏抬起，上身略向前送。两手从肩外举到耳边，掌心相对，指尖朝上，停在合掌前仍分开的瞬间",
+    "kneeEn": "The knee at frame right lifts on the beat as the torso inclines forward. Both hands rise just outside the ears, palms facing one another and fingers up, still apart before the clap",
+    "kneeKeywords": "raised knee, open palms, pre-clap gesture"
+  },
+  "M21": {
+    "waistZh": "坐在宽凳前沿，两掌分别压在身侧的凳面上。指尖越过凳沿向下勾，肘部略弯，双肩借力打开",
+    "waistEn": "Sitting at the front of a broad bench, she braces both palms beside her hips. Fingertips curl over the edge, elbows slightly bent as the shoulders open",
+    "waistKeywords": "seated, hands braced on bench, shoulders open",
+    "gazeKeywords": "chin lifted, looking up",
+    "kneeZh": "坐在宽凳前沿，双膝并拢。两掌分别压在臀部两侧的凳面上，指尖越过凳沿向下勾，肘部略弯，双肩借力打开",
+    "kneeEn": "Seated near the front of a broad bench with knees together, she presses both palms into the seat beside her hips. Fingertips curl over the edge, elbows slightly bent as the shoulders open",
+    "kneeKeywords": "seated, knees together, hands braced beside hips"
+  },
+  "M22": {
+    "lastFrame": 4,
+    "waistZh": "坐稳后上身稍往前探，画面左手在身旁撑住座面，另一条手臂朝身前下方轻轻向外拂",
+    "waistEn": "She leans slightly forward in her seat. The hand at frame left braces against the seat while the other arm sweeps gently down and outward",
+    "waistKeywords": "seated forward lean, braced hand, outward brushing gesture",
+    "gazeKeywords": "watching the brushing motion",
+    "thighZh": "一条腿叠在另一条腿上，身子稍往前探。画面左手在身旁撑住座面，另一手从叠起的大腿上方往外拂，指腹掠过布面",
+    "thighEn": "One thigh crosses over the other as she leans forward. The hand at frame left presses into the seat for balance. The free hand brushes outward over the upper thigh, fingertips skimming the fabric",
+    "thighKeywords": "crossed thighs, brushing fabric, braced hand"
+  },
+  "M23": {
+    "waistZh": "侧坐在长椅前沿，靠近镜头的手臂向前放低，另一条手臂绕到身后，掌根抵住椅面，借力转肩",
+    "waistEn": "Sitting sideways near the front of a bench, she lowers the nearer forearm. The opposite arm reaches behind to brace the palm against the seat as the shoulders twist",
+    "waistKeywords": "seated twist, hand braced behind, lowered forearm",
+    "gazeKeywords": "looking back",
+    "thighZh": "侧坐在长椅前沿，双腿斜向画面右边。近侧前臂顺着大腿向前伸，另一条手臂绕到身后，掌根抵住椅面，借力转肩",
+    "thighEn": "Sitting near the front of a bench, she angles her thighs toward frame right. The nearer forearm reaches forward along the thigh. The other arm reaches behind to brace the palm against the seat as the shoulders twist",
+    "thighKeywords": "seated twist, angled thighs, hand braced behind",
+    "kneeZh": "侧坐在长椅前沿，双膝斜向画面右边。靠镜头的手按住靠外的膝盖，另一条手臂绕到身后，掌根抵住椅面，借力转肩",
+    "kneeEn": "Sitting near the front of a bench, she angles her knees toward frame right. The nearer hand steadies the outer knee. The opposite palm braces against the seat behind her as the shoulders twist",
+    "kneeKeywords": "seated twist, angled knees, hand braced behind"
+  },
+  "M24": {
+    "waistZh": "坐在无靠背的凳子中央。画面右臂从肩头向上伸，左臂向侧面伸到肩高，肩膀放松，手指自然舒开",
+    "waistEn": "Sitting in the middle of a backless bench, she stretches the arm at frame right straight up. The other arm extends sideways at shoulder height, fingers opening as the shoulders relax",
+    "waistKeywords": "seated stretch, asymmetrical reach",
+    "gazeKeywords": "eyes closed, chin lifted",
+    "kneeZh": "坐在无靠背的凳子中央，膝盖靠拢。画面右臂从肩头向上伸，左臂向侧面伸到肩高，肩膀放松，手指自然舒开",
+    "kneeEn": "Sitting in the middle of a backless bench with knees together, she stretches the arm at frame right straight up. The other arm extends sideways at shoulder height, fingers opening as the shoulders relax",
+    "kneeKeywords": "seated stretch, knees together, asymmetrical reach"
+  },
+  "M25": {
+    "lastFrame": 4,
+    "waistZh": "坐在椅面中央，上身微微前倾。画面左手拢住对侧肩头，右前臂从下方环过腰际，手指停在另一侧肘弯外，衣袖叠出两层",
+    "waistEn": "She leans slightly forward in the middle of the seat. The hand from frame left cups the opposite shoulder. The other forearm wraps across the waist below it, fingers resting outside the opposite elbow",
+    "waistKeywords": "self hug, seated, hand on opposite shoulder",
+    "gazeKeywords": "head tilted toward viewer"
+  },
+  "M26": {
+    "waistZh": "坐在凳沿，画面左侧前臂向身前放低。右肘自然打开，抬起的食指和中指在肩外一前一后点拍",
+    "waistEn": "Sitting at the seat edge, she lowers the forearm at frame left in front of her. The other elbow opens as the raised index and middle fingers mark alternate beats just outside the shoulder",
+    "waistKeywords": "seated, raised fingers marking a beat, one forearm lowered",
+    "gazeKeywords": "looking right",
+    "thighZh": "坐在凳沿，双腿并向画面右侧。左侧前臂顺着腿面斜放，右肘自然打开，抬起的食指和中指在肩外一前一后点拍",
+    "thighEn": "Sitting at the seat edge, she angles her thighs together toward frame right. One forearm rests across her lap while the other elbow opens, index and middle fingers marking alternate beats beside the shoulder",
+    "thighKeywords": "seated, angled thighs, two fingers marking a beat",
+    "kneeZh": "坐在凳沿，双膝朝画面右侧并拢。左侧手掌斜搭在膝上，右肘自然打开，抬起的食指和中指在肩外一前一后点拍",
+    "kneeEn": "Sitting at the seat edge, she angles her knees together toward frame right. The palm at frame left rests across a knee. The other elbow opens as the index and middle fingers mark alternate beats outside the shoulder",
+    "kneeKeywords": "seated, angled knees, raised fingers marking a beat"
+  },
+  "M27": {
+    "lastFrame": 4,
+    "waistZh": "坐在小桌旁，画面左侧前臂放低。另一手从右侧扣住白瓷杯的环把，拇指扶在上沿，杯底刚离开腰高的边桌，杯口水平",
+    "waistEn": "Seated beside a small table, she lowers the forearm at frame left. The other hand hooks the handle of a white mug from frame right, thumb on top. The level mug just clears the waist-high table",
+    "waistKeywords": "seated beside table, lifting white mug by handle, lowered forearm",
+    "gazeKeywords": "looking down at the mug",
+    "thighZh": "双腿并拢坐在小桌旁，画面左侧前臂沿腿面放松。另一手从右侧扣住白瓷杯的环把，拇指扶在上沿，杯底刚离开腰高的边桌，杯口水平",
+    "thighEn": "Seated beside a small table with thighs together, she relaxes the forearm at frame left along her lap. The other hand hooks the handle of a white mug from frame right, thumb on top. The level mug just clears the waist-high table",
+    "thighKeywords": "seated beside table, lifting mug by handle, forearm on lap"
+  },
+  "M28": {
+    "lastFrame": 4,
+    "waistZh": "背脊挺直坐稳，画面右手从下方握住一本打开的小书的书脊，拇指压住内页。左肘弯起，摊开的左掌举到耳旁，手掌和书之间留空",
+    "waistEn": "Sitting upright, she grips the spine of a small open book from below at frame right, thumb keeping the pages spread. The other elbow bends to lift an open palm beside the ear, well clear of the book",
+    "waistKeywords": "sitting upright, open book, raised palm beside ear",
+    "gazeKeywords": "looking at viewer"
+  },
+  "M29": {
+    "lastFrame": 0,
+    "waistZh": "坐稳后，画面左手握住花束绑绳，花茎斜向下，花头偏向左肩外。另一掌在身旁空着的座面上轻拍一下",
+    "waistEn": "Seated, she holds a bouquet by the tie at frame left. The stems point down while the flowers lean past the shoulder. The free palm pats the empty seat alongside",
+    "waistKeywords": "seated, bouquet by shoulder, patting empty seat",
+    "gazeKeywords": "looking left"
+  },
+  "M30": {
+    "lastFrame": 4,
+    "waistZh": "侧坐在座椅边，上身稍向前倾。画面左手握住竖放手机的两边，屏幕朝内，底部麦克风朝自己偏转，手机停在胸前。另一侧手臂自然放低",
+    "waistEn": "She sits sideways at the seat edge, leaning slightly forward. The hand at frame left grips a vertical phone by its edges at chest height, screen inward and bottom microphone angled toward her. The other forearm lowers naturally",
+    "waistKeywords": "seated, recording voice message, upright phone at chest",
+    "gazeKeywords": "looking down at phone",
+    "thighZh": "侧坐在座椅边，双腿斜向画面右边，上身稍向前倾。左侧手握住竖放手机的两边，屏幕朝内，底部麦克风朝自己偏转，手机停在胸前。另一侧前臂沿腿面落下",
+    "thighEn": "She sits near the edge with thighs angled toward frame right, torso leaning forward. The hand at frame left grips a vertical phone by its edges at chest height, screen inward and bottom microphone angled toward her. The free forearm lowers along the thigh",
+    "thighKeywords": "seated, angled thighs, recording voice message, phone at chest"
+  },
+  "M31": {
+    "lastFrame": 0,
+    "waistZh": "重心略偏向一侧，画面右手插进口袋，左侧手指穿过白瓷杯朝左的环把，拇指抵着上沿。杯子举到胸前轻轻一停，杯口低于下巴，只有一只杯子入画",
+    "waistEn": "Weight shifts to one side, the hand at frame right tucked in a pocket. Fingers on the other side curl through a white mug’s left-facing handle, thumb on top. The mug pauses at chest height below the chin, the only cup in view",
+    "waistKeywords": "raised mug, casual toast, hand in pocket",
+    "gazeKeywords": "looking over the rim at viewer"
+  },
+  "M32": {
+    "lastFrame": 0,
+    "waistZh": "双肩朝前，重心略偏向一侧，画面右手轻扶腰。另一前臂保持平稳，摊开的掌心从下方承住一只小白瓷杯，杯底正对掌心，杯把向画面左边空着",
+    "waistEn": "With shoulders square and weight shifted slightly to one side, the hand at frame right rests on the waist. The opposite forearm stays level, its open palm supporting the center of a small white mug’s base. The handle points freely toward frame left",
+    "waistKeywords": "mug balanced on palm, hand at hip",
+    "gazeKeywords": "looking down into cup"
+  },
+  "M33": {
+    "waistZh": "侧身站定，画面左手握住朝左的杯把，杯身竖直停在胸下。右手举过头顶，把一幅轻帘往画面右边撩开，垂布离杯口一臂远",
+    "waistEn": "Standing at an angle, she holds a mug upright just below chest height by its left-facing handle. The other hand lifts a light curtain overhead toward frame right, keeping the hanging cloth an arm’s length from the rim",
+    "waistKeywords": "mug in left hand, lifting curtain, angled stance",
+    "gazeKeywords": "looking left"
+  },
+  "M36": {
+    "lastFrame": 0,
+    "waistZh": "把打开的书移到画面左侧，左手从下方抓住书脊。右前臂横过腹部，手指按在靠外的书页角上，压住风里卷起的一角",
+    "waistEn": "The open book shifts toward frame left. The hand there supports its spine from below. The opposite forearm crosses the waist to pin a curling page corner against the breeze",
+    "waistKeywords": "open book against ribs, crossed forearm, holding page down",
+    "gazeKeywords": "looking right"
+  },
+  "M37": {
+    "waistZh": "站稳后身体略向前探。画面右手把手机竖持在胸前，屏幕朝内，拇指悬在快门位置，背面镜头斜指向前方展品。空出的手收到后腰，掌心不露",
+    "waistEn": "The torso inclines slightly forward. The hand at frame right holds a phone upright at chest height, screen inward, thumb over the shutter and rear lens angled toward a display. The other hand disappears behind the waist",
+    "waistKeywords": "one-handed phone photo, forward lean, free arm behind back",
+    "gazeKeywords": "looking down at screen"
+  },
+  "M40": {
+    "lastFrame": 4,
+    "waistZh": "身体侧转，画面右手握住花束扎口，弯肘让包花纸靠住小臂内侧，花头偏向右肩下方。另一只手托在腰侧，肘尖向外",
+    "waistEn": "The torso turns to one side. The hand at frame right grips the bound stems, elbow bent to nestle the wrapper against the inner forearm. Blooms lean below the shoulder. The free hand rests on the waist, elbow out",
+    "waistKeywords": "one-handed bouquet, hand at waist, angled shoulders",
+    "gazeKeywords": "looking right past flowers",
+    "thighZh": "身体侧转，双腿轻轻交叠。画面右手握住花束扎口，弯肘让包花纸靠住小臂内侧，花头偏向右肩下方。另一只手托在腰侧，肘尖向外",
+    "thighEn": "The torso turns with thighs slightly crossed. The hand at frame right grips the bound stems, wrapper against the inner forearm and blooms below the shoulder. The free hand rests on the waist, elbow out",
+    "thighKeywords": "one-handed bouquet, hand at waist, slightly crossed thighs"
+  },
+  "M41": {
+    "waistZh": "画面左手在肩旁握紧透明伞的直柄，伞沿高过眉线。上身随跨步前移，空出的右臂平伸向一侧平衡，指尖低于伞沿",
+    "waistEn": "The hand at frame left grips a clear umbrella shaft beside the shoulder, rim above the brows. As the torso moves forward in stride, the other arm extends sideways for balance below the canopy",
+    "waistKeywords": "clear umbrella, moving forward, balancing arm",
+    "gazeKeywords": "looking down and ahead",
+    "gazeZh": "低头确认前方的干地",
+    "gazeEn": "Eyes check the dry patch just ahead"
+  },
+  "M42": {
+    "lastFrame": 0,
+    "waistZh": "重心偏向画面左侧，左手握住立在同侧肩旁的伞杆。另一手从伞沿外侧探出，肘弯着，掌心向上摊在耳朵外侧，接住几粒细雨",
+    "waistEn": "Weight shifts toward frame left. The hand on that side holds the umbrella shaft upright beside the shoulder. The other hand reaches beyond the rim at ear height, elbow bent and palm turned up to catch a few drops",
+    "waistKeywords": "upright umbrella, open palm testing rain",
+    "gazeKeywords": "looking right at open palm"
+  },
+  "M43": {
+    "waistZh": "身体站稳，上身向远处转了半程。画面右手将透明圆伞撑在肩外，伞杆与侧脸错开。另一条手臂顺势绕到后腰，掌心被躯干遮住",
+    "waistEn": "The torso turns partway away. The hand at frame right holds a clear umbrella outside the shoulder with its shaft well clear of the cheek. The opposite arm sweeps behind the waist, palm hidden",
+    "waistKeywords": "clear umbrella, half turn, hand behind waist",
+    "gazeKeywords": "looking back over shoulder"
+  },
+  "M44": {
+    "waistZh": "站在门外，画面右臂向身侧垂下，手里提着小包，提带绷直。另一手抬到耳旁，指节轻扣左边的门板",
+    "waistEn": "Outside a doorway, the arm at frame right hangs down holding a small bag by its taut handle. The opposite hand rises to ear height, knuckles tapping the door at frame left",
+    "waistKeywords": "knocking on door, carrying handbag by handle",
+    "gazeKeywords": "looking toward door",
+    "thighZh": "在门外轻轻交叉双腿站定。画面右手提住一只小包，提带拉直，包身垂在大腿外侧。另一手抬到耳旁，指节轻扣左边的门板",
+    "thighEn": "Outside a doorway, one leg crosses lightly in front. The hand at frame right holds a small bag by its taut handle beside the thigh. The opposite hand rises to ear height, knuckles tapping the door at frame left",
+    "thighKeywords": "crossed thighs, knocking on door, handbag at side"
+  },
+  "M45": {
+    "waistZh": "坐在长凳上，画面左手握住小包的短提带，向长凳外侧慢慢放低，提带仍绷紧。另一臂在身前放松垂下",
+    "waistEn": "Seated on a bench, she slowly lowers a bag at frame left just beyond the seat. Its short handle remains taut. The free forearm relaxes in front of her",
+    "waistKeywords": "seated on bench, lowering a handbag by short handle",
+    "gazeKeywords": "looking down at handbag",
+    "thighZh": "双腿并拢坐稳，画面左手握着短提带，把小包放低到长凳外侧，手指仍承担重量。另一条前臂沿腿面向前放低",
+    "thighEn": "Seated with thighs together, she lowers a short-handled bag just outside the bench at frame left, keeping the handle taut. The free forearm rests along the lap",
+    "thighKeywords": "seated, lowering handbag beside bench, forearm on lap",
+    "kneeZh": "双膝并拢坐稳，画面左手握着短提带，把小包放低到长凳外侧。包底比凳面低一些，手指仍承担重量。另一只手扶住并拢的膝盖",
+    "kneeEn": "Sitting with knees together, she lowers a short-handled bag just outside the bench at frame left. Its base hangs below seat level and the handle remains taut. The free hand steadies the knees",
+    "kneeKeywords": "seated, placing handbag beside bench, hand on knee",
+    "gazeZh": "垂眼看小包和长凳之间的空隙",
+    "gazeEn": "Eyes drop to the gap between the bag and bench"
+  },
+  "M46": {
+    "waistZh": "上身稍稍前倾，轻轻往旁边让。画面右手提着小包向外送，提带垂直，左臂向侧面伸开保持平衡",
+    "waistEn": "The torso tips forward with a small shift to the side. At frame right she carries a bag slightly outward by its straight handle. The free arm opens sideways for balance",
+    "waistKeywords": "side shift, handbag, outstretched balancing arm",
+    "gazeKeywords": "looking right",
+    "thighZh": "双腿略分开，身体前倾侧移。画面右手垂直提着小包，手腕稍向外送，让包身避开大腿，左臂向侧面伸开平衡",
+    "thighEn": "With legs slightly apart, she leans forward into a small sidestep. The hand at frame right carries the bag just clear of the thigh. The other arm reaches sideways for balance",
+    "thighKeywords": "sidestep, handbag beside thigh, outstretched balancing arm",
+    "kneeZh": "双腿分开，小幅屈膝侧移，身体向前让出一点空间。画面右手垂直提着小包，手腕稍向外送，让包底避开膝盖，左臂向侧面伸开平衡",
+    "kneeEn": "With knees bent, she leans forward into a small sidestep. The hand at frame right carries a bag on a straight handle just outside the knee. The other arm reaches sideways for balance",
+    "kneeKeywords": "bent knees, sidestep, handbag, outstretched balancing arm"
+  },
+  "M47": {
+    "waistZh": "停下来时肩膀仍在转。画面左手垂在身旁提着小包，提带竖直。另一手斜过胸前，手指贴在对侧锁骨下，掌心压住衣料",
+    "waistEn": "Her shoulders keep turning as she stops. At frame left she carries a small bag by its straight handle. The free hand crosses the chest, pressing the fabric below the opposite collarbone",
+    "waistKeywords": "handbag, cross-body hand, turning shoulders",
+    "gazeKeywords": "looking back with a small nod",
+    "kneeZh": "停下来时肩膀仍在转。画面左手提着小包，提带垂直，包底离膝盖一点。另一手斜过胸前，手指贴在对侧锁骨下，掌心压住衣料",
+    "kneeEn": "Her shoulders keep turning as she stops. The hand at frame left carries a small bag by a straight handle just above knee level. The free hand crosses the chest, pressing the fabric below the opposite collarbone",
+    "kneeKeywords": "handbag, cross-body hand, turning farewell"
+  },
+  "M49": {
+    "waistZh": "肩膀随挥拍转向画面右边。右手把拍柄带回腰前，拍框朝右上，左臂留在身侧平展，定格在击球之后",
+    "waistEn": "The shoulders turn toward frame right with the swing. The hand on that side brings the grip back in front of the waist, racket head angled up and right. The opposite arm stays extended after the volley",
+    "waistKeywords": "volley follow-through, single-handed racket, counterbalance",
+    "gazeKeywords": "tracking shot to the right"
+  },
+  "M50": {
+    "waistZh": "站稳后重心稍向一侧放松。画面右手把球拍斜持在腰前，拍框向右上方离开身体。左肘抬起，手腕内侧轻碰太阳穴，手指伸到发际外",
+    "waistEn": "Weight settles to one side. The hand at frame right grips a racket at waist height, its head angled up and out to the right. The opposite elbow lifts as the inside of the wrist brushes the temple and fingers clear the hairline",
+    "waistKeywords": "racket at waist, wiping temple, relaxed stance",
+    "gazeKeywords": "chin lowered"
+  },
+  "M52": {
+    "waistZh": "站稳后上身略向前倾。两掌在嘴角外侧围成一个喇叭口，拇指根靠近下颌，指尖朝前，双肘斜向下打开，嘴唇露在两手之间",
+    "waistEn": "Standing steady with a slight forward lean, she cups both hands beside her mouth. Thumbs rest near the jaw, fingers point forward and elbows open diagonally down, leaving her lips unobstructed",
+    "waistKeywords": "hands cupped around mouth, slight forward lean",
+    "gazeKeywords": "looking just past camera"
+  },
+  "M53": {
+    "waistZh": "上身微向前探，左右手掌分别抵住两扇滑门的竖边，向两侧推开。双臂接近肩高，身体从门缝中央穿过",
+    "waistEn": "Leaning forward, she presses both sliding door panels outward, one palm against each vertical edge. Both arms stay near shoulder height as she passes between the panels",
+    "waistKeywords": "opening sliding doors, arms apart at shoulder height, leaning forward",
+    "gazeKeywords": "looking at viewer"
+  },
+  "M54": {
+    "waistZh": "身体站稳后微微前倾，双肘分开，两掌隔着头发同时盖住耳朵。指尖向上贴近发际，拇指落在耳后，面颊和下巴露出来",
+    "waistEn": "The torso tips into a slight forward lean. Both elbows open as the palms cover the ears through the hair, fingertips up and thumbs behind the ears, cheeks and chin uncovered",
+    "waistKeywords": "hands over ears, elbows wide",
+    "gazeKeywords": "eyes closed, chin lowered"
+  },
+  "M58": {
+    "waistZh": "画面左侧贴近墙面，左臂沿墙伸过头顶，掌根轻贴墙面。右前臂横过腰前，手掌搭在左侧下肋，腰缓缓向画面右侧弯出弧线",
+    "waistEn": "Standing beside a wall at frame left, she slides the nearer arm overhead, palm pressing lightly against the wall. The opposite hand crosses the waist to the lower ribs as the torso bends gently to frame right",
+    "waistKeywords": "overhead wall reach, hand at ribs, side bend",
+    "gazeKeywords": "looking toward wall"
+  },
+  "I01": {
+    "lastFrame": 0,
+    "waistZh": "侧身站在收拢的纱帘旁，重心略向后移。画面右手在腰高处稳住帘布，另一只手绕过身前，把束带的活结拉出一个小环",
+    "waistEn": "Standing at an angle with her weight slightly back, she steadies the gathered curtain at waist height with the hand at frame right. The other reaches across to pull a small loop through the tieback",
+    "waistKeywords": "tying curtain, angled shoulders, hands at waist",
+    "gazeKeywords": "looking down at knot"
+  },
+  "I02": {
+    "waistZh": "侧身站定，靠窗的手臂向画面左侧伸到肩高，手心向上托着被风吹起的一小段纱帘。另一条手臂垂下，指尖和帘布分开",
+    "waistEn": "Standing at an angle, she reaches toward frame left at shoulder height. Her upturned palm catches a fold of billowing sheer curtain. The other arm hangs free of the fabric",
+    "waistKeywords": "curtain hem, extended arm, palm up",
+    "gazeKeywords": "looking left"
+  },
+  "I03": {
+    "lastFrame": 0,
+    "waistZh": "画面左肩背轻靠窗边的实墙，身体站稳。近窗侧的指尖将一缕头发掖到耳后，肘部向前让开墙面，另一只手臂松松垂在身侧",
+    "waistEn": "The shoulder at frame left touches the solid window recess without leaning into it. Fingertips tuck a strand behind the ear, elbow forward of the wall. The free arm hangs loosely at her side",
+    "waistKeywords": "window recess, hair tuck, relaxed arm",
+    "gazeKeywords": "head tilted toward viewer"
+  },
+  "I05": {
+    "waistZh": "侧坐在窗旁的椅子前缘，一侧前臂在身前放低。画面左手握住展开的折扇，扇钉在腰前，扇缘低于下巴",
+    "waistEn": "Sitting at an angle near the front of a window chair, she lowers one forearm. The hand at frame left holds an open folding fan, pivot at the waist and rim below the chin",
+    "waistKeywords": "seated by window, open folding fan at waist, lowered forearm",
+    "gazeKeywords": "looking right toward window",
+    "thighZh": "坐在窗旁的椅子前缘，双腿并向画面右侧。一侧前臂沿腿面放低，画面左手握住展开的折扇，扇钉在腰前，扇缘低于下巴",
+    "thighEn": "Sitting near the front of a window chair, she angles her thighs toward frame right. One forearm relaxes along her lap. The hand at frame left holds an open folding fan, pivot at the waist and rim below the chin",
+    "thighKeywords": "seated by window, open folding fan, angled thighs",
+    "kneeZh": "坐在窗旁的椅子前缘，双膝并向画面右侧。一手搭在靠外的膝上，画面左手握住展开的折扇，扇钉在腰前，扇缘低于下巴",
+    "kneeEn": "Sitting near the front of a window chair, she angles her knees together toward frame right. One hand rests on the outer knee. The other holds an open fan at frame left, pivot at the waist and rim below the chin",
+    "kneeKeywords": "seated with folding fan, angled knees, hand on knee"
+  },
+  "I07": {
+    "lastFrame": 0,
+    "waistZh": "侧身站在穿衣镜前，重心略偏一侧。镜中左侧的手指把一枚小发夹扣在耳上方，另一手收在腰后，只有肘尖露出",
+    "waistEn": "She stands at an angle to a dressing mirror, weight shifted to one side. The fingers at the left of the reflection secure a small clip above the ear. The other hand slips behind the waist, leaving just the elbow visible",
+    "waistKeywords": "fastening hair clip in reflection, other hand behind waist",
+    "gazeKeywords": "glancing right into mirror"
+  },
+  "I08": {
+    "waistZh": "刚迈出门时停住，双肩稍稍转回。画面左手在耳高处扶着门边，右臂垂在身侧，手里提着短柄包",
+    "waistEn": "She pauses in the doorway as her shoulders begin to turn back. At frame left a hand steadies the door edge at ear height. The other arm hangs at her side carrying a short-handled bag",
+    "waistKeywords": "doorway pause, short-handle bag, turning shoulders",
+    "gazeKeywords": "glance back over shoulder",
+    "thighZh": "迈过门槛时稍停，一腿在前，双肩稍稍转回。画面左手在耳高处扶着门边，右手提一只短柄包，包身垂在大腿外侧",
+    "thighEn": "She pauses mid-stride in the doorway, one leg forward and shoulders starting to turn back. At frame left a hand steadies the door edge at ear height. The other carries a short-handled bag outside the thigh",
+    "thighKeywords": "doorway pause, one leg forward, handbag beside thigh"
+  },
+  "I10": {
+    "waistZh": "面对穿衣镜站定，重心略向后移。镜中右侧的手越过身前，轻抚另一侧肩头衣料上的褶，另一臂垂在身侧，指尖放松",
+    "waistEn": "She stands before a dressing mirror with her weight slightly back. The hand at frame right in the reflection smooths a small fold on the opposite shoulder. The free arm hangs loosely at her side",
+    "waistKeywords": "smoothing opposite shoulder in reflection, relaxed arm",
+    "gazeKeywords": "looking down at the fold",
+    "thighZh": "面对穿衣镜站定，重心留在后腿，另一腿斜跨在前。镜中右侧的手越过身前，轻抚另一侧肩头衣料上的褶，另一臂垂在身侧",
+    "thighEn": "Facing a dressing mirror, she crosses one leg lightly in front of the other. The hand at frame right in the reflection smooths a small fold on the opposite shoulder. The free arm hangs loosely at her side",
+    "thighKeywords": "crossed thighs, smoothing shoulder in reflection, relaxed arm"
+  },
+  "I12": {
+    "waistZh": "画面左肩轻靠实木门框，近门的手抬到耳下，指节轻触耳垂，另一手在背后松松搭住门框内沿",
+    "waistEn": "The shoulder at frame left rests lightly against a solid door jamb. The nearer knuckles brush the earlobe. The other hand rests behind the back against the inner edge of the jamb",
+    "waistKeywords": "doorway lean, hand beside ear, hand behind back",
+    "gazeKeywords": "looking toward doorway",
+    "thighZh": "画面左肩轻靠实木门框，一腿承重，另一腿交叉在前。近门的手抬到耳下，指节轻触耳垂，另一手在背后搭住门框内沿",
+    "thighEn": "The shoulder at frame left touches a solid door jamb, one leg crossed lightly in front of the other. The nearer knuckles brush the earlobe. The other hand rests behind the back against the inner edge of the jamb",
+    "thighKeywords": "doorway lean, listening gesture, crossed thighs"
+  },
+  "I13": {
+    "waistZh": "坐在床沿，上身略向前倾。画面左侧前臂放低，另一只手顺着身旁的床单往外抹平一道褶，布面在掌根下稍稍凹陷",
+    "waistEn": "Sitting at the edge of the bed, she leans slightly forward. The forearm at frame left lowers as the other hand smooths a crease outward across the sheet, dimpling the fabric under the palm",
+    "waistKeywords": "seated at bed edge, smoothing linen, lowered forearm",
+    "gazeKeywords": "looking down at sheets",
+    "thighZh": "坐在床沿，双腿并拢，身体从髋部略向前。画面左侧前臂沿腿面放低，另一只手顺着身旁的床单往外抹平一道褶，布面在掌根下稍稍凹陷",
+    "thighEn": "Sitting at the edge of the bed with thighs together, she leans forward from the hips. The forearm at frame left lowers along her lap. The other hand smooths a crease outward across the sheet, dimpling the fabric under the palm",
+    "thighKeywords": "seated at bed edge, smoothing linen, thighs together",
+    "kneeZh": "坐在床沿，两膝相靠，身体从髋部略向前。画面左掌搭在膝上，另一只手顺着身旁的床单往外抹平一道褶，布面在掌根下稍稍凹陷",
+    "kneeEn": "Sitting at the edge of the bed with knees together, she leans forward from the hips. The palm at frame left rests on a knee. The other hand smooths a crease outward across the sheet, dimpling the fabric under the palm",
+    "kneeKeywords": "seated at bed edge, smoothing linen, knees together"
+  },
+  "I14": {
+    "waistZh": "坐在床角，上身略偏向画面右侧。右手环住花束的扎口，另一掌把短短的花茎托起，包装纸的一侧轻贴小臂",
+    "waistEn": "She sits at the corner of the bed, angled toward frame right. The hand at frame right grips the bouquet tie. The other palm lifts the short stems as one edge of the wrapper rests against the forearm",
+    "waistKeywords": "seated on bed, holding bouquet, supporting stems",
+    "gazeKeywords": "gentle head tilt, looking at viewer",
+    "thighZh": "坐在床角，双腿并向画面右边。画面右手环住花束的扎口，另一掌将短茎的花束托离腿面，包装纸的一侧轻贴小臂",
+    "thighEn": "Sitting at the corner of the bed, she angles her thighs toward frame right. The hand at frame right grips the bouquet tie. The other palm lifts the short stems clear of the lap as one edge of the wrapper rests against the forearm",
+    "thighKeywords": "seated on bed, holding bouquet, angled thighs",
+    "kneeZh": "坐在床角，双膝并向画面右边。画面右手环住花束的扎口，另一掌把短短的花茎托离膝头，包装纸的一侧轻贴小臂",
+    "kneeEn": "Sitting at the corner of the bed, she angles her knees toward frame right. The hand at frame right grips the bouquet tie. The other palm lifts the short stems above her knees as one edge of the wrapper rests against the forearm",
+    "kneeKeywords": "seated on bed, holding bouquet, angled knees"
+  },
+  "I15": {
+    "waistZh": "侧站在床尾，上身略向床边倾。画面左臂沿身侧向下伸，手指捏起垂落的床罩一角，另一手放在身后",
+    "waistEn": "She stands sideways at the end of the bed, leaning toward it. The arm at frame left reaches down to lift a hanging corner of the coverlet. The free hand stays behind the back",
+    "waistKeywords": "standing beside bed, lifting coverlet, hand behind back",
+    "gazeKeywords": "watching the lifted fabric",
+    "thighZh": "侧站在床尾，重量偏向靠床的一腿，从髋部略微前倾。画面左手在大腿侧捏起一角垂下的床罩，提离床沿一点，另一手放在身后",
+    "thighEn": "Standing at the end of the bed, she shifts her weight toward it with a small hinge at the hips. The hand at frame left lifts a hanging corner of the coverlet just clear of the bed beside her thigh. The free hand stays behind her back",
+    "thighKeywords": "standing beside bed, lifting coverlet beside thigh, slight forward lean",
+    "kneeKeywords": "standing beside bed, lifting coverlet, slight forward lean"
+  },
+  "I16": {
+    "waistZh": "坐在床的长边，画面左手撑在身旁床面，掌边压出几道放射状褶皱。双肩随腰转去，另一手把耳侧发丝向后带",
+    "waistEn": "Sitting along the side of the bed, she presses the hand at frame left into the mattress. Small creases radiate from the palm. The shoulders turn at the waist while the other hand sweeps hair off the ear",
+    "waistKeywords": "bed edge, seated turn, hand braced on mattress, hair tuck",
+    "gazeKeywords": "looking back over shoulder",
+    "kneeZh": "坐在床的长边，双膝相靠。画面左手撑在身旁床面，掌边压出几道放射状褶皱。双肩随腰转去，另一手把耳侧发丝向后带",
+    "kneeEn": "Sitting along the side of the bed with knees together, she presses the hand at frame left into the mattress. Small creases radiate from the palm. The shoulders turn at the waist while the other hand sweeps hair off the ear",
+    "kneeKeywords": "bed edge, seated turn, knees together, hair tuck"
+  },
+  "I17": {
+    "lastFrame": 4,
+    "waistZh": "坐在床沿，背部挺直。画面右掌压着身旁的床垫，左肘向外抬，手背伸进耳旁一小块窗光，掌心朝向朋友，手指微张",
+    "waistEn": "Seated upright at the bed edge, she presses the palm at frame right into the mattress. The other elbow lifts and the back of the hand enters a small patch of window light beside the ear, palm toward the photographer and fingers parted",
+    "waistKeywords": "seated at bed edge, open palm in sunlight, upright posture",
+    "gazeKeywords": "looking up through fingers"
+  },
+  "I18": {
+    "waistZh": "坐在靠床头的一侧，画面左手扶住竖靠床头的软枕上角。另一手从身前伸向同侧，轻拍靠枕腰高处的外沿，靠枕始终贴着床头",
+    "waistEn": "Sitting near the headboard, she steadies the top corner of an upright cushion at frame left. The other hand reaches across to pat the outer edge at waist height while the cushion stays against the headboard",
+    "waistKeywords": "seated by headboard, straightening cushion, staggered hands",
+    "gazeKeywords": "looking right",
+    "kneeZh": "并膝坐在靠床头的一侧。画面左手扶住竖靠床头的软枕上角，另一手从身前伸向同侧，轻拍靠枕腰高处的外沿，枕底始终压在床面",
+    "kneeEn": "Sitting near the headboard with knees together, she steadies the top corner of a large upright cushion at frame left. The other hand reaches across to pat its outer edge at waist height. The base stays planted on the mattress"
+  },
+  "I19": {
+    "waistZh": "斜坐在沙发一角，画面左肩靠住侧垫，左手指腹顺低扶手的滚边滑到前端，另一侧前臂向身前放低",
+    "waistEn": "She sits at an angle in a sofa corner, shoulder against the cushion at frame left. Fingertips trace the piping to the front of a low armrest while the free forearm lowers in front of her",
+    "waistKeywords": "sofa corner, tracing armrest, side lean",
+    "gazeKeywords": "looking left toward armrest",
+    "thighZh": "斜坐在沙发一角，双腿偏向画面右侧。左肩靠住侧垫，左手指腹顺低扶手的滚边滑到前端，另一侧前臂沿腿面放松",
+    "thighEn": "Sitting at the sofa corner, she angles her thighs toward frame right. The shoulder at frame left settles into the side cushion. Fingertips trace the piping to the front of a low armrest while the free forearm rests along her lap",
+    "thighKeywords": "sofa corner, angled thighs, tracing armrest",
+    "kneeZh": "斜坐在沙发一角，双膝偏向画面右侧。左肩靠住侧垫，左手指腹顺低扶手的滚边滑到前端，另一手搭在靠外的膝头",
+    "kneeEn": "Sitting at the sofa corner, she angles her knees toward frame right. The shoulder at frame left settles into the side cushion. Fingertips trace the piping to the front of a low armrest while the free hand rests on the outer knee",
+    "kneeKeywords": "sofa corner, tracing armrest, hand on outer knee"
+  },
+  "I20": {
+    "lastFrame": 4,
+    "waistZh": "坐在沙发中段，画面左侧前臂自然放低。另一手握住展开的折扇，手腕稍偏向身侧，扇面停在胸前偏右的位置",
+    "waistEn": "Seated near the middle of the sofa, she relaxes the forearm at frame left. The opposite hand holds an open folding fan, wrist angled outward with the fan just right of center below the chin",
+    "waistKeywords": "seated on sofa, open folding fan at chest, relaxed wrist",
+    "gazeKeywords": "head tilted, looking at viewer",
+    "thighZh": "坐在沙发中段，双腿自然交叠。画面左侧前臂放松地搭在腿上，另一手握住展开的折扇，手腕稍向外，扇面停在胸前偏右的位置",
+    "thighEn": "Seated near the middle of the sofa with thighs crossed, she rests the forearm at frame left across her lap. The opposite hand holds an open folding fan, wrist angled outward, fan just right of center below the chin",
+    "thighKeywords": "crossed thighs, seated fanning gesture, relaxed wrist"
+  },
+  "I22": {
+    "lastFrame": 4,
+    "waistZh": "坐在沙发转角，肩背靠住画面左侧的软垫，身体略向右偏。两掌托着一本摊开的书的左右下角，拇指压住页边，书脊斜向下",
+    "waistEn": "Seated in the sofa corner, she leans against the cushion at frame left. Both palms hold the lower corners of an open book, thumbs on the page edges and spine angled down",
+    "waistKeywords": "open book, leaning on cushion, seated at sofa corner",
+    "gazeKeywords": "looking right",
+    "thighZh": "坐在沙发转角，肩背靠住画面左侧的软垫，双腿并向右边。两掌托着摊开的书的左右下角，拇指压住页边，书脊斜靠在腿上",
+    "thighEn": "Seated in the sofa corner, she leans against the cushion at frame left with thighs angled right. Both palms hold the lower corners of an open book, thumbs on the page edges and spine tilted toward the lap",
+    "thighKeywords": "open book, leaning on cushion, angled thighs"
+  },
+  "I23": {
+    "lastFrame": 4,
+    "waistZh": "坐在沙发前半部，上身微向前。右侧座面放着一只方靠垫，画面左手跨到腰前压住靠垫上角，右手按在外侧下角，把它往旁边移开一点",
+    "waistEn": "Sitting near the front of the sofa, she leans forward. A square cushion rests on the seat at frame right. The opposite hand crosses to the top corner while the nearer hand guides the lower outer corner slightly aside",
+    "waistKeywords": "moving a cushion, seated lean, hands at different heights",
+    "gazeKeywords": "looking down at the seat"
+  },
+  "I24": {
+    "waistZh": "坐在沙发前缘，从髋部稍稍前倾。画面左手握住相机侧边，拇指落在背部按键上，另一掌托住镜头底部，镜头朝外略向下，腕带从机身侧面垂下",
+    "waistEn": "Seated near the sofa edge, she leans slightly forward. The hand at frame left grips a camera, thumb on a rear button. The other palm supports the lens, angled outward and slightly down, with the wrist strap hanging from one side",
+    "waistKeywords": "camera playback, seated forward lean, palm supporting lens",
+    "gazeKeywords": "looking down at camera display",
+    "thighZh": "叠腿坐在沙发前缘，从髋部稍稍前倾。画面左手握住相机侧边，拇指落在背部按键上，另一掌托住镜头底部，镜头朝外略向下，腕带垂在腿旁",
+    "thighEn": "Seated near the sofa edge with thighs crossed, she leans slightly forward. The hand at frame left grips a camera with its thumb on a rear button. The other palm supports the lens, angled outward and slightly down, strap hanging beside the thigh",
+    "thighKeywords": "camera playback, crossed thighs, seated forward lean",
+    "lastFrame": 4
+  },
+  "I25": {
+    "lastFrame": 4,
+    "waistZh": "上身侧向镜子，坐在梳妆凳上。画面左手的拇指和食指隔着耳垂扣住一枚小耳饰，手肘稍向外，另一侧前臂自然放低",
+    "waistEn": "Seated at a vanity with shoulders angled toward the mirror, she fastens a small earring between thumb and index finger at frame left. The elbow opens slightly and the other forearm lowers naturally",
+    "waistKeywords": "fastening earring, sideways seat, lowered forearm",
+    "gazeKeywords": "checking earring in mirror"
+  },
+  "I30": {
+    "waistZh": "站在梳妆凳旁，上身轻轻前倾。画面左臂向下伸，手掌扶着凳面外沿把凳子往梳妆台下轻推，另一手停在腰侧",
+    "waistEn": "Standing beside the vanity stool, she leans forward. The arm at frame left reaches down to press the seat edge and nudge the stool under the vanity. Her other hand rests at the waist",
+    "waistKeywords": "standing, sliding vanity stool, hand at waist",
+    "gazeKeywords": "looking down at stool",
+    "gazeZh": "低头看梳妆凳和台面下方的空隙",
+    "gazeEn": "She looks down at the gap under the vanity"
+  },
+  "I31": {
+    "lastFrame": 4,
+    "waistZh": "侧坐在阅读椅上，画面左手从下方握住打开的书脊，拇指夹在读到的页边。右手抬到耳旁，指尖勾住灯罩下方的开关拉绳，拉绳竖直",
+    "waistEn": "Seated at an angle in a reading chair, she holds an open book by the lower spine at frame left, thumb marking the page. At ear height on the right, the opposite hand hooks a finger around the vertical pull cord below the lampshade",
+    "waistKeywords": "seated, book at frame left, lamp pull cord at frame right",
+    "gazeKeywords": "looking right at lampshade"
+  },
+  "I32": {
+    "lastFrame": 4,
+    "waistZh": "坐直，画面左掌托住小相机底部，镜头朝外。另一只手握住机身右端，拇指和食指捏住垂下的腕带滑扣，轻轻往上推",
+    "waistEn": "Sitting upright, she supports a small camera on her palm at frame left, lens facing out. The other hand steadies its right edge, thumb and index finger nudging the slider up the hanging wrist strap",
+    "waistKeywords": "camera strap, seated pause, hands at chest",
+    "gazeKeywords": "looking down to the right"
+  },
+  "I33": {
+    "lastFrame": 4,
+    "waistZh": "坐在灯旁，画面左手托住打开的小书，书脊朝下。另一只手从腹前伸过去，用食指和拇指把夹在书页间的窄缎带轻轻提起",
+    "waistEn": "Seated by the lamp, she holds an open book at frame left, spine downward. The opposite hand reaches across to pinch a narrow ribbon bookmark and lift it a little from between the pages",
+    "waistKeywords": "seated by lamp, open book, lifting ribbon bookmark",
+    "gazeKeywords": "looking down at bookmark",
+    "thighZh": "叠腿坐在灯旁，画面左手托住打开的小书，书脊朝着腿面。另一只手从腹前伸过去，用食指和拇指把夹在书页间的窄缎带轻轻提起",
+    "thighEn": "Seated by the lamp with thighs crossed, she holds an open book at frame left, spine tilted toward her lap. The opposite hand reaches across to pinch a narrow ribbon bookmark and lift it a little from between the pages",
+    "thighKeywords": "crossed thighs, open book, lifting ribbon bookmark"
+  },
+  "I34": {
+    "waistZh": "斜坐在阅读椅里，肩背倚住画面左侧的软垫。左侧手指扣住朝左的白瓷杯把，杯口保持水平。空着的手沿低扶手垂下",
+    "waistEn": "Seated at an angle in a reading chair, her shoulders rest against the cushion at frame left. Fingers curl around a white mug’s left-facing handle, keeping the rim level. The free hand drapes over a low armrest",
+    "waistKeywords": "mug in one hand, reclined shoulders, hand over armrest",
+    "gazeKeywords": "looking up at photographer",
+    "thighZh": "斜坐在阅读椅里，肩背倚住画面左侧的软垫，双腿偏向另一边。左侧手指扣住朝左的白瓷杯把，杯口保持水平。空着的手沿低扶手垂下",
+    "thighEn": "She sits at an angle in a reading chair, shoulders against the cushion at frame left and thighs angled the other way. Fingers curl around a white mug’s left-facing handle, keeping the rim level. The free hand drapes over a low armrest",
+    "thighKeywords": "mug in one hand, reclined shoulders, angled thighs",
+    "kneeZh": "斜坐在阅读椅里，肩背倚住画面左侧的软垫，双膝偏向另一边。左侧手指扣住朝左的白瓷杯把，杯口保持水平。空着的手沿低扶手垂下",
+    "kneeEn": "She sits at an angle in a reading chair, shoulders against the cushion at frame left and knees angled the other way. Fingers curl around a white mug’s left-facing handle, keeping the rim level. The free hand drapes over a low armrest",
+    "kneeKeywords": "mug in one hand, reclined shoulders, angled knees"
+  },
+  "I35": {
+    "lastFrame": 4,
+    "waistZh": "坐直，两手分别捏住半展开地图的左右纸边，肘部自然垂下。纸面略向自己倾斜，中间的一道折痕轻轻下垂",
+    "waistEn": "She sits upright holding both edges of a partly unfolded map. The elbows relax and the paper tilts inward, a central fold sagging slightly",
+    "waistKeywords": "unfolding a map, sitting upright, relaxed elbows",
+    "gazeKeywords": "side glance",
+    "thighZh": "双腿并拢坐直，两手分别捏住半展开地图的左右纸边，肘部自然垂下。纸面略向自己倾斜，下缘轻靠腿面，中间的一道折痕下垂",
+    "thighEn": "She sits upright with thighs together, each hand holding one edge of a partly unfolded map. Her elbows relax and the paper tilts inward, lower edge grazing her lap and central fold sagging slightly",
+    "thighKeywords": "unfolding a map, seated, map against lap"
+  },
+  "I36": {
+    "lastFrame": 0,
+    "waistZh": "站在阅读灯和素墙之间，身体侧向光源，重心略偏向一侧。画面左手举到耳外，手指略微分开，让影子投到旁边墙面。另一只手的指节轻轻靠在下颌一侧",
+    "waistEn": "Standing between the reading lamp and a plain wall, she turns toward the light, weight shifted to one side. The hand at frame left rises beside the ear, fingers gently spread to cast a shadow. The other knuckles touch the side of the jaw",
+    "waistKeywords": "hand shadow on wall, raised fingers, standing by lamp",
+    "gazeKeywords": "looking left at shadow"
+  }
+}

@@ -1,0 +1,195 @@
+# code name top-color lower-color neck sleeve shape pose scene shoes hosiery | search | SD keywords
+# upper cut | lower cut | original fabric | original collar | back
+# Each set of three lines is one card. Groups of eight form a row.
+
+T01 石榴斜褶包身裙 b22444 - wrap bare dress M11 SC07 4 1|修身 深V 褶裥 包臀 铅笔裙 晚装 性感 紧身|pomegranate wrap dress, sculpted V neckline, side ruching, pencil skirt
+石榴红无袖连衣裙，深V交叠领在底端缝合|斜褶汇入左侧腰，铅笔裙身贴合胯线，裙摆及膝|弹力双面绉有细碎哑光纹理，内层交叠处缝牢|双面绉领边平整不透|石榴红收腰连衣裙，后领呈浅弧，背中细缝接到膝后短衩
+a pomegranate red sleeveless dress with a deep crossover V secured at its base|diagonal folds gathered at the left waist and a fitted knee-length pencil skirt|matte stretch crepe with the opaque inner overlap stitched tight|a smooth opaque double-crepe neckline|a sleeveless pomegranate red dress with a curved back neckline, a narrow center seam and a small kick vent
+
+T02 炭灰弧线拉链裙 414556 - stand long dress M46 SC11 7 5|修身 高领 长袖 拼色 紧身 短裙|graphite zip dress, ivory curved seams, mock neck, mini length
+炭灰小立领长袖连衣裙，银色短拉链两侧各有一道象牙白弧线|弧线向腰内收再向外延伸，直身短裙带窄包边|致密罗纹针织贴合身体，双层裙身不透|小立领带细密罗纹|炭灰小立领短裙，后肩两条浅色弧线对称收向后腰
+a graphite long-sleeved dress with a low stand collar and a short silver zip framed by ivory curves|the stripes sweep in at the waist and flare out over a slim bound mini skirt|dense rib knit with an opaque double-layer skirt|fine ribs on the stand collar|a slim graphite mini dress with ivory lines from the back shoulders converging at the waist
+
+T03 紫鸢花瓣领鱼尾裙 725299 - wide short dress I10 R08 9 11|心形领 花瓣袖 修身 包身 鱼尾 长裙 紧身|iris purple fitted gown, petal sleeves, sweetheart neckline, fishtail flare
+鸢尾紫心形领连衣裙，短袖由两片花瓣形衣片相叠|两条公主线贴合腰胯，膝下展开为及踝鱼尾裙|细密弹力缎在弧面形成窄高光，缝入不透内衬|心形领包边有细缎光|鸢尾紫鱼尾长裙，低方后领，袖片在后肩交叠，后裙对称展开
+an iris purple dress with a sweetheart neckline and two overlapping petals at each short sleeve|princess seams tracing the waist and hips before an ankle-length fishtail flare below the knees|stretch satin with slim highlights and a sewn-in opaque lining|a satin edge around the sweetheart curve|an iris purple fishtail gown with a low square back, overlapping petals at the shoulders and a balanced flare
+
+T04 蜜茶束腰连体裤 b4774d - wrap bare pants M44 SC07 5 0|连体裤 翻领 V领 金扣 微喇 收腰|honey brown jumpsuit, narrow lapels, double gold clasp, flared legs
+蜜茶棕无袖连体裤，窄驳领折入交叠V形前襟|贴腰宽封用两枚金扣固定，裤线笔直，裤脚微喇|不透色弹力斜纹布，驳领折线清楚|斜纹布驳领有干净的折角|蜜茶棕连体裤，后领在颈下折起，腰封横过背中，裤腿从膝下微张
+a honey brown sleeveless jumpsuit with narrow lapels folding into a crossover V|a fitted waist panel with two gold clasps and pressed legs flaring slightly below the knees|opaque stretch twill with crisp lapel folds|sharply folded twill lapels|a honey brown jumpsuit with a raised back collar, a wide waistband and gently flaring legs
+
+T05 薄荷方领排扣套装 88c3af 234f49 wide short dress M07 SC29 3 2|方领 短袖 针织 小开衫 短裙 高腰|mint square-neck cardigan, pearl buttons, deep teal A-line mini skirt
+薄荷绿方领贴身短袖开衫，领口沿边缀奶白细条，前襟一列珠扣|深青色高腰短A字裙，左右各有一片弧角袋盖|细罗纹棉针织配实色斜纹裙，裙里固定|罗纹领边带白色嵌条|薄荷绿短袖上衣，后领平直，深青色短裙背面有一对腰省
+a mint fitted short-sleeved cardigan with an ivory-edged square neck and a row of pearl buttons|a deep teal high-rise A-line mini skirt with two rounded pocket flaps|fine ribbed cotton knit and an opaque twill skirt with a fixed lining|white piping on a ribbed neckline|a fitted mint cardigan with a straight back neckline, twin darts on the dark teal skirt
+
+T06 靛蓝明线牛仔裙 365279 - wide bare dress I12 BS1 8 4|方领 明线 修身 牛仔 背心裙 前开衩 紧身|indigo denim dress, square neck, ochre topstitching, front slit
+靛蓝方领无袖连衣裙，宽肩带，赭黄色双道明线沿胸省向下|腰带穿过方扣，直身中长裙自膝盖正中分衩|不透色弹力牛仔，接缝处轻微水洗泛白|厚实的牛仔领缘有浅色磨痕|靛蓝背心裙，后领为方形，双道明线穿过腰带下方延伸到裙边
+an indigo sleeveless dress with a square neckline, broad straps and double ochre topstitching|a square-buckle belt over a straight midi skirt with a center slit starting at the knee|opaque stretch denim with slight fading along the seams|a lightly faded denim neck edge|a straight indigo dress with a square back, double topstitching continuing below the belt
+
+T07 黑樱桃扭结长袖裙 64233f - wrap long dress I19 R04 5 6|扭结 心形领 贴身 长袖 短裙 酒红 性感 私房|black cherry knot dress, curved neckline, long sleeves, curved mini hem
+黑樱桃色长袖连衣裙，弧形领中央扭成一枚小结|贴体腰线接包身短裙，双片弧形裙摆在正中错开|柔软不透的丝绒随绒向出现深浅酒红光带，内层裙片固定|丝绒领口在扭结处显出明暗纹路|黑樱桃色修身短裙，后领圆弧平顺，袖口各有三粒同色小扣
+a black cherry long-sleeved dress with a small twist at the center of a curved neckline|a close fit through the waist and an overlapping curved mini skirt|opaque velvet with wine red highlights along the nap and a secured inner skirt|the velvet twist catches narrow bands of light|a slim black cherry mini dress with a scooped back neckline, three covered buttons on each cuff
+
+T08 珍珠白黑边背心套装 e9e0ce 292d3d crew bare pants M01 SC05 4 0|滚边 背心 贴身 高腰 直筒裤 插袋|ivory fitted tank, black trim, high-rise black trousers, angled pockets
+珍珠白修身背心，圆领和袖笼压一圈细黑滚条|高腰墨黑直筒长裤，两侧斜插袋开口足够手掌伸入，裤线居中|背心用不透色弹力棉，长裤为垂坠精纺料|弹力棉领口贴合黑色包边|珍珠白修身背心，后领有一圈细黑边，墨黑长裤背面有两个嵌线袋
+a close-fitting pearl white tank with narrow black trim at the round neck and armholes|high-waisted black straight trousers with accessible slant pockets and sharp center creases|opaque stretch cotton paired with draped worsted suiting|stretch cotton set into a black binding|a fitted pearl white tank with a black-edged back neckline, twin welt pockets on black trousers
+
+T09 日落橙垂领细带裙 e4643e - wide bare dress M19 R07 9 11|吊带 垂领 露背 交叉肩带 斜裁 长裙 性感 私房|tangerine cowl slip dress, thin crossed straps, open back, bias-cut skirt
+日落橙细肩带连衣裙，前领自然垂成三道弧褶，交叉肩带在后肩形成细窄的X形|露背开口止于腰线上方，斜裁裙身贴着腰胯落至脚踝|流动的真丝缎带柔和斜光，衣身缝入同色不透底衬|丝缎垂领有三道柔亮折光|日落橙露背长裙，细带在肩胛间交叉，低弧背缘由侧缝固定，斜裁裙幅带流动缎光，里裙固定不透
+a sunset orange slip dress with three soft cowl folds, thin straps crossing in an X at the back|an open back ending above the waist and a close bias-cut skirt falling to the ankles|fluid silk satin over a stitched opaque foundation in the same color|soft silk highlights over the cowl folds|a sunset orange open-back dress with fine crossed straps, a low curved back anchored at the sides, bias-cut satin over a fixed opaque skirt lining
+
+T10 月光蓝双带短裙 729fcb - wide bare dress I16 R03 11 11|吊带 双肩带 露背 短裙 缎面 水钻 私房|moon blue slip dress, double straps, crystal tabs, flared mini
+月光蓝方领吊带裙，两侧各有两根平行细带，银色小方饰固定在后肩带根部|背中留窄长水滴形开口，低腰接一圈微张短裙摆|不透色弹力缎配固定里裙，转身时短摆仍有内层支撑|缎面方领有一圈柔和折光|月光蓝双带短裙，银色方饰在肩带下端，水滴背口在腰线上方合拢，背口以下为不透色弹力缎
+a moon blue square-neck slip dress with twin parallel straps on each side, tiny silver tabs at the back anchors|a narrow teardrop opening down the back and a slightly flared drop-waist mini skirt|opaque stretch satin and a fixed underskirt that follows each turn|a softly reflective satin edge at the square neckline|a moon blue twin-strap mini dress with silver tabs, a slim teardrop opening closing above the waist, opaque stretch satin below the back opening
+
+T11 绿松石挂脖流苏裙 12827c - halter bare dress I08 R08 9 11|挂脖 深V 露背 流苏 及膝 金环 性感|turquoise halter dress, gold ring, open back, tiered fringe
+绿松石色挂脖连衣裙，两片深V前襟在小金环下交叠，颈后由窄带扣合|两侧衣片收向低背腰带，直身及膝裙外有两排细流苏|不透弹力平纹底裙稳定包覆，流苏沿裙身轻垂|平纹挂脖带收边压实|绿松石色露背连衣裙，颈后窄带扣合，低背腰带下接两层流苏，流苏叠在固定不透的底裙上
+a turquoise halter dress with a deep V crossing beneath a small gold ring, a narrow clasp at the nape|side panels tapering into a low back band above a fitted knee skirt with two rows of fringe|an opaque stretch jersey foundation with fluid strands of fringe|bound jersey edges on the halter straps|a turquoise open-back dress with a nape clasp, two tiers of fringe below the low back band, the fringe falls over a secured opaque skirt
+
+T12 玫瑰粉花结吊带套装 d8798d 92415a wide bare short I14 R09 11 11|吊带 蝴蝶结 细肩带 短裤 家居 缎面 私房|rose pink camisole, strap bows, wine shorts, petal cuffs
+玫瑰粉细肩带背心，圆弧领，肩带顶端各有一枚小蝴蝶结|搭配莓酒红高腰短裤，弧形裤口像两片交错的花瓣|双层不透色棉缎，裤口内侧有固定包边|棉缎肩结微微反光|玫瑰粉吊带背心，后领沿肩带横向围合，莓红短裤背面为整片弧形裤口
+a rose pink camisole with a curved neckline and a little bow at the top of each fine strap|high-rise berry shorts with curved overlapping petal cuffs|double-layer opaque cotton sateen with bound edges inside the shorts|small cotton sateen bows with a soft luster|a rose pink camisole with a straight back neckline, smooth curved cuffs on berry shorts
+
+T13 赤铜链带侧褶裙 a95936 - wide bare dress M19 SC06 4 4|链条 吊带 不对称 包身 侧褶 中长裙 性感 紧身|copper slip dress, gold chain straps, asymmetric gathers, fitted midi
+赤铜色吊带连衣裙，前领偏向一侧，小金链扣在后肩|斜向密褶收进右侧缝，直身中长裙边一侧比另一侧略高|不透内衬外覆金属光泽针织，褶峰细亮|细密针织领缘泛铜色光|赤铜色包身连衣裙，金链在后肩接回斜背领，裙边一侧略高，金属光泽针织下固定一层不透里裙
+a copper slip dress with a slanted neckline, fine gold chains attached at the back shoulders|diagonal gathers at the right seam and a fitted midi skirt with a slightly angled edge|metallic knit over an opaque lining with narrow glints on the folds|a copper sheen at the fine knit neckline|a close-fitting copper dress with gold chains at an angled back neckline, a softly sloping skirt edge, metallic knit over a secured opaque skirt
+
+T14 午夜蓝结带阔腿裤 203a64 - halter bare pants M19 SC07 9 0|挂脖 高领 露背 颈后系带 阔腿 连体裤 性感|midnight blue halter jumpsuit, nape bow, open back, wide legs
+午夜蓝挂脖连体裤，高领下方排细褶，颈后系长蝴蝶结|背部敞至束腰宽带，垂直阔腿裤线从腰间放开|重磅不透明绉布，背带结下垂有重量感|细褶沿绉布高领向下展开|午夜蓝露背连体裤，颈后两条带尾垂至肩胛，腰带下是宽裤腿，重磅绉布裤腿垂直不透
+a midnight blue halter jumpsuit with fine gathers below a high collar, a long bow at the nape|the back opens to a fitted waist sash above full wide-leg trousers|opaque heavyweight crepe with substantial falling ties|fine crepe gathers below the high neckline|a midnight blue open-back jumpsuit with nape ties hanging to the shoulder blades, wide trousers below the sash, the heavyweight crepe hangs straight and opaque
+
+T15 杏白贝壳吊带裙 e2c49e - wide bare dress M09 R01 3 11|吊带 贝壳边 高腰 打褶 短裙 度假 私房|sand shell mini dress, scalloped neckline, slim straps, pleated skirt
+杏白色细肩带连衣裙，心形领沿边排着小贝壳状扇弧|高腰拼接线下是短百褶裙，褶尖收窄后整齐散开|不透棉缎底裙，扇弧和褶线用细线绣出轮廓|扇贝领边有细密同色刺绣|杏白色吊带短裙，后领延续扇贝边，腰下百褶绕裙身一周
+a pale sand dress with slim straps and tiny shell scallops tracing a sweetheart neckline|a high-waisted pleated mini skirt with narrow folds opening evenly|opaque cotton sateen with fine stitching outlining the scallops and pleats|tone-on-tone embroidery around the scalloped edge|a pale sand slip dress with a scalloped back neckline, pleats all around below the high waist
+
+T16 青柠环扣吊带裤装 b4be51 343943 wide bare pants M46 SC24 4 0|细肩带 双环扣 短背心 露腰 微喇长裤 拼色 性感|lime crop top, twin strap rings, exposed midriff, smoky flared pants
+青柠绿细肩带短背心，深弧领两端各接一枚银环|短衣摆和烟灰色高腰微喇长裤之间露出一线腰腹，裤腰有交叠尖角|双层不透弹力针织背心配厚斜纹长裤|针织领缘贴着银环平整收口|青柠绿吊带背心，后肩细带垂直连到平背领，烟灰色长裤后腰微弯
+a lime green cropped camisole with a deep scoop and one silver ring at each strap join|a narrow strip of midriff above smoky gray high-rise bootcut pants with a pointed crossover waistband|opaque double-knit top with sturdy twill trousers|knit edges lying flat beside the silver rings|a lime green camisole with vertical back straps, a curved rear waistband on smoky gray pants
+
+T17 黑曜银环侧腰裙 252936 - wide bare dress I06 R01 4 11|单肩 侧腰 镂空 收腰 银环 紧身 性感 私房|obsidian one-shoulder dress, silver waist ring, side cutout, slim midi
+黑曜色单肩连衣裙，斜领沿一侧肩峰弯向另一侧腋下|左侧腰有月牙形开口，银环连接上下衣片，裙身贴胯至小腿中段|不透弹力双面布，环扣周边加固，裙里固定|斜领用双面布包边|黑曜色单肩连衣裙，斜后领下方接一整片收腰后幅，月牙形开口只在侧面
+an obsidian one-shoulder dress with a sweeping diagonal neckline|a silver ring joining the edges of a crescent cutout at the left waist above a fitted mid-calf skirt|opaque double jersey with reinforced ring anchors and a secure lining|a bound double-jersey neckline|an obsidian one-shoulder dress with an angled back neckline, a solid back panel behind the side opening
+
+T18 珊瑚宽翻边露肩裙 ed7a67 - wide short dress M12 SC17 9 11|一字肩 露肩 短袖 宽翻边 包臀 鱼尾 性感 紧身|coral off-shoulder dress, broad foldover band, trumpet hem
+珊瑚色一字肩连衣裙，两侧短袖和领边连成宽翻折带|收紧的腰身顺着胯线延伸，膝下展开短鱼尾褶，裙摆及踝|哑光弹力绉布，领口内侧有固定防滑带，衣身双层不透|领边两层绉布叠出清晰阴影|珊瑚色露肩连衣裙，一字后领横过肩胛，后中缝顺着腰线接到鱼尾褶
+a coral off-shoulder dress with short sleeves joined into a broad foldover neckline|a close fit through the waist and hips opening to a trumpet flare below the knees and falling to the ankles|opaque double-layer stretch crepe with a gripper inside the neckline|two layers of matte crepe at the fold|a coral off-shoulder dress with a straight upper back, a center seam leading to a flared skirt
+
+T19 酒红斜肩长袖连体短裤 8a2949 - wide long short M17 SC16 7 3|单袖 斜肩 收腰 连体短裤 金扣 斜襟 性感|burgundy one-sleeve romper, asymmetric neckline, gold hip buckle, wrap shorts
+酒红色单袖连体短裤，单肩斜襟从一侧肩头延入长袖|斜向腰带在侧边用金色方扣扣紧，短裤前覆一片斜裁裙片|弹力西装料厚实不透，前片固定在短裤接缝外侧|斜襟边露出一线精纺布纹|酒红色单肩连体裤，后肩保留一条斜领线，腰带横过平整短裤后片
+a burgundy one-sleeve romper with an asymmetric neckline flowing into one long sleeve|a diagonal waist strap fastened by a gold square buckle and shorts beneath an angled overskirt|opaque stretch suiting with the front flap secured outside the shorts seam|a fine worsted grain at the diagonal edge|a burgundy one-shoulder romper with an angled back neckline, a flat band across tailored shorts
+
+T20 湖蓝双月镂空长裙 187aa0 - halter bare dress M12 SC25 9 11|挂脖 侧腰 镂空 收腰 长裙 双月 性感|lake blue halter gown, symmetrical waist cutouts, full skirt
+湖蓝色挂脖长裙，高圆领沿颈弯曲，颈后有一粒小圆扣|两侧腰各留一弯月牙开口，中间衣片连续，高腰大摆裙扫过脚踝|不透明缎面底裙，侧腰边缘用同色包条加固|高领缎面有一圈柔和高光|湖蓝色挂脖长裙，颈后小扣连起双肩带，整片背幅收向高腰
+a lake blue halter gown with a high round neck, a tiny button at the nape|matching crescent openings at the sides of the waist, a continuous center panel and a full ankle skirt|opaque satin with reinforced matching tape around both openings|a soft satin highlight around the collar|a lake blue halter gown with a nape button and a smooth back tapering toward the high waist
+
+T21 奶油斜肩荷叶套装 f3dfbd 9b543c wide bare pants I02 R10 9 0|单肩 荷叶边 短上衣 阔腿裤 露腰 拼色 性感|cream one-shoulder ruffle top, cropped silhouette, terracotta wide trousers
+奶油色单肩短上衣，一圈起伏的荷叶边沿斜领绕到后肩|上衣与陶棕色高腰阔腿裤相隔一窄条腰线，裤腰两侧各有一道深褶|棉麻混纺有清晰细节，衣身与长裤都有实色内层|棉麻领边形成饱满波浪|奶油色单肩上衣，斜向后领带波浪边，陶棕色长裤后腰平滑贴合
+a cream one-shoulder cropped top with a broad, undulating ruffle at the back shoulder and along the neckline|a sliver of midriff above high-waisted terracotta wide-leg trousers with two deep tucks|textured cotton linen with solid inner layers in both pieces|a sculpted cotton-linen ruffle|a cream one-shoulder top with a ruffled back neckline, smooth terracotta trousers with a fitted back waist
+
+T22 紫藤绑带露肩短裙 ad8bc6 - wide long dress I30 R05 3 2|裸肩 一字肩 绑带 喇叭袖 短裙 贴体 性感 私房|lilac off-shoulder dress, crisscross ribbon, bell sleeves, fitted mini
+淡紫藤一字肩连衣裙，宽领缘下有三道交叉绑带，喇叭袖从腕上张开|腰线贴体，直身短裙的下摆在一侧打出三道斜褶|不透细罗纹针织，绑带下缝合完整底片|领缘有细罗纹，交叉带平贴底布|淡紫藤露肩短裙，平直后领带一条窄滚边，喇叭袖外侧有细开口
+a pale lilac off-shoulder dress with three ribbon crosses below the broad neckline and bell cuffs|a fitted waist and a straight mini skirt with three diagonal folds at one side|opaque rib knit with a continuous panel sewn under the ribbon|fine ribbing and flat ribbons above a solid base|a pale lilac off-shoulder mini dress with narrow piping across the back, small openings at the bell cuffs
+
+T23 茶绿水滴领旗袍 507765 - stand short dress M07 SC17 5 4|旗袍 立领 水滴镂空 盘扣 开衩 蝶袖 紧身|tea green qipao, teardrop neckline, gold frog closures, cap sleeves
+茶绿色小立领旗袍，金色盘扣下有小水滴领口，弧形短袖顺着肩线|公主线收出腰形，直身中长裙侧衩止于膝下，裙边绕金色细边|暗花提缎下缝有不透内衬，侧衩边缘绣细线|立领暗花有光泽，开口只到锁骨下方|茶绿色修身旗袍，后领贴颈，背中一道直缝，裙侧有细金边
+a tea green fitted qipao with a tiny teardrop below gold frog closures at a stand collar and curved cap sleeves|princess seams shaping a straight midi skirt with a gold-edged side slit ending below the knee|floral damask with an opaque sewn-in lining and fine embroidered edges|subtle damask highlights around the small collarbone opening|a fitted tea green qipao with a close back collar, a center seam and a fine gold skirt border
+
+T24 雪白肩窗修身套裙 e9e7df 212939 crew long dress M45 SC09 4 1|肩窗 肩部镂空 黑白 铅笔裙 腰带 紧身|white cold-shoulder top, long fitted sleeves, black pencil skirt, narrow belt
+雪白圆领修身上衣，贴体长袖上端各有一枚椭圆肩窗，窄黑边描出弧线|黑色及膝铅笔裙高腰收紧，腰间一条细皮带配银色长方扣|上衣为双层不透弹力针织，裙身是平整有骨感的西装料|肩窗沿边有细密针脚，圆领罗纹平整|雪白修身上衣，后领贴颈，两侧肩窗边缘对称，黑色直裙背面有短衩
+a snow white crew-neck fitted top with a black-edged oval opening at the top of each long sleeve|a high-waisted black knee-length pencil skirt with a slim silver-buckle belt|opaque double knit above a smooth structured suiting skirt|fine stitches around the openings and a flat ribbed neckband|a fitted white top with a close back neckline and two shoulder openings, a short rear vent on the black skirt
+
+T25 含羞草点纱泡袖裙 d0a13a - wide short dress M07 SC31 3 8 1 2 1|泡泡袖 点纱 半透明 伞裙 方领 短裙 私房|marigold mini dress, dotted voile puff sleeves, square neck, circle skirt
+金黄色方领连衣裙，两侧圆泡泡袖均匀散布细小圆点|宽腰封收紧腰身，膝上短伞裙沿底边压两道弧线|轻雾薄纱只在泡袖透光，主体衣片与固定裙里完全不透|点纱袖山透光，方领有实色包边|金黄色方领短裙，后领为浅方，点饰短泡袖绕后肩展开
+a marigold square-neck dress with tiny dots spaced over round puff sleeves|a wide fitted waistband and a short circle skirt with two curved border lines|light voile translucent only at the sleeves above an opaque bodice and fixed skirt lining|dotted voile above the solid square neck binding|a marigold mini dress with a shallow square back, round dotted sleeves extending behind the shoulders
+
+T26 墨紫花藤长袖裙 512e56 - crew long dress M53 R08 5 1 3 2 1|蕾丝 长袖 透袖 花纹 修身 铅笔裙 性感 私房|aubergine sheath dress, floral lace yoke, sheer sleeves, sweetheart inset
+墨紫色圆领连衣裙，肩袖布满花藤图案，内层沿心形弧线收边|贴腰直身铅笔裙过膝，裙摆一圈细扇形花边|花纹蕾丝只在肩部和长袖透光，衣身与裙身均有固定不透底层|肩袖花枝之间能透光，心形内层保持实色|墨紫色修身连衣裙，后领为浅圆弧，花藤从后肩延续到两只长袖
+an aubergine crew-neck dress with trailing flowers across the shoulders and long sleeves over a sweetheart inset|a fitted pencil skirt below the knee with a narrow scalloped border|floral lace translucent only at the yoke and sleeves, an opaque foundation fixed throughout the dress|light passes through the shoulder motifs above a solid sweetheart inset|an aubergine sheath dress with a curved back neck, floral vines extending from the shoulders down both sleeves
+
+T27 冰蓝雾纱双层长裙 81b9d6 - wide bare dress I06 R07 9 11 2 2 4|吊带 薄纱 双层 半透明 长裙 飘逸 私房|ice blue slip dress, long chiffon overskirt, layered skirt, graduated border
+冰蓝色细肩带连衣裙，浅V领沿边缀一列小珠|收腰后裙身分两层，内层及膝，外层渐宽垂到脚踝，边缘一圈深蓝细线|半透明雪纺只在膝下透光，衣身和内裙固定不透|缎面V领有细小珠光|冰蓝色吊带长裙，肩带沿后肩垂下，双层裙摆之间留有柔和空隙
+an ice blue slip dress with slender straps and a shallow V edged in tiny beads|a fitted waist above a knee-length inner skirt and a wide ankle-length outer skirt edged in blue|translucent chiffon visible below the knee with a fixed opaque bodice and underskirt|tiny beads reflecting against the satin V|an ice blue slip dress with straight back straps, a soft gap between the two layers of the skirt
+
+T28 山茶红披纱短裙 c93547 - wide bare dress M09 R07 4 1|欧根纱 披风 披肩 透纱 方领 包身短裙 私房 半透明|camellia red dress, transparent organza cape, square neck, fitted mini
+山茶红方领无袖连衣裙，两肩扣住一片弧形短披风，领角各有一枚花扣|内裙贴合腰胯，直身短裙的下摆比披风长出一段|挺括欧根纱披风透光，内层连衣裙厚实不透|披风的欧根纱在方领上方透出深浅红色|山茶红包身短裙，后肩上短披风呈圆弧，披风边缘低于肘部
+a camellia red sleeveless square-neck dress with a flower clasp at each corner securing a short rounded cape|a fitted waist and straight mini skirt extending below the cape|crisp sheer organza over an opaque fitted inner dress|translucent organza casting red layers beside the neckline|a fitted camellia red mini dress with a curved cape across the back shoulders, the cape ending below the elbows
+
+T29 砂金星点侧拼裙 b88752 - halter bare dress I02 R01 9 11 5 2 2|网纱 侧腰 挂脖 星点 透光 贴体 性感 私房|sand gold halter dress, starry mesh sides, long slim skirt
+砂金色挂脖连衣裙，高圆领下排放射状细褶，颈后窄带扣合|两侧腰嵌入对称的星点菱形衣片，中间衣片连到及踝直身长裙|透明细网纱限定在侧腰菱形内，前后主片及裙身固定不透|领边缎面压褶细亮|砂金色挂脖长裙，后颈一枚小扣，侧腰星点延至后腰两端，背中保持完整
+a sand gold halter dress with radiating tucks at a high neckline, a narrow clasp at the nape|star-dotted diamond panels at the sides of the waist with a continuous center leading to a straight ankle skirt|fine transparent mesh confined to the waist diamonds, opaque fixed main panels and skirt|slender satin highlights along the collar tucks|a sand gold halter dress with a nape clasp, side stars reaching the outer back and an unbroken center
+
+T30 烟粉花边吊带裙 ca8492 - wide bare dress I19 R10 3 6|吊带 蕾丝 叠层 花边 膝上 包身 性感 私房|dusty rose slip dress, floral lace overlay, scalloped edges, fitted mini
+烟粉色细肩带连衣裙，V形领口有一圈深莓色扇形花边|连贯花枝图案顺着贴体腰线铺向膝上直身短裙，裙边与领边呼应|花纹蕾丝叠在整件不透明同色固定衬裙上|蕾丝花纹和实色领里分层清楚|烟粉色吊带短裙，后领平直，深莓色扇形边绕过肩带下端
+a dusty rose slip dress with fine straps and a dark berry scalloped V neckline|a trailing floral motif over the fitted waist and straight mini skirt with a matching scalloped edge|floral lace over a full opaque slip stitched into the dress|a distinct layer of lace over the solid neckline|a dusty rose slip dress with a straight back neckline, berry scallops running between the strap anchors
+
+T31 苍绿灯笼袖短裤套装 7e9f8b 273f39 wrap long short M33 R10 3 4 2 2 1|灯笼袖 雪纺 半透明 交领 高腰 短裤 私房|celadon crossover blouse, chiffon balloon sleeves, high-waisted dark green shorts
+苍绿色交领上衣，长灯笼袖收进窄袖口，肩头有两道细褶|侧腰系短结，深松绿高腰短裤各有一条挺括裤线|半透雪纺袖子轻盈起伏，交叠衣身和短裤为不透色双层结构|雪纺袖山半透，交叠领保持实色|苍绿色交领上衣，后领为浅弧形，袖口收紧，深绿色短裤后腰平整
+a celadon crossover blouse with two small shoulder tucks and long balloon sleeves gathered into narrow cuffs|a short side knot over deep pine green tailored shorts with pressed creases|airy translucent chiffon sleeves with opaque double layers in the bodice and shorts|translucent chiffon at the sleeve heads beside a solid wrap neckline|a celadon blouse with a curved back neckline and fitted cuffs, a flat waistband above dark green shorts
+
+T32 海军蓝绣星罩裙 2f446d - crew long dress M12 SC06 4 1|网纱 星星 罩裙 透视 外罩 及膝 私房 半透明|navy star mesh overdress, long sleeves, solid mini slip, embroidered stars
+海军蓝圆领长袖罩裙，肩袖散布大小错落的银色星芒，下层方领清晰|贴体内裙止于膝上，外罩从腰际展开至小腿中段|透明细网纱仅作外罩，内层为缝合固定的不透色连衣裙|细网纱上的星芒在实色方领上方闪光|海军蓝星饰连衣裙，后领滚边紧贴颈部，银星从肩背散落到裙边
+a navy crew-neck overdress with long sleeves and scattered silver stars above a distinct square neckline|a close-fitting inner dress above the knee and an outer skirt flaring from the waist to mid-calf|transparent fine mesh used only as an overlay on a securely sewn opaque dress|tiny stars glinting on mesh above a solid square neckline|a navy star dress with a close back collar, silver stars scattered from the rear shoulders to the skirt edge
+
+T33 靛青系带热裤套装 f5c7a3 345373 wrap short short M46 BS4 10 9|深V 短袖 露腰 牛仔 热裤 短裤 性感|peach wrap crop top, waist ties, indigo denim shorts, rolled cuffs
+蜜桃色短袖短上衣，深V交领下端交叠缝合，领边有窄白滚条|细带绕腰在一侧打结，搭配高腰靛蓝短裤，裤口上卷，两侧弧形插袋|不透色弹力棉上衣和厚牛仔热裤，卷边以明线固定|白色包边压在柔软弹力棉上|蜜桃色短袖上衣，后领浅圆，腰间绕带贴合，靛蓝短裤后片配对称方袋
+a peach short-sleeved crop top with a deep crossover V sewn at the base and edged in white|ties wrapped to one side above high-waisted indigo shorts with rolled cuffs and curved pockets|opaque stretch cotton and sturdy denim with topstitched cuffs|white binding pressed flat against stretch cotton|a peach crop top with a shallow back neckline and a wrap tie, twin patch pockets on indigo shorts
+
+T34 电蓝拼色运动裙裤 2258b6 e1e6ed stand bare short M49 BS3 12 10|运动 网球 裙裤 拼色 紧身 拉链 短裙|cobalt zip tank, white side stripes, pleated tennis skort, athletic fit
+电蓝色贴体无袖背心，小立领有半开拉链，腋下拼两道白色斜条|雾白高腰运动裙裤外层是短百褶裙，裙摆有两道蓝边|吸湿速干双面布，裙内缝入同色不透运动短裤|立领速干布纹理细密|电蓝色运动背心，肩带汇成工字背，白色裙裤下缘有两圈蓝线
+a fitted cobalt sleeveless top with a half zip in a low stand collar and diagonal white side stripes|a mist white high-waisted tennis skort with short pleats and twin blue borders|moisture-wicking double jersey with matching opaque shorts sewn under the skirt|fine performance jersey at the collar|a cobalt racerback tank with white side stripes, two blue stripes encircling the white skort
+
+T35 黑银斜扣机车短装 272b35 424956 wrap long short M05 BS4 7 6|机车 短夹克 皮革 金属扣 高腰 短裤|black biker jacket, silver zip, fitted charcoal shorts, silver buckles
+黑色修身短夹克，大驳领下斜拉链合拢，领角点银扣，长袖有窄袖袢|炭灰色高腰短裤，腰带扣和两枚袋扣都为银色|微光不透色仿皮，夹克前襟内有固定底片|仿皮驳领折边带窄亮光|黑色短夹克，后领翻折，背幅有两道斜分割线，炭灰短裤腰带横向收紧
+a short fitted black biker jacket with long cuff tabs and a closed diagonal zip beneath broad silver-studded lapels|high-waisted charcoal shorts with a silver belt buckle and matching pocket snaps|opaque faux leather with soft highlights and a secured inner panel behind the zip|a narrow gleam on the folded faux leather lapels|a fitted black jacket with a folded back collar, diagonal back seams above belted charcoal shorts
+
+T36 竹青盘扣百褶短装 5b9990 eadcbc stand short dress M28 SC02 6 8|新中式 盘扣 立领 短裙 百褶 流苏|jade cropped blouse, frog closures, short sleeves, ivory pleated skirt
+竹青色小立领短衫，短袖，下弯斜襟用三枚象牙白盘扣固定|腰侧垂一束细穗，杏白色高腰短百褶裙，裙边有青色细条|不透色暗纹提花短衫配棉质密褶裙，固定内裙平整|立领处的提花带竹叶暗纹|竹青色短衫，后领贴颈，腰侧一束细穗，杏白百褶短裙后片等宽排褶
+a jade cropped blouse with a small stand collar, short sleeves and three ivory frog closures on a curved diagonal opening|a side tassel above a high-waisted ivory pleated mini skirt with a jade border|opaque jacquard with a densely pleated cotton skirt and secured underskirt|bamboo leaf jacquard at the stand collar|a jade cropped blouse with a close back collar, a side tassel above even pleats on the ivory skirt
+
+T37 柿橙工装短连身裤 d56335 - wrap short short M01 SC34 1 9|连体短裤 短袖 工装 插袋 腰带 翻领|persimmon romper, safari pockets, cinched belt, tailored shorts
+柿橙色短袖连体短裤，敞角翻领，胸前两只方形贴袋带尖角袋盖|宽腰带穿过深棕方扣，两只斜插袋留出手掌位置，裤口平直上卷|密实不透棉斜纹，袋盖压线比底色略浅|翻领棉布有浅色双线|柿橙色连体裤，后领翻折，背后有一道工字褶，短裤腿上卷
+a persimmon short-sleeved romper with an open collar and twin patch pockets under pointed flaps|a broad belt with a dark brown buckle, deep slant pockets and straight folded cuffs|opaque cotton twill with lighter topstitching around the pocket flaps|light double stitching around the cotton collar|a persimmon romper with a turned back collar, an inverted back pleat and turned shorts cuffs
+
+T38 夜莓菱格针织短装 893654 482335 wide bare dress M23 SC09 2 7|菱格 细肩带 针织 短裙 金链 包臀|berry argyle camisole, slim straps, plum mini skirt, chain belt
+夜莓色细肩带背心，方领下排着交错的粉白菱格|深梅色高腰包身短裙为直筒裙型，一串细金链低垂在腰带一侧|细针提花上衣双层不透，短裙内外两层均为密织底布|领口有一圈细密罗纹|夜莓色吊带背心，后领下延续菱格，腰间留出一线间隔，深梅色包身短裙一侧扣着金链
+a berry camisole with slim straps and a pattern of pink and white diamonds below a square neckline|a slim high-rise plum mini skirt with a short gold chain draped from one side of the belt|opaque double-layer knit above a dense woven skirt with a fixed lining|a fine ribbed trim around the neckline|a berry camisole with diamonds below the back neckline, a sliver of midriff above a fitted deep plum mini skirt with a side chain
+
+T39 柠黄赛车背心短装 dcc943 384049 crew bare short M18 SC24 12 10|运动 紧身 露腰 背心 骑行短裤 拼色 性感|lemon racer crop top, black piping, high-rise cycling shorts
+柠檬黄色贴体短背心，圆领和内收袖笼沿边各压一道黑线|高腰石墨色紧身骑行短裤到大腿中段，外侧有柠黄竖条，腰间留一线间隔|弹力运动布双层不透，平锁缝随伸展保持服帖|领口黑色弹力包条平贴|柠檬黄工字背心，背部露出肩胛两侧，骑行短裤后腰为平整宽带
+a fitted lemon yellow cropped tank with black piping around the round neckline and cutaway armholes|high-rise graphite cycling shorts ending at mid-thigh with yellow side stripes and a sliver of midriff|opaque double-layer performance jersey with flatlock seams that follow movement|black stretch binding lying flat at the neck|a lemon yellow racerback tank with open shoulder blades, a broad flat waistband on graphite cycling shorts
+
+T40 莓粉斜摆燕尾短装 d45676 4a233d wide bare short M16 SC05 4 5|单肩 斜摆 燕尾 轻纱 连体短裤 腰花 性感 私房|raspberry one-shoulder romper, floral brooch, diagonal chiffon train
+莓粉色单肩连体短裤，肩头一枚立体花朵固定窄褶|深桑葚色短裤外侧叠一片斜向燕尾，从侧腰垂到小腿|半透明雪纺只在单侧燕尾飘动，主衣身和短裤由不透色双层布缝合|肩花用叠层雪纺塑出轮廓|莓粉色单肩连体裤，后肩窄褶接入腰缝，单侧长燕尾从深色短裤外侧展开，半透燕尾下的短裤固定不透
+a raspberry one-shoulder romper with narrow pleats held by a sculpted flower at the shoulder|a diagonal train falling from one side of the waist to mid-calf over mulberry shorts|translucent chiffon only on the train with opaque double layers in the bodice and shorts|layered chiffon petals at the shoulder|a raspberry one-shoulder romper with gathered back pleats, a long side train falling over dark shorts, the shorts remain opaque under the translucent train
+
+T41 波浪蓝挂脖泳裙 126192 - halter bare dress M16 SC08 0 11|泳装 连体泳衣 挂脖 深V 裙式 露背 性感 短裙|marine blue halter swimsuit, crossover V, white wave piping, swim skirt
+海浪蓝挂脖连体泳衣，深V交叠领缀白色波浪线，窄带在颈后系结|背部开至腰线上方，腰下接同色短裙，两道白色波纹环绕裙边|耐水弹力泳布，内置稳固胸垫和全包覆不透泳裤，湿水后仍不透|泳布领口有加固白色包条|海浪蓝挂脖泳裙，颈后结带下是低弧形露背，白色波纹环绕裙摆，裙下连身泳裤完全包覆，湿水不透
+a marine blue halter swimsuit with white wave piping on a deep crossover V, narrow ties at the nape|a low back above a matching short swim skirt with two white wave borders|swim jersey with fixed support cups and attached full-coverage briefs, opaque even when wet|reinforced white binding along the swim neckline|a marine blue swim dress with a nape tie above a low curved back, white waves around the skirt, attached full-coverage swim briefs stay opaque when wet
+
+T42 芒果黄高腰泳装 edaf27 - wide bare short M13 SC08 0 11|泳装 分体 细肩带 露腰 高腰 短裤 性感 紧身|mango yellow two-piece swimsuit, white piping, high-waisted swim shorts
+芒果黄色细肩带泳装上衣，圆弧领和下缘各有一道白色滚边|露出中段腰腹，配高腰贴体泳装短裤，弧形裤腿压双白线|双层耐水泳布，胸垫固定，泳裤前后均有不透底层，湿水后保持遮盖|领口和肩带根部有加固弹性白边|芒果黄分体泳装，后肩带平行落到宽背带，高腰泳裤以白线勾边，背带与泳裤双层缝合，湿水保持不透
+a mango yellow two-piece swimsuit with fine straps and white piping on the curved neckline and lower band|an open midriff above close-fitting high-waisted swim shorts with double white piping on the curved leg edges|double swim jersey with fixed cups and full front and back lining that remains opaque when wet|reinforced white elastic at the neckline and strap joins|a mango yellow swimsuit with parallel back straps and a wide back band, white piping around the high-rise shorts, double-layer straps and swim shorts stay opaque when wet
+
+T43 黑白平口拼色泳衣 232939 - wide bare short M12 SC08 0 11|泳装 平口 无肩带 拼色 侧骨 防滑 连体泳衣 紧身|black and white strapless swimsuit, contrast panels, boyleg cut, side stays
+黑色平口无肩带连体泳衣，白色宽边横过领口，两侧短骨条和内侧防滑带稳住直线|白色拼片从腋下向腰部内收再向外放，连身平角短裤贴合大腿上段|高密双层泳布，胸垫和完整不透内衬缝牢，入水保持不透|平口白边内有防滑条，侧骨被泳布完整包覆|黑色平口连体泳衣，白色横带环过后背，侧片止于平角裤口，侧骨与防滑带固定上缘，连体泳衣湿水不透
+a black strapless swimsuit with a straight white top band held by short side stays and internal grip tape|curved white side panels narrowing at the waist and widening toward attached boyleg shorts|dense double swim jersey with fixed support cups and a full lining opaque in water|a gripper inside the white band and swim fabric covering both stays|a black strapless swimsuit with a white back band, white side panels meeting the boyleg edges, grip tape and side stays stabilize the top edge and the swimsuit stays opaque when wet
+
+T44 海盐绿叶纹罩裙 3d9b87 96c6ab wide bare dress M19 BS0 9 11|泳装 吊带 裹裙 半透明 树叶印花 侧结 露背|sea green swimsuit, scoop neck, palm print pareo, side knot
+海盐绿细肩带连体泳衣，深弧领两侧有两枚浅金色调节扣|浅绿棕榈叶纹裹裙在侧腰打结，斜向下摆一侧到小腿，一侧及膝|半透明雪纺裹裙罩在全包覆双层泳衣外，内衬和胸垫缝合固定，泳衣湿水不透|弧形泳布领口包边服帖|海盐绿连体泳衣，低弧后领位于肩带之间，叶纹裹裙的长边绕过背面，半透裹裙内是湿水不透的全包覆泳衣
+a sea green one-piece swimsuit with thin straps and two pale gold sliders above a deep curved neckline|a mint palm-print pareo knotted at one side with a sloping edge from knee to mid-calf|translucent chiffon over a full-coverage swimsuit with sewn-in cups and a double lining opaque when wet|a bound swim jersey edge lying flat against the scoop|a sea green swimsuit with a low curved back between the straps, the long palm-print panel wrapping behind, a full-coverage swimsuit stays opaque when wet beneath the translucent pareo
+
+T45 胭脂橘斜带泳裙 e55342 - wide bare dress M11 SC08 0 11|泳装 单肩 镂空 侧腰 裙式泳衣 金环 性感 短裙|vermilion one-shoulder swim dress, gold ring, waist opening, asymmetric skirt
+胭脂橘单肩连体泳衣，肩带穿过一枚圆金环，斜领贴合肩线|一侧腰部留小椭圆开口，短裙摆侧边打结后微向上提|双层弹力泳布，固定胸垫和连身全包覆泳裤在水中仍不透|泳布肩带在金环两端加固|胭脂橘单肩泳裙，斜后领下为一整片平滑背幅，短裙在一侧打结，裙下连身泳裤完全包覆，湿水不透
+a vermilion one-shoulder swimsuit with the strap threaded through a round gold ring above a slanted neckline|a small oval opening at one side of the waist and a short swim skirt lifted slightly by a side knot|double swim jersey with fixed support cups and integrated full-coverage briefs opaque even in water|reinforced swim fabric on both sides of the shoulder ring|a vermilion one-shoulder swim dress with a smooth back below the angled neckline, a side knot on the skirt, attached full-coverage swim briefs stay opaque when wet
+
+T46 深蓝长袖冲浪套装 25476e 1d2d4b stand long short M17 BS0 0 11|泳装 防晒 冲浪 拉链 长袖 贴体 短裤 紧身|navy rash guard, aqua raglan stripes, long sleeves, swim shorts
+海军蓝贴体长袖冲浪上衣，浅水蓝插肩线，小立领有一枚白色半拉链|上衣压住高腰深靛蓝泳装短裤的腰头，裤侧拼窄蓝条|耐磨防晒泳布贴合不透，胸部和泳裤内层均固定加衬，湿水保持实色|弹力泳布立领接入白色拉链包边|海军蓝冲浪上衣，浅水蓝插肩线在后领两侧向下展开，短裤带侧条，泳衣和短裤均有湿水不透的内层
+a fitted navy long-sleeved rash guard with aqua raglan stripes and a white half zip at a low stand collar|the top overlaps high-waisted deep indigo swim shorts with slim blue side panels|durable sun-protective swim jersey with fixed lining in the top and shorts, opaque when wet|a white zip binding set into a stretch swim collar|a navy rash guard with aqua lines running from the back collar, slim side stripes on the swim shorts, both layers retain full opaque coverage in water
+
+T47 蓝白瓷花泳装罩衫 365ea0 e8e4d5 wide long short M09 R01 9 11|泳装 罩衫 半透明 喇叭袖 吊带 瓷花印花 度假 私房|blue floral swimsuit, sheer ivory cover-up, flared sleeves, white shorts
+蓝白瓷花细肩带连体泳衣，方领外搭象牙白敞襟喇叭袖短罩衫|罩衫两边垂带在腰间轻系，搭配白色宽口高腰短裤|罩衫是透光细纱，泳衣有固定胸垫和湿水不透的完整内衬，短裤用密实棉布|轻纱袖山半透，方领下的蓝花清晰|蓝白瓷花连体泳衣，象牙白罩衫从后肩垂落到短裤腰头，袖口微张，轻纱下泳衣和短裤均不透
+a blue and white floral swimsuit with slim straps and a square neckline beneath an ivory open-front cover-up with bell sleeves|long ties knotted loosely above high-waisted white shorts with wide leg openings|sheer voile over a swimsuit with fixed cups and full lining opaque when wet, dense cotton shorts|translucent voile at the shoulders above the solid blue floral neckline|a blue floral swimsuit with an ivory cover-up falling from the back shoulders to the shorts waistband, gently flared cuffs, the swimsuit and shorts under the voile remain opaque
+
+T48 紫莓波点复古泳裙 753765 - halter bare dress M13 BS0 9 11|泳装 波点 挂脖 蝴蝶结 复古 伞裙 露背 短裙|berry polka dot swim dress, halter bow, sweetheart neckline, flared skirt
+紫莓色白波点挂脖泳裙，心形领中央有小蝴蝶结，宽肩带在颈后扣合|高腰白色腰带以下是轻微展开的短伞裙，白边围绕一周|双层泳布内置固定胸垫及全包覆不透泳裤，湿水后仍完整遮盖|波点泳布心形领有白色滚边|紫莓色波点挂脖泳裙，后颈带扣下方为低弧露背，白色腰带环绕裙腰，裙下连身泳裤贴合不透，湿水保持遮盖
+a berry swim dress with white polka dots and a bow at the sweetheart neckline, wide halter straps clasped at the nape|a high white belt above a gently flared short circle skirt edged in white|double swim jersey with fixed support cups and attached full-coverage briefs, opaque when wet|white piping around the dotted swim neckline|a berry polka dot halter dress with a nape clasp above a low open back, a white belt around the skirt, attached full-coverage swim briefs stay opaque when wet

@@ -12,11 +12,27 @@ import {
 
 import { keywords, poseTags, cameraTags } from './tags.ts'
 import { outfitText, cropRank, isDetail } from './wardrobe.ts'
-import { studioJoints, effectiveFrame } from './drawing.ts'
+import { studioJoints, effectiveFrame, buildPhrase } from './drawing.ts'
 import { warning, type Context } from './support.ts'
+import manifest from '../art/studio.json' with { type: 'json' }
+import cropTable from '../art/motion-crops.json' with { type: 'json' }
 export const extensionKeys = ['face', 'hair', 'outfit', 'pose', 'scene'] as const
 export type Extend = (typeof extensionKeys)[number]
-export type Custom = Context & {
+const cropKeys = [
+  'waistZh',
+  'waistEn',
+  'waistKeywords',
+  'thighZh',
+  'thighEn',
+  'thighKeywords',
+  'kneeZh',
+  'kneeEn',
+  'kneeKeywords',
+  'gazeKeywords',
+] as const
+type MotionCrops = Partial<Record<(typeof cropKeys)[number], string>>
+type CardContext = Context & MotionCrops
+export type Custom = CardContext & {
   code: string
   name: string
   zh: string
@@ -71,7 +87,8 @@ export type Recipe = {
 }
 export type Lock = Part | 'ratio'
 export type Language = 'zh' | 'en' | 'sd'
-export type Saved = { title: string; recipe: Recipe }
+export type TrialSettings = { pass: 'quick' | 'fine'; seed: number; pose: boolean; adapt: boolean }
+export type Saved = { title: string; recipe: Recipe; shot?: TrialSettings }
 export type Fix = { title: string; body: string; changes: Partial<Parts> }
 export const keys = Object.keys(fields) as Part[]
 const is = (a: unknown): a is Record<string, unknown> =>
@@ -167,6 +184,7 @@ export function readCustom(obj: unknown): Custom {
     'closeZh',
     'closeEn',
     'closeKeywords',
+    ...cropKeys,
   ] as const)
     if (clean(obj[k])) c[k] = clean(obj[k], k.endsWith('En') ? 900 : 600)
   if (bounded(obj.shot, fields.frame.length)) c.shot = obj.shot
@@ -218,7 +236,7 @@ export function readRecipe(obj: unknown): Recipe {
     for (const k of extensionKeys) if (obj.custom[k] != null) r.custom[k] = readCustom(obj.custom[k])
   return r
 }
-export const maxSaved = 300
+export const maxSaved = 500
 export const maxBackupMiB = 32
 export function readSaved(obj: unknown): Saved[] {
   if (
@@ -231,7 +249,20 @@ export function readSaved(obj: unknown): Saved[] {
     throw Error(`请选用 FrameCue 导出的方案 JSON（最多 ${maxSaved} 套）`)
   return obj.items.map((s) => {
     if (!is(s) || !clean(s.title)) throw Error('方案缺少名字')
-    return { title: clean(s.title, 50), recipe: readRecipe(s.recipe) }
+    const item: Saved = { title: clean(s.title, 50), recipe: readRecipe(s.recipe) }
+    if (s.shot != null) {
+      const shot = s.shot
+      if (
+        !is(shot) ||
+        (shot.pass !== 'quick' && shot.pass !== 'fine') ||
+        !bounded(shot.seed, 2 ** 31) ||
+        typeof shot.pose !== 'boolean' ||
+        typeof shot.adapt !== 'boolean'
+      )
+        throw Error('试拍参数无效')
+      item.shot = { pass: shot.pass, seed: shot.seed, pose: shot.pose, adapt: shot.adapt }
+    }
+    return item
   })
 }
 export function exportSaved(items: Saved[]) {
@@ -472,7 +503,7 @@ export function shuffle(r: Recipe, locks: Set<Lock>, rng = Math.random): Recipe 
     panel: 0,
     hair: rng() > 0.3 ? i : pick(6),
     outfit: pick(6),
-    build: pick(4),
+    build: pick(fields.build.length),
     mood: pick(5),
     scene,
     light: scene,
@@ -556,6 +587,69 @@ function sentences(zh: boolean, ...parts: string[]) {
     .join(zh ? '。' : '. ')
 }
 
+// Only the bundled wording is eligible for built-in crops. A saved or imported
+// pose with the same ID can describe an entirely different arrangement.
+const originalPoses = new Map<string, Record<string, unknown>>(
+  manifest.entries.filter((e) => e.kind === 'pose').map((e) => [e.code, e]),
+)
+type CropRow = MotionCrops & { lastFrame?: number; gazeZh?: string; gazeEn?: string }
+const authoredCrops: Record<string, CropRow> = cropTable
+const motionIdentity = [
+  'name',
+  'zh',
+  'en',
+  'bodyZh',
+  'bodyEn',
+  'keywords',
+  'bodyKeywords',
+  'gazeZh',
+  'gazeEn',
+  'view',
+  'mirror',
+  'shot',
+] as const
+function cropFor(c: Custom): CropRow | undefined {
+  // Pack authors can supply their own fragments. Never mix vocabularies.
+  if (cropKeys.some((k) => c[k])) return c
+  const source = originalPoses.get(c.code)
+  return source && motionIdentity.every((k) => source[k] === c[k]) ? authoredCrops[c.code] : undefined
+}
+
+/** Each fragment describes the visible gesture, without head direction. A
+ * wider view may reuse a tighter fragment, never the other way around. */
+function croppedAction(c: Custom, p: Parts, lang: Language, head: string) {
+  if (p.frame === 1 || p.frame === 3) return
+  const row = cropFor(c)
+  if (!row || cropRank[p.frame] > cropRank[row.lastFrame ?? 2]) return
+  const suffix = lang === 'zh' ? 'Zh' : lang === 'en' ? 'En' : 'Keywords'
+  const gesture =
+    (p.frame === 2 && row[`knee${suffix}`]) ||
+    (p.frame !== 0 && row[`thigh${suffix}`]) ||
+    row[`waist${suffix}`]
+  if (!gesture) return
+  if (c.view === 'back') return [gesture]
+  if (c.headEdited) return [gesture, head]
+  if (lang === 'sd') {
+    const gaze = row.gazeKeywords || ''
+    if (c.view === 'closed' && !/\beyes closed\b/i.test(gaze)) return [gesture, gaze, 'eyes closed']
+    return [gesture, gaze || (c.view === 'occluded' ? '' : head)]
+  }
+  const zh = lang === 'zh'
+  const body = zh ? c.bodyZh : c.bodyEn
+  const full = zh ? c.zh : c.en
+  const moodChanged = c.poseMood !== undefined && c.poseMood !== p.mood
+  // A card's original last sentence can contain a smile. Keep it until the
+  // expression is changed, then use the card's neutral gaze when available.
+  const neutral = zh ? c.gazeZh : c.gazeEn
+  const ending =
+    (!moodChanged || !neutral) && body && full?.startsWith(body) ? full.slice(body.length).trim() : ''
+  const override = zh ? row.gazeZh : row.gazeEn
+  const fallback =
+    c.view === 'closed' ? (zh ? '双眼轻闭' : 'eyes gently closed') : c.view === 'occluded' ? '' : head
+  const eyes = override || ending || neutral || fallback
+  return [sentences(zh, gesture, eyes)]
+}
+
 export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
   // A wider crop cannot uncover a figure behind furniture. Describe only the
   // visible part while leaving the requested parameters and any locks intact.
@@ -593,15 +687,17 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
   const hiddenMood =
     back || (!custom?.headEdited && (custom?.view === 'closed' || custom?.view === 'occluded'))
   const facial = back ? '' : txt('face')
-  const body =
-    p.frame === 3 ? '' : back ? (zh ? '肩背放松，轮廓自然' : 'relaxed shoulder line') : txt('build')
+  const body = buildPhrase(p.build, p.frame, back, lang)
   const person = section('人物', subject, facial, txt('hair'), hiddenMood ? '' : txt('mood'), body)
   const wardrobe = section('服饰', outfitText(r, lang, txt('outfit')))
   const movement = [txt('head'), txt('torso')]
+  const kneeInFrame = p.frame === 1 || p.frame === 2
   const arm = (side: 'left' | 'right') => {
     const h = p[side],
       dir = side === 'left' ? '画面左侧' : '画面右侧',
       prefix = zh ? dir : `on the ${side} of the image, `
+    if (h === 11 && !kneeInFrame)
+      return prefix + (zh ? '前臂向前自然放低' : 'forearm relaxed forward and down')
     if (h === 6 && p.prop) {
       const desc = [
         '',
@@ -716,7 +812,13 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
       )
     else if (p.left === p.right && p.left === 11)
       movement.push(
-        zh ? '双手分别放在同侧膝上，手腕连着前臂' : 'each palm resting on the corresponding knee',
+        kneeInFrame
+          ? zh
+            ? '双手分别放在同侧膝上，手腕连着前臂'
+            : 'each palm resting on the corresponding knee'
+          : zh
+            ? '两侧前臂向身前自然放低'
+            : 'both forearms relaxed forward and down',
       )
     else if (p.left === p.right && p.left === 0)
       movement.push(zh ? '双臂自然垂下，指尖放松' : 'both arms hanging loosely')
@@ -750,11 +852,14 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
   }
   let actionWords = tags ? [poseTags(p, r.propName)] : movement
   if (custom) {
+    const cropped = croppedAction(custom, p, lang, txt('head'))
     const detail = p.frame === 3 && custom.shot !== 3 && !back
     const closed = custom.view === 'closed' && !custom.headEdited
     const gaze = zh ? custom.gazeZh : custom.gazeEn
     const gesture = zh ? custom.bodyZh : custom.bodyEn || custom.bodyZh
-    if (detail) {
+    if (cropped) {
+      actionWords = cropped
+    } else if (detail) {
       // Only gestures still visible above the chest belong in a close crop.
       const hand = tags ? custom.closeKeywords : zh ? custom.closeZh : custom.closeEn
       const eyes = closed

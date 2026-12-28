@@ -76,12 +76,12 @@ def run(browser):
 
     click('library')
     click('book')
-    assert '126 / 126' in page.locator('.book-head small').inner_text()
-    assert len(output('book-export')['items']) == 126
+    assert '174 / 174' in page.locator('.book-head small').inner_text()
+    assert len(output('book-export')['items']) == 174
     click('book-page/1')
     click('book-view/6')
     click('book-back')
-    assert '2 / 21' in page.locator('.book-dialog .pagers').inner_text()
+    assert '2 / 29' in page.locator('.book-dialog .pagers').inner_text()
     page.locator('#search-book').fill('V12 I01')
     assert page.locator('.mix-item').count() == 1
     assert '浅藤黄' in page.locator('.mix-item strong').inner_text()
@@ -104,7 +104,10 @@ def run(browser):
     capture('gallery')
     check_layout()
     click('gallery-page/1')
-    assert '2 / 2' in page.locator('.results-bar').inner_text()
+    assert '2 / 3' in page.locator('.results-bar').inner_text()
+    click('gallery-page/2')
+    assert '3 / 3' in page.locator('.results-bar').inner_text()
+    assert cards.count() == 30
     page.locator('#search-pack').fill('V12')
     page.locator('.heart-btn').first.click()
     click('shelf/favorite')
@@ -207,6 +210,15 @@ def run(browser):
     page.locator('#note').fill('')
     assert '脚部' not in page.locator('.desk .checks').text_content()
     print('seed, scene requirements, export, SD tags and edited versions OK')
+    for i, seed in enumerate([271814, 28471]):
+        click('example/'+str(i))
+        assert str(seed) in page.locator('.desk .photo-caption').inner_text()
+        assert page.locator('.desk .shots .trial-mark').count() == 2
+        assert page.locator('.desk .stage-main .plate.photo').count()==1
+        click('mode/diagram')
+        assert page.locator('.desk .stage-main .plate.sketch').count()==1
+    click('preset/0')
+    print('built-in trial samples and paired compositions OK')
 
     for width, height in [(1280, 740), (1024, 768), (768, 960), (390, 844), (320, 640), (844, 390)]:
         resize(width, height)

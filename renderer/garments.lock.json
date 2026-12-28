@@ -1,0 +1,22 @@
+{
+  "wardrobe.png": {
+    "prefix": "W",
+    "rows": 6,
+    "sha256": "46d55b907454c666e33bbe29c1428667c9034a14b99230f365255a9b8e06836c"
+  },
+  "evening.png": {
+    "prefix": "V",
+    "rows": 4,
+    "sha256": "5109eff5b7f1dedd21222eb371f9e5f95d6e22e1f9bf4e7b6d2da98abb29c6a3"
+  },
+  "lounge.png": {
+    "prefix": "L",
+    "rows": 2,
+    "sha256": "51a556063e958258fb0d98af77bcb21b830f3f8e6c1808a95783f5ca0c5eee14"
+  },
+  "atelier.png": {
+    "prefix": "T",
+    "rows": 6,
+    "sha256": "2fd415a4d4262eb1f127cdebfbf79ea8e8ed427a8ca71165028691279b722266"
+  }
+}

@@ -1,5 +1,7 @@
 import { asset, safe as esc, saveData, standalone } from './assets.ts'
 import { paintIcons } from './icons.ts'
+import { createCamera } from './camera.ts'
+import { capabilities } from './shoot.ts'
 import { poses, partNames, ratios, type Part } from './catalog.ts'
 import {
   change,
@@ -107,6 +109,16 @@ let fitting: Fitting,
   ideas: Batch,
   tokens: Token[] = []
 let timer = 0
+const camera = createCamera({
+  studio: s,
+  modal,
+  show: popup,
+  close,
+  save: saveShot,
+  notice: notify,
+  apply: assign,
+  copy,
+})
 function notify(msg: string) {
   clearTimeout(timer)
   snack.textContent = msg
@@ -151,6 +163,21 @@ async function store(edit: (items: Saved[]) => Saved[]) {
   } catch (err) {
     notify((err as Error).message)
     return false
+  }
+}
+async function saveShot(input: Saved) {
+  const item = readSaved({ format: 'framecue/1', items: [input] })[0]
+  let added = false
+  if (
+    await store((list) => {
+      if (list.some((x) => x.shot && JSON.stringify(x) === JSON.stringify(item))) return list
+      added = true
+      return [item, ...list]
+    })
+  ) {
+    syncCount()
+    if (!recipes.temporary)
+      notify(added ? '已保存到「我的方案」，图片请另存 PNG' : '此搭配与试拍参数已经保存')
   }
 }
 function syncCount() {
@@ -205,7 +232,12 @@ function followPreview() {
 }
 window.addEventListener('scroll', followPreview, { passive: true })
 function render(reset = false) {
-  const sel = document.activeElement?.getAttribute('data-do')
+  const active = document.activeElement
+  const focus =
+    active && root.contains(active)
+      ? ['data-do', 'data-field', 'data-ratio'].find((attr) => active.hasAttribute(attr))
+      : undefined
+  const sel = focus ? `[${focus}="${CSS.escape(active!.getAttribute(focus)!)}"]` : ''
   const old = [...root.querySelectorAll('.scrolling')].map((x) => x.scrollTop)
   s.undo = past.length > 0
   s.redo = future.length > 0
@@ -215,11 +247,12 @@ function render(reset = false) {
       ? `<main class="desk"><aside class="card library" aria-label="选款">${sidebar(s)}</aside><section class="stage card" aria-label="效果预览">${stage(s)}</section><section class="inspector card" aria-label="提示词">${inspector(s)}</section></main>${mobile(s)}`
       : scanner())
   if (page === 'scan') mountScan()
+  camera.badge()
   paintIcons()
   if (!reset) {
     root.querySelectorAll('.scrolling').forEach((el, i) => (el.scrollTop = old[i] || 0))
     if (sel) {
-      const el = root.querySelector<HTMLButtonElement>(`[data-do="${CSS.escape(sel)}"]`)
+      const el = root.querySelector<HTMLElement>(sel)
       el?.focus({ preventScroll: true })
     }
   }
@@ -494,6 +527,9 @@ async function dispatch(todo: string) {
   const i = Number(arg),
     r = s.recipe
   switch (cmd) {
+    case 'shot':
+      await camera.act(arg, extra)
+      break
     case 'page':
       navigate(arg === 'scan' ? 'scan' : 'studio')
       break
@@ -844,7 +880,7 @@ async function dispatch(todo: string) {
           s.mode = 'auto'
           if (s.pack?.addon?.recipeBook) s.pack.defaultLocks.forEach((k) => s.locks.add(k))
           assign(structuredClone(item.recipe))
-          notify('已采用 ' + item.title)
+          notify(item.shot ? camera.recall(item.shot) : '已采用 ' + item.title)
         }
       }
       break
@@ -859,7 +895,7 @@ async function dispatch(todo: string) {
       s.lang = saved[i].recipe.edit?.lang || s.lang
       navigate('studio')
       assign(structuredClone(saved[i].recipe))
-      notify('已载入方案')
+      notify(saved[i].shot ? camera.recall(saved[i].shot!) : '已载入方案')
       break
     case 'compare-saved':
       page = 'studio'
@@ -908,6 +944,7 @@ async function dispatch(todo: string) {
         s.mode = 'auto'
         s.pack?.defaultLocks.forEach((k) => s.locks.add(k))
         assign(structuredClone(ex.recipe))
+        if (ex.shot && capabilities.has('photo')) notify(camera.recall(ex.shot))
       }
       break
     }
@@ -1174,6 +1211,18 @@ render()
 // exposes only the named manifest assets when --collection is explicitly used.
 if (document.querySelector('meta[name="framecue-collection"]')) {
   const before = s.recipe
+  let interacted = false
+  const interaction = new AbortController()
+  for (const event of ['pointerdown', 'keydown', 'input', 'click']) {
+    document.addEventListener(
+      event,
+      () => {
+        interacted = true
+        interaction.abort()
+      },
+      { capture: true, signal: interaction.signal },
+    )
+  }
   void fetch(asset('collection/manifest.json'), { cache: 'no-store' })
     .then((r) => {
       if (!r.ok) throw Error('catalog')
@@ -1181,11 +1230,39 @@ if (document.querySelector('meta[name="framecue-collection"]')) {
     })
     .then((data) => {
       if (s.pack?.addon) return
-      s.pack = catalog(readManifest(data))
-      if (s.recipe === before && !past.length && s.pack.examples[0] && page === 'studio') {
-        s.pack.defaultLocks.forEach((k) => s.locks.add(k))
-        assign(structuredClone(s.pack.examples[0].recipe), false)
-      } else render()
+      const preload = readManifest(data)
+      // A pack changes all gallery indices. Keep the currently displayed cards
+      // and camera input stable until the visitor dismisses the current dialog.
+      const install = () => {
+        if (s.pack?.addon) return
+        if (modal.open) {
+          interacted = true
+          modal.addEventListener('close', install, { once: true })
+          return
+        }
+        const focused = document.activeElement
+        if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement) {
+          interacted = true
+          focused.addEventListener('blur', () => setTimeout(install, 0), { once: true })
+          return
+        }
+        s.pack = catalog(preload)
+        camera.preload(preload)
+        if (
+          !interacted &&
+          s.recipe === before &&
+          !past.length &&
+          s.pack.addon?.examples[0] &&
+          page === 'studio'
+        ) {
+          s.pack.defaultLocks.forEach((k) => s.locks.add(k))
+          const first = s.pack.addon.examples[0]
+          assign(structuredClone(first.recipe), false)
+          if (first.shot) camera.recall(first.shot)
+        } else render()
+      }
+      install()
     })
     .catch(() => notify('预载素材包没有就绪，可以通过「我的方案」导入 ZIP。'))
+    .finally(() => interaction.abort())
 }

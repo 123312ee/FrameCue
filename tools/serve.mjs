@@ -1,6 +1,8 @@
 // Static distribution server. Uploaded files are handled entirely inside browsers.
 import { createServer } from 'node:http'
-import { readFile, realpath } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { readFile, realpath, stat } from 'node:fs/promises'
+import { pipeline } from 'node:stream/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 function arg(name, fallback) {
@@ -26,11 +28,36 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.json': 'application/json',
+  '.zip': 'application/zip',
 }
 async function inside(root, path) {
   const actual = await realpath(resolve(root, path))
   if (!actual.startsWith(root + sep)) throw Error('invalid path')
   return actual
+}
+// A phone can resume an interrupted ZIP without buffering the entire archive
+// in the same process as the camera queue. Unknown range units, multipart
+// requests and stale validators intentionally fall back to a full response.
+function downloadRange(req, res, meta) {
+  const { size, mtime } = meta
+  const date = mtime.toUTCString()
+  res.setHeader('Last-Modified', date)
+  res.setHeader('Accept-Ranges', 'bytes')
+  res.setHeader('Content-Disposition', 'attachment')
+  const guard = req.headers['if-range']
+  if (req.method !== 'GET' || (guard && guard !== date)) return
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(req.headers.range || '')
+  if (!match || !(match[1] || match[2])) return
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+  if (start > end || start >= size) {
+    res.setHeader('Content-Range', 'bytes */' + size)
+    res.statusCode = 416
+    return null
+  }
+  res.statusCode = 206
+  res.setHeader('Content-Range', `bytes ${start}-${end}/${size}`)
+  return { start, end }
 }
 const extra = arg('collection', '')
 const listed = new Map()
@@ -48,11 +75,36 @@ if (extra) {
   }
   console.log('Serving the selected collection. Use only on trusted networks or behind authentication.')
 }
+const model = arg('model', '')
+const camera = model
+  ? await (
+      await import('./render-server.mjs')
+    ).renderer({
+      model,
+      pose: process.argv.includes('--pose'),
+      warm: process.argv.includes('--warm'),
+      adapter: arg('adapter', ''),
+      phrases: arg('phrases', ''),
+      origin: arg('public-origin', ''),
+      python: arg('python', 'python3'),
+      device: arg('device', 'cpu'),
+      threads: arg('threads', '4'),
+    })
+  : null
+if (camera) console.log('FrameCue camera enabled. Keep this service private or behind authentication.')
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-  res.setHeader('Cache-Control', extra ? 'private, no-store' : 'no-cache')
+  res.setHeader('Cache-Control', extra || camera ? 'private, no-store' : 'no-cache')
+  if (camera && req.url.startsWith('/api/')) {
+    try {
+      return await camera.route(req, res, new URL(req.url, 'http://localhost').pathname)
+    } catch {
+      if (!res.headersSent) res.writeHead(500)
+      return res.end()
+    }
+  }
   if (!['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(405)
     return res.end()
@@ -62,21 +114,38 @@ const server = createServer(async (req, res) => {
     if (path.includes('\\') || path.includes('\0')) throw Error('invalid path')
     const file =
       listed.get(path) || (await inside(directory, '.' + (path === '/' ? '/index.html' : path)))
-    let data = await readFile(file)
-    if (extra && file === resolve(directory, 'index.html'))
-      data = Buffer.from(
-        data.toString().replace('</head>', '<meta name="framecue-collection" content="enabled"></head>'),
-      )
+    const meta = await stat(file)
+    if (!meta.isFile()) throw Error('not a file')
     res.setHeader(
       'Content-Type',
       types[extname(file)] ||
         (path === '/LICENSE' ? 'text/plain; charset=utf-8' : 'application/octet-stream'),
     )
-    res.setHeader('Content-Length', data.length)
-    res.end(req.method === 'HEAD' ? undefined : data)
+    if ((extra || camera) && file === resolve(directory, 'index.html')) {
+      const head =
+        (extra ? '<meta name="framecue-collection" content="enabled">' : '') + (camera?.head || '')
+      const data = Buffer.from((await readFile(file, 'utf8')).replace('</head>', head + '</head>'))
+      res.setHeader('Content-Length', data.length)
+      return res.end(req.method === 'HEAD' ? undefined : data)
+    }
+    const range = extname(file) === '.zip' ? downloadRange(req, res, meta) : undefined
+    if (range === null) return res.end()
+    res.setHeader('Content-Length', range ? range.end - range.start + 1 : meta.size)
+    if (req.method === 'HEAD') return res.end()
+    await pipeline(createReadStream(file, range), res)
   } catch {
+    if (res.destroyed || res.headersSent) return
     res.writeHead(404)
     res.end('Not found')
   }
 })
-server.listen(port, host, () => console.log('FrameCue • http://' + host + ':' + port))
+server.listen(port, host, () => console.log('FrameCue • http://' + host + ':' + server.address().port))
+if (camera) {
+  const stop = () => {
+    camera.close()
+    server.close()
+    server.closeAllConnections()
+  }
+  process.once('SIGINT', stop)
+  process.once('SIGTERM', stop)
+}

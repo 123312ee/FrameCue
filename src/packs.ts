@@ -2,7 +2,6 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { actionParts, fields, poses, type Part, type Parts } from './catalog.ts'
 import {
   readCustom,
-  readRecipe,
   readSaved,
   type Saved,
   shuffle,
@@ -35,7 +34,7 @@ export type Entry = {
   context?: string[]
   credit?: { author: string; source: string }
 }
-export type Example = { title: string; photo: Visual; recipe: Recipe }
+export type Example = Saved & { photo: Visual }
 export type Look = {
   outfit: Entry
   pose: Entry
@@ -196,12 +195,14 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
     }
     if (json.examples != null) {
       if (!Array.isArray(json.examples) || json.examples.length > 50) fail()
-      for (const ex of json.examples)
-        examples.push({
-          title: clean(ex.title, 36) || '素材示例',
-          photo: visual(ex),
-          recipe: readRecipe(ex.recipe),
+      for (const ex of json.examples) {
+        const title = clean(ex.title, 36) || '素材示例'
+        const [saved] = readSaved({
+          format: 'framecue/1',
+          items: [{ title, recipe: ex.recipe, shot: ex.shot }],
         })
+        examples.push({ ...saved, photo: visual(ex) })
+      }
     }
     const defaultLocks: Lock[] = []
     if (json.defaultLocks !== undefined) {

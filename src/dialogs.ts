@@ -15,6 +15,7 @@ import { glyph, btn, active, packThumb, plate, inspector, type Workspace } from 
 import { type Entry, type Pack } from './packs.ts'
 import { favoriteKey, matches, findRecipes, type Shelf } from './library.ts'
 import { trimArt } from './board.ts'
+import { capabilities } from './shoot.ts'
 import { thumbnail } from './drawing.ts'
 
 export const body = (title: string, inner: string, css = '') =>
@@ -25,13 +26,14 @@ export function help() {
     `<div class="pop-text">
  <h3>从样片开始</h3><p>点击预览下方的照片可套用整套搭配。在「我的方案 → 搭配册」里可以按编号查看整组构图、复制提示词或下载整册。搭配册独立于本机保存。选择头像时会一起换发型，单独改发型可以保留脸型。点锁可以在随机搭配时保留选项，手动选择仍可修改。</p>
  <h3>从素材库挑一张图</h3><p>上方可在外形、发型、穿搭、动作和场景之间切换。输入「吊带 短裙」可同时匹配两项。点心形收藏。点图卡可采用一项，或把配套的穿搭、动作和场景一起带回创作台。</p>
- <h3>看构图，调动作</h3><p>选项变化后会显示相近的服装轮廓和姿势。构图是绘制的示意，机位、材质和光线以提示词为准。样片为预先生成的效果参考。这个工具在本地组织提示词，不消耗生图额度。</p>
+ <h3>看构图，调动作</h3><p>选项变化后会显示相近的服装轮廓和姿势。构图是绘制的示意，机位、材质和光线以提示词为准。样片为预先生成的效果参考。编辑、复制和导出提示词都在本机完成。</p>
+ <h3>生成图片</h3><p>${capabilities.has('photo') ? '在提示词旁点「生成图片」。快速模式适合看配色，精细模式会增加分辨率和步数。打开「跟随构图」可以参考关节位置。种子留空会随机，固定种子后可比较不同参数。模型使用图卡和数字选项，忽略手写内容和照片。AI 结果仅保留在本页，请在刷新前下载。' : '此版本可离线选款、预览构图和复制提示词。需要在页面直接生图时，可按开源仓库 docs/renderer.md 安装模型，并启用生图服务。单文件离线版不包含模型权重。'}</p>
  <h3>搭配板和穿搭细节</h3><p>搭配板并排展示原图卡。穿搭页能分别调整布料、内衬、透光位置和鞋袜。完整内衬只让外层透光，局部拼接保留不透的主衣身，最小遮挡保留固定不透明裁片。用构图估计整体比例和裁切，手指、透明度与细节以出图为准。</p>
  <h3>保留人物，再找几种搭配</h3><p>点「灵感」预览一批候选。可只换一类或挑整组，同样的素材、起始方案、锁定项和组合编号能重现本批。编号只决定选款顺序。更换场景时会核对动作需要的支撑物。</p>
  <h3>保存文字版本</h3><p>在提示词旁点「编辑」，可调整正文、负面词，或在 SD 格式里调标签权重。另存手改稿后，切换语言仍可回到原稿。修改参数会恢复自动生成，保存的版本可从「我的方案」载入。</p>
  <h3>从照片提取细节</h3><p>在图像解析中选择、粘贴或拖入照片。物品框和关节仅作候选。核对文字后可复制，也可以把估算出的动作和取景带到创作台。</p>
- <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 300 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
- <p class="version">FrameCue 1.1 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+ <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 500 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
+ <p class="version">FrameCue 1.2 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
   )
 }
 export function naming(r: Recipe) {
@@ -170,10 +172,23 @@ const packKinds = {
 }
 const allKinds = ['all', 'face', 'hair', 'outfit', 'pose', 'scene'] as const
 const quickFilters = {
-  all: ['私房', '吊带', '短裙', '场景', '窗边'],
+  all: ['新款', '私房', '吊带', '短裙', '场景', '窗边'],
   face: ['杏眼', '鹅蛋', '心形'],
   hair: ['短发', '刘海', '低髻', '卷发'],
-  outfit: ['吊带', '短裤', '短裙', '蕾丝', '深 V', '露肩', '私房'],
+  outfit: [
+    '新款',
+    '吊带',
+    '紧身',
+    '半透明',
+    '露背',
+    '深 V',
+    '蕾丝',
+    '短裤',
+    '短裙',
+    '露肩',
+    '泳装',
+    '私房',
+  ],
   pose: ['私房', '站姿', '坐姿', '全身', '杯子', '背影'],
   scene: ['窗', '灯', '沙发', '花', '海'],
 }
@@ -349,7 +364,7 @@ export function bookDetail(s: Workspace, entry: Saved, i: number) {
   return body(
     title,
     `<div class="pop-text"><div class="duo-art">${plate(r, 'auto', 0, false, s.pack).markup}</div>
-  <small>${esc(caption)}</small><p>${esc(prompt(r, s.lang).positive)}</p></div>
+  <small>${esc(caption)}</small>${entry.shot ? '<small>试拍种子 ' + entry.shot.seed + ' · ' + (entry.shot.pass === 'fine' ? '精细成图' : '快速试拍') + '</small>' : ''}<p>${esc(prompt(r, s.lang).positive)}</p></div>
   <div class="dialog-foot">${btn('book-back', '返回', 'arrow-left', 'plain') + btn('book-copy/' + i, '复制', 'copy', 'plain') + btn('book-use/' + i, '采用搭配', 'check', 'primary flex1')}</div>`,
     'mix-detail',
   )
