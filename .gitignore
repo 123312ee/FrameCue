@@ -39,6 +39,8 @@ renders/
 # Keep agent settings, handoffs and returns local
 .qwen/
 FrameCue-Private/
+FrameCue-Quick/
+FrameCue-data/
 FrameCue-image-task*.json
 FrameCue-Qwen-*.json
 FrameCue-qwen-*.png

@@ -2,13 +2,13 @@
 
 **从一件衣服开始，搭好人物、动作和光线。** 在浏览器里选款、预览、生成中英文提示词或 SD 标签。也可以从参考图提取物品和可见姿势。安装[可选的生图服务](docs/renderer.md)后，同一个工作台能直接生成照片或插画，无需第三方 API 密钥。持有百炼 Token Plan 的用户可以将单张指令交给自己的智能体，再把成图带回工作台。
 
-[下载离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.4.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
+[离线文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-folder.zip) · [单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.4.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
 
 ![在搭配板里核对人物、服装、场景、动作与鞋袜，右边是同步生成的中文提示词](docs/board.png)
 
 ## 第一次试用
 
-1. 解压离线版，用近期版本的桌面浏览器打开 `FrameCue.html`。手机建议使用托管的静态网站。打开右上角的「上手指南」可以直接选一项开始。
+1. 电脑上建议先用文件夹版。完整解压，打开 `FrameCue-Quick` 中的 `FrameCue.html`，让 `FrameCue-data` 留在旁边。需要只携带一个 HTML 时，选择单文件版。手机建议访问已部署的网站。打开右上角的「上手指南」可以直接选一项开始。
 2. 在顶部的「搭配册」搜 `007`，点「采用」。也可以在「素材库」输入 `#007`，单独挑出这组的服装、动作或场景。搭配编号和「灵感」里的批次是两回事。
 3. 点「动作 → 全部 → 查看手机」，再切到「场景」换背景。手机上点击底部小图可以放大构图。打开「搭配板」核对原始图卡。
 4. 选择中文、英文或 SD 标签。点「复制中文」等按钮带走正向词，或点「编辑」一起修改正向词与负面词。在「保存方案」中命名，刷新后点「我的方案」里的标题继续。
@@ -128,6 +128,7 @@ npm run dev
 | `npm run pack:agent -- FrameCue-TokenPlan.zip` | 导出智能体配置、技能、说明和两份独立的出图单示例 |
 | `npm run export:book -- FrameCue-prompts.md` | 按序导出公开搭配册的中文、英文、SD 标签和负面词 |
 | `npm run build:offline` | 另生成包含代码、许可证、图像解析模型与样片的单文件 `FrameCue.html` |
+| `npm run pack:folder -- FrameCue-folder.zip` | 在 `npm run build` 后运行，生成带读取进度的离线文件夹版，输出到新 ZIP |
 | `npm start -- --host 127.0.0.1 --port 3100` | 在指定端口服务已构建的站点 |
 
 缓存完整后，设置 `FRAMECUE_OFFLINE=1` 可以禁止构建脚本下载缺失模型。自动化浏览器测试、隐私边界与目录说明见 [贡献指南](CONTRIBUTING.md)。
@@ -150,4 +151,4 @@ Use the [Token Plan guide](docs/token-plan.md) to prepare a one-image instructio
 
 The optional [local renderer](docs/renderer.md) runs a latent diffusion model on your machine. It supports seeded trials, an optional pose guide and reproducible training on original garment flats. Model weights have separate licenses and are downloaded explicitly. No camera image, custom text or uploaded photo is sent to the renderer.
 
-Unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).
+For faster startup, extract the [offline folder](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-folder.zip) and keep `FrameCue-data` next to `FrameCue.html`. Open the HTML in a desktop browser. To carry just one file, unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).

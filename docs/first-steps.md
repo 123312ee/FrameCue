@@ -2,11 +2,13 @@
 
 **试着把一张双手插袋的搭配，改成低头查看手机。** 这次用公开版的第 7 组。选款、看构图、改稿和保存都可以离线完成，无需账号或密钥。
 
-电脑上先解压[离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
+电脑上建议完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
 
 | ① 找到一套搭配 | ② 改一个动作 | ③ 找回未存的文字 |
 | --- | --- | --- |
 | <img src="first-search.png" alt="搭配册搜 #007，有一条松石双排扣西装，点橙色采用" width="252"> | <img src="first-pose.png" alt="在全身动作里选择查看手机，橙色对勾显示已选，左下角小图可以放大" width="252"> | <img src="first-draft.png" alt="我的方案内，临时改稿列表中有街角随拍第二稿，点继续编辑" width="252"> |
+
+**页面提示未能加载？** 先把 ZIP 整包解压到空文件夹，再打开 HTML。缺失的文件放回原处后，点「重新读取」。如果浏览器限制运行本地文件，请使用已部署的网站。升级、换版或移动文件前先导出方案。
 
 ## 1　选款
 

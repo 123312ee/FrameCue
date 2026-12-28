@@ -21,6 +21,15 @@ python3 -m venv .venv
 npm start
 ```
 
+要验证文件夹版，可在一次全新构建后运行以下命令。测试会在临时目录中解压公开包，模拟缺失一个数据文件，随后恢复它并重新打开第 7 组。若本地浏览器策略限制 `file://`，可使用仅绑定回环地址的 `--loopback` 选项。每次打包请使用新的输出文件名。
+
+```sh
+npm run pack:folder -- FrameCue-folder.zip
+.venv/bin/python tests/folder-open.py FrameCue-folder.zip --browser firefox
+.venv/bin/python tests/folder-open.py FrameCue-folder.zip --browser webkit
+.venv/bin/python tests/folder-open.py FrameCue-folder.zip --browser chromium --loopback
+```
+
 保持服务运行，在项目根目录另开终端。
 
 ```sh

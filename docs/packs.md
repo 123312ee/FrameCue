@@ -151,6 +151,15 @@ npm run build:offline
 npm run pack:offline -- Window.zip Window.local.html
 ```
 
+大型相册可以选用文件夹版。构建时只读取打包工具列出的应用资源，以及你指定的 ZIP 内的清单和所引用的图片。请把私人版输出到项目目录以外。路径中存在同名文件时，工具会停止，不会覆盖已有的包。
+
+```sh
+npm run build
+npm run pack:folder -- ../Window.local.zip Window.zip
+```
+
+完整解压，打开 `FrameCue-Private/FrameCue.local.html`。保留同级 `FrameCue-data`，里面包括应用脚本和离线资源。只打开来源可信的工作台。个人相册以可提取的数据保存，整个文件夹都应妥善保管。移动目录或切换版本前，先在旧页面「我的方案」里导出备份，再到新页面导入。
+
 ### 样片与兼容性
 
 可选的 `examples` 数组用于展示可直接套用的样片。每项含 `title`、图片字段和 `recipe`。在创作台导出当前方案 JSON，取 `items[0].recipe` 即可。预载完成时，如果创作台仍处于初始状态，会自动套用第一张样片。手动导入 ZIP 后可在「我的方案」或创作台预览下方点击样片。创作台可横滑或点箭头继续翻看，会保留当前横向位置。套用样片会添加 `defaultLocks` 指定的锁，例如 `["face","hair","ratio"]`。没有样片时不自动加锁。锁影响随机搭配，仍可手选或解除。

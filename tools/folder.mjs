@@ -1,0 +1,148 @@
+// Build an offline folder from the same trusted distribution as FrameCue.html.
+// Albums are data only. Never concatenate an imported JSON or filename into executable code.
+import { createHash } from 'node:crypto'
+import { readFile, readdir, realpath, writeFile } from 'node:fs/promises'
+import { dirname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { strToU8, zipSync } from 'fflate'
+import { extractPack, readManifest } from '../src/packs.ts'
+import { imageFiles } from './collection-files.mjs'
+import { openFolder } from './folder-boot.mjs'
+import { notices } from './notices.mjs'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const read = (name) => readFile(resolve(root, 'dist', name))
+const digest = (data) => createHash('sha256').update(data).digest('hex').slice(0, 20)
+const boot = `<div id="app"><section id="fc-opening" aria-labelledby="folder-name">
+<style>
+#fc-opening{margin:clamp(40px,18vh,180px) auto 0;width:min(360px,88vw);padding:24px;background:white;border:1px solid #e6e4df;border-radius:21px;box-shadow:0 10px 32px #39240e09;color:#222}
+#folder-name{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.5px}
+#folder-name small{color:#67676c;font-size:14px;font-weight:500}
+#fc-opening progress{margin:23px 0 14px;width:100%;height:9px;accent-color:#e24c23}
+#folder-message{font-size:14px;color:#535359;line-height:1.7;overflow-wrap:anywhere;margin-top:7px}
+#folder-retry{padding:10px 15px;background:#29292e;color:white;border-radius:10px;margin-top:14px}
+#fc-opening [hidden]{display:none}
+</style>
+<strong id="folder-name"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#fa5a2c"/><path d="M8.4 14.4V9.7q0-1.3 1.3-1.3h4.7m7.2 0h4.7q1.3 0 1.3 1.3v4.7m0 7.2v4.7q0 1.3-1.3 1.3h-4.7m-7.2 0H9.7q-1.3 0-1.3-1.3v-4.7" fill="none" stroke="white" stroke-width="2.45" stroke-linecap="round"/><circle cx="18" cy="18" r="4" fill="white"/></svg>FrameCue <small>离线工作台</small></strong>
+<progress id="folder-progress" aria-label="读取离线素材"></progress>
+<p role="status" id="folder-message">请在桌面浏览器中打开，并允许此页运行 JavaScript。</p>
+<button type="button" id="folder-retry" hidden>重新读取</button>
+</section></div>`
+
+export async function* resources(pack) {
+  for (const folder of ['vision', 'assets']) {
+    const names = await readdir(resolve(root, 'dist', folder))
+    for (const name of names.sort()) {
+      if (!/^[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g|wasm|js|task|tflite)$/.test(name))
+        throw Error('Invalid distribution file')
+      const path = folder + '/' + name
+      yield [path, await read(path)]
+    }
+  }
+  if (pack) {
+    const { manifest, files } = extractPack(await readFile(pack))
+    readManifest(manifest, files).close()
+    for (const path of ['manifest.json', ...imageFiles(manifest)])
+      yield ['collection/' + path, files[path]]
+  }
+}
+
+export async function prepareGroups(resources, emit, maxBytes = 12 * 1024 * 1024) {
+  const groups = []
+  const seen = new Set()
+  let strings = []
+  let paths = []
+  let size = 0
+  const flush = () => {
+    if (!strings.length) return
+    const js = strToU8('document.currentScript.frameCueData=' + JSON.stringify(strings) + ';\n')
+    const name = 'part-' + (groups.length + 1) + '-' + digest(js) + '.js'
+    emit(name, js)
+    groups.push([name, paths])
+    strings = []
+    paths = []
+    size = 0
+  }
+  for await (const [key, bytes] of resources) {
+    if (!/^(?:vision|assets|collection)\/(?:[\w-]+\/)*[\w-]+\.[a-z0-9]+$/.test(key) || seen.has(key))
+      throw Error('Invalid or duplicate resource name')
+    seen.add(key)
+    const data = Buffer.from(bytes).toString('base64')
+    if (size && size + data.length > maxBytes) flush()
+    strings.push(data)
+    paths.push([key, data.length])
+    size += data.length
+  }
+  flush()
+  if (groups.length === 0) throw Error('Missing offline assets')
+  return groups
+}
+
+export async function packFolder(output, pack) {
+  if (!output?.toLowerCase().endsWith('.zip'))
+    throw Error('Usage: npm run pack:folder -- <new-output.zip> [optional-album.zip]')
+  const destination = (await realpath(dirname(resolve(output)))) + sep
+  if (pack && destination.startsWith(root)) throw Error('Keep personal ZIPs outside this project.')
+  for (const dir of ['dist', 'assets', 'src', 'docs', 'art', 'licenses', 'examples'])
+    if (destination.startsWith(resolve(root, dir) + sep))
+      throw Error('Choose an output directory outside public project folders.')
+  const title = pack ? 'FrameCue-Private/' : 'FrameCue-Quick/'
+  const name = pack ? 'FrameCue.local.html' : 'FrameCue.html'
+  const assets = {}
+  const add = (path, data) => {
+    assets[title + path] = typeof data === 'string' ? strToU8(data) : new Uint8Array(data)
+  }
+  const addPart = (file, data) => add('FrameCue-data/' + file, data)
+  const groups = await prepareGroups(resources(pack), addPart)
+  const js = await read('app.js')
+  const application = 'app-' + digest(js) + '.js'
+  addPart(application, js)
+  const html = (await read('index.html')).toString()
+  for (const marker of [
+    '<div id="app"></div>',
+    '<script src="./app.js" defer></script>',
+    '<link rel="stylesheet" href="./app.css">',
+  ])
+    if (!html.includes(marker) || html.includes('name="framecue-collection"'))
+      throw Error('Expected a fresh public build. Run npm run build first.')
+  const style = (await read('app.css')).toString()
+  const legal = await notices()
+  const data = JSON.stringify(groups).replaceAll('<', '\\u003c')
+  const start = `<script>(${openFolder.toString()})(${data},${JSON.stringify(application)})</script>`
+  add(
+    name,
+    html
+      .replace(
+        '<link rel="stylesheet" href="./app.css">',
+        () =>
+          (pack ? '<meta name="framecue-collection" content="embedded">' : '') +
+          '<style>' +
+          style +
+          '</style>',
+      )
+      .replace('<div id="app"></div>', () => boot)
+      .replace('<script src="./app.js" defer></script>', () => legal + start),
+  )
+  const intro = pack
+    ? '本份工作台内含私人素材，建议只在自己的设备上使用。\n'
+    : '打开「搭配册」搜 #007，点「采用」，再试试「动作 → 全部 → 查看手机」。\n'
+  add(
+    '先读我.txt',
+    `FrameCue 镜语 · 离线文件夹版
+
+完整解压 ZIP 后，在桌面浏览器中打开 ${name}。
+请保留旁边的 FrameCue-data 文件夹。请勿从 ZIP 预览页直接打开。
+${intro}
+第一次使用可点右上角「上手指南」。如果提示文件不全，请重新解压到空文件夹。
+离线版可以选款、保存和解析图片。试拍需要另行运行模型服务，千问指令需由自己的智能体执行。
+移动工作台、换版本或更换浏览器之前，先从「我的方案」导出全部。图片和临时改稿请另行保存。
+只使用来源可信的文件。不要把私人文件夹部署到公共网站。
+
+Unzip the whole folder. Open ${name} in a desktop browser and keep FrameCue-data next to it.
+Before moving or updating the workbench, export your saved recipes and save images separately.
+`,
+  )
+  const zip = zipSync(assets, { level: 5 })
+  await writeFile(output, zip, { flag: 'wx', mode: 0o600 })
+  return groups.length
+}

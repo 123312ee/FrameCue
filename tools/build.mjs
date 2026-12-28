@@ -1,3 +1,4 @@
+import { notices } from './notices.mjs'
 import { build } from 'esbuild'
 import { prepare, models, root } from './prepare.mjs'
 import { readFile, writeFile, copyFile, cp, mkdir, rm, readdir } from 'node:fs/promises'
@@ -53,23 +54,7 @@ if (process.argv.includes('--standalone')) {
       )
     }
   }
-  const notices = (
-    await Promise.all(
-      [
-        'LICENSE',
-        'NOTICE.md',
-        'licenses/Apache-2.0.txt',
-        'licenses/Lucide.txt',
-        'licenses/Fflate.txt',
-        'licenses/Scenes.md',
-        'licenses/Scenes.json',
-      ].map((n) => readFile(n, 'utf8')),
-    )
-  ).join('\n\n')
-  const markup =
-    '<script type="text/plain" id="notices">' +
-    notices.replaceAll('</script', '<\\/script') +
-    '</script>'
+  const markup = await notices()
   const one = html
     .replace('<link rel="stylesheet" href="./app.css">', () => '<style>' + css + '</style>')
     .replace(
