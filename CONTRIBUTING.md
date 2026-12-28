@@ -43,7 +43,22 @@ npm start
 
 已有本机 Chromium 时可加 `--chromium /path/to/chromium`。测试使用全新临时上下文，验证移动端、锁定、比较、复制、方案往返、骨架导出及静物和人体识别。`--screenshots .test/screens` 会保存界面截图。`--skip-models` 仅用于快速检查 UI。请不要对有私人图卡的站点运行公开截图流程。
 
-`tests/studio.py` 检查检索、多部位穿搭、组合编号、搭配册、手改稿及窄屏布局。`tests/saved_views.py` 检查多标签页保存与删除、停用标签后的去重、长稿备份和分页搜索。`--offline` 在随机回环端口只提供生成的单个 HTML，加载完成就关闭服务，检查后续操作没有发起第二个 HTTP 请求。这个测试不覆盖系统文件管理器或不同浏览器对 `file://` 的策略。
+`tests/studio.py` 检查检索、多部位穿搭、灵感批次、搭配册、手改稿及窄屏布局。`tests/saved_views.py` 检查多标签页保存与删除、停用标签后的去重、长稿备份和分页搜索。`--offline` 在随机回环端口只提供生成的单个 HTML，加载完成就关闭服务，检查后续操作没有发起第二个 HTTP 请求。这个测试不覆盖系统文件管理器或不同浏览器对 `file://` 的策略。
+
+### 新用户和保存恢复
+
+启动公共版 `npm start` 后，使用装有 Playwright 的 Python 在本机回环地址运行以下测试。它们使用独立的临时浏览器配置，不会提交生图请求。
+
+```bash
+python3 tests/first-visit.py
+python3 tests/save-races.py
+python3 tests/plan-save.py
+python3 tests/scan-replace.py
+```
+
+- `first-visit.py` 使用界面文字走一遍查编号、换动作、手机复制、找回草稿、拒绝剪贴板权限、对比、刷新、窄屏键盘焦点、无 WebGL 手动标注和附加图包延迟加载。可选 `--firefox` 或 `--webkit`。
+- `save-races.py` 用两个真实标签页排队写入，检查确认删除期间列表变化、存储配额以及导入文件中的模拟凭据。
+- `plan-save.py` 检查千问参数的保存、备份、恢复和比较。`scan-replace.py` 用自带图片检查换图、取消、多人改稿和道具判断。
 
 ## 智能体交接测试
 

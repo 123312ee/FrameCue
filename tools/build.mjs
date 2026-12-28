@@ -33,8 +33,8 @@ const js = (
 ).outputFiles[0].text
 const css = (
   await Promise.all(
-    ['src/style.css', 'src/details.css', 'src/camera.css', 'src/plan.css'].map((n) =>
-      readFile(n, 'utf8'),
+    ['src/style.css', 'src/details.css', 'src/camera.css', 'src/plan.css', 'src/first-run.css'].map(
+      (n) => readFile(n, 'utf8'),
     ),
   )
 ).join('\n')

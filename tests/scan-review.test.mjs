@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fromPreset, readRecipe, prompt } from '../src/engine.ts'
-import { describe, startDraft, transfer, propReview, motionFor } from '../src/interpret.ts'
+import { describe, startDraft, transfer, propReview, motionFor, selectPerson } from '../src/interpret.ts'
 import { describePose, contactDistance, subjectHands } from '../src/observations.ts'
 
 const point = (x, y, v = 1) => ({ x, y, v })
@@ -181,4 +181,72 @@ test('a renamed prop in a close portrait remains in the generated prompt unless 
   const locked = fromPreset(0)
   locked.parts.frame = 3
   assert.equal(apply(locked, ['frame']).parts.frame, 3)
+})
+
+test('a nearby hand can disambiguate an inferred umbrella shaft on either side of the photo', () => {
+  for (const mirror of [false, true]) {
+    const p = person()
+    p[11] = point(0.67, 0.32)
+    p[12] = point(0.33, 0.32)
+    p[15] = point(0.56, 0.5)
+    p[16] = point(0.37, 0.68)
+    for (const joint of p.slice(23)) joint.v = 0
+    // The left wrist is below the inferred end of the shaft. The other wrist
+    // is nearer its centre line, but only the left hand reaches the shaft.
+    const hand = Array.from({ length: 21 }, () => point(0.48, 0.55))
+    hand[0] = point(0.39, 0.63)
+    if (mirror) for (const joint of [...p, ...hand]) joint.x = 1 - joint.x
+    const umbrella = { ...object('umbrella'), name: '雨伞', box: [0.17, 0.02, 0.66, 0.24] }
+    const { draft, report, apply, review } = scene([p], [umbrella])
+    report.hands = [hand]
+    const side = mirror ? '右' : '左'
+    assert.ok(describe(report, draft).includes('画面' + side + '侧手靠近雨伞'))
+    assert.equal(review().options[0].both, false)
+    assert.equal(review().chosen, null)
+    assert.equal(apply().parts.prop, 0)
+    draft.propByPerson[0] = 0
+    const r = apply()
+    assert.equal(r.parts.frame, 0)
+    assert.equal(r.parts.prop, 2)
+    assert.equal(r.parts[mirror ? 'right' : 'left'], 6)
+    assert.ok(prompt(r).positive.includes('画面' + side + '侧手在肩旁握住伞柄'))
+    assert.doesNotMatch(prompt(r).positive, /近景拍到上胸/)
+    p[16].v = 0.2
+    p[15].v = 0.2
+    assert.equal(review().options.length, 0)
+  }
+})
+
+test('waist-up framing keeps visible arms, while a portrait with no visible wrists stays close', () => {
+  const p = person()
+  for (const joint of p.slice(23)) joint.v = 0
+  p[15].v = 0.1
+  p[16] = point(0.62, 0.36)
+  const { apply } = scene([p], [])
+  assert.equal(apply().parts.frame, 0)
+  assert.match(prompt(apply()).positive, /画面左侧前臂横过/)
+  p[16] = point(0.51, 0.36)
+  assert.doesNotMatch(describePose(p, 1, []).features.join(''), /横过/)
+  p[16].v = 0.1
+  assert.equal(apply().parts.frame, 3)
+  assert.equal(apply(fromPreset(1), ['prop']).parts.frame, 0)
+  assert.deepEqual(grip(apply(fromPreset(1), ['prop'])), [1, 6, 7])
+})
+
+test('switching subjects restores each manual movement, even a deliberately cleared field', () => {
+  const { report, draft } = scene([person(0.25), person(0.75)], [])
+  draft.motionEdited = true
+  draft.motion = '抬起前臂'
+  selectPerson(draft, 1)
+  assert.equal(draft.motionEdited, false)
+  assert.doesNotMatch(describe(report, draft), /抬起前臂/)
+  draft.motionEdited = true
+  draft.motion = ''
+  selectPerson(draft, 0)
+  assert.equal(draft.motion, '抬起前臂')
+  assert.match(describe(report, draft), /抬起前臂/)
+  selectPerson(draft, 1)
+  assert.equal(draft.motionEdited, true)
+  assert.equal(draft.motion, '')
+  assert.doesNotMatch(describe(report, draft), /画面[左右]侧手/)
 })

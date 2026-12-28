@@ -1,5 +1,6 @@
 // Export only the book shipped with the public application. No browser history or imported pack.
 import { writeFile } from 'node:fs/promises'
+import meta from '../package.json' with { type: 'json' }
 import { catalog } from '../src/library.ts'
 import { prompt, problems } from '../src/engine.ts'
 
@@ -9,11 +10,11 @@ const { recipeBook, looks } = catalog()
 const lines = [
   '# FrameCue 镜语 · ' + recipeBook.length + ' 组拍摄提示词',
   '',
-  '按编号或服装、动作、场景名称搜索。下方每组均可在 1.3.0 公开版的「我的方案 → 搭配册」中预览。生图时选择中文、英文或 SD 标签中的一段，按对应比例设置画幅。有负面输入栏时再单独填入负面词。',
+  `按编号或服装、动作、场景名称搜索。下方每组均可在 ${meta.version} 公开版的「搭配册」中预览。生图时选择中文、英文或 SD 标签中的一段，按对应比例设置画幅。有负面输入栏时再单独填入负面词。`,
   '',
-  'The numbers match the public edition of FrameCue 1.3.0. Use a single prompt at a time and set the aspect ratio in your image generator. Negative prompts are optional.',
+  `The numbers match the public edition of FrameCue ${meta.version}. Use a single prompt at a time and set the aspect ratio in your image generator. Negative prompts are optional.`,
   '',
-  '[FrameCue](https://github.com/123312ee/FrameCue) · [图卡来源与许可](https://github.com/123312ee/FrameCue/blob/v1.3.0/NOTICE.md)',
+  `[FrameCue](https://github.com/123312ee/FrameCue) · [图卡来源与许可](https://github.com/123312ee/FrameCue/blob/v${meta.version}/NOTICE.md)`,
   '',
 ]
 for (const [i, item] of recipeBook.entries()) {

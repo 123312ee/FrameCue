@@ -2,6 +2,9 @@ import {
   type Extend,
   type Recipe,
   type Saved,
+  type Language,
+  savedLanguage,
+  languageNames,
   diff,
   option,
   prompt,
@@ -11,37 +14,81 @@ import {
 } from './engine.ts'
 import { ratios, poses, fields } from './catalog.ts'
 import { svgIcon as icon, safe as esc, standalone, cell } from './assets.ts'
-import { glyph, btn, active, packThumb, plate, inspector, type Workspace } from './studio.ts'
+import {
+  glyph,
+  btn,
+  active,
+  selectedVersion,
+  hasSample,
+  packThumb,
+  plate,
+  inspector,
+  type Workspace,
+} from './studio.ts'
 import { type Entry, type Pack } from './packs.ts'
-import { favoriteKey, matches, findRecipes, type Shelf } from './library.ts'
-import { trimArt } from './board.ts'
+import {
+  favoriteKey,
+  matches,
+  findRecipes,
+  lookNumber,
+  bookNumber,
+  bookExample,
+  findBook,
+  type Shelf,
+} from './library.ts'
+import { trimArt, visualFor } from './board.ts'
 import { capabilities } from './shoot.ts'
 import { thumbnail } from './drawing.ts'
+import { draftLimit, type EditDraft, type Wording } from './drafts.ts'
 
 export const body = (title: string, inner: string, css = '') =>
   `<div class="popup ${css}"><div class="pop-head"><h2>${esc(title)}</h2>${glyph('close', '关闭弹窗', 'x')}</div>${inner}</div>`
-export function help() {
+export function help(studio: boolean) {
+  const route = (cmd: string, glyph: string, name: string, desc: string) =>
+    btn(
+      cmd,
+      '<span><strong>' +
+        name +
+        '</strong><small>' +
+        desc +
+        '</small></span>' +
+        icon('chevron-right', 16),
+      glyph,
+      'guide-choice',
+    )
   return body(
     '使用 FrameCue',
     `<div class="pop-text">
+ <h3>先试一套搭配</h3><p>选喜欢的搭配，改一处动作，再复制提示词。第一次试用无需配置模型。</p>
+ <div class="guide-start">
+ ${route('quick-book', 'book-open', '去搭配册选一套', '可以直接搜编号，也能搜服装或场景')}
+ ${route('page/scan', 'scan-line', '从照片提取动作', '先试内置照片，自己的图片在浏览器内解析')}
+ ${route('library', 'folder-heart', '继续上次的方案', '找回已保存的搭配、手改稿和千问指令')}
+ </div>
+ <h3>如何得到图片？</h3>
+ ${studio && capabilities.has('photo') ? route('shot/open', 'aperture', '内置试拍', '本页生成并下载，只读取选款和构图参数') : ''}
+ ${route('plan/open', 'sparkles', '千问生图', '复制指令，在自己的 Qwen Code 或 Codex 中生成')}
+ <p class="guide-copy">也可以直接复制中文、英文或 SD 标签，粘贴到你常用的生图工具。</p>
+ <details class="guide-more"><summary>选款、出图与保存说明 ${icon('chevron-down', 15)}</summary>
  <h3>用百炼 Token Plan 生图</h3><p>点顶部「千问生图」，选择千问或万相，核对后把指令发给你自己的 Qwen Code 或 Codex。首次使用可下载配置或技能。成图后点「对照成图」在本页比较。网页不接收密钥，也不会代你扣费。</p>
- <h3>从样片开始</h3><p>点击预览下方的照片可套用整套搭配。在「我的方案 → 搭配册」里可以按编号查看整组构图、复制提示词或下载整册。搭配册独立于本机保存。选择头像时会一起换发型，单独改发型可以保留脸型。点锁可以在随机搭配时保留选项，手动选择仍可修改。</p>
+ <h3>从样片开始</h3><p>点击预览下方的照片可套用整套搭配。在顶部「搭配册」里可以按编号查看整组构图、复制提示词或下载整册。搭配册独立于本机保存。选择头像时会一起换发型，单独改发型可以保留脸型。点锁可以在随机搭配时保留选项，手动选择仍可修改。</p>
  <h3>从素材库挑一张图</h3><p>上方可在外形、发型、穿搭、动作和场景之间切换。输入「吊带 短裙」可同时匹配两项。点心形收藏。点图卡可采用一项，或把配套的穿搭、动作和场景一起带回创作台。</p>
  <h3>看构图，调动作</h3><p>选项变化后会显示相近的服装轮廓和姿势。构图是绘制的示意，机位、材质和光线以提示词为准。样片为预先生成的效果参考。编辑、复制和导出提示词都在本机完成。</p>
- <h3>生成图片</h3><p>${capabilities.has('photo') ? '在提示词旁点「生成图片」。快速模式适合看配色，精细模式会增加分辨率和步数。打开「跟随构图」可以参考关节位置。种子留空会随机，固定种子后可比较不同参数。模型使用图卡和数字选项，忽略手写内容和照片。AI 结果仅保留在本页，请在刷新前下载。' : '此版本可离线选款、预览构图和复制提示词。需要在页面直接生图时，可按开源仓库 docs/renderer.md 安装模型，并启用生图服务。单文件离线版不包含模型权重。'}</p>
+ <h3>生成图片</h3><p>${capabilities.has('photo') ? '在提示词旁点「内置试拍」。快速模式适合看配色，精细模式会增加分辨率和步数。打开「跟随构图」可以参考关节位置。种子留空会随机，固定种子后可比较不同参数。模型使用图卡和数字选项，忽略手写内容和照片。AI 结果仅保留在本页，请在刷新前下载。' : '此版本可离线选款、预览构图和复制提示词。需要在页面直接生图时，可按开源仓库 docs/renderer.md 安装模型，并启用生图服务。单文件离线版不包含模型权重。'}</p>
  <h3>搭配板和穿搭细节</h3><p>搭配板并排展示原图卡。穿搭页能分别调整布料、内衬、透光位置和鞋袜。完整内衬只让外层透光，局部拼接保留不透的主衣身，最小遮挡保留固定不透明裁片。用构图估计整体比例和裁切，手指、透明度与细节以出图为准。</p>
- <h3>保留人物，再找几种搭配</h3><p>点「灵感」预览一批候选。可只换一类或挑整组，同样的素材、起始方案、锁定项和组合编号能重现本批。编号只决定选款顺序。更换场景时会核对动作需要的支撑物。</p>
+ <h3>保留人物，再找几种搭配</h3><p>点「灵感」预览一批候选。可只换一类或挑整组，同样的素材、起始方案、锁定项和灵感批次能重现本批。查固定编号请打开「搭配册」。更换场景时会核对动作需要的支撑物。</p>
  <h3>保存文字版本</h3><p>在提示词旁点「编辑」，可调整正文、负面词，或在 SD 格式里调标签权重。另存手改稿后，切换语言仍可回到原稿。修改参数会恢复自动生成，保存的版本可从「我的方案」载入。</p>
  <h3>从照片提取细节</h3><p>在图像解析中选择、粘贴或拖入照片。物品框和关节仅作候选。核对文字后可复制，也可以把估算出的动作和取景带到创作台。</p>
  <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 500 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
- <p class="version">FrameCue 1.3 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+ </details><p class="version">FrameCue 1.4 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+    'first-steps',
   )
 }
-export function naming(r: Recipe) {
+export function naming(r: Recipe, lang: Language, locks: number, draft = false, title?: string) {
   return body(
     '保存方案',
-    `<form data-form="save"><label>方案名称<input required autofocus name="name" maxlength="50" value="${esc(titleFor(r))}"></label>
- <p>仅保存在当前浏览器。可在「我的方案」中导出。</p><button class="primary wide-button" type="submit">${icon('bookmark-plus')}保存到我的方案</button></form>`,
+    `<form data-form="save">${draft ? '<div class="draft-alert">有一份暂存改稿尚未应用。以下将保存当前版本。' + btn('expand-prompt', '查看改稿', 'file-pen-line', 'link small') + '</div>' : ''}<label>方案名称<input required autofocus name="name" maxlength="50" value="${esc(title?.trim() || titleFor(r))}"></label>
+ <p>${languageNames[lang]} · ${r.edit?.lang === lang ? '包含手改稿' : '按当前搭配生成'} · ${locks ? '锁定 ' + locks + ' 项' : '无锁定项'}<br>保存到当前浏览器。可在「我的方案」中继续编辑或导出。</p><button class="primary wide-button" type="submit">${icon('bookmark-plus')}保存到我的方案</button></form>`,
   )
 }
 export function subject(r: Recipe) {
@@ -70,18 +117,39 @@ export function savedResults(s: Workspace, items: Saved[], query: string, page: 
         entry: a,
         i,
       }) => `<div class="saved-item"><div class="mini-preview">${plate(a.recipe, 'auto', 0, false, s.pack).markup}</div>
- <div class="saved-title"><strong title="${esc(a.title)}">${esc(a.title)}</strong><small>${esc([option(a.recipe, 'outfit').name, poseName(a.recipe), ratios[a.recipe.ratio]].join(' · '))}</small>
+ <div class="saved-title"><button type="button" data-do="resume/${i}" class="resume" aria-label="继续编辑${esc(a.title)}"><strong title="${esc(a.title)}">${esc(a.title)}</strong>
+<small>${esc([a.recipe.basedOn && !a.title.startsWith('#' + String(a.recipe.basedOn).padStart(3, '0')) ? '源自 #' + String(a.recipe.basedOn).padStart(3, '0') : '', languageNames[savedLanguage(a, s.lang)], a.plan ? '千问方案' : a.shot ? '试拍方案' : a.recipe.edit ? '手改稿' : '', a.locks?.length ? '锁定 ' + a.locks.length + ' 项' : '', ratios[a.recipe.ratio]].filter(Boolean).join(' · '))}</small>
+<small>${esc([option(a.recipe, 'outfit').name, poseName(a.recipe)].join(' · '))}</small></button>
  <div>${btn('load/' + i, '使用', '', 'link tiny')}${btn('compare-saved/' + i, '与当前对比', '', 'link tiny')}${btn('export-one/' + i, '导出', '', 'link tiny')}</div></div>${glyph('remove/' + i, '删除方案', 'trash-2')}</div>`,
     )
     .join('')
   return `<div class="shelf-row saved-pager"><small role="status">${query.trim() ? '找到 ' + matches.length + ' / ' : ''}${items.length} 套方案</small>${pager}</div>
-  <div class="saved-list">${rows || '<div class="empty-small">没有匹配的方案，试试款式名称或图卡编号。</div>'}</div>`
+  <div class="saved-list">${rows || bookHint(s, query) || '<div class="empty-small">没有匹配的方案，试试款式名称或图卡编号。</div>'}</div>`
 }
-export function library(s: Workspace, items: Saved[], temporary = false) {
+function unfinished(drafts: EditDraft[], volatile: boolean) {
+  if (!drafts.length) return ''
+  return `<section class="draft-list"><h3>临时改稿 · ${drafts.length}</h3>
+  <p>${volatile ? '此浏览器暂时无法写入。刷新前请另存或复制。' : '本标签页保留最近 ' + draftLimit + ' 份。另存后可长期使用，导出全部仅包含已保存方案。'}</p>
+  <div>${drafts
+    .map(
+      (draft, i) => `<div class="draft-pill">
+  ${btn('continue-draft/' + i, '<span><strong>' + esc(draft.title.trim() || '未命名改稿') + '</strong><small>' + languageNames[draft.base.language!] + (draft.applied ? ' · 已应用' : '') + ' · ' + esc(draft.positive.trim().slice(0, 72) || '正向提示词为空') + '</small></span><b>继续编辑</b>', '', 'draft-entry')}
+  ${glyph('trash-draft/' + i, '删除临时改稿', 'trash-2')}</div>`,
+    )
+    .join('')}</div></section>`
+}
+export function library(
+  s: Workspace,
+  items: Saved[],
+  temporary = false,
+  drafts: EditDraft[] = [],
+  volatile = false,
+) {
   const pack = s.pack?.addon
   return body(
     '我的方案',
     `<div class="pop-text"><div class="row gap pad-bottom">${btn('import', '导入方案', 'file-input', 'plain flex1')}${btn('export', '导出全部', 'download', 'plain flex1', items.length ? '' : 'disabled')}</div>
+    ${unfinished(drafts, volatile)}
     ${s.pack?.recipeBook?.length ? btn('book', '<span>搭配册 <b>' + s.pack.recipeBook.length + '</b></span><small>按编号看构图和提示词</small>' + icon('chevron-right', 16), 'book-open', 'book-jump') : ''}
     ${temporary ? '<p class="save-warning" role="status">本次更改仅保留在当前页面。关闭前请导出全部方案。</p>' : ''}
     ${
@@ -103,9 +171,28 @@ export function library(s: Workspace, items: Saved[], temporary = false) {
   )
 }
 export function comparison(s: Workspace) {
-  const a = s.compare!,
-    b = s.recipe
+  const items = [s.compare!, selectedVersion(s)]
+  const [a, b] = items.map((item) => item.recipe)
   const different = diff(a, b)
+  const languages = items.map((item) => savedLanguage(item, s.lang))
+  const locks = items[0].locks
+  if (JSON.stringify(items[0].plan) !== JSON.stringify(items[1].plan)) different.push('千问设置')
+  if (JSON.stringify(items[0].shot) !== JSON.stringify(items[1].shot)) different.push('试拍参数')
+  const settings = items.map(({ plan, shot }) =>
+    plan
+      ? [
+          plan.client === 'qwen' ? 'Qwen Code' : 'Codex',
+          plan.model,
+          plan.size.replace('*', ' × '),
+          plan.include ? '附负面词' : '仅正向词',
+        ].join(' · ')
+      : shot
+        ? '试拍 · 种子 ' + shot.seed + ' · ' + (shot.pass === 'fine' ? '精细' : '快速')
+        : '',
+  )
+  if (languages[0] !== languages[1]) different.push('提示词语言')
+  if (locks && (locks.length !== s.locks.size || locks.some((k) => !s.locks.has(k))))
+    different.push('锁定项')
   return body(
     '对比方案',
     `<div class="pop-text">
@@ -116,7 +203,7 @@ export function comparison(s: Workspace) {
        i,
      ) => `<div><h3>${i ? 'B · 当前搭配' : 'A · 对比基准'}</h3><div class="duo-art">${plate(r, 'diagram', 0, false, s.pack).markup}</div>
  <strong>${esc(titleFor(r))}</strong><p>${esc([option(r, 'face').name, option(r, 'hair').name, poseName(r), fields.frame[r.parts.frame].name, ratios[r.ratio]].join(' · '))}</p>
- <details><summary>查看提示词${icon('chevron-down', 14)}</summary><p>${esc(prompt(r, s.lang).positive)}</p></details></div>`,
+ ${settings[i] ? '<p class="compare-settings">' + esc(settings[i]) + '</p>' : ''}<details><summary>查看提示词 · ${languageNames[languages[i]]}${icon('chevron-down', 14)}</summary><p>${esc(prompt(r, languages[i]).positive)}</p><b>负面提示词</b><p>${esc(prompt(r, languages[i]).negative) || '无'}</p></details></div>`,
    )
    .join('')}</div>
  <p>${different.length ? '变化项　' + different.join('、') : '选项相同。关闭后修改搭配，A 会保持不变。'}</p>
@@ -129,22 +216,27 @@ export function expanded(s: Workspace) {
   const im = plate(s.recipe, s.mode, s.camera, s.showGrid, s.pack)
   return body(
     im.label,
-    `<div class="expanded">${im.markup}</div><p>${s.mode === 'board' ? '搭配板展示原始图卡与微调选项，发型和服装细节以提示词为准。' : im.diagram ? '构图用于预估位置、轮廓和裁切，具体外观以提示词和参考图为准。' : '这是预先生成的样片，修改后的组合可在构图中查看。'}</p>`,
+    `<div class="expanded">${im.markup}</div><p>${s.mode === 'board' ? '搭配板展示原始图卡与微调选项，发型和服装细节以提示词为准。' : im.diagram ? '构图用于预估位置、轮廓和裁切，具体外观以提示词和参考图为准。' : '这是预先生成的样片，修改后的组合可在构图中查看。'}${btn('back-stage', '回到预览区', 'panels-top-left', 'link small return-stage')}</p>`,
     'zoom',
   )
 }
-export function writing(s: Workspace) {
-  const p = prompt(s.recipe, s.lang)
+export function writing(s: Workspace, words: Wording) {
   return body(
-    '完整提示词',
+    '完整提示词 · ' + languageNames[s.lang],
     `<div class="pop-text">
- <p>可以直接复制，也可另存手改稿。调整方案参数后会重新生成，原稿留在「我的方案」。</p>
- <textarea rows="10" id="edited-prompt" aria-label="正向提示词" maxlength="8000">${esc(p.positive)}</textarea>
- ${s.lang === 'sd' ? '<div id="tags-tools"></div>' : ''}
- <label>负面提示词<textarea rows="3" id="edited-negative" maxlength="3000">${esc(p.negative)}</textarea></label>
- <div class="edit-store"><input id="edited-name" maxlength="50" aria-label="手改稿名称" value="${esc((titleFor(s.recipe) + ' · 手改稿').slice(0, 50))}">${btn('save-edit', '另存手改稿', 'bookmark-plus', 'plain minor')}</div>
- <div class="row gap">${btn('edited-both', '复制正向和负面词', 'copy-plus', 'plain flex1')}${btn('edited', '复制正向词', 'copy', 'primary flex1')}</div>
- </div>`,
+    <p class="draft-status" id="draft-status" role="status">改稿先暂存在本标签页。应用后会替换当前提示词，另存可长期保留。</p>
+    <div class="editing-row"><label for="edited-prompt">正向提示词</label>${btn('edited', '复制正向词', 'copy', 'link small')}</div>
+    <textarea rows="8" id="edited-prompt" aria-label="正向提示词" maxlength="8000" aria-describedby="draft-status">
+${esc(words.positive)}</textarea>
+    ${s.lang === 'sd' ? '<div id="tags-tools"></div>' : ''}
+    <div class="editing-row"><label for="edited-negative">负面提示词</label>${btn('edited-both', '复制正向和负面词', 'copy-plus', 'link small')}</div>
+    <textarea rows="3" id="edited-negative" maxlength="3000">
+${esc(words.negative)}</textarea>
+    <label for="edited-name">手改稿名称</label>
+    <div class="edit-store"><input id="edited-name" maxlength="50" aria-label="手改稿名称" value="${esc(words.title)}"></div>
+    <p class="edit-hint">调整搭配会重新生成提示词。点「另存手改稿」可在「我的方案」找回原文。</p>
+    </div>
+    <div class="dialog-foot editor-foot">${btn('apply-edit', '应用到当前', 'check', 'plain flex1') + btn('save-edit', '另存手改稿', 'bookmark-plus', 'primary flex1')}</div>`,
     'editing',
   )
 }
@@ -193,6 +285,82 @@ const quickFilters = {
   pose: ['私房', '站姿', '坐姿', '全身', '杯子', '背影'],
   scene: ['窗', '灯', '沙发', '花', '海'],
 }
+function lookFocus(s: Workspace, entry: Saved, i: number, inBook: boolean) {
+  const r = entry.recipe,
+    ex = bookExample(s.pack, entry, i)
+  const tag = '#' + String(bookNumber(entry, i)).padStart(3, '0')
+  const im = plate(r, 'auto', 0, false, s.pack)
+  const view = (inBook ? 'book-view/' : 'find-look/') + i
+  const label = esc(option(r, 'outfit').name)
+  const badge = ex?.comparison
+    ? '有千问对照'
+    : im.diagram
+      ? '构图示意'
+      : entry.shot
+        ? '试拍样片'
+        : '参考样片'
+  return `<div class="mix-item focus-look">
+  ${btn(view, '<span class="mix-image">' + im.markup + '</span>', '', 'focus-preview', 'aria-label="查看 ' + tag + ' 的搭配详情"')}
+  <section class="focus-info">
+   <small>${tag} <span>·</span> ${badge}</small>
+   <strong>${label}</strong>
+   <div class="focus-attribute">${icon('person-standing', 15)}<span>${esc(poseName(r))}</span></div>
+   <div class="focus-attribute">${icon('mountain-snow', 15)}<span>${esc(option(r, 'scene').name)}</span></div>
+   <div class="focus-actions">${btn(view, '查看搭配', '', 'plain minor') + btn('book-use/' + i, '采用', 'check', 'primary minor')}</div>
+  </section></div>`
+}
+function lookPieces(s: Workspace, r: Recipe) {
+  const pack = s.pack!
+  const links = (['outfit', 'pose', 'scene'] as const)
+    .map((kind) => {
+      const art = visualFor(r, kind, pack)
+      if (!art) return ''
+      const i = pack.entries.findIndex((e) => e.kind === kind && e.visual === art)
+      if (i < 0) return ''
+      const item = pack.entries[i]
+      return (
+        '<div class="gallery-box">' +
+        btn(
+          'detail/' + i,
+          '<span class="card-pic">' +
+            packThumb(art) +
+            '</span><small>' +
+            esc(packKinds[kind] + ' · ' + item.data.code) +
+            '</small><strong>' +
+            esc(item.data.name) +
+            '</strong>',
+          '',
+          'pack-choice',
+        ) +
+        '</div>'
+      )
+    })
+    .join('')
+  return links
+    ? `<h3 class="piece-heading">也可以只挑一项</h3><div class="look-pieces">${links}</div>`
+    : ''
+}
+export function packNotice(s: Workspace) {
+  if (!s.packState) return ''
+  const text =
+    s.packState === 'loading'
+      ? '正在读取附加素材，暂时只显示内置图卡。'
+      : s.packState === 'ready'
+        ? '附加图卡已就绪。切换后会保留搜索词。'
+        : '附加素材未能载入，目前只显示内置内容。'
+  return `<div class="pack-notice" role="status"><span>${text}</span>${s.packState === 'loading' ? '' : btn(s.packState === 'ready' ? 'load-cards' : 'retry-cards', s.packState === 'ready' ? '查看完整图库' : '重试', '', 'link small')}</div>`
+}
+function bookHint(s: Workspace, query: string, pieces = false) {
+  if (s.packState) return ''
+  const n = lookNumber(query),
+    book = s.pack?.recipeBook
+  if (n === undefined || !book?.length) return ''
+  const found = findBook(book, query)[0]
+  if (!found)
+    return `<div class="book-miss">当前搭配册共 ${book.length} 组，没有这个编号。${btn('quick-book', '浏览搭配册', '', 'link small')}</div>`
+  const { entry, i } = found
+  return lookFocus(s, entry, i, false) + (pieces ? lookPieces(s, entry.recipe) : '')
+}
 export function gallery(
   s: Workspace,
   k: Extend | 'all',
@@ -215,6 +383,7 @@ export function gallery(
   const filter = pool.filter((x) => k === 'all' || k === x.kind)
   const categories = [...new Set(filter.map((x) => x.group))]
   const results = filter.filter((x) => (!topic || x.group === topic) && matches(x, query))
+  const hint = bookHint(s, query, !results.length)
   const chunk = 60
   const max = Math.max(1, Math.ceil(results.length / chunk))
   const pos = Math.min(Math.max(0, page), max - 1)
@@ -236,7 +405,7 @@ export function gallery(
     .join('')
   return body(
     '素材库',
-    `<div class="catalog-head">
+    `<div class="catalog-head">${packNotice(s)}
  <div class="shelf-row"><div>${source}</div>${btn('choose-pack', '导入图卡', 'package-open', 'link tiny')}</div>
  <div class="gallery-kinds">${allKinds.map((t) => btn('extras-tab/' + t, packKinds[t] + '<small>' + (t === 'all' ? pool : pool.filter((a) => a.kind === t)).length + '</small>', '', 'gallery-kind', active(t === k))).join('')}</div>
  <div class="gallery-filters"><label class="find-pack">${icon('search', 16)}<input id="search-pack" type="search" placeholder="名称、编号或多个关键词" aria-label="搜索图卡" value="${esc(query)}"></label><select aria-label="素材分组" id="pack-topic"><option value="">所有分组</option>${categories.map((a) => `<option ${a === topic ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
@@ -244,8 +413,8 @@ export function gallery(
    .filter((w) => filter.some((x) => matches(x, w)))
    .map((w) => btn('keyword/' + encodeURIComponent(w), w, '', 'micro', active(query === w)))
    .join('')}${query || topic ? btn('gallery-reset', '清空', 'rotate-ccw', 'link tiny') : ''}</div>
- <div class="shelf-row results-bar"><small role="status">${results.length} 张图卡 · ${shelf === 'favorite' ? '收藏保存在本机' : '选择图卡可看细节与搭配'}</small>${pages()}</div></div>
- <div class="pop-text catalog-scroll"><div class="gallery-grid">${results
+ <div class="shelf-row results-bar"><small role="status">${hint && !results.length ? '在搭配册中按编号查找' : results.length + ' 张图卡 · ' + (shelf === 'favorite' ? '收藏保存在本机' : '选择图卡可看细节与搭配')}</small>${pages()}</div></div>
+ <div class="pop-text catalog-scroll">${hint}<div class="gallery-grid">${results
    .slice(pos * chunk, (pos + 1) * chunk)
    .map((x) => {
      const index = items.indexOf(x)
@@ -263,7 +432,7 @@ export function gallery(
      return `<div class="gallery-box ${x.kind}">${btn(click, `<span class="card-pic">${packThumb(x.visual)}${on ? '<i>' + icon('check', 14) + '</i>' : ''}</span><small>${esc(caption)}</small><strong>${esc(x.data.name)}</strong>`, '', 'pack-choice' + (x.builtin ? ' default-card' : ''), active(on))}${btn('fav/' + index, '', 'heart', 'heart-btn', active(fav) + ' aria-label="' + (fav ? '取消收藏' : '收藏') + esc(x.data.name) + '"')}</div>`
    })
    .join('')}</div>
- ${!results.length ? `<div class="no-results">${icon(shelf === 'favorite' ? 'heart' : 'search', 32)}<h3>${shelf === 'favorite' && !pool.length ? '还没有收藏图卡' : '没有找到匹配的图卡'}</h3><p>${shelf === 'favorite' && !pool.length ? '点图卡右上角的心形按钮，留住常用款。' : '试试清除筛选，或用更短的关键词。'}</p>${btn('gallery-all', '查看全部', 'images', 'plain minor')}</div>` : pages()}
+ ${!results.length && !hint ? `<div class="no-results">${icon(shelf === 'favorite' ? 'heart' : 'search', 32)}<h3>${shelf === 'favorite' && !pool.length ? '还没有收藏图卡' : '没有找到匹配的图卡'}</h3><p>${shelf === 'favorite' && !pool.length ? '点图卡右上角的心形按钮，留住常用款。' : '试试清除筛选，或用更短的关键词。'}</p>${btn('gallery-all', '查看全部', 'images', 'plain minor')}</div>` : pages()}
  </div>`,
     'gallery',
   )
@@ -327,23 +496,42 @@ export function selection(s: Workspace) {
 }
 
 export function book(s: Workspace, query: string, page: number) {
+  if (s.packState === 'loading')
+    return body(
+      '搭配册',
+      `<div class="mix-head book-head"><label class="find-pack saved-find">${icon('search', 16)}<input id="search-book" type="search" value="${esc(query)}" placeholder="搜编号、穿搭、动作或场景" aria-label="搜索搭配册" maxlength="100"></label><small role="status">载入中</small></div>
+     <div class="book-options"></div><div class="pop-text mix-scroll"><p class="empty-small" data-wait-book>正在读取搭配册。可以先输入编号，载入后显示结果。</p></div>
+     <div class="dialog-foot mix-foot">${btn('extras/all', '浏览内置图卡', 'images', 'plain minor')}</div>`,
+      'mix-dialog book-dialog',
+    )
   const all = s.pack?.recipeBook || []
-  const matches = findRecipes(all, query)
+  const linked = all
+    .map((entry, i) => ({ entry, i, ex: bookExample(s.pack, entry, i) }))
+    .filter((x) => hasSample(x.entry.recipe, s.pack))
+  const paired = linked.filter((x) => x.ex?.comparison)
+  const matches = query === '有样片' ? linked : query === '千问实测' ? paired : findBook(all, query)
+  const shortcuts = `<div class="book-options">${packNotice(s)}
+  ${btn('quick-book', '全部', '', 'micro', active(!query))}
+  ${linked.length ? btn('book-samples', '有样片 · ' + linked.length, 'image', 'micro', active(query === '有样片')) : ''}
+  ${paired.length ? btn('book-photos', '千问实测', 'columns-2', 'micro', active(query === '千问实测')) : ''}
+  </div>`
   const pages = Math.max(1, Math.ceil(matches.length / 6))
   const pos = Math.max(0, Math.min(pages - 1, page))
   const tiles = matches
     .slice(pos * 6, (pos + 1) * 6)
     .map(({ entry: { title, recipe: r }, i }) => {
+      if (matches.length === 1) return lookFocus(s, all[i], i, true)
       const label = title.match(/^(\d{1,3})\s*[·.、-]\s*(.+)$/)
+      const ex = bookExample(s.pack, all[i], i)
       const short = label?.[2] || title
-      const tag = label?.[1] || String(i + 1).padStart(3, '0')
+      const tag = String(bookNumber(all[i], i)).padStart(3, '0')
       const detail = [
         option(r, 'scene').name,
         short.includes(poseName(r)) ? fields.frame[r.parts.frame].name : poseName(r),
       ].join(' · ')
       return `<div class="mix-item">${btn(
         'book-view/' + i,
-        `<div class="mix-image">${plate(r, 'auto', 0, false, s.pack).markup}<b>${tag}</b></div><strong title="${esc(short)}">${esc(short)}</strong><small>${esc(detail)}</small>`,
+        `<div class="mix-image">${plate(r, 'auto', 0, false, s.pack).markup}<b>${tag}${ex?.comparison ? ' · 有千问对照' : hasSample(r, s.pack) ? ' · 有样片' : ex ? ' · 另有试拍' : ''}</b></div><strong title="${esc(short)}">${esc(short)}</strong><small>${esc(detail)}</small>`,
         '',
         'mix-art',
       )}<div>${btn('book-view/' + i, '查看', '', 'link tiny') + btn('book-use/' + i, '采用', 'check', 'link tiny')}</div></div>`
@@ -352,7 +540,8 @@ export function book(s: Workspace, query: string, page: number) {
   return body(
     '搭配册',
     `<div class="mix-head book-head"><label class="find-pack saved-find">${icon('search', 16)}<input id="search-book" type="search" value="${esc(query)}" placeholder="搜编号、穿搭、动作或场景" aria-label="搜索搭配册" maxlength="100"></label><small role="status">${matches.length} / ${all.length} 组</small></div>
- <div class="pop-text mix-scroll">${tiles ? '<div class="mix-board">' + tiles + '</div>' : '<div class="empty-small">没有匹配的搭配，试试其他名称或编号。</div>'}</div>
+ ${shortcuts}
+ <div class="pop-text mix-scroll">${tiles ? '<div class="mix-board">' + tiles + '</div>' : '<div class="empty-small">没有匹配的搭配。当前搭配册共 ' + all.length + ' 组，可换个编号或关键词。</div>'}</div>
  <div class="dialog-foot mix-foot"><div class="pagers">${btn('book-page/' + (pos - 1), '', 'chevron-left', 'icon', 'aria-label="上一页"' + (!pos ? ' disabled' : ''))}<span>${matches.length ? pos + 1 : 0} / ${pages}</span>${btn('book-page/' + (pos + 1), '', 'chevron-right', 'icon', 'aria-label="下一页"' + (pos === pages - 1 ? ' disabled' : ''))}</div>
  <span class="flex1"></span>${btn('library', '我的方案', 'arrow-left', 'plain minor') + btn('book-export', '导出整册', 'download', 'primary minor')}</div>`,
     'mix-dialog book-dialog',
@@ -361,12 +550,37 @@ export function book(s: Workspace, query: string, page: number) {
 
 export function bookDetail(s: Workspace, entry: Saved, i: number) {
   const { recipe: r, title } = entry
+  const lang = savedLanguage(entry, s.lang)
+  const p = prompt(r, lang)
+  const ex = bookExample(s.pack, entry, i)
+  const n = ex ? s.pack!.examples.indexOf(ex) : -1
+  const alreadyPaired =
+    entry.shot &&
+    ex?.shot &&
+    !ex.comparison &&
+    hasSample(r, s.pack) &&
+    (['seed', 'pass', 'pose', 'adapt'] as const).every((k) => ex.shot![k] === entry.shot![k])
+  const link =
+    ex && !alreadyPaired
+      ? btn(
+          (ex.comparison ? 'book-result/' : 'example/') + n,
+          packThumb(ex.photo) +
+            '<span><strong>' +
+            (ex.comparison ? '打开千问实测与原指令' : '采用样片设置') +
+            '</strong><small>' +
+            esc(ex.title) +
+            ' · 试拍设置可能与本组不同</small></span>' +
+            icon('chevron-right', 16),
+          '',
+          'book-sample',
+        )
+      : ''
   const caption = [option(r, 'outfit').name, poseName(r), option(r, 'scene').name].join(' · ')
   return body(
     title,
     `<div class="pop-text"><div class="duo-art">${plate(r, 'auto', 0, false, s.pack).markup}</div>
-  <small>${esc(caption)}</small>${entry.shot ? '<small>试拍种子 ' + entry.shot.seed + ' · ' + (entry.shot.pass === 'fine' ? '精细成图' : '快速试拍') + '</small>' : ''}<p>${esc(prompt(r, s.lang).positive)}</p></div>
-  <div class="dialog-foot">${btn('book-back', '返回', 'arrow-left', 'plain') + btn('book-copy/' + i, '复制', 'copy', 'plain') + btn('book-use/' + i, '采用搭配', 'check', 'primary flex1')}</div>`,
+  <small>${esc(caption)}</small>${entry.shot ? '<small>试拍种子 ' + entry.shot.seed + ' · ' + (entry.shot.pass === 'fine' ? '精细成图' : '快速试拍') + '</small>' : ''}${link}<p>${esc(p.positive)}</p><details class="neg"><summary>负面提示词${icon('chevron-down', 16)}</summary><p>${esc(p.negative) || '无'}</p></details></div>
+  <div class="dialog-foot">${btn('book-back', '返回', 'arrow-left', 'plain') + btn('book-copy/' + i, '复制' + (lang === 'en' ? '英文' : lang === 'sd' ? '标签' : '中文'), 'copy', 'plain') + btn('book-use/' + i, '采用搭配', 'check', 'primary flex1')}</div>`,
     'mix-detail',
   )
 }

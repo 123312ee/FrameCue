@@ -1,5 +1,13 @@
 import { safe as esc, svgIcon as icon } from './assets.ts'
-import { type Recipe, type Saved, titleFor, option } from './engine.ts'
+import {
+  type Recipe,
+  type Saved,
+  type Lock,
+  type Language,
+  snapshot,
+  titleFor,
+  option,
+} from './engine.ts'
 import { type Pack } from './packs.ts'
 import { fields, ratios } from './catalog.ts'
 import { body } from './dialogs.ts'
@@ -22,6 +30,8 @@ import {
 
 type Job = {
   recipe: Recipe
+  language?: Language
+  locks?: Lock[]
   key: string
   pinned?: boolean
   detached?: boolean
@@ -43,7 +53,7 @@ type Actions = {
   close: () => void
   save: (item: Saved) => Promise<void>
   notice: (message: string) => void
-  apply: (r: Recipe) => void
+  apply: (r: Recipe, record?: boolean, lang?: Language, locks?: Lock[]) => void
   copy: (text: string) => Promise<void>
 }
 const caption: Record<string, string> = {
@@ -194,7 +204,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
             ? failed
               ? '查看原因'
               : '看成图'
-            : '生成图片'
+            : '内置试拍'
       el.closest('button')?.classList.toggle('processing', !!running)
     })
   }
@@ -207,7 +217,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     const used = target?.skipped || requestFor(r, settings, trusted).missed
     const shown = selected && !compare
     const id = shown ? 'AI 成图' : '构图示意'
-    const label = running ? '正在生图' : selected ? '试拍结果' : failed ? '试拍未完成' : '生成图片'
+    const label = running ? '正在生图' : selected ? '试拍结果' : failed ? '试拍未完成' : '内置试拍'
     const result = selected
     const paused = !!failed?.retryable
     const waitingForImage = failed?.status.state === 'done'
@@ -303,7 +313,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     draft = settings.seed < 0 ? '' : String(settings.seed)
     return settings.pose !== o.pose || settings.adapt !== o.adapt
   }
-  async function run(r: Recipe, settingsForShot: ShotOptions) {
+  async function run(r: Recipe, settingsForShot: ShotOptions, previous?: Job) {
     if (running) return
     compare = false
     error = ''
@@ -311,11 +321,19 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     if (options.seed < 0) options.seed = numericSeed()
     const { data, missed } = requestFor(r, options, trusted)
     const key = JSON.stringify(data)
+    const { recipe, language, locks } = snapshot(
+      r,
+      previous?.language ?? s.lang,
+      titleFor(r),
+      previous?.locks ?? s.locks,
+    )
     const prior = history.find((entry) => entry.key === key)
     if (prior) {
       // Only pixels and model parameters are shared. Keep the current local notes,
       // edits and import references when reusing an identical rendering.
-      prior.recipe = structuredClone(r)
+      prior.recipe = recipe
+      prior.language = language
+      prior.locks = locks
       prior.skipped = missed
       history.splice(history.indexOf(prior), 1)
       history.unshift(prior)
@@ -326,7 +344,9 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     }
     selected = undefined
     const job: Job = {
-      recipe: structuredClone(r),
+      recipe,
+      language,
+      locks,
       key,
       options,
       skipped: missed,
@@ -387,7 +407,16 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
         job.status = await api.create(data)
         if (!job.stopped && running === job) {
           const { recipe, key, options, skipped } = job
-          job.pinned = pinTicket({ recipe, key, options, skipped, id: job.status.id, since: Date.now() })
+          job.pinned = pinTicket({
+            recipe,
+            language: job.language,
+            locks: job.locks,
+            key,
+            options,
+            skipped,
+            id: job.status.id,
+            since: Date.now(),
+          })
         }
       }
       for (;;) {
@@ -513,7 +542,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
         error = ''
         const seed = previous.status.state === 'blocked' ? -1 : previous.options.seed
         const changed = setOptions({ ...previous.options, seed })
-        apply(structuredClone(previous.recipe))
+        apply(structuredClone(previous.recipe), true, previous.language, previous.locks)
         close()
         notice(
           changed
@@ -528,18 +557,26 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     if (!['roll', 'select', 'new'].includes(command) && !readSeed()) return
     error = ''
     if (command === 'run') return run(s.recipe, { ...settings })
-    if (command === 'again' && selected) return run(selected.recipe, { ...selected.options, seed: -1 })
+    if (command === 'again' && selected)
+      return run(selected.recipe, { ...selected.options, seed: -1 }, selected)
     if (command === 'copy' && selected) return copy(selected.status.plan.text)
     if (command === 'save' && selected) {
       const title = ('试拍 ' + selected.options.seed + ' · ' + titleFor(selected.recipe)).slice(0, 50)
-      return save({ title, recipe: structuredClone(selected.recipe), shot: { ...selected.options } })
+      return save({
+        title,
+        recipe: structuredClone(selected.recipe),
+        language: selected.language,
+        locks: selected.locks,
+        shot: { ...selected.options },
+      })
     }
     if (command === 'restore' && selected) {
-      const r = structuredClone(selected.recipe)
+      const r = structuredClone(selected.recipe),
+        { language, locks } = selected
       const changed = setOptions(selected.options)
       selected = undefined
       compare = false
-      apply(r)
+      apply(r, true, language, locks)
       draw()
       notice(
         changed
@@ -576,6 +613,8 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
       const { id, since, recipe, options, key, skipped } = ticket
       running = {
         recipe,
+        language: ticket.language,
+        locks: ticket.locks,
         key,
         options,
         skipped,

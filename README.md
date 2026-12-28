@@ -2,25 +2,32 @@
 
 **从一件衣服开始，搭好人物、动作和光线。** 在浏览器里选款、预览、生成中英文提示词或 SD 标签。也可以从参考图提取物品和可见姿势。安装[可选的生图服务](docs/renderer.md)后，同一个工作台能直接生成照片或插画，无需第三方 API 密钥。持有百炼 Token Plan 的用户可以将单张指令交给自己的智能体，再把成图带回工作台。
 
-[下载离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.3.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
+[下载离线版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) · [静态网站](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-web.zip) · [174 组提示词](https://github.com/123312ee/FrameCue/blob/downloads-v1.4.0/FrameCue-prompts.md) · [版本记录](https://github.com/123312ee/FrameCue/releases) · [写提示词](docs/prompts.md) · [制作图卡](docs/packs.md) · [English](#english)
 
 ![在搭配板里核对人物、服装、场景、动作与鞋袜，右边是同步生成的中文提示词](docs/board.png)
 
 ## 第一次试用
 
-1. 下载离线版，解压后用新版桌面浏览器打开 `FrameCue.html`。手机建议访问托管的静态网站。离线版内置图卡、读图模型和示例，首次开启可能需要几秒。
-2. 打开「素材库」，搜索 `V12`，点浅藤黄交领短裙，选择「套用整组」。模特会站在白纱帘旁给束带打结。试试再搜「吊带 短裙」，点爱心收藏喜欢的款式。
-3. 在「穿搭 → 面料与透度」选花纹蕾丝、局部拼接、侧腰。再去「鞋履与袜装」选黑色点点袜和玛丽珍鞋，应用后看全身构图。
-4. 切换「搭配板」核对原卡和选项，点「加入对比」。用「灵感 → 只换穿搭」挑一套，再点「对比方案」。同一图库、起始方案、锁和组合编号可复现同一批候选。
-5. 选择语言，复制提示词。需要手动调整时点「编辑」，正向词和负面词可以一起另存。请在自己的生图工具中设置对应的画幅、参考图和图像种子。
+1. 解压离线版，用近期版本的桌面浏览器打开 `FrameCue.html`。手机建议使用托管的静态网站。打开右上角的「上手指南」可以直接选一项开始。
+2. 在顶部的「搭配册」搜 `007`，点「采用」。也可以在「素材库」输入 `#007`，单独挑出这组的服装、动作或场景。搭配编号和「灵感」里的批次是两回事。
+3. 点「动作 → 全部 → 查看手机」，再切到「场景」换背景。手机上点击底部小图可以放大构图。打开「搭配板」核对原始图卡。
+4. 选择中文、英文或 SD 标签。点「复制中文」等按钮带走正向词，或点「编辑」一起修改正向词与负面词。在「保存方案」中命名，刷新后点「我的方案」里的标题继续。
 
-**样片**是预先生成的参考图片。**构图**用插画估计裁切、身形和关节位置。**搭配板**并排展示图卡和微调细节。**生成图片**仅在已启动模型的版本显示。静态网站和单文件版保留前面三种视图和全部提示词编辑能力。
+[第一次使用图解](docs/first-steps.md) 包含按编号选款、找回手改稿和出图方式。上述步骤可以离线完成，无需配置密钥。
+
+| 想看什么 | 在哪里看 |
+| --- | --- |
+| 同款参考照片 | 有对应照片的组合会显示「样片」。修改搭配后没有对应照片时会显示「无样片」。 |
+| 姿势、站位、取景范围 | 「构图」根据参数绘制示意。 |
+| 人物、动作、衣物和场景的原始参考 | 「搭配板」汇总图卡与细节。 |
+| 使用图卡参数在网页中生成图片 | 「内置试拍」需先启动可选的模型服务。试拍只读取支持的参数。 |
+| 用编辑好的文字请求千问或万相 | 「千问生图」准备单张指令，在自己的智能体中执行，可能消耗额度。 |
 
 ## 用百炼 Token Plan 试一张
 
-选好搭配后打开「千问生图」。选择千问 Image 3.0 Pro、万相 2.7 或万相 2.7 Pro，确认画幅、尺寸和要发送的文字。可在这里临时改稿，不影响保存的方案。
+选好搭配后打开「千问生图」。选择千问 Image 3.0 Pro、万相 2.7 或万相 2.7 Pro，确认画幅、尺寸和要发送的文字。可以在这里单独改稿。从创作台进入时，点「存为方案」会连同语言、负面词开关、客户端、模型和尺寸一起保存。重新打开这份方案即可继续核对指令。
 
-1. 第一次使用时，在「首次配置」里选择 Qwen Code 或 Codex。先看 [接入指南](docs/token-plan.md)，也可下载 [配置、技能与单张示例](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-TokenPlan.zip)。
+1. 第一次使用时，在「首次配置」里选择 Qwen Code 或 Codex。先看 [接入指南](docs/token-plan.md)，也可下载 [配置、技能与单张示例](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-TokenPlan.zip)。
 2. 点「复制指令」，粘贴到自己的智能体对话，核对后执行一次。生成消耗套餐额度。个人版的输入和生成内容会用于模型优化，提交前请移除私人信息。
 3. 把保存的成图拖到「对照成图」。最近四份指令和导入结果保留到本页关闭或刷新。支持 PNG、JPEG、WebP。
 
@@ -30,9 +37,9 @@
 
 ## 在工作台试拍
 
-[安装与训练指南](docs/renderer.md)说明如何从源码在 CPU 上运行，以及怎样启用显卡和可选的姿势引导。打开「生成图片」即可选快速试拍或精细成图。固定种子后，先试浅色外套，再改成深色，看看颜色和光线如何影响画面。
+[安装与训练指南](docs/renderer.md)说明如何从源码在 CPU 上运行，以及怎样启用显卡和可选的姿势引导。打开「内置试拍」即可选快速试拍或精细成图。固定种子后，先试浅色外套，再改成深色，看看颜色和光线如何影响画面。
 
-创作台下方带光圈图标的两张样片由这个服务生成。点「石榴红 · 交叉步」或「日落橙 · 转身」会载入相应的全身照搭配。启用生图时还会带入种子、画质和可用的控制项，点击「开始生成」才会绘制。
+创作台下方带光圈图标的三张样片来自内置试拍模型。点「松石双排扣西装 · 插袋」「石榴红 · 交叉步」或「日落橙 · 转身」可以载入对应的全身照搭配。小屏可横滑或点样片边缘的箭头翻看。启用生图时还会带入种子、画质和可用的控制项，点击「开始生成」才会绘制。
 
 ![直接在工作台试拍石榴红收腰裙，保留构图、种子和服装适配设置](docs/camera.png)
 
@@ -77,14 +84,14 @@
 
 ### 系列创作与备份
 
-打开「我的方案 → 搭配册」，直接按编号或关键词查找整组，查看提示词、套用或导出整册。搭配册独立于本机存稿。想在服装不变的情况下继续找动作，可从选定的一组进入「灵感 → 只换动作」。
+打开「搭配册」，直接按编号或关键词查找整组，查看提示词、套用或导出整册。搭配册独立于本机存稿。想在服装不变的情况下继续找动作，可从选定的一组进入「灵感 → 只换动作」。
 
 ![在搭配册里查找蕾丝服装，查看每套的动作和构图](docs/lookbook.png)
 
-「灵感」每页最多显示六套，自动略过重复、与锁定项冲突或缺少必要支撑物的方案。可以导出一页 TXT 或 JSON。「我的方案」支持搜索标题、图卡编号和文字，一次可导入最多 500 套，JSON 上限 32 MiB。收藏与方案保存在当前浏览器。长稿很多时可能先遇到浏览器的存储配额，请按页面提示导出备份。
+「灵感」可按批次重现同一图库、起始方案和锁定项下的候选。每页最多显示六套，自动略过重复、与锁定项冲突或缺少必要支撑物的方案。可以导出一页 TXT 或 JSON。「我的方案」支持搜索标题、来源编号、图卡编号和文字。可以用「与当前对比」检查两份提示词和生图设置的差异。一次可导入最多 500 套，JSON 上限 32 MiB。收藏与方案保存在当前浏览器。长稿很多时可能先遇到浏览器的存储配额，请按页面提示导出备份。
 
-- [示例图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-examples.zip)可以直接拖入页面，或在「素材库 → 导入图卡」选择 ZIP。
-- [完整图卡 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-cards.zip) 供二次创作，内容与内置图卡相同。正常使用无需再次导入。
+- [示例图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-examples.zip)可以直接拖入页面，或在「素材库 → 导入图卡」选择 ZIP。
+- [完整图卡 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-cards.zip) 供二次创作，内容与内置图卡相同。正常使用无需再次导入。
 - [创建自己的素材包](docs/packs.md)介绍图卡、姿势支点、内衬字段与离线嵌入。想扩充取景思路，可看[穿搭练习与资料来源](docs/inspiration.md)。
 - [八个 GitHub 项目的对比](docs/review.md)记录了组合、标签和姿势导出的取舍与验证方法。
 
@@ -92,8 +99,9 @@
 
 在「图像解析」里选择、拖入或粘贴图片。也可以点桌面静物示例，先试试不含人物的画面。
 
+- 自动识别需要浏览器支持 WebGL。图片能打开但模型未启动时，点「手动标注这张图」，仍可对照原图填写物品与动作。能读取像素时也会提取色调。
 - 物品检测支持 COCO 的 80 个常见类别。可手动改成「白色搪瓷杯」等更具体的描述。低于 50% 的候选默认不勾选。
-- 人体与手部关键点用于估计可见姿势。多人画面可选择主体。手靠近某件物品不能证明手已握住它，请结合图片核对。未识别到人体时，提示词不会自动添加默认模特。
+- 人体与手部关键点用于估计可见姿势。多人画面可以切换主体，每位人物的动作改稿分别保留在本页。更换图片失败或取消时会保留上一张的编辑结果。手靠近某件物品不能证明手已握住它，请结合图片核对。未识别到人体时，提示词不会自动添加默认模特。
 - 可以复制图片描述，或把可见姿势估计带到创作台。姿势转换会映射到最接近的预设选项。可编辑的图片描述与几何估计分开保存，修改文字不会重新定位关节。
 - 导出的黑底骨架 PNG 和关键点 JSON 使用 [COCO-18 顺序](docs/poses.md)。可从创作台或参考图导出。目标工具需要支持相同格式。
 
@@ -127,11 +135,14 @@ npm run dev
 ## 数据和许可
 
 - 标准网页按需向所在站点请求脚本、样片、WASM 和图像解析模型。导入图片和 ZIP 在当前页面处理。没有遥测、外部字体或第三方推理接口。
+- 手动编辑的正文、负面词、名称和搭配参数可在当前标签页暂存最近 10 份。点「应用到当前」后仍可从「我的方案」找回，另存后进入正式列表。仅暂存的改稿不随「导出全部」导出。请在关闭标签页前另存或复制。
 - 导出的方案 JSON 包含配置和文本，不含参考照片。备份时请另存图卡 ZIP。换设备、换站点、隐私模式和清理浏览器数据都可能影响本机保存。导出全部方案不包括收藏列表。
 - 请只提交有权分享的内容。不要把个人素材包、未公开照片、带素材的离线副本或密钥放进公开站点。自带的静态服务器不提供登录保护。
-- 本项目沿用仓库的 [Unlicense](LICENSE)。7 个原创 AI 示例文件、2 张工作台试拍、5 张原创插画图集和 40 张 CC0 实景的来源见 [NOTICE.md](NOTICE.md)。第三方模型、运行库和图标保留各自许可。
+- 本项目沿用仓库的 [Unlicense](LICENSE)。7 个原创 AI 示例文件、3 张工作台试拍、5 张原创插画图集和 40 张 CC0 实景的来源见 [NOTICE.md](NOTICE.md)。第三方模型、运行库和图标保留各自许可。
 
 ## English
+
+Start with **搭配册** (Lookbook), enter `007` and use the whole look, or enter `#007` in **素材库** (Library) to choose one piece. **构图** is a composition sketch. **样片** is a pre-rendered reference. Your saved work includes the prompt language and locks. Manual edits stay in the current tab until saved or discarded. Only saved recipes are included in the backup.
 
 FrameCue is a local-first visual prompt studio with a Simplified Chinese interface. Explore 364 cards, 174 coordinated looks, 8 illustrated body types and 5 aspect ratios. Extract objects and gestures in your browser. Export bilingual prompts, Stable Diffusion tags and COCO-18 poses.
 
@@ -139,4 +150,4 @@ Use the [Token Plan guide](docs/token-plan.md) to prepare a one-image instructio
 
 The optional [local renderer](docs/renderer.md) runs a latent diffusion model on your machine. It supports seeded trials, an optional pose guide and reproducible training on original garment flats. Model weights have separate licenses and are downloaded explicitly. No camera image, custom text or uploaded photo is sent to the renderer.
 
-Unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.3.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).
+Unzip the [standalone edition](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip) and open `FrameCue.html` in a current desktop browser. For development use Node.js 22.14+ with `npm ci` and `npm run dev`. The first build downloads checksum-pinned models. Inference runs locally with MediaPipe. See [contributing](CONTRIBUTING.md) and [notices](NOTICE.md).

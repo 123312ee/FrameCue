@@ -1,6 +1,7 @@
 /** Build a data-only handoff kit. No network, credentials or subprocesses. */
 import { readFile, writeFile } from 'node:fs/promises'
 import { strToU8, zipSync } from 'fflate'
+import meta from '../package.json' with { type: 'json' }
 import { catalog } from '../src/library.ts'
 import {
   imageRoutes,
@@ -44,7 +45,7 @@ for (const [label, task] of Object.entries(tasks)) {
 }
 add(
   '先读我.txt',
-  `FrameCue 镜语 1.3 · 百炼 Token Plan
+  `FrameCue 镜语 ${meta.version} · 百炼 Token Plan
 
 这份包只提供配置、显式调用的技能和单张示例。解压不会安装程序或发起生图。
 
@@ -63,5 +64,5 @@ https://github.com/123312ee/FrameCue
 `,
 )
 const data = zipSync(files, { level: 6, mtime: new Date(2000, 0, 1) })
-await writeFile(target, data)
+await writeFile(target, data, { flag: 'wx' })
 console.log(`${target} · ${Object.keys(files).length} files`)

@@ -10,6 +10,8 @@ import {
   option,
   defaultSubject,
   type Recipe,
+  type Saved,
+  snapshot,
   type Extend,
   type Lock,
   type Language,
@@ -18,7 +20,7 @@ import { board } from './board.ts'
 import { capabilities } from './shoot.ts'
 import { compatible } from './support.ts'
 import { details, fabricRule } from './wardrobe.ts'
-import { drawing, thumbnail, propIcon, buildThumbnail } from './drawing.ts'
+import { drawing, thumbnail, propIcon, buildThumbnail, effectiveFrame } from './drawing.ts'
 import { identifyExample, type Pack, type Visual } from './packs.ts'
 
 export const groups = [
@@ -32,10 +34,13 @@ export type Workspace = {
   recipe: Recipe
   locks: Set<Lock>
   favorites: Set<string>
+  pendingEdit?: boolean
+  packState?: 'loading' | 'ready' | 'error'
   section: number
   poseFilter: string
   lang: Language
-  compare?: Recipe
+  compare?: Saved
+  source?: Saved
   pack?: Pack
   mode: 'auto' | 'diagram' | 'sample' | 'board'
   camera: number
@@ -44,6 +49,15 @@ export type Workspace = {
   negative: boolean
   showGrid: boolean
   showChecks: boolean
+}
+export function selectedVersion(s: Workspace, title?: string) {
+  const current = snapshot(s.recipe, s.lang, title ?? s.source?.title, s.locks)
+  if (s.source?.shot) current.shot = { ...s.source.shot }
+  if (s.source?.plan && current.recipe.edit) current.plan = { ...s.source.plan }
+  return current
+}
+export function hasSample(r: Recipe, pack?: Pack) {
+  return matchingPreset(r) >= 0 || !!identifyExample(r, pack)
 }
 export function btn(cmd: string, label: string, glyph: string = '', css = '', attributes = '') {
   return `<button type="button" data-do="${cmd}" class="${css}" ${attributes}>${glyph ? icon(glyph) : ''}${label}</button>`
@@ -60,8 +74,8 @@ export const logo = `<svg aria-hidden="true" width="36" height="36" viewBox="0 0
 export function header(page: string, count: number) {
   return `<header><div class="topline">
  <div class="brand">${logo}<strong>FrameCue</strong></div>
- <nav aria-label="主导航">${btn('page/studio', '创作台', 'panels-top-left', 'top-tab', active(page === 'studio'))}${btn('extras/all', '素材库', 'images', 'top-tab')}${btn('page/scan', '图像解析', 'scan-line', 'top-tab', active(page === 'scan'))}${btn('plan/open', '千问生图', 'sparkles', 'top-tab plan-tab', 'aria-haspopup="dialog"')}</nav>
- <div class="tools">${glyph('help', '使用说明', 'circle-help')}${btn('library', `<span>我的方案</span>${count ? `<b>${count}</b>` : ''}`, 'folder-heart', 'my-work', 'aria-label="我的方案与素材包"')}${page === 'studio' ? btn('save', '<span>保存方案</span>', 'bookmark-plus', 'dark save', 'aria-label="保存方案"') : ''}</div>
+ <nav aria-label="主导航">${btn('page/studio', '创作台', 'panels-top-left', 'top-tab', active(page === 'studio'))}${btn('quick-book', '搭配册', 'book-open', 'top-tab', 'title="按编号查整套搭配" aria-haspopup="dialog"')}${btn('extras/all', '素材库', 'images', 'top-tab')}${btn('page/scan', '图像解析', 'scan-line', 'top-tab', active(page === 'scan'))}${btn('plan/open', '千问生图', 'sparkles', 'top-tab plan-tab', 'aria-haspopup="dialog"')}</nav>
+ <div class="tools">${btn('help', '<span>上手指南</span>', 'circle-help', 'guide-btn', 'title="上手指南" aria-label="上手指南" aria-haspopup="dialog"')}${btn('library', `<span>我的方案</span>${count ? `<b>${count}</b>` : ''}`, 'folder-heart', 'my-work', 'aria-label="我的方案" aria-haspopup="dialog"')}${page === 'studio' ? btn('save', '<span>保存<span class="long-label">方案</span></span>', 'bookmark-plus', 'dark save', 'aria-label="保存方案"') : ''}</div>
  </div></header>`
 }
 export function lock(s: Workspace, k: Lock) {
@@ -104,10 +118,19 @@ function cards(s: Workspace, k: 'face' | 'outfit' | 'scene', sheet: string, titl
    .join('')}</div>
  ${custom ? btn('extras/' + k, esc(custom.code + ' · ' + custom.name) + icon('chevron-right', 15), 'check', 'pack-value') : ''}</section>`
 }
+function framingNote(r: Recipe) {
+  const actual = effectiveFrame(r)
+  const pose = r.custom.pose
+  if (!pose || actual === r.parts.frame) return ''
+  const name = fields.frame[actual].name
+  return `<div class="frame-hint">
+ <span role="status">「${esc(pose.name)}」最多支持${name}，构图和提示词都按${name}取景。</span>
+ <div>${btn('set/frame/' + actual, '改用' + name, 'check', 'link small')}${btn('goto/2', '换动作', 'chevron-right', 'link small')}</div></div>`
+}
 function chips(s: Workspace, k: Part, name = '', css = '') {
   const custom = s.recipe.custom[k as Extend]
   return `<section>${label(s, k, name, k === 'hair' && s.pack ? btn('extras/hair', '素材库 ' + icon('chevron-right', 14), '', 'link tiny') : '')}
- <div class="chips ${css}">${fields[k].map((c, i) => btn('set/' + k + '/' + i, c.name, '', 'chip', active(!custom && s.recipe.parts[k] === i) + ` title="${c.zh}"`)).join('')}</div>${custom ? btn('extras/' + k, esc(custom.name), 'check', 'pack-value') : ''}</section>`
+ <div class="chips ${css}">${fields[k].map((c, i) => btn('set/' + k + '/' + i, c.name, '', 'chip', active(!custom && s.recipe.parts[k] === i) + ` title="${c.zh}"`)).join('')}</div>${custom ? btn('extras/' + k, esc(custom.name), 'check', 'pack-value') : ''}${k === 'frame' ? framingNote(s.recipe) : ''}</section>`
 }
 function figureChoices(s: Workspace) {
   const current = s.recipe.parts.build
@@ -242,7 +265,7 @@ export function sidebar(s: Workspace) {
 export function plate(
   r: Recipe,
   mode: Workspace['mode'] = 'auto',
-  camera = 0,
+  _camera = 0,
   grid = false,
   pack?: Pack,
 ) {
@@ -250,19 +273,24 @@ export function plate(
     return { label: '选款搭配板', markup: board(r, pack), diagram: false, general: false }
   const m = matchingPreset(r),
     ex = identifyExample(r, pack)
-  const diagram = mode === 'diagram' || (mode === 'auto' && m < 0 && !ex)
+  // A sample only represents its own selection. No scene-based substitute.
+  const diagram = mode === 'diagram' || (m < 0 && !ex)
   const [w, h] = ratios[r.ratio].split(':').map(Number)
   const scene = pack?.entries.find(
     (a) =>
       a.kind === 'scene' && a.data.code === r.custom.scene?.code && a.data.zh === r.custom.scene?.zh,
   )
   const tile = diagram ? scene?.visual || cell('scenes', r.parts.scene) : ex?.photo
-  const artwork = tile ? thumb(tile) : sample(m >= 0 ? m : camera)
-  const ratio =
-    tile && 'aspect' in tile ? Number(tile.aspect) : !tile && (m >= 0 ? m : camera) === 0 ? 0.75 : 1
+  const artwork = tile ? thumb(tile) : sample(m)
+  const ratio = tile && 'aspect' in tile ? Number(tile.aspect) : !tile && m === 0 ? 0.75 : 1
   const style = diagram ? `type${r.parts.style} light${r.parts.light}` : ''
-  const general = !diagram && m < 0 && !ex
-  const label = diagram ? '实时构图示意' : general ? '参考样片 · 仅作对照' : '风格样片'
+  const general =
+    !diagram &&
+    !!(r.edit || r.note) &&
+    (r.note !== (ex?.recipe.note ?? '') ||
+      r.edit?.positive !== ex?.recipe.edit?.positive ||
+      r.edit?.negative !== ex?.recipe.edit?.negative)
+  const label = diagram ? '实时构图示意' : general ? '样片 · 未反映文字修改' : '风格样片'
   return {
     diagram,
     general,
@@ -278,9 +306,12 @@ export function stage(s: Workspace) {
     i = matchingPreset(r),
     im = plate(r, s.mode, s.camera, s.showGrid, s.pack)
   const example = identifyExample(r, s.pack)
-  const title = example?.title || titleFor(r)
+  const hasSample = i >= 0 || !!example
+  const title = example
+    ? (r.basedOn ? '#' + String(r.basedOn).padStart(3, '0') + ' · ' : '') + example.title
+    : titleFor(r)
   const tag = im.general
-    ? '仅作样片对照'
+    ? '样片 · 不含文字修改'
     : im.diagram
       ? '实时构图'
       : example?.shot
@@ -294,11 +325,11 @@ export function stage(s: Workspace) {
         ? '按相近轮廓示意，细节以图卡为准'
         : '人物、手势与取景示意，成图以模型为准'
       : im.general
-        ? '选项已变化，切换到构图查看组合'
+        ? '样片展示所选搭配，后续修改的文字未反映在图中'
         : '原创 AI 样片，非实时生图'
   return `<div class="stage-top">
  <label class="ratio-select">${icon('proportions', 17)}<select data-ratio aria-label="画面比例">${ratios.map((a, n) => `<option value="${n}" ${r.ratio === n ? 'selected' : ''}>${a}</option>`).join('')}</select>${icon('chevron-down', 14)}</label>
- <div class="seg view-mode">${btn('mode/sample', '样片', '', '', active(!im.diagram && !boardMode))}${btn('mode/diagram', '构图', '', '', active(im.diagram))}${btn('mode/board', '搭配板', '', '', active(boardMode))}</div>
+ <div class="seg view-mode">${btn('mode/sample', hasSample ? '样片' : '无样片', '', hasSample ? '' : 'missing-sample', active(!im.diagram && !boardMode) + (hasSample ? '' : ' title="当前搭配暂无样片，可查看构图或搭配板"'))}${btn('mode/diagram', '构图', '', '', active(im.diagram))}${btn('mode/board', '搭配板', '', '', active(boardMode))}</div>
  <div class="stage-icons">${boardMode ? glyph('selection', '查看图卡详情', 'images') : glyph('grid', '三分构图线', 'grid-3x3', s.showGrid ? 'accent' : '')}${glyph('full', '放大预览', 'maximize-2')}</div>
  </div>
  <div class="stage-main"><div class="view-mat">
@@ -307,8 +338,9 @@ export function stage(s: Workspace) {
  </div></div>
  <div class="variants">
  <div class="variant-label"><span>${esc(title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
+ <div class="sample-strip" role="group" aria-label="搭配样片">
+ ${btn('more-shots/-1', '', 'chevron-left', 'shot-arrow prev', 'aria-label="查看前面的样片" disabled')}
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])
-   .slice(0, 8)
    .map((a, n) =>
      btn(
        'example/' + n,
@@ -326,6 +358,7 @@ export function stage(s: Workspace) {
    .join(
      '',
    )}${presets.map((p, n) => btn('preset/' + n, sample(n), '', 'shot', active(i === n) + ` aria-label="套用${p.name}" title="套用${p.name}"`)).join('')}</div>
+ ${btn('more-shots/1', '', 'chevron-right', 'shot-arrow next', 'aria-label="查看更多样片" disabled')}</div>
  <div class="stage-ops">${btn('random', s.pack?.addon ? '图库随机' : '随机搭配', 'shuffle', 'dark flex1')}${btn('mix', '灵感', 'dices', 'plain mix-trigger', 'title="批量搭配与局部变化"')}${btn('compare', s.compare ? '对比方案' : '加入对比', 'columns-2', 'plain')}${glyph('undo', '撤销', 'undo-2', !s.undo ? 'disabled' : '')}${glyph('redo', '重做', 'redo-2', !s.redo ? 'disabled' : '')}</div>
  </div>`
 }
@@ -333,12 +366,14 @@ function shutter() {
   if (!capabilities.has('photo')) return ''
   return btn(
     'shot/open',
-    '<span data-shot-label>生成图片</span>',
+    '<span data-shot-label>内置试拍</span>',
     'aperture',
     'dark launch-shot',
-    'aria-label="打开生图工作台"',
+    'aria-label="打开生图工作台" title="用工作台内置模型试拍，按搭配参数生成"',
   )
 }
+const copyLabel = (s: Workspace) =>
+  s.lang === 'zh' ? '复制中文' : s.lang === 'en' ? '复制英文' : '复制 SD'
 export function inspector(s: Workspace, compact = false) {
   const r = s.recipe,
     p = prompt(r, s.lang),
@@ -349,7 +384,7 @@ export function inspector(s: Workspace, compact = false) {
     : notes.length
       ? notes.length + ' 条提醒'
       : '已检查搭配'
-  return `<div class="ins-top"><h2>${icon('sparkles', 20)}提示词</h2><div class="actions">${btn('expand-prompt', '编辑', 'file-pen-line', 'link tiny')}${issues.length || notes.length ? btn('see-issues', String(issues.length + notes.length), 'triangle-alert', 'issue-count', 'title="查看建议"') : ''}${glyph('download', '下载提示词 TXT', 'download')}</div></div>
+  return `<div class="ins-top"><h2>${icon('sparkles', 20)}提示词</h2><div class="actions">${btn('expand-prompt', '<span data-edit-label>' + (s.pendingEdit ? '继续编辑' : '编辑') + '</span>', 'file-pen-line', 'link tiny')}${issues.length || notes.length ? btn('see-issues', String(issues.length + notes.length), 'triangle-alert', 'issue-count', 'title="查看建议"') : ''}${glyph('download', '下载提示词 TXT', 'download')}</div></div>
  <div class="lang seg">${[
    ['zh', '中文'],
    ['en', 'English'],
@@ -375,7 +410,7 @@ export function inspector(s: Workspace, compact = false) {
  ${issues.length > 1 ? btn('fix-all', '调整未锁定项', 'wand-sparkles', 'link small') : ''}
  ${issues.length ? issues.map((a, i) => `<div class="issue"><strong>${esc(a.title)}</strong><p>${esc(a.body)}</p>${Object.keys(a.changes).some((k) => s.locks.has(k as Part) && a.changes[k as Part] !== r.parts[k as Part]) ? '<small>需要先解锁关联选项</small>' : btn('fix/' + i, '调整这项', 'wand-sparkles', 'link tiny')}</div>`).join('') : '<p>已检查手势与道具、姿态与景别、场景与光线。模型仍可能画错手指，出图后请检查细节。</p>'}
  </details></div>
- <div class="copy-area">${shutter()}${btn('copy', '复制提示词', 'copy', 'primary flex1')}${glyph('options', '其他复制方式', 'chevron-down', 'copy-more')}</div>`
+ <div class="copy-area">${shutter()}${btn('copy', copyLabel(s), 'copy', 'primary flex1', 'title="复制正向提示词"')}${glyph('options', '其他复制方式', 'chevron-down', 'copy-more')}</div>`
 }
 export function mobilePrompt(s: Workspace) {
   const count = problems(s.recipe).length + reviewNotes(s.recipe).length
@@ -388,5 +423,5 @@ export function mobilePrompt(s: Workspace) {
 }
 export function mobile(s: Workspace) {
   const im = plate(s.recipe, s.mode, s.camera, false, s.pack)
-  return `<div class="mobile-bar"><button class="mini-follow" data-do="full" aria-label="查看当前组合大图"><span class="mini-box">${im.markup}</span><span>${icon('maximize-2', 12)}${s.mode === 'board' ? '搭配板' : im.diagram ? '构图' : '样片'}</span></button>${mobilePrompt(s)}${shutter()}${btn('copy', '复制提示词', 'copy', 'primary flex1')}</div>`
+  return `<div class="mobile-bar"><button class="mini-follow" data-do="full" aria-label="查看当前组合大图"><span class="mini-box">${im.markup}</span><span>${icon('maximize-2', 12)}${s.mode === 'board' ? '搭配板' : im.diagram ? '构图' : '样片'}</span></button>${mobilePrompt(s)}${shutter()}${btn('copy', copyLabel(s), 'copy', 'primary flex1', 'title="复制正向提示词"')}</div>`
 }

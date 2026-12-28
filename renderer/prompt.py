@@ -462,6 +462,10 @@ def portrait_prompt(job, book):
 
 def dressed(book, code, p, rear):
     text = outfit_line(book, code, p, rear)
+    # Keep the original flat-lay training caption stable. For the full front
+    # view in look 007, assign the color separately to the jacket and trousers.
+    if code == "W09" and text == book["outfit"][code]:
+        text = "teal green blazer, white blouse, matching teal trousers"
     # CLIP often reads standalone pigment and fruit names as accessories.
     for name, color in {
         "pomegranate": "deep red",

@@ -387,6 +387,16 @@ class Composition(unittest.TestCase):
                     label, plan(job(frame=frame, hosiery=hosiery, shoes=shoes))["text"]
                 )
 
+    def test_teal_trial_assigns_colors_per_piece_without_rewriting_training_data(self):
+        request = job(frame=1)
+        request["cards"].update(outfit="W09", scene="SC05", pose="M01")
+        text = plan(request)["text"]
+        self.assertIn("teal green blazer, white blouse, matching teal trousers", text)
+        self.assertIn("modern atrium, bright glass ceiling, glass railings", text)
+        self.assertIn("dark teal pinstriped pantsuit", BOOK["outfit"]["W09"])
+        request["parts"]["frame"] = 3
+        self.assertNotIn("teal trousers", plan(request)["text"])
+
     def test_changed_fabric_selects_a_cut_without_stale_material(self):
         for code, original in BOOK["outfit"].items():
             changed, upper, changed_upper = BOOK["cuts"][code]

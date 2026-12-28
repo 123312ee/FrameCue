@@ -129,8 +129,8 @@ export function inspiration(s: Workspace, b: Batch) {
   return body(
     '灵感搭配',
     `<div class="mix-head"><div class="mix-choices">${modes.map((t) => btn('mix-mode/' + t, mixes[t], '', 'micro', active(t === b.mode))).join('')}</div>
- <div class="mix-seed"><form data-form="seed"><label for="seed">组合编号</label><input id="seed" name="name" maxlength="32" inputmode="text" autocomplete="off" value="${esc(b.seed)}"><button type="submit" class="link tiny">重现</button></form>${btn('reroll', '换一批', 'dices', 'plain minor')}</div>
- <p>${requirement && any ? '这个动作需要' + esc(requirement) + '，下方只列出能匹配的场景。' : modeTip} 同一素材库和设置可用编号重现。</p></div>
+ <div class="mix-seed"><form data-form="seed"><label for="seed">灵感批次</label><input id="seed" name="name" maxlength="32" inputmode="text" autocomplete="off" value="${esc(b.seed)}"><button type="submit" class="link tiny">重现</button></form>${btn('reroll', '换一批', 'dices', 'plain minor')}</div>
+ <p>${requirement && any ? '这个动作需要' + esc(requirement) + '，下方只列出能匹配的场景。' : modeTip} 同一设置下可重现这批灵感。${btn('quick-book', '按编号查搭配册', '', 'link tiny')}</p></div>
  <div class="pop-text mix-scroll">
  ${
    any
@@ -146,7 +146,7 @@ export function inspiration(s: Workspace, b: Batch) {
              .join(' · ')
            return `<div class="mix-item">${btn(
              'mix-view/' + i,
-             `<div class="mix-image">${plate(n, 'diagram', 0, false, s.pack).markup}<b>${String(i + 1 + b.page * 6).padStart(2, '0')}</b></div>
+             `<div class="mix-image">${plate(n, 'diagram', 0, false, s.pack).markup}<b>本批 · ${i + 1 + b.page * 6}</b></div>
     <strong>${esc(fields[b.mode === 'scene' ? 2 : b.mode === 'pose' ? 1 : 0])}</strong><small>${esc(desc)}</small>`,
              '',
              'mix-art',
@@ -163,7 +163,7 @@ export function inspiration(s: Workspace, b: Batch) {
 export function candidate(s: Workspace, b: Batch, i: number) {
   const r = b.list[i]
   return body(
-    '搭配 ' + (1 + b.page * 6 + i),
+    '本批灵感 · 第 ' + (1 + b.page * 6 + i) + ' 套',
     `<div class="pop-text"><div class="duo-art">${plate(r, 'diagram', 0, false, s.pack).markup}</div><p>${esc(prompt(r, s.lang).positive)}</p></div>
  <div class="dialog-foot">${btn('mix-back', '返回', 'arrow-left', 'plain') + btn('mix-copy/' + i, '复制', 'copy', 'plain') + btn('mix-use/' + i, '采用搭配', 'check', 'primary flex1')}</div>`,
     'mix-detail',

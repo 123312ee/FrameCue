@@ -1,7 +1,16 @@
 import { safe as esc, saveData, svgIcon as icon } from './assets.ts'
 import { ratios } from './catalog.ts'
 import { body } from './dialogs.ts'
-import { titleFor, type Recipe, type Language } from './engine.ts'
+import {
+  readSaved,
+  savedLanguage,
+  snapshot,
+  titleFor,
+  type Saved,
+  type PlanSettings,
+  type Recipe,
+  type Language,
+} from './engine.ts'
 import { plate, btn, glyph, active, type Workspace } from './studio.ts'
 import { comparisonFor, identifyExample, type Example } from './packs.ts'
 import { readResultImage } from './result-image.ts'
@@ -17,6 +26,7 @@ import {
   qwenConfig,
   serializeTask,
   sensitiveText,
+  unsafeText,
   taskIssue,
   type Client,
   type ImageTask,
@@ -31,11 +41,15 @@ type Services = {
   copy: (text: string, message?: string, current?: () => boolean) => Promise<void>
   choose: (accept: string, callback: (file: File) => void) => void
   notice: (text: string) => void
+  savePlan: (entry: Saved) => Promise<boolean>
+  stateOf: (entry: Saved) => 'stored' | 'temporary' | 'missing'
   scan: () => { text: string; canvas?: HTMLCanvasElement } | undefined
 }
 type Draft = {
   recipe?: Recipe
   adoptedFrom?: { recipe: Recipe; lang: Language }
+  saved?: Saved & { plan: PlanSettings }
+  initialInclude?: boolean
   title: string
   origin: string
   ratio: number
@@ -54,7 +68,7 @@ type Slot = {
   task: ImageTask
   result?: Imported
 }
-type View = 'draft' | 'setup' | 'compare' | 'zoom'
+type View = 'draft' | 'setup' | 'compare' | 'zoom' | 'save'
 const accepts = 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp'
 const describeSize = (size: string) => size.replace('*', ' × ')
 function nearest(aspect: number) {
@@ -185,21 +199,21 @@ export function createPlan(services: Services) {
   function composition() {
     return `<div class="plan-compose">
      <div class="plan-view${!draft.recipe && !services.scan()?.canvas ? ' plan-empty' : ''}">${preview(draft.recipe, draft.title)}
-     <div class="plan-selection"><strong>${esc(draft.title)}</strong><small>${draft.recipe ? '选款参考 · 只传文字' : '不含照片与文件名'} · ${ratios[draft.ratio]}</small></div></div>
+     <div class="plan-selection"><strong>${esc(draft.title)}</strong><small>${draft.recipe ? '选款参考 · 只传文字' : '出图单只含文字、模型和尺寸，不含照片'} · ${ratios[draft.ratio]}</small></div></div>
      <div class="plan-fields">
       <div class="plan-clients"><div class="seg" role="group" aria-label="接收指令的工具">${btn('plan/qwen', 'Qwen Code', '', '', active(client === 'qwen'))}${btn('plan/codex', 'Codex', '', '', active(client === 'codex'))}</div>${btn('plan/setup', '首次配置', 'circle-help', 'link small')}</div>
       <div class="plan-selects">
        <label class="plan-field"><span>图像模型</span><select id="plan-model">${imageRoutes.map((m) => `<option value="${m.id}" ${m.id === model ? 'selected' : ''}>${m.label}</option>`).join('')}</select></label>
        ${sizeField()}
       </div>
-      <div class="plan-heading"><label for="plan-text">画面描述 <small>${esc(draft.origin)}</small></label>${btn('plan/restore', '还原', 'rotate-ccw', 'link small', 'disabled')}</div>
-      <textarea id="plan-text" rows="6" placeholder="写下希望画出的场景、光线和构图…" aria-describedby="plan-error" spellcheck="false">${esc(draft.text)}</textarea>
-      <div class="plan-edits">${draft.negative ? `<label><input type="checkbox" id="plan-negative" ${draft.include ? 'checked' : ''}>把负面词写进描述</label>` : '<span>只修改本次指令</span>'}<span id="plan-count"></span></div>
+      <div class="plan-heading"><label for="plan-text">画面描述 <small id="plan-status" aria-live="polite"></small></label>${btn('plan/restore', '还原', 'rotate-ccw', 'link small', 'disabled')}</div>
+      <textarea id="plan-text" rows="6" placeholder="写下希望画出的场景、光线和构图…" aria-describedby="plan-error" spellcheck="false"></textarea>
+      <div class="plan-edits">${draft.negative ? `<label><input type="checkbox" id="plan-negative" ${draft.include ? 'checked' : ''}>把负面词写进描述</label>` : draft.recipe ? '<span>未设置负面词</span>' : '<span>可下载出图单保留文字</span>'}<span id="plan-count"></span></div>
       <p id="plan-error" role="alert" hidden></p>
       <details class="plan-command"><summary>预览完整指令</summary><pre id="plan-payload" tabindex="0"></pre>
        ${client === 'qwen' ? '<p>切换模型时，先在 Qwen Code 终端输入 <code>/model --image</code> 并选套餐地址。网页端请用 Settings → Image Model。</p>' : ''}</details>
-      <div class="plan-info"><p>${icon('arrow-up-right', 16)}<span>粘贴到 <b>${client === 'qwen' ? 'Qwen Code' : 'Codex'}</b> 对话，确认后生成一张。${client === 'qwen' ? '请同步选择图像模型。' : '需先安装 FrameCue 技能。'}</span></p>
-      <small>复制不扣费。对话与出图会消耗额度，个人版内容会用于模型优化。${terms}</small></div>
+      <div class="plan-info"><p>${icon('arrow-up-right', 16)}<span>复制不会出图或扣费。粘贴到 <b>${client === 'qwen' ? 'Qwen Code' : 'Codex'}</b> 对话，确认后生成一张。${client === 'qwen' ? '请同步选择图像模型。' : '需先安装 FrameCue 技能。'}</span></p>
+      <small>对话与出图会消耗额度，个人版内容会用于模型优化。${terms}</small></div>
      </div>
     </div>`
   }
@@ -215,12 +229,35 @@ export function createPlan(services: Services) {
     modal.querySelector('#plan-payload')!.textContent = issue
       ? '请先检查画面描述。'
       : instruction(client, t)
-    modal.querySelector<HTMLInputElement>('#plan-text')!.setAttribute('aria-invalid', String(!!issue))
+    modal.querySelector<HTMLTextAreaElement>('#plan-text')!.setAttribute('aria-invalid', String(!!issue))
     modal
-      .querySelectorAll<HTMLButtonElement>('[data-do="plan/copy"],[data-do="plan/task"]')
+      .querySelectorAll<HTMLButtonElement>(
+        '[data-do="plan/copy"],[data-do="plan/task"],[data-do="plan/save"]',
+      )
       .forEach((b) => (b.disabled = !!issue))
-    modal.querySelector<HTMLButtonElement>('[data-do="plan/restore"]')!.disabled =
-      draft.positive === draft.text && !draft.include
+    const changed = draft.positive !== draft.text || draft.include !== !!draft.initialInclude
+    modal.querySelector<HTMLButtonElement>('[data-do="plan/restore"]')!.disabled = !changed
+    const saved = draft.saved
+    const matches =
+      saved &&
+      saved.recipe.edit?.positive === draft.text &&
+      saved.recipe.edit.negative === draft.negative &&
+      saved.plan.model === t.model &&
+      saved.plan.size === t.size &&
+      saved.plan.client === client &&
+      saved.plan.include === draft.include
+    const badge = modal.querySelector<HTMLElement>('#plan-status')!
+    const state = matches ? services.stateOf(saved) : 'missing'
+    const status =
+      state === 'stored'
+        ? '已存方案'
+        : state === 'temporary'
+          ? '暂存在本页'
+          : saved || changed
+            ? '改动仅在本页'
+            : draft.origin + ' · 仅在本页'
+    if (badge.textContent !== status) badge.textContent = status
+    badge.classList.toggle('changed', !!(saved || changed) && state !== 'stored')
   }
   function displayResult(v: Slot) {
     if (v.result)
@@ -297,7 +334,16 @@ export function createPlan(services: Services) {
               (recent[selected] ? glyph('plan/remove', '移除此条记录', 'trash-2') : '') +
               btn('plan/image', slot.result ? '更换成图' : '导入成图', 'image-up', 'primary')
             : btn('plan/compare', '对照成图', 'columns-2', 'plain') +
-              glyph('plan/task', '导出单张出图单 JSON', 'file-json', 'plan-task') +
+              (draft.recipe
+                ? glyph('plan/task', '导出单张出图单 JSON', 'file-json', 'plan-task') +
+                  btn('plan/save', '存为方案', 'bookmark-plus', 'plain plan-save-button')
+                : btn(
+                    'plan/task',
+                    '下载出图单',
+                    'file-json',
+                    'plain plan-task',
+                    'title="导出单张出图单 JSON"',
+                  )) +
               btn('plan/copy', '复制指令', 'copy', 'primary')
     const head = isSetup
       ? '首次配置'
@@ -316,6 +362,8 @@ export function createPlan(services: Services) {
       ),
     )
     if (view === 'draft') {
+      // Assigning the value preserves a leading newline that HTML parsing drops.
+      modal.querySelector<HTMLTextAreaElement>('#plan-text')!.value = draft.text
       refresh()
     }
     if (view === 'draft' || view === 'compare') {
@@ -366,6 +414,82 @@ export function createPlan(services: Services) {
     else return
     ++serial
     refresh()
+  }
+
+  function namePlan() {
+    if (view !== 'draft' || !draft.recipe) return
+    const request = task()
+    const issue = taskIssue(request.prompt)
+    if (issue) return notice(issue)
+    // Save a separate editable copy. The combined prompt is only for handoff,
+    // so re-opening the plan cannot append the negative text twice.
+    const { lang, text, negative, include } = draft
+    const source = snapshot(draft.recipe, lang, undefined, s.locks)
+    source.recipe.edit = { lang, positive: text, negative }
+    if (unsafeText(source.recipe)) return notice('搭配或负面词中含有疑似密钥或控制字符，请先检查。')
+    const plan: PlanSettings = { client, model, size: request.size, include }
+    const suggested = draft.saved?.title ?? (draft.title + ' · 千问').slice(0, 50)
+    ++serial
+    const editor = modal.querySelector<HTMLElement>('.plan-draft')!
+    view = 'save'
+    show(
+      body(
+        '存为方案',
+        `<form data-form="plan">
+      <label>方案名称<input id="plan-title" name="name" required maxlength="50" autofocus value="${esc(suggested)}"></label>
+      <p>将搭配、画面描述、负面词和出图设置另存到本浏览器的「我的方案」。不保存图片。</p>
+      <div class="row gap">${btn('plan/draft', '返回编辑', '', 'plain')}<button class="primary flex1" type="submit">${icon('bookmark-plus')}保存到我的方案</button></div>
+    </form>`,
+        'plan-window plan-naming',
+      ),
+    )
+    const naming = modal.querySelector<HTMLElement>('.plan-naming')!
+    const form = naming.querySelector<HTMLFormElement>('form')!
+    const field = form.querySelector<HTMLInputElement>('#plan-title')!
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    field.select()
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (submit.disabled || !form.isConnected) return
+      const title = field.value.trim()
+      if (!title) return notice('请输入方案名称')
+      if (sensitiveText(title)) return notice('名称中含有疑似密钥或控制字符，请换一个名称。')
+      submit.disabled = field.disabled = true
+      try {
+        const entry = readSaved({ format: 'framecue/1', items: [{ ...source, title, plan }] })[0]
+        if ((await services.savePlan(entry)) && form.isConnected) {
+          draft.saved = { ...entry, plan }
+          // Keep the storage notice (including temporary-only warnings) in
+          // the modal's top layer and preserve the editor's scroll position.
+          naming.replaceWith(editor)
+          view = 'draft'
+          refresh()
+          editor
+            .querySelector<HTMLButtonElement>('[data-do="plan/save"]')!
+            .focus({ preventScroll: true })
+        }
+      } catch (err) {
+        if (form.isConnected) notice(err instanceof Error ? err.message : '未能保存方案，请重试。')
+      } finally {
+        submit.disabled = field.disabled = false
+      }
+    })
+  }
+  function recall(item: Saved, show = true) {
+    ++serial
+    example = undefined
+    diagram = false
+    selected = -1
+    const { plan } = item
+    client = plan?.client ?? 'qwen'
+    model = plan?.model ?? imageRoutes[0].id
+    high = plan?.size === pixels(item.recipe.ratio, true)
+    draft = initial({ ...s, recipe: item.recipe, lang: savedLanguage(item, s.lang) }, undefined)
+    if (!plan) return
+    draft.include = draft.initialInclude = plan.include
+    draft.saved = { ...item, plan }
+    if (show) render('draft')
   }
 
   async function accept(file: File) {
@@ -484,9 +608,10 @@ export function createPlan(services: Services) {
         )
       return
     }
+    if (action === 'save') return namePlan()
     if (action === 'restore') {
       draft.text = draft.positive
-      draft.include = false
+      draft.include = !!draft.initialInclude
       return render('draft', true)
     }
     if (action === 'image') {
@@ -523,5 +648,5 @@ export function createPlan(services: Services) {
       }
     }
   }
-  return { act, open, edit, accept, clearSource, showExample }
+  return { act, open, edit, accept, clearSource, showExample, recall, refresh }
 }

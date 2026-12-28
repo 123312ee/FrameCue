@@ -65,9 +65,25 @@ export function wristReach(p: Point[], aspect: number) {
   if (!visible(p[11]) || !visible(p[12])) return contactRadius
   return Math.max(contactRadius, Math.min(0.1, 0.27 * length(p[11], p[12], aspect)))
 }
-export function wristDistances(p: Point[], b: Detection, aspect: number) {
-  const at = (i: number) => (visible(p[11 + i]) ? contactDistance(p[15 + i], b, aspect) : Infinity)
-  return p[11].x < p[12].x ? [at(0), at(1)] : [at(1), at(0)]
+export function wristDistances(p: Point[], b: Detection, aspect: number, hands: Point[][] = []) {
+  const sides = p[11].x < p[12].x ? [0, 1] : [1, 0]
+  const wrists = sides.map((i) => (visible(p[11 + i]) && visible(p[15 + i]) ? p[15 + i] : null))
+  const distances = wrists.map((w) => (w ? contactDistance(w, b, aspect) : Infinity))
+  if (b.type !== 'umbrella' || !hands.length) return distances
+
+  // A canopy's centre line is only a guess. Prefer fingers close to that line
+  // over a body-model wrist near it, but only with a clear wrist-to-hand match.
+  const supported = [Infinity, Infinity]
+  const reach = wristReach(p, aspect)
+  for (const hand of hands) {
+    if (!visible(hand[0])) continue
+    const [left, right] = wrists.map((w) => (w ? length(w, hand[0], aspect) : Infinity))
+    if (Math.min(left, right) >= reach || Math.abs(left - right) <= 0.01) continue
+    const side = left < right ? 0 : 1
+    const distance = Math.min(...[8, 9, 12].map((i) => contactDistance(hand[i], b, aspect)))
+    if (distance < contactRadius) supported[side] = Math.min(supported[side], distance)
+  }
+  return supported.some(Number.isFinite) ? supported : distances
 }
 const mid = (a: Point, b: Point): Point => ({
   x: (a.x + b.x) / 2,
@@ -123,7 +139,7 @@ export function coarseGesture(h: Point[], r: number) {
   return '部分手指弯曲'
 }
 /** All directions are relative to the viewer. Landmarks outside the photo are not observations. */
-export function describePose(p: Point[], r: number, boxes: Detection[]): Motion {
+export function describePose(p: Point[], r: number, boxes: Detection[], hands: Point[][] = []): Motion {
   const features: string[] = [],
     notes: string[] = []
   const s = mid(p[11], p[12]),
@@ -137,7 +153,6 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
   const hasHip = visible(p[23]) && visible(p[24]),
     hasKnee = visible(p[25]) && visible(p[26]),
     hasFoot = visible(p[27]) && visible(p[28])
-  const frame = hasFoot ? 1 : hasKnee ? 2 : hasHip ? 0 : 3
   if (visible(eye) && visible(p[0])) {
     const tilt =
       (Math.atan2(Math.abs(p[2].y - p[5].y), Math.max(0.001, Math.abs(p[2].x - p[5].x) * r)) * 180) /
@@ -159,6 +174,10 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
     features.push('肩部偏离髋部中心，身体略向一侧倾斜')
   }
   if (visible(s) && Math.abs(p[11].y - p[12].y) > sw * 0.15) features.push('两肩一高一低')
+  const leftIndex = p[11].x < p[12].x ? 0 : 1
+  const nearby = boxes
+    .filter((b) => b.near)
+    .map((b) => ({ b, distances: wristDistances(p, b, r, hands) }))
   let folded = 0
   function arm(i: 0 | 1, side: string) {
     const sh = p[11 + i],
@@ -172,9 +191,8 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
       features.push(side + m)
       return v
     }
-    const close = boxes
-      .filter((b) => b.near)
-      .map((b) => ({ b, distance: contactDistance(wrist, b, r) }))
+    const close = nearby
+      .map(({ b, distances }) => ({ b, distance: distances[i === leftIndex ? 0 : 1] }))
       .filter((item) => item.distance < wristReach(p, r))
       .sort((a, b) => a.distance - b.distance)[0]?.b
     if (close)
@@ -186,7 +204,8 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
     if (
       visible(s) &&
       (wrist.x - s.x) * (sh.x - s.x) < 0 &&
-      Math.abs(wrist.x - s.x) * r > sw * 0.05 &&
+      // A wrist near the centre line can simply be reaching for an object.
+      Math.abs(wrist.x - s.x) * r > sw * 0.15 &&
       wrist.y < s.y + height * 0.89
     ) {
       folded++
@@ -198,9 +217,12 @@ export function describePose(p: Point[], r: number, boxes: Detection[]): Motion 
     if (visible(elbow) && bend(sh, elbow, wrist, r) < 117) return message(7, '手臂屈肘，手在身前')
     return message(0, '手臂向下放松')
   }
-  const leftIndex = p[11].x < p[12].x ? 0 : 1
   const left = arm(leftIndex, '画面左侧'),
     right = arm(leftIndex === 0 ? 1 : 0, '画面右侧')
+  // A missing hip is common in waist-up photos. Keep room for visible arms
+  // instead of cropping every such portrait at the upper chest.
+  const needsRoom = [left, right].some((arm) => arm !== null && ![1, 4, 12, 13].includes(arm))
+  const frame = hasFoot ? 1 : hasKnee ? 2 : hasHip || needsRoom ? 0 : 3
   if (folded === 2) features.push('双臂在身前交叠')
   if (hasKnee && hasHip && hasFoot) {
     const sides = [0, 1].map((i) => {

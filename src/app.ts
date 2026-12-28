@@ -20,6 +20,9 @@ import {
   shuffle,
   titleFor,
   useProp,
+  savedLanguage,
+  snapshot,
+  languageNames,
   type Saved,
   type Recipe,
   type Extend,
@@ -28,6 +31,8 @@ import {
 } from './engine.ts'
 import {
   groups,
+  hasSample,
+  selectedVersion,
   sidebar,
   stage,
   inspector,
@@ -38,8 +43,11 @@ import {
   type Workspace,
 } from './studio.ts'
 import * as dialogs from './dialogs.ts'
+import { DraftShelf, originalWording, type Wording, type EditDraft } from './drafts.ts'
+import { unsafeText } from './plan-options.ts'
+import { Saving, addSaved, includesSaved } from './saving.ts'
 import { recipes, hearts, removeSaved } from './storage.ts'
-import { catalog, favoriteKey, type Shelf } from './library.ts'
+import { catalog, favoriteKey, bookNumber, findBook, type Shelf } from './library.ts'
 import {
   batch,
   markDuplicates,
@@ -62,8 +70,19 @@ import {
 } from './controls.ts'
 import { type Detail } from './wardrobe.ts'
 import { readPack, readManifest, selectEntry, shuffleWithCards, selectLook } from './packs.ts'
-import { scan, analyze, scanner, mountScan, syncScan, draftText, aspect } from './scan.ts'
-import { transfer } from './interpret.ts'
+import {
+  clearScan,
+  scan,
+  analyze,
+  scanner,
+  mountScan,
+  syncScan,
+  draftText,
+  aspect,
+  openManualPhoto,
+  dismissPhoto,
+} from './scan.ts'
+import { transfer, selectPerson } from './interpret.ts'
 import { binaryPose, poseDocument, renderSkeleton, studioPose, fromLandmarks } from './skeleton.ts'
 function bones() {
   if (page === 'scan' && scan.report && scan.d && scan.canvas) {
@@ -98,8 +117,8 @@ const s: Workspace = {
 }
 let page: 'studio' | 'scan' = 'studio'
 let saved: Saved[] = recipes.read(),
-  past: Recipe[] = [],
-  future: Recipe[] = []
+  past: Version[] = [],
+  future: Version[] = []
 let gallery: Extend | 'all' = 'all',
   search = '',
   group = '',
@@ -109,6 +128,8 @@ let gallery: Extend | 'all' = 'all',
 let fitting: Fitting,
   ideas: Batch,
   tokens: Token[] = []
+const drafts = new DraftShelf()
+let deleteTarget: Saved | undefined
 let timer = 0
 const camera = createCamera({
   studio: s,
@@ -127,30 +148,39 @@ const plan = createPlan({
   copy,
   choose,
   notice: notify,
+  savePlan,
+  stateOf: (entry) =>
+    includesSaved(recipes.read(), entry) ? (recipes.temporary ? 'temporary' : 'stored') : 'missing',
   scan: () => (page === 'scan' ? { text: draftText(), canvas: scan.canvas } : undefined),
 })
-function notify(msg: string) {
+function notify(msg: string, untilNextAction = false) {
   clearTimeout(timer)
+  snack.toggleAttribute('data-selection', untilNextAction)
   snack.textContent = msg
   snack.hidden = false
   ;(modal.open ? modal : document.body).append(snack)
   timer = window.setTimeout(() => (snack.hidden = true), 3000)
 }
+// Dialog commands use the snapshot that produced the visible rows.
+let visibleDrafts: EditDraft[] = []
 function showLibrary() {
+  visibleDrafts = drafts.entries.slice()
   saved = recipes.read()
-  popup(dialogs.library(s, saved, recipes.temporary))
+  popup(dialogs.library(s, saved, recipes.temporary, visibleDrafts, drafts.volatile))
 }
+let installCards: (() => void) | undefined
 let bookQuery = '',
   bookPosition = 0,
   bookScroll = 0
 function openBook(position = 0, query = '', typing = false) {
+  if (s.packState === 'ready') installCards?.()
   bookQuery = query
   bookPosition = position
   const html = dialogs.book(s, query, position)
   if (typing && modal.querySelector('#search-book')) {
     const template = document.createElement('template')
     template.innerHTML = html
-    for (const item of ['.book-head small', '.mix-scroll', '.mix-foot']) {
+    for (const item of ['.book-head small', '.book-options', '.mix-scroll', '.mix-foot']) {
       modal.querySelector(item)?.replaceWith(template.content.querySelector(item)!)
     }
     paintIcons()
@@ -167,7 +197,8 @@ function savedPage(page = 0) {
 }
 async function store(edit: (items: Saved[]) => Saved[]) {
   try {
-    saved = await recipes.update(edit)
+    // Only showLibrary replaces the array backing visible indexes.
+    await recipes.update(edit)
     if (recipes.temporary) notify('暂存在本页，请在「我的方案」里导出全部备份。')
     return true
   } catch (err) {
@@ -175,20 +206,73 @@ async function store(edit: (items: Saved[]) => Saved[]) {
     return false
   }
 }
-async function saveShot(input: Saved) {
-  const item = readSaved({ format: 'framecue/1', items: [input] })[0]
-  let added = false
-  if (
-    await store((list) => {
-      if (list.some((x) => x.shot && JSON.stringify(x) === JSON.stringify(item))) return list
-      added = true
-      return [item, ...list]
-    })
-  ) {
-    syncCount()
-    if (!recipes.temporary)
-      notify(added ? '已保存到「我的方案」，图片请另存 PNG' : '此搭配与试拍参数已经保存')
+const saving = new Saving()
+async function appendSaved(input: Saved) {
+  let entry: Saved
+  try {
+    entry = saving.begin(input)
+  } catch (error) {
+    notify((error as Error).message)
+    return
   }
+  let exists = false
+  const ok = await store((list) => {
+    const next = addSaved(list, entry)
+    exists = next === list
+    return next
+  })
+  if (!ok || !recipes.temporary) saving.done([entry])
+  if (!ok) return
+  syncCount()
+  return exists ? 'exists' : 'added'
+}
+async function recoverSaves() {
+  const pending = saving.interrupted
+  if (!pending.length) return
+  if (!(await store((list) => pending.reduce(addSaved, list)))) return
+  if (recipes.temporary) {
+    syncCount()
+    return
+  }
+  saving.done(pending)
+  // Release the matching editor draft only after the write has been recovered.
+  for (const entry of pending) {
+    const edit = entry.recipe.edit
+    if (!edit || entry.plan || entry.shot) continue
+    const draft = drafts.entries.find(
+      (d) =>
+        d.title.trim() === entry.title &&
+        d.base.language === edit.lang &&
+        d.positive === edit.positive &&
+        d.negative === edit.negative &&
+        JSON.stringify({ ...d.base.recipe, edit }) === JSON.stringify(entry.recipe),
+    )
+    drafts.remove(draft)
+  }
+  syncCount()
+  syncDraftFlag()
+  if (modal.querySelector('.collection')) showLibrary()
+  if (!recipes.temporary) notify('已恢复刷新前提交的方案，可在「我的方案」中查看。')
+}
+async function savePlan(input: Saved) {
+  if (!input.plan) {
+    notify('请检查千问方案')
+    return false
+  }
+  const result = await appendSaved(input)
+  if (!result) return false
+  if (!recipes.temporary)
+    notify(
+      result === 'exists'
+        ? '相同的千问方案已经保存。'
+        : '已保存至「我的方案」，只保存文字、搭配和设置。',
+    )
+  return true
+}
+async function saveShot(input: Saved) {
+  const result = await appendSaved(input)
+  if (result && !recipes.temporary)
+    notify(result === 'added' ? '已保存到「我的方案」，图片请另存 PNG' : '此搭配与试拍参数已经保存')
 }
 function syncCount() {
   const count = recipes.read().length
@@ -203,7 +287,10 @@ function syncCount() {
 }
 // Rows in an open dialog stay pinned to what the reader actually saw.
 window.addEventListener('storage', (e) => {
-  if (!e.key || e.key === recipes.key) syncCount()
+  if (!e.key || e.key === recipes.key) {
+    syncCount()
+    plan.refresh()
+  }
   if (!e.key || e.key === hearts.key) {
     s.favorites = new Set(hearts.read())
     if (modal.querySelector('#search-pack')) {
@@ -213,12 +300,16 @@ window.addEventListener('storage', (e) => {
   }
 })
 function close() {
+  deleteTarget = undefined
   document.body.append(snack)
+  const pending = modal.querySelector('#edited-prompt') && s.pendingEdit
   if (modal.open) modal.close()
   modal.replaceChildren()
   document.body.classList.remove('popup-open')
+  if (pending) notify('改稿尚未应用。可从「我的方案」继续编辑。')
 }
 function popup(html: string) {
+  deleteTarget = undefined
   document.body.append(snack)
   modal.innerHTML = html
   paintIcons()
@@ -241,7 +332,43 @@ function followPreview() {
   m.classList.toggle('show', open)
 }
 window.addEventListener('scroll', followPreview, { passive: true })
+const shotSelection = '.shots [aria-pressed="true"]'
+let stripObserver: ResizeObserver | undefined
+function mountSamples(scroll: number, previous?: string) {
+  stripObserver?.disconnect()
+  const row = root.querySelector<HTMLElement>('.shots')
+  if (!row) return
+  const prev = root.querySelector<HTMLButtonElement>('.shot-arrow.prev')!
+  const next = root.querySelector<HTMLButtonElement>('.shot-arrow.next')!
+  const selected = root.querySelector<HTMLElement>(shotSelection)
+  function arrows() {
+    prev.disabled = row!.scrollLeft < 1
+    next.disabled = row!.scrollLeft + row!.clientWidth >= row!.scrollWidth - 1
+  }
+  row.scrollLeft = scroll
+  // Repaint only the horizontal strip. scrollIntoView also moves the whole page.
+  function reveal(tile: HTMLElement) {
+    const bounds = row!.getBoundingClientRect()
+    const rect = tile.getBoundingClientRect()
+    const pad = 34
+    if (rect.left < bounds.left + pad) row!.scrollLeft += rect.left - bounds.left - pad
+    else if (rect.right > bounds.right - pad) row!.scrollLeft += rect.right - bounds.right + pad
+  }
+  if (selected && selected.dataset.do !== previous) reveal(selected)
+  row.addEventListener('focusin', (e) => {
+    const tile = e.target as HTMLElement
+    if (tile.matches('button:focus-visible')) reveal(tile)
+  })
+  row.addEventListener('scroll', arrows, { passive: true })
+  if (typeof ResizeObserver !== 'undefined') {
+    stripObserver = new ResizeObserver(arrows)
+    stripObserver.observe(row)
+  }
+  arrows()
+}
 function render(reset = false) {
+  const previous = root.querySelector<HTMLElement>(shotSelection)?.dataset.do
+  const stripScroll = root.querySelector('.shots')?.scrollLeft || 0
   const active = document.activeElement
   const focus =
     active && root.contains(active)
@@ -249,6 +376,7 @@ function render(reset = false) {
       : undefined
   const sel = focus ? `[${focus}="${CSS.escape(active!.getAttribute(focus)!)}"]` : ''
   const old = [...root.querySelectorAll('.scrolling')].map((x) => x.scrollTop)
+  s.pendingEdit = drafts.pending(s.recipe, s.lang)
   s.undo = past.length > 0
   s.redo = future.length > 0
   root.innerHTML =
@@ -256,8 +384,10 @@ function render(reset = false) {
     (page === 'studio'
       ? `<main class="desk"><aside class="card library" aria-label="选款">${sidebar(s)}</aside><section class="stage card" aria-label="效果预览">${stage(s)}</section><section class="inspector card" aria-label="提示词">${inspector(s)}</section></main>${mobile(s)}`
       : scanner())
+  mountSamples(stripScroll, previous)
   if (page === 'scan') mountScan()
   camera.badge()
+  syncDraftFlag()
   paintIcons()
   if (!reset) {
     root.querySelectorAll('.scrolling').forEach((el, i) => (el.scrollTop = old[i] || 0))
@@ -275,13 +405,29 @@ function navigate(where: 'studio' | 'scan') {
   render(true)
   window.scrollTo(0, 0)
 }
+type Version = { recipe: Recipe; language: Language; locks: Lock[]; source?: Saved }
+function currentVersion(): Version {
+  return { recipe: structuredClone(s.recipe), language: s.lang, locks: [...s.locks], source: s.source }
+}
 function historyPush() {
-  past.push(structuredClone(s.recipe))
+  past.push(currentVersion())
   if (past.length > 60) past.shift()
   future = []
 }
-function assign(n: Recipe, record = true) {
-  if (record && JSON.stringify(n) !== JSON.stringify(s.recipe)) historyPush()
+function assign(n: Recipe, record = true, lang = s.lang, locks?: Lock[], source?: Saved) {
+  const linked = source?.plan || source?.shot ? source : undefined
+  if (
+    record &&
+    (lang !== s.lang ||
+      JSON.stringify(linked) !== JSON.stringify(s.source) ||
+      JSON.stringify(n) !== JSON.stringify(s.recipe) ||
+      (locks && JSON.stringify(locks) !== JSON.stringify([...s.locks])))
+  )
+    historyPush()
+  if (record && s.recipe.edit && !n.edit) notify('已按搭配重新生成提示词。撤销可恢复手改稿。')
+  s.lang = lang
+  s.source = linked
+  if (locks) s.locks = new Set(locks)
   s.recipe = n
   const preset = matchingPreset(n)
   s.camera = preset < 0 ? n.parts.scene : preset
@@ -290,12 +436,23 @@ function assign(n: Recipe, record = true) {
   if (s.mode !== 'board') s.mode = 'auto'
   render()
 }
+function loadVersion(item: Saved, show: boolean) {
+  assign(structuredClone(item.recipe), true, savedLanguage(item, s.lang), item.locks, item)
+  if (item.shot) notify(camera.recall(item.shot), true)
+  else if (show && !item.plan) notify('已载入' + languageNames[s.lang] + '方案', true)
+  else if (!show && item.plan) notify('已换回 A。千问生图将使用这套方案的模型与尺寸。')
+  plan.recall(item, show)
+}
 function jumpHistory(back: boolean) {
   const src = back ? past : future,
     dst = back ? future : past
   if (!src.length) return
-  dst.push(s.recipe)
-  assign(src.pop()!, false)
+  dst.push(currentVersion())
+  const prev = src.pop()!
+  const reset = !!s.source
+  assign(prev.recipe, false, prev.language, prev.locks, prev.source)
+  if (prev.source?.shot) camera.recall(prev.source.shot)
+  if (prev.source || reset) plan.recall(selectedVersion(s), false)
 }
 function set(k: Part, i: number) {
   if (k === 'prop')
@@ -397,7 +554,10 @@ function refreshTags(read = false, dirty = false) {
   const prev = document.activeElement?.getAttribute('data-do')
   markDuplicates(tokens)
   if (read) tokens = parseTags(area.value)
-  else if (!dirty) area.value = renderTags(tokens)
+  else if (!dirty) {
+    area.value = renderTags(tokens)
+    trackEdits()
+  }
   box.innerHTML = tagTools(tokens, dirty)
   paintIcons()
   if (last && box.querySelector('.token-list')) box.querySelector('.token-list')!.scrollTop = last
@@ -406,19 +566,80 @@ function refreshTags(read = false, dirty = false) {
       .querySelector<HTMLButtonElement>('button[data-do="' + CSS.escape(prev) + '"]')
       ?.focus({ preventScroll: true })
 }
-async function saveEdited() {
-  const val = (id: string) => modal.querySelector<HTMLInputElement>('#edited-' + id)!.value
-  const title = val('name').trim(),
-    positive = val('prompt'),
-    negative = val('negative')
-  if (!positive.trim() || !title) return notify('请填好名称和正向提示词')
+function syncDraftFlag() {
+  s.pendingEdit = drafts.pending(s.recipe, s.lang)
+  root
+    .querySelectorAll('[data-edit-label]')
+    .forEach((t) => (t.textContent = s.pendingEdit ? '继续编辑' : '编辑'))
+  const button = root.querySelector('.my-work')
+  button?.classList.toggle('with-drafts', drafts.entries.length > 0)
+  button?.setAttribute(
+    'title',
+    drafts.entries.length ? '我的方案 · ' + drafts.entries.length + ' 份临时改稿' : '我的方案与素材包',
+  )
+}
+function editValues(): Wording {
+  const val = (id: string) =>
+    modal.querySelector<HTMLInputElement | HTMLTextAreaElement>('#edited-' + id)!.value
+  return { title: val('name'), positive: val('prompt'), negative: val('negative') }
+}
+function describeEdit(entry?: EditDraft) {
+  const status = modal.querySelector<HTMLElement>('#draft-status')!
+  const unsafe = entry && unsafeText(entry)
+  status.classList.toggle('pending', !!entry)
+  status.textContent = unsafe
+    ? '疑似包含密钥或控制字符，改稿仅留在当前页面。请检查后再保存。'
+    : drafts.volatile
+      ? '无法写入本标签页。改稿只留在本页，刷新前请复制或另存。'
+      : entry?.applied
+        ? '已应用 · 本标签页可继续编辑，另存后可长期保留。'
+        : entry
+          ? '暂存中 · 尚未应用。关闭后可从「我的方案」继续，关闭标签页可能会清除。'
+          : '改稿会暂存在本标签页。应用后会替换当前提示词，另存可长期保留。'
+}
+function trackEdits() {
+  const entry = drafts.update(snapshot(s.recipe, s.lang, titleFor(s.recipe), s.locks), editValues())
+  describeEdit(entry)
+  syncDraftFlag()
+}
+function openEditor() {
+  const draft = drafts.find(s.recipe, s.lang)
+  popup(dialogs.writing(s, draft ?? originalWording(s.recipe, s.lang)))
+  describeEdit(draft)
+  refreshTags(true)
+}
+async function saveEdited(persist: boolean) {
+  const { title, positive, negative } = editValues()
+  if (!positive.trim()) return notify('请先填写正向提示词。')
+  if (persist && !title.trim()) return notify('请填写手改稿名称。')
   if (positive.length > 8000 || negative.length > 3000)
     return notify('正向提示词请控制在 8000 字内，负面提示词最多 3000 字。')
   const recipe = { ...structuredClone(s.recipe), edit: { lang: s.lang, positive, negative } }
-  if (!(await store((list) => [{ title, recipe: structuredClone(recipe) }, ...list]))) return
+  const item = snapshot(recipe, s.lang, title, s.locks)
+  if (unsafeText(item)) return notify('内容疑似含有密钥或控制字符，请检查后再应用。')
+  const draft = drafts.find(s.recipe, s.lang)
+  const editor = modal.querySelector<HTMLTextAreaElement>('#edited-prompt')!
+  if (persist) {
+    const save = modal.querySelector<HTMLButtonElement>('[data-do=save-edit]')!
+    if (save.disabled) return
+    save.disabled = true
+    const ok = await appendSaved(item)
+    save.disabled = false
+    if (!ok) return
+    syncCount()
+    // Do not close a newer dialog or overwrite text typed during storage I/O.
+    if (!editor.isConnected || draft !== drafts.find(s.recipe, s.lang)) return
+  }
+  drafts.remove(draft)
+  if (!persist || recipes.temporary) {
+    const ref = snapshot(recipe, s.lang, title.trim() || titleFor(recipe), s.locks)
+    drafts.update(ref, { title, positive, negative }, true)
+  }
+  syncDraftFlag()
   close()
   assign(recipe)
-  if (!recipes.temporary) notify('已另存手改稿，原方案未被覆盖')
+  if (!persist) notify('已应用到本页。需要长期保留请点「保存方案」。')
+  else if (!recipes.temporary) notify('已另存手改稿，原方案未被覆盖')
 }
 function choose(accept: string, callback: (file: File) => void) {
   const el = document.createElement('input')
@@ -432,15 +653,19 @@ function choose(accept: string, callback: (file: File) => void) {
 function inspectPhoto(file: File | number) {
   if (scan.busy) return notify('上一张图片仍在解析')
   if (page !== 'scan') navigate('scan')
-  plan.clearSource()
-  void analyze(file, () => {
-    if (page === 'scan') render(true)
-  })
+  void analyze(
+    file,
+    () => {
+      if (page === 'scan') render(true)
+    },
+    plan.clearSource,
+  )
 }
 async function importSaved(file: File) {
   try {
     if (file.size > maxBackupMiB * 1024 * 1024) throw Error(`方案文件最大为 ${maxBackupMiB} MiB`)
     const items = readSaved(JSON.parse(await file.text()))
+    if (items.some(unsafeText)) return notify('方案疑似包含密钥或控制字符，未导入。请检查 JSON 后再试。')
     if (!(await store((list) => [...items, ...list]))) return
     render()
     showLibrary()
@@ -456,6 +681,8 @@ async function importPack(file: File) {
     const next = readPack(new Uint8Array(await file.arrayBuffer()))
     s.pack?.close()
     s.pack = catalog(next)
+    s.packState = undefined
+    installCards = undefined
     render()
     showLibrary()
     notify('已加载 ' + next.entries.length + ' 张图卡')
@@ -463,39 +690,70 @@ async function importPack(file: File) {
     notify('素材包无法读取，请检查 ZIP、manifest.json 和图片。')
   }
 }
+// Use a second dialog for the last-resort selection. Replacing the existing
+// popup here would throw away form input and the user's place in a list.
+function manualCopy(text: string, from: HTMLElement | null) {
+  const dialog = document.createElement('dialog')
+  dialog.setAttribute('aria-label', '手动复制')
+  dialog.innerHTML = dialogs.body(
+    '请选中并复制',
+    `<div class="pop-text"><textarea id="manual-copy" rows="11" readonly aria-label="待复制的文字"></textarea><p>浏览器未允许自动复制。文字已选中，可长按复制或按 Ctrl/Cmd + C。</p>${btn('close', '返回', 'arrow-left', 'plain wide-button')}</div>`,
+  )
+  const field = dialog.querySelector<HTMLTextAreaElement>('#manual-copy')!
+  field.value = text
+  const existing = document.body.classList.contains('popup-open')
+  dialog.addEventListener('click', (event) => {
+    event.stopPropagation()
+    if (event.target === dialog || (event.target as Element).closest('button[data-do="close"]'))
+      dialog.close()
+  })
+  dialog.addEventListener(
+    'close',
+    () => {
+      dialog.remove()
+      if (!existing && !modal.open) document.body.classList.remove('popup-open')
+      if (from?.isConnected) from.focus({ preventScroll: true })
+    },
+    { once: true },
+  )
+  document.body.classList.add('popup-open')
+  document.body.append(dialog)
+  paintIcons()
+  dialog.showModal()
+  field.focus()
+  field.select()
+}
+let copyRequest = 0
 async function copy(text: string, message = '已复制到剪贴板', current: () => boolean = () => true) {
   if (!text.trim()) {
     notify('暂无可复制的内容')
     return
   }
+  const dialog = modal.firstElementChild,
+    request = ++copyRequest
+  const valid = () => request === copyRequest && dialog === modal.firstElementChild && current()
+  const from = document.activeElement instanceof HTMLElement ? document.activeElement : null
   try {
     if (!navigator.clipboard?.writeText) throw Error()
     await navigator.clipboard.writeText(text)
   } catch {
-    if (!current()) return
+    if (!valid()) return
     const field = document.createElement('textarea')
     field.value = text
+    field.readOnly = true
     field.style.cssText = 'position:fixed;opacity:0;left:0;top:0'
     ;(modal.open ? modal : document.body).append(field)
-    field.focus()
+    field.focus({ preventScroll: true })
     field.select()
     let ok = false
     try {
       ok = document.execCommand('copy')
     } catch {}
     field.remove()
-    if (!ok) {
-      popup(
-        dialogs.body(
-          '请选中并复制',
-          `<div class="pop-text"><textarea id="manual-copy" rows="12" readonly>${esc(text)}</textarea><p>浏览器限制了剪贴板权限，文字已选中，可以长按复制。</p></div>`,
-        ),
-      )
-      modal.querySelector<HTMLTextAreaElement>('#manual-copy')?.select()
-      return
-    }
+    if (!ok) return manualCopy(text, from)
+    if (from?.isConnected) from.focus({ preventScroll: true })
   }
-  if (current()) notify(message)
+  if (valid()) notify(message)
 }
 function scanAction(cmd: string, index: number) {
   switch (cmd) {
@@ -505,12 +763,20 @@ function scanAction(cmd: string, index: number) {
     case 'sample':
       inspectPhoto(index)
       break
-    case 'clear-scan':
-      if (!scan.busy) {
+    case 'manual-photo':
+      if (openManualPhoto()) {
         plan.clearSource()
-        Object.assign(scan, { canvas: undefined, report: undefined, d: undefined, error: '', title: '' })
-        render()
+        render(true)
+        root.querySelector('.scan-output')?.scrollIntoView({ block: 'nearest' })
       }
+      break
+    case 'dismiss-photo':
+      dismissPhoto()
+      render()
+      break
+    case 'clear-scan':
+      if (clearScan()) plan.clearSource()
+      render()
       break
     case 'copy-scan':
       void copy(draftText())
@@ -536,6 +802,8 @@ function scanAction(cmd: string, index: number) {
 }
 
 async function dispatch(todo: string) {
+  // A previous selection can obscure the next choice on a small screen.
+  if (snack.hasAttribute('data-selection')) snack.hidden = true
   const [cmd, arg, extra] = todo.split('/')
   const i = Number(arg),
     r = s.recipe
@@ -589,7 +857,7 @@ async function dispatch(todo: string) {
       }
       break
     case 'help':
-      popup(dialogs.help())
+      popup(dialogs.help(page === 'studio'))
       break
     case 'licenses':
       if (standalone)
@@ -611,32 +879,34 @@ async function dispatch(todo: string) {
       popup(dialogs.subject(r))
       break
     case 'section':
+    case 'goto':
+      if (modal.open) close()
       s.section = i
       render(true)
-      break
-    case 'goto':
-      close()
-      s.section = [0, 1, 2, 3, 4][i]
-      render(true)
-      root.querySelector('.library')?.scrollIntoView({ block: 'nearest' })
+      if (window.matchMedia('(max-width:760px)').matches)
+        root.querySelector('.library')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      root.querySelector<HTMLElement>('.parts-nav [aria-pressed=true]')?.focus({ preventScroll: true })
       break
     case 'lock': {
       const k = arg as Lock
+      historyPush()
       if (s.locks.has(k)) s.locks.delete(k)
       else s.locks.add(k)
       render()
-      notify((s.locks.has(k) ? '随机时保留' : '已解锁') + (k === 'ratio' ? '画幅' : partNames[k]))
+      notify((s.locks.has(k) ? '随机时保留' : '已解锁') + (k === 'ratio' ? '画幅' : partNames[k]), true)
       break
     }
     case 'lockgroup': {
       const ks = groups[s.section].keys,
         unlock = ks.every((k) => s.locks.has(k))
+      historyPush()
       ks.forEach((k) => (unlock ? s.locks.delete(k) : s.locks.add(k)))
       render()
-      notify(unlock ? '已解锁本组' : '随机时保留本组选择')
+      notify(unlock ? '已解锁本组' : '随机时保留本组选择', true)
       break
     }
     case 'clearlocks':
+      if (s.locks.size) historyPush()
       s.locks.clear()
       render()
       break
@@ -654,6 +924,14 @@ async function dispatch(todo: string) {
       assign(applyPose(r, i, s.locks))
       break
     case 'mode':
+      if (arg === 'sample' && !hasSample(r, s.pack)) {
+        if (s.mode !== 'board') {
+          s.mode = 'diagram'
+          render()
+        }
+        notify('暂无同款样片。构图可看姿势和取景，搭配板可看所选图卡。')
+        break
+      }
       s.mode = arg === 'diagram' ? 'diagram' : arg === 'board' ? 'board' : 'sample'
       render()
       break
@@ -661,6 +939,11 @@ async function dispatch(todo: string) {
       s.showGrid = !s.showGrid
       render()
       break
+    case 'more-shots': {
+      const row = root.querySelector<HTMLElement>('.shots')
+      if (row) row.scrollLeft += i * Math.max(50, row.clientWidth - 90)
+      break
+    }
     case 'preset': {
       s.mode = 'auto'
       const next = fromPreset(i)
@@ -698,8 +981,7 @@ async function dispatch(todo: string) {
     case 'apply-style': {
       const n = fitRecipe(r, fitting)
       close()
-      s.locks = fitting.locks
-      assign(n)
+      assign(n, true, s.lang, [...fitting.locks])
       notify(problems(n).length ? '已应用，提示词面板中有搭配建议。' : '已应用穿搭细节')
       break
     }
@@ -732,7 +1014,7 @@ async function dispatch(todo: string) {
       inspire(ideas.mode, ideas.seed, ideas.page)
       break
     case 'mix-json':
-      saveFile(ideas.list.map((recipe, i) => ({ recipe, title: variantTitle(recipe, i) })))
+      saveFile(ideas.list.map((recipe, i) => snapshot(recipe, s.lang, variantTitle(recipe, i), s.locks)))
       break
     case 'mix-txt':
       saveData(
@@ -753,7 +1035,7 @@ async function dispatch(todo: string) {
       if (JSON.stringify(next) === JSON.stringify(r))
         return notify('没有找到合适的新搭配。可尝试解锁个别选项。')
       assign(next)
-      if (s.locks.size) notify('已保留 ' + s.locks.size + ' 个锁定项')
+      if (s.locks.size) notify('已保留 ' + s.locks.size + ' 个锁定项', true)
       break
     }
     case 'undo':
@@ -761,6 +1043,10 @@ async function dispatch(todo: string) {
       break
     case 'redo':
       jumpHistory(false)
+      break
+    case 'back-stage':
+      close()
+      window.scrollTo(0, 0)
       break
     case 'full':
       popup(dialogs.expanded(s))
@@ -794,8 +1080,37 @@ async function dispatch(todo: string) {
       popup(dialogs.mobilePanel(s))
       break
     case 'expand-prompt':
-      popup(dialogs.writing(s))
-      refreshTags(true)
+      openEditor()
+      break
+    case 'continue-draft': {
+      const entry = visibleDrafts[i]
+      if (!entry) break
+      if (!drafts.entries.includes(entry)) {
+        showLibrary()
+        notify('这份改稿已经另存，列表已更新。')
+        break
+      }
+      navigate('studio')
+      const base = entry.base
+      assign(structuredClone(base.recipe), true, base.language, base.locks)
+      openEditor()
+      break
+    }
+    case 'trash-draft': {
+      const entry = visibleDrafts[i]
+      if (!entry) break
+      popup(
+        dialogs.body(
+          '删除临时改稿',
+          `<div class="pop-text"><p>删除「${esc(entry.title || '未命名改稿')}」后无法恢复。已保存的方案会保留。</p><div class="row gap">${btn('library', '保留改稿', '', 'plain flex1') + btn('discard-draft/' + i, '删除改稿', 'trash-2', 'dark flex1')}</div></div>`,
+        ),
+      )
+      break
+    }
+    case 'discard-draft':
+      drafts.remove(visibleDrafts[i])
+      syncDraftFlag()
+      showLibrary()
       break
     case 'options':
       popup(dialogs.copyOptions())
@@ -804,7 +1119,7 @@ async function dispatch(todo: string) {
       saveData(textExport(r, s.lang), 'text/plain;charset=utf-8', 'FrameCue-' + s.lang + '.txt')
       break
     case 'copy':
-      void copy(prompt(r, s.lang).positive)
+      void copy(prompt(r, s.lang).positive, '已复制' + languageNames[s.lang] + '提示词')
       break
     case 'copy-negative':
       void copy(prompt(r, s.lang).negative)
@@ -812,8 +1127,9 @@ async function dispatch(todo: string) {
     case 'copy-all':
       void copy(textExport(r, s.lang))
       break
+    case 'apply-edit':
     case 'save-edit':
-      saveEdited()
+      await saveEdited(cmd === 'save-edit')
       break
     case 'tag-toggle':
       tokens[i].active = !tokens[i].active
@@ -846,12 +1162,22 @@ async function dispatch(todo: string) {
       void copy(str)
       break
     }
-    case 'save':
-      popup(dialogs.naming(r))
+    case 'save': {
+      const draft = drafts.find(r, s.lang)
+      popup(
+        dialogs.naming(
+          r,
+          s.lang,
+          s.locks.size,
+          s.pendingEdit,
+          draft?.applied ? draft.title : s.source?.title,
+        ),
+      )
       break
+    }
     case 'compare':
       if (!s.compare) {
-        s.compare = structuredClone(r)
+        s.compare = selectedVersion(s)
         render()
         notify('已固定为 A。换一套搭配后，点「对比方案」。')
       } else popup(dialogs.comparison(s))
@@ -863,18 +1189,43 @@ async function dispatch(todo: string) {
       break
     case 'use-a':
       if (s.compare) {
-        const n = s.compare
-        s.compare = r
+        const item = s.compare
+        s.compare = selectedVersion(s)
         close()
-        assign(n)
+        loadVersion(item, false)
       }
       break
     case 'library':
       showLibrary()
       break
+    case 'retry-cards': {
+      if (s.packState !== 'error') break
+      loadCollection(true)
+      if (modal.querySelector('#search-book')) openBook(0, bookQuery)
+      else if (modal.querySelector('#search-pack')) openGallery(gallery, true)
+      break
+    }
+    case 'load-cards':
+      installCards?.()
+      openGallery(gallery, true)
+      break
+    case 'quick-book':
     case 'book':
       openBook()
       break
+    case 'book-samples':
+    case 'book-photos':
+      openBook(0, cmd === 'book-samples' ? '有样片' : '千问实测')
+      break
+    case 'find-look': {
+      const item = s.pack?.recipeBook?.[i]
+      if (item) {
+        bookQuery = String(bookNumber(item, i))
+        bookScroll = bookPosition = 0
+        popup(dialogs.bookDetail(s, item, i))
+      }
+      break
+    }
     case 'book-page':
       openBook(i, bookQuery)
       break
@@ -892,13 +1243,26 @@ async function dispatch(todo: string) {
     case 'book-copy': {
       const item = s.pack?.recipeBook?.[i]
       if (item) {
-        if (cmd === 'book-copy') void copy(prompt(item.recipe, s.lang).positive)
+        const lang = savedLanguage(item, s.lang)
+        if (cmd === 'book-copy')
+          void copy(prompt(item.recipe, lang).positive, '已复制' + languageNames[lang] + '提示词')
         else {
           navigate('studio')
           s.mode = 'auto'
-          if (s.pack?.addon?.recipeBook) s.pack.defaultLocks.forEach((k) => s.locks.add(k))
-          assign(structuredClone(item.recipe))
-          notify(item.shot ? camera.recall(item.shot) : '已采用 ' + item.title)
+          const locks =
+            item.locks ??
+            (s.pack?.addon?.recipeBook ? [...new Set([...s.locks, ...s.pack.defaultLocks])] : undefined)
+          assign(
+            { ...structuredClone(item.recipe), basedOn: bookNumber(item, i) },
+            true,
+            lang,
+            locks,
+            item.shot ? item : undefined,
+          )
+          notify(
+            item.shot && capabilities.has('photo') ? camera.recall(item.shot) : '已采用 ' + item.title,
+            true,
+          )
         }
       }
       break
@@ -909,36 +1273,47 @@ async function dispatch(todo: string) {
     case 'saved-page':
       savedPage(i)
       break
-    case 'load':
-      s.lang = saved[i].recipe.edit?.lang || s.lang
+    case 'resume':
+    case 'load': {
+      const item = saved[i]
+      if (!item) return
       navigate('studio')
-      assign(structuredClone(saved[i].recipe))
-      notify(saved[i].shot ? camera.recall(saved[i].shot!) : '已载入方案')
+      loadVersion(item, true)
       break
+    }
     case 'compare-saved':
       page = 'studio'
-      s.compare = structuredClone(saved[i].recipe)
+      s.compare = { ...structuredClone(saved[i]), language: savedLanguage(saved[i], s.lang) }
       render()
       popup(dialogs.comparison(s))
       break
-    case 'remove':
+    case 'remove': {
+      const target = saved[i]
+      if (!target) break
       popup(
         dialogs.body(
           '删除方案',
-          `<div class="pop-text"><p>将从本机删除「${esc(saved[i].title)}」。</p><div class="row gap">${btn('library', '取消', '', 'plain flex1') + btn('confirm-delete/' + i, '删除', '', 'primary flex1')}</div></div>`,
+          `<div class="pop-text"><p>将从本机删除「${esc(target.title)}」。</p><div class="row gap">${btn('library', '取消', '', 'plain flex1') + btn('confirm-delete/' + i, '删除', '', 'primary flex1')}</div></div>`,
         ),
       )
+      deleteTarget = target
       break
-    case 'confirm-delete':
-      {
-        const target = saved[i]
-        await store((list) => removeSaved(list, target))
+    }
+    case 'confirm-delete': {
+      const target = deleteTarget,
+        dialog = modal.firstElementChild
+      if (!target) break
+      deleteTarget = undefined
+      if (await store((list) => removeSaved(list, target))) saving.forget(target)
+      syncCount()
+      if (dialog === modal.firstElementChild) {
+        render()
+        showLibrary()
       }
-      render()
-      showLibrary()
       break
+    }
     case 'current-json':
-      saveFile([{ title: titleFor(r), recipe: r }])
+      saveFile([selectedVersion(s)])
       break
     case 'export-one':
       saveFile([saved[i]])
@@ -955,14 +1330,21 @@ async function dispatch(todo: string) {
     case 'selection':
       popup(dialogs.selection(s))
       break
+    case 'book-result':
     case 'example': {
       const ex = s.pack?.examples[i]
       if (ex) {
         navigate('studio')
         s.mode = 'auto'
-        s.pack?.defaultLocks.forEach((k) => s.locks.add(k))
-        assign(structuredClone(ex.recipe))
-        if (ex.shot && capabilities.has('photo')) notify(camera.recall(ex.shot))
+        assign(
+          structuredClone(ex.recipe),
+          true,
+          ex.recipe.edit?.lang ?? s.lang,
+          [...new Set([...s.locks, ...(s.pack?.defaultLocks ?? [])])],
+          ex.shot ? { title: ex.title, recipe: ex.recipe, shot: ex.shot } : undefined,
+        )
+        if (cmd === 'book-result') plan.showExample(ex)
+        if (ex.shot && capabilities.has('photo')) notify(camera.recall(ex.shot), true)
       }
       break
     }
@@ -1062,15 +1444,31 @@ document.addEventListener('submit', async (e) => {
   const form = e.target as HTMLFormElement
   const name = String(new FormData(form).get('name') || '').trim()
   if (form.dataset.form === 'seed') {
-    if (!name) return notify('请填一个组合编号')
+    if (!name) return notify('请填一个灵感批次')
     inspire(ideas.mode, name)
   } else if (form.dataset.form === 'save') {
     if (!name) return notify('请输入方案名称')
-    const recipe = structuredClone(s.recipe)
-    if (!(await store((list) => [{ title: name, recipe }, ...list]))) return
+    const item = selectedVersion(s, name)
+    if (unsafeText(item)) return notify('内容疑似含有密钥或控制字符，请先检查。')
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!
+    if (submit.disabled) return
+    submit.disabled = true
+    submit.textContent = '保存中…'
+    const ok = await appendSaved(item)
+    submit.textContent = '保存到我的方案'
+    submit.disabled = false
+    if (!ok) return
+    if (!recipes.temporary && item.language) {
+      const draft = drafts.find(item.recipe, item.language)
+      if (draft?.applied) drafts.remove(draft)
+    }
+    if (!form.isConnected) {
+      syncCount()
+      return
+    }
     close()
     render()
-    if (!recipes.temporary) notify('已保存到我的方案')
+    if (!recipes.temporary) notify(ok === 'exists' ? '相同的方案已经保存。' : '已保存到我的方案')
   } else if (form.dataset.form === 'subject') {
     close()
     assign({ ...s.recipe, subject: name, edit: s.recipe.subject === name ? s.recipe.edit : undefined })
@@ -1099,13 +1497,16 @@ document.addEventListener('change', (e) => {
   const d = scan.d
   if (!d || page !== 'scan') return
   if (el.id === 'person') {
-    d.person = Number(el.value)
-    d.motionEdited = false
+    selectPerson(d, Number(el.value))
     syncScan()
     render()
     return
   }
-  if (!(el instanceof HTMLInputElement)) return
+  if (
+    !(el instanceof HTMLInputElement) ||
+    !el.matches('[data-box],#use-gesture,#use-color,#draw-pose,#draw-boxes')
+  )
+    return
   if (el.dataset.box != null) {
     d.enabled[Number(el.dataset.box)] = el.checked
     el.closest('.found')?.classList.toggle('omitted', !el.checked)
@@ -1153,12 +1554,18 @@ document.addEventListener('input', (e) => {
       }
     }
     s.recipe.note = el.value
-    if (s.recipe.edit) delete s.recipe.edit
+    s.source = undefined
+    if (s.recipe.edit) {
+      delete s.recipe.edit
+      notify('补充描述将按搭配重新生成文字。撤销可恢复手改稿。')
+    }
+    syncDraftFlag()
     document.querySelectorAll<HTMLTextAreaElement>('[data-note]').forEach((other) => {
       if (el !== other) other.value = el.value
     })
     refreshReview()
   }
+  if (el.id.startsWith('edited-')) trackEdits()
   if (el.id === 'edited-prompt' && modal.querySelector('#tags-tools .token-list'))
     refreshTags(false, true)
   if (el.id === 'search-book' && !(e as InputEvent).isComposing) openBook(0, el.value, true)
@@ -1168,7 +1575,7 @@ document.addEventListener('input', (e) => {
     galleryScroll = galleryPage = 0
     openGallery(gallery, true, true)
   }
-  if (page !== 'scan' || !scan.d) return
+  if (page !== 'scan' || !scan.d || !el.matches('#caption,#movement,#additional,[data-name]')) return
   const d = scan.d
   if (el.id === 'movement') {
     d.motionEdited = true
@@ -1227,13 +1634,28 @@ document.addEventListener('drop', (e) => {
   else if (/\.json$/i.test(file.name)) importSaved(file)
   else if (!modal.open) inspectPhoto(file)
 })
-render()
+// A fragment may point to an existing local look number only.
+function showLinkedLook() {
+  const id = location.hash.match(/^#look=(\d{1,3})$/)?.[1]
+  if (!id) return
+  const item = findBook(s.pack?.recipeBook || [], id)[0]
+  if (item) void dispatch('find-look/' + item.i)
+  else openBook(0, id)
+}
 
-// Optional local installations can opt in to a preloaded pack. The server
-// exposes only the named manifest assets when --collection is explicitly used.
-if (document.querySelector('meta[name="framecue-collection"]')) {
+// If the visitor opens the book before the manifest arrives, allow typing
+// but never offer an unrelated built-in number in place of a custom look.
+function refreshPackNotice() {
+  if (modal.querySelector('[data-wait-book]')) openBook(bookPosition, bookQuery, true)
+  else {
+    const status = modal.querySelector('.pack-notice')
+    if (status) status.outerHTML = dialogs.packNotice(s)
+  }
+}
+function loadCollection(retry = false) {
   const before = s.recipe
-  let interacted = false
+  let interacted = retry
+  s.packState = 'loading'
   const interaction = new AbortController()
   for (const event of ['pointerdown', 'keydown', 'input', 'click']) {
     document.addEventListener(
@@ -1253,43 +1675,67 @@ if (document.querySelector('meta[name="framecue-collection"]')) {
     .then((data) => {
       if (s.pack?.addon) return
       const preload = readManifest(data)
-      // A pack changes all gallery indices. Keep the currently displayed cards
-      // and camera input stable until the visitor dismisses the current dialog.
       const install = () => {
-        if (s.pack?.addon) return
-        if (modal.open) {
+        if (s.pack?.addon || installCards !== install) return
+        installCards = undefined
+        s.packState = undefined
+        s.pack = catalog(preload)
+        camera.preload(preload)
+        if (!interacted && s.recipe === before && !past.length && page === 'studio') {
+          s.pack.defaultLocks.forEach((k) => s.locks.add(k))
+          const compare = location.hash === '#compare' && preload.examples.find((ex) => ex.comparison)
+          const first = compare || preload.examples[0]
+          if (first) {
+            assign(structuredClone(first.recipe), false)
+            if (first.shot) camera.recall(first.shot)
+          } else render()
+          if (compare) plan.showExample(compare)
+          else showLinkedLook()
+        } else render()
+        refreshPackNotice()
+      }
+      // Existing buttons are pinned to the card indexes they displayed.
+      // A loading book has no selectable rows, so it can be hydrated in place.
+      const whenIdle = () => {
+        if (installCards !== install) return
+        if (modal.open && !modal.querySelector('[data-wait-book]')) {
           interacted = true
-          modal.addEventListener('close', install, { once: true })
+          s.packState = 'ready'
+          refreshPackNotice()
+          modal.addEventListener('close', whenIdle, { once: true })
           return
         }
         const focused = document.activeElement
-        if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement) {
+        if (
+          !modal.open &&
+          (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement)
+        ) {
           interacted = true
-          focused.addEventListener('blur', () => setTimeout(install, 0), { once: true })
+          focused.addEventListener('blur', () => setTimeout(whenIdle, 0), { once: true })
           return
         }
-        s.pack = catalog(preload)
-        camera.preload(preload)
-        if (
-          !interacted &&
-          s.recipe === before &&
-          !past.length &&
-          s.pack.addon?.examples[0] &&
-          page === 'studio'
-        ) {
-          s.pack.defaultLocks.forEach((k) => s.locks.add(k))
-          // A shareable fragment can open the first packaged comparison.
-          // No prompts, settings or external URLs are accepted from a link.
-          const compare =
-            location.hash === '#compare' && s.pack.addon.examples.find((ex) => ex.comparison)
-          const first = compare || s.pack.addon.examples[0]
-          assign(structuredClone(first.recipe), false)
-          if (first.shot) camera.recall(first.shot)
-          if (compare) plan.showExample(compare)
-        } else render()
+        install()
       }
-      install()
+      installCards = install
+      whenIdle()
     })
-    .catch(() => notify('预载素材包没有就绪，可以通过「我的方案」导入 ZIP。'))
+    .catch(() => {
+      if (s.pack?.addon) return
+      s.packState = 'error'
+      installCards = undefined
+      refreshPackNotice()
+      notify('预载素材包没有就绪。可在搭配册重试，或通过「我的方案」导入 ZIP。')
+    })
     .finally(() => interaction.abort())
 }
+render()
+void recoverSaves()
+if (document.querySelector('meta[name="framecue-collection"]')) loadCollection()
+else showLinkedLook()
+window.addEventListener('hashchange', () => {
+  if (modal.open || s.packState || page !== 'studio') return
+  if (location.hash === '#compare') {
+    const ex = s.pack?.addon?.examples.find((x) => x.comparison)
+    if (ex) plan.showExample(ex)
+  } else showLinkedLook()
+})

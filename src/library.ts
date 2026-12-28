@@ -58,18 +58,22 @@ export function catalog(addon?: Pack): Pack {
       ),
     }))
     // Pair each unedited, locally generated sample with the exact public look
-    // and settings used to render it. Do not alter the source recipe book.
+    // and settings used to render it. Only attach a seed to an unchanged look.
     for (const [code, title, file, seed] of [
       ['T01', '石榴红 · 交叉步', 'trial-garnet.png', 271814],
       ['T09', '日落橙 · 转身', 'trial-sunset.png', 28471],
+      ['W09', '松石双排扣西装 · 插袋', 'trial-teal.png', 18527],
     ] as const) {
       const item = core.recipeBook.find((x) => x.recipe.custom.outfit?.code === code)!
       const recipe = structuredClone(item.recipe)
+      const shot = { pass: 'quick' as const, seed, pose: true, adapt: true }
+      if (recipe.parts.build === 3) item.shot = { ...shot }
       recipe.parts.build = 3
+      recipe.basedOn = bookNumber(item, core.recipeBook.indexOf(item))
       core.examples.push({
         title,
         recipe,
-        shot: { pass: 'quick', seed, pose: true, adapt: true },
+        shot,
         photo: {
           get url() {
             return asset('assets/' + file)
@@ -98,7 +102,16 @@ export function catalog(addon?: Pack): Pack {
       ...addon.looks,
       ...core.looks.filter((look) => keep(look.outfit) && keep(look.pose) && keep(look.scene as Entry)),
     ],
-    examples: [...addon.examples, ...core.examples],
+    // The optional book has its own numbering system.
+    examples: [
+      ...addon.examples,
+      ...core.examples.map((ex) => {
+        if (!addon.recipeBook) return ex
+        const recipe = { ...ex.recipe }
+        delete recipe.basedOn
+        return { ...ex, recipe }
+      }),
+    ],
     defaultLocks: addon.defaultLocks,
     close: addon.close,
     addon,
@@ -214,6 +227,35 @@ export function matches(item: Entry, query: string) {
   })
 }
 
+// Only a whole number is a lookbook query. Codes such as T01 and
+// free-text searches such as "斜阳 3:4" still belong to the card index.
+export function lookNumber(text: string) {
+  const m = text
+    .normalize('NFKC')
+    .trim()
+    .match(/^(?:(?:第|#|编号|搭配(?:册)?|no\.?)\s*)?(\d{1,6})\s*(?:组|号|套)?$/i)
+  return m ? Number(m[1]) : undefined
+}
+export function bookNumber(entry: Saved, index: number) {
+  const n = Number(entry.title.match(/^(\d{1,3})\s*[·.、-]/)?.[1])
+  return n > 0 && n <= 500 ? n : index + 1
+}
+export function findBook(items: Saved[], query: string) {
+  const n = lookNumber(query)
+  return n === undefined
+    ? findRecipes(items, query)
+    : items.map((entry, i) => ({ entry, i })).filter(({ entry, i }) => bookNumber(entry, i) === n)
+}
+// An imported book owns its index. A built-in sample with the same
+// number in a different book must not be offered as a paired result.
+export function bookExample(pack: Pack | undefined, entry: Saved, i: number) {
+  if (!pack) return
+  const n = bookNumber(entry, i)
+  const examples = pack.addon?.recipeBook
+    ? pack.addon.examples
+    : pack.examples.slice(pack.addon?.examples.length ?? 0)
+  return examples.find((e) => e.recipe.basedOn === n)
+}
 const recipeIndex = new WeakMap<Saved, string>()
 export function findRecipes(items: Saved[], query: string) {
   const norm = (str: string) =>
@@ -226,6 +268,7 @@ export function findRecipes(items: Saved[], query: string) {
     .map((entry, i) => ({ entry, i }))
     .filter(({ entry }) => {
       if (!words.length) return true
+      if (entry.recipe.basedOn && lookNumber(query) === entry.recipe.basedOn) return true
       if (!recipeIndex.has(entry)) {
         const { title, recipe: r } = entry
         recipeIndex.set(
@@ -233,6 +276,9 @@ export function findRecipes(items: Saved[], query: string) {
           norm(
             [
               title,
+              r.basedOn ? `#${r.basedOn} #${String(r.basedOn).padStart(3, '0')} 第${r.basedOn}组` : '',
+              entry.language === 'en' ? '英文 English' : entry.language === 'sd' ? 'SD 标签' : '中文',
+              entry.plan ? '千问 ' + entry.plan.model : '',
               r.subject,
               r.note,
               r.edit?.positive,

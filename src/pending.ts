@@ -1,4 +1,5 @@
-import { readSaved, type Recipe, type TrialSettings } from './engine.ts'
+import { readSaved, type Recipe, type TrialSettings, type Language, type Lock } from './engine.ts'
+import { unsafeText } from './plan-options.ts'
 
 // A temporary same-tab bookmark. Reading a bookmark only resumes GET polling,
 // never submits a new generation or sends the saved recipe to the worker.
@@ -6,6 +7,8 @@ export type Pending = {
   id: string
   since: number
   recipe: Recipe
+  language?: Language
+  locks?: Lock[]
   options: TrialSettings
   key: string
   skipped: string[]
@@ -18,7 +21,7 @@ const required = (value: unknown) => typeof value === 'string' && value.length <
 export function parseTicket(text: string, now = Date.now()): Pending | undefined {
   if (text.length > 96000) return
   try {
-    const { id, since, recipe, options, key, skipped } = JSON.parse(text)
+    const { id, since, recipe, options, key, skipped, language, locks } = JSON.parse(text)
     if (
       typeof id !== 'string' ||
       !uuid.test(id) ||
@@ -34,9 +37,19 @@ export function parseTicket(text: string, now = Date.now()): Pending | undefined
       return
     const [item] = readSaved({
       format: 'framecue/1',
-      items: [{ title: 'pending', recipe, shot: options }],
+      items: [{ title: 'pending', recipe, shot: options, language, locks }],
     })
-    if (item.shot) return { id, since, recipe: item.recipe, options: item.shot, key, skipped }
+    if (item.shot && !unsafeText(item))
+      return {
+        id,
+        since,
+        recipe: item.recipe,
+        options: item.shot,
+        key,
+        skipped,
+        ...(item.language ? { language: item.language } : {}),
+        ...(item.locks ? { locks: item.locks } : {}),
+      }
   } catch {
     /* Malformed session data cannot start or cancel tasks. */
   }

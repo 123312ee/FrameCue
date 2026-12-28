@@ -210,10 +210,10 @@ def run(browser):
     page.locator('#note').fill('')
     assert '脚部' not in page.locator('.desk .checks').text_content()
     print('seed, scene requirements, export, SD tags and edited versions OK')
-    for i, seed in enumerate([271814, 28471]):
+    for i, seed in enumerate([271814, 28471, 18527]):
         click('example/'+str(i))
         assert str(seed) in page.locator('.desk .photo-caption').inner_text()
-        assert page.locator('.desk .shots .trial-mark').count() == 2
+        assert page.locator('.desk .shots .trial-mark').count() == 3
         assert page.locator('.desk .stage-main .plate.photo').count()==1
         click('mode/diagram')
         assert page.locator('.desk .stage-main .plate.sketch').count()==1

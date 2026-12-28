@@ -401,7 +401,7 @@ def test(browser):
 
     # Adopting sample parameters never starts a generation. Missing optional
     # controls stay disabled even for a pose-guided reference photo.
-    for i, seed in enumerate([271814, 28471]):
+    for i, seed in enumerate([271814, 28471, 18527]):
         hit("example/" + str(i))
         hit("shot/open")
         assert page.locator("#shot-seed").input_value() == str(seed)

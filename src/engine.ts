@@ -10,6 +10,14 @@ import {
   type Parts,
 } from './catalog.ts'
 
+import {
+  imageText,
+  pixels,
+  serializeTask,
+  unsafeText,
+  type ImageModel,
+  type Client,
+} from './plan-options.ts'
 import { keywords, poseTags, cameraTags } from './tags.ts'
 import { outfitText, cropRank, isDetail } from './wardrobe.ts'
 import { studioJoints, effectiveFrame, buildPhrase } from './drawing.ts'
@@ -83,12 +91,44 @@ export type Recipe = {
   note: string
   custom: Partial<Record<Extend, Custom>>
   propName?: string
+  /** Optional source number from the lookbook. Never a generator parameter. */
+  basedOn?: number
   edit?: { lang: Language; positive: string; negative: string }
 }
 export type Lock = Part | 'ratio'
 export type Language = 'zh' | 'en' | 'sd'
 export type TrialSettings = { pass: 'quick' | 'fine'; seed: number; pose: boolean; adapt: boolean }
-export type Saved = { title: string; recipe: Recipe; shot?: TrialSettings }
+export type PlanSettings = { client: Client; model: ImageModel; size: string; include: boolean }
+export type Saved = {
+  title: string
+  recipe: Recipe
+  shot?: TrialSettings
+  language?: Language
+  plan?: PlanSettings
+  locks?: Lock[]
+}
+export const languageNames: Record<Language, string> = { zh: '中文', en: '英文', sd: 'SD 标签' }
+/** Only store the hand edit visible in the selected language. Other tabs
+ * regenerate from the same recipe and do not inherit a hidden manual edit. */
+export function snapshot(
+  recipe: Recipe,
+  language: Language,
+  title = titleFor(recipe),
+  locks?: Iterable<Lock>,
+): Saved {
+  const copy = structuredClone(recipe)
+  if (copy.edit && copy.edit.lang !== language) delete copy.edit
+  return {
+    title: title.trim().slice(0, 50),
+    recipe: copy,
+    language,
+    ...(locks ? { locks: [...locks] } : {}),
+  }
+}
+export function savedLanguage(saved: Saved, fallback: Language = 'zh'): Language {
+  return saved.language ?? saved.recipe.edit?.lang ?? fallback
+}
+
 export type Fix = { title: string; body: string; changes: Partial<Parts> }
 export const keys = Object.keys(fields) as Part[]
 const is = (a: unknown): a is Record<string, unknown> =>
@@ -215,6 +255,7 @@ export function readRecipe(obj: unknown): Recipe {
     r.parts[part] = n
   }
   r.ratio = obj.ratio
+  if (bounded(obj.basedOn, 501) && obj.basedOn > 0) r.basedOn = obj.basedOn
   r.subject = clean(obj.subject, 90)
   r.note = clean(obj.note, 600)
   if (r.parts.prop && clean(obj.propName)) r.propName = clean(obj.propName, 90)
@@ -250,6 +291,49 @@ export function readSaved(obj: unknown): Saved[] {
   return obj.items.map((s) => {
     if (!is(s) || !clean(s.title)) throw Error('方案缺少名字')
     const item: Saved = { title: clean(s.title, 50), recipe: readRecipe(s.recipe) }
+    if (s.locks != null) {
+      if (
+        !Array.isArray(s.locks) ||
+        s.locks.length > keys.length + 1 ||
+        !s.locks.every((k) => typeof k === 'string' && (k === 'ratio' || Object.hasOwn(fields, k)))
+      )
+        throw Error('方案含有未知的锁定项')
+      item.locks = [...new Set(s.locks)]
+    }
+    if (s.language != null) {
+      if (
+        typeof s.language !== 'string' ||
+        !['zh', 'en', 'sd'].includes(s.language) ||
+        (item.recipe.edit && item.recipe.edit.lang !== s.language)
+      )
+        throw Error('保存语言与手改稿不匹配')
+      item.language = s.language as Language
+    }
+    if (s.plan != null) {
+      const plan = s.plan
+      const edit = item.recipe.edit
+      if (
+        !is(plan) ||
+        Object.keys(plan).sort().join(',') !== 'client,include,model,size' ||
+        !edit ||
+        (plan.client !== 'codex' && plan.client !== 'qwen') ||
+        typeof plan.model !== 'string' ||
+        typeof plan.size !== 'string' ||
+        typeof plan.include !== 'boolean' ||
+        ![pixels(item.recipe.ratio, false), pixels(item.recipe.ratio, true)].includes(plan.size) ||
+        unsafeText(item) ||
+        s.shot != null
+      ) {
+        throw Error('千问方案的文字、客户端或画幅无效')
+      }
+      const model = plan.model as ImageModel
+      serializeTask({
+        model,
+        size: plan.size,
+        prompt: imageText(edit.positive, plan.include ? edit.negative : '', edit.lang),
+      })
+      item.plan = { client: plan.client, model, size: plan.size, include: plan.include }
+    }
     if (s.shot != null) {
       const shot = s.shot
       if (
@@ -283,7 +367,8 @@ export function option(r: Recipe, k: Part) {
 }
 export function titleFor(r: Recipe) {
   const i = matchingPreset(r)
-  return i < 0 ? [option(r, 'scene').name, option(r, 'outfit').name].join(' · ') : presets[i].name
+  const label = i < 0 ? [option(r, 'scene').name, option(r, 'outfit').name].join(' · ') : presets[i].name
+  return r.basedOn ? `#${String(r.basedOn).padStart(3, '0')} · ${label}` : label
 }
 export function change(r: Recipe, values: Partial<Parts>, locks: Set<Lock> = new Set()) {
   const n = structuredClone(r)
@@ -312,6 +397,7 @@ export function applyPose(r: Recipe, i: number, locks = new Set<Lock>()) {
     )
       c.parts.frame = 0
   }
+  if (c.parts.frame !== r.parts.frame) delete c.edit
   return c
 }
 export function useProp(r: Recipe, i: number, locks = new Set<Lock>()) {
@@ -331,6 +417,7 @@ export function useProp(r: Recipe, i: number, locks = new Set<Lock>()) {
     else if ([7, 11, 15].includes(i) && cropRank[next.parts.frame] < 3) next.parts.frame = 2
     else if (i && next.parts.frame === 3) next.parts.frame = 0
   }
+  if (next.parts.frame !== r.parts.frame) delete next.edit
   return next
 }
 export function problems(r: Recipe): Fix[] {

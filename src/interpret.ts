@@ -23,6 +23,7 @@ export type Draft = {
   // Detection index per person. -1 explicitly excludes all props.
   propByPerson: Record<number, number>
   motionEdited: boolean
+  motionByPerson: Partial<Record<number, string>>
   drawBoxes: boolean
   drawPose: boolean
   description: string | null
@@ -31,13 +32,13 @@ export type Draft = {
 // again for the active person. Shared boxes require an explicit assignment.
 function contact(report: Report, person: number, b: Detection, aspect: number) {
   if (!b.near || !report.poses[person]) return null
-  const [left, right] = wristDistances(report.poses[person], b, aspect)
+  const distances = (i: number) =>
+    wristDistances(report.poses[i], b, aspect, subjectHands(report, i, aspect).hands)
+  const [left, right] = distances(person)
   const distance = Math.min(left, right)
   const radius = wristReach(report.poses[person], aspect)
   if (distance >= radius) return null
-  const other = Math.min(
-    ...report.poses.flatMap((row, i) => (i === person ? [] : wristDistances(row, b, aspect))),
-  )
+  const other = Math.min(...report.poses.flatMap((_, i) => (i === person ? [] : distances(i))))
   if (other + 0.01 < distance) return null
   return {
     left,
@@ -62,7 +63,12 @@ export const selected = (report: Report, draft: Draft, aspect = draft.aspect): D
 export function motionFor(report: Report, draft: Draft, aspect: number): Motion | null {
   const row = report.poses[draft.person]
   if (!row) return null
-  return describePose(row, aspect, selected(report, draft, aspect))
+  return describePose(
+    row,
+    aspect,
+    selected(report, draft, aspect),
+    subjectHands(report, draft.person, aspect).hands,
+  )
 }
 export function startDraft(report: Report, aspect: number): Draft {
   const d: Draft = {
@@ -75,6 +81,7 @@ export function startDraft(report: Report, aspect: number): Draft {
     aspect,
     propByPerson: {},
     motionEdited: false,
+    motionByPerson: {},
     extra: '',
     drawBoxes: true,
     drawPose: true,
@@ -82,6 +89,15 @@ export function startDraft(report: Report, aspect: number): Draft {
   }
   d.motion = motionFor(report, d, aspect)?.features.join('，') || ''
   return d
+}
+// Keep manual descriptions, including an intentionally empty one. Automatic
+// descriptions are regenerated for the current subject and enabled objects.
+export function selectPerson(d: Draft, index: number) {
+  if (d.motionEdited) d.motionByPerson[d.person] = d.motion
+  d.person = index
+  const saved = d.motionByPerson[index]
+  d.motionEdited = saved !== undefined
+  d.motion = saved ?? ''
 }
 const end = (s: string) => s.trim().replace(/[。！.，,\s]+$/, '')
 export function describe(report: Report, draft: Draft): string {
@@ -170,13 +186,13 @@ export function transfer(r: Recipe, report: Report, d: Draft, aspect: number, lo
   // Estimate bare arms independently: an excluded object must not leave a
   // phantom grip. Only apply grip geometry for the selected prop.
   const m = describePose(row, aspect, [])
-  const prop = chosen?.prop ?? 0
+  const keepProp = locks.has('prop')
+  const prop = keepProp ? r.parts.prop : (chosen?.prop ?? 0)
   // A tight face crop omits the prop entirely in generated prompts.
   const values: Partial<Parts> = { prop, frame: prop && m.frame === 3 ? 0 : m.frame }
   if (m.features.some((f) => /面部|头部|脸朝/.test(f))) values.head = m.head
   if (m.features.some((f) => f.includes('肩'))) values.torso = m.torso
   if (m.legs !== null) values.legs = m.legs
-  const keepProp = locks.has('prop')
   for (const k of ['left', 'right'] as const) {
     const arm = m[k] ?? r.parts[k]
     if (keepProp && [6, 7, 14].includes(r.parts[k])) continue

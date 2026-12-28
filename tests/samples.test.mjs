@@ -22,6 +22,12 @@ const files = [
     'f32709bb058371b29a2212717c80742f9823da1413e6532db180444885945fe6',
     '1e3c656bf304691eb82024f573e0cb14058f788cc3addb452d29997348be6592',
   ],
+  [
+    'W09',
+    18527,
+    'b5dfdde6cda250b37d42a2a03fb02639e4bee7b8e3b93a113cc831f004d08f9b',
+    '3a5fbfc8abbcaa3ba99f4ea01c67a58474783d0c2f27f55593016d48dfb6429b',
+  ],
 ]
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 test('actual sample images carry the settings that produced them, independent of the book', () => {
@@ -43,6 +49,15 @@ test('actual sample images carry the settings that produced them, independent of
       sample.recipe,
       pack.recipeBook.find((x) => x.recipe.custom.outfit?.code === code).recipe,
     )
+  }
+})
+test('book pages only adopt a trial seed if the whole look matches', () => {
+  const pack = catalog()
+  for (const sample of pack.examples.filter((x) => x.shot)) {
+    const page = pack.recipeBook[sample.recipe.basedOn - 1]
+    const same = identifyExample(page.recipe, pack) === sample
+    assert.equal(same, sample.shot.seed === 18527)
+    assert.deepEqual(page.shot, same ? sample.shot : undefined)
   }
 })
 test('imported samples precede built-ins and accept only known shot parameters', () => {

@@ -1,0 +1,30 @@
+FrameCue 镜语　离线版
+=====================
+
+先解压到电脑上的文件夹，双击 FrameCue.html，在近期版本的浏览器里打开。
+不需要安装程序或配置密钥。加载图卡和读图模型需要一点时间。
+网盘、聊天软件或手机文件管理器的预览可能无法运行本页。手机推荐打开已部署的网站。
+
+第一次试用
+1. 点顶部「搭配册」，搜 #007，点「采用」。
+2. 在「动作 → 全部」选择「查看手机」，检查构图里的人物和文字。
+3. 选择中文、English 或 SD 标签，点击相应复制按钮。需要负面词时可另行复制。
+4. 点「保存方案」输入名字。下次打开「我的方案」，点标题继续。
+5. 点「编辑」自己写词后，选择「另存手改稿」。关闭前建议在「我的方案」导出备份。
+
+常见问题
+· 本地文件被浏览器策略拦截时，可改用已部署的工作台。
+· 读图模型无法启动时，可点「手动标注这张图」对照图片填写物品和动作。
+· 看见「无样片」表示没有对应照片，仍可查看构图和图卡。
+· 「千问生图」会准备单张指令，需在自己的智能体内核对后执行，可能消耗套餐额度。
+· 离线文件不含出图模型。「内置试拍」需要运行可选的模型服务。
+· 浏览器禁用本地存储或清理数据可能丢失方案。更换设备、移动 HTML 文件前请「导出全部」。
+· 方案 JSON 里包含自定义文字。原始图片、素材包、临时改稿和收藏请分别保管。
+· 有疑问时点页面右上角的问号。图解与安装方法见 https://github.com/123312ee/FrameCue
+
+English
+Extract the ZIP and open FrameCue.html in a current desktop browser. No setup or key is required.
+Click 搭配册 (Lookbook), type #007 and choose 采用 (Use). Click 动作 (Pose) to try another pose.
+Choose English, then 复制英文 (Copy English). Click 保存方案 (Save) and name your work.
+To back up saved recipes, use 我的方案 (My recipes) and 导出全部 (Export all).
+The offline file includes reference images and on-device analysis. Rendering needs a separate service.

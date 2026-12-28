@@ -8,6 +8,7 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 - wardrobe.png, evening.png, lounge.png and atelier.png contain original garment illustrations. gestures.png contains original pose illustrations. Their drawing scripts, the card catalog and the prompt examples are distributed under the project license.
 - sc01.jpg through sc40.jpg are photographs from Wikimedia Commons made available by their contributors under CC0 1.0. Individual authors, permanent source links, rendition URLs and file hashes are recorded in licenses/Scenes.md and licenses/Scenes.json. The standalone build embeds both files.
 - assets/trial-garnet.png and assets/trial-sunset.png were generated with the optional local renderer from public FrameCue looks T01 and T09. docs/camera.png shows the first result in the studio. The subjects are fictional. The training report contains metrics for garment drawings only.
+- assets/trial-teal.png and docs/teal-before.png show two interpretations of a fictional adult in public look 007 (W09, M01, SC05) before and after changing the outfit and scene descriptions. Both were generated locally with seed 18527. Neither image contains a user upload.
 - The research links in the documentation are for reference only. Linked sites and materials remain the work of their respective authors.
 
 ## Runtime and models

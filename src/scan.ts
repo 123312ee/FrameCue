@@ -1,8 +1,8 @@
-import { safe as esc, svgIcon as icon, sampleSource } from './assets.ts'
+import { safe as esc, svgIcon as icon, sampleSource, standalone } from './assets.ts'
 import { sample, btn, glyph } from './studio.ts'
 import { presets } from './catalog.ts'
 import { motionFor, describe, startDraft, propReview, type Draft } from './interpret.ts'
-import { subjectHands, type Report, type Point } from './observations.ts'
+import { subjectHands, scenePalette, type Report, type Point } from './observations.ts'
 import { decode, inspect } from './vision.ts'
 
 export type ScanState = {
@@ -10,6 +10,7 @@ export type ScanState = {
   report?: Report
   d?: Draft
   busy: boolean
+  manual?: boolean
   title: string
   error: string
   progress: string
@@ -98,41 +99,140 @@ export function overlay() {
       .join('')}</svg>`
   return out
 }
-export async function analyze(input: File | number, render: () => void) {
-  if (scan.busy) return
-  scan.busy = true
+// Keep the last successful analysis intact until its replacement is ready.
+// An abandoned image may finish decoding or running on the shared models later.
+type PendingScan = { title: string; canvas?: HTMLCanvasElement }
+let pending: PendingScan | undefined
+let modelsIdle = Promise.resolve()
+// A decoded image is usable even on a device where the vision models cannot start.
+// A failed replacement must never overwrite an open draft without a separate action.
+let unprocessed: { title: string; canvas: HTMLCanvasElement } | undefined
+
+function modelError() {
+  try {
+    const probe = document.createElement('canvas')
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl')
+    if (!gl) return '本机解析失败。当前浏览器没有可用的 WebGL，可手动标注或换一个支持 WebGL 的浏览器'
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  } catch {
+    // An unavailable graphics context may itself be the cause.
+  }
+  return standalone
+    ? '本机解析失败。可手动标注，或用支持 WebGL 的新版浏览器重新打开此文件'
+    : '本机解析失败。可手动标注，或检查模型文件是否加载完整后重试'
+}
+
+export function dismissPhoto() {
+  unprocessed = undefined
   scan.error = ''
+}
+
+export function openManualPhoto() {
+  if (!unprocessed || scan.busy) return false
+  const { canvas, title } = unprocessed
+  const ratio = canvas.width / canvas.height
+  let palette: Report['palette']
+  try {
+    palette = scenePalette(canvas)
+  } catch {
+    // Some privacy settings disable pixel reads as well as WebGL.
+    palette = {
+      vertical: ratio < 0.94 ? '竖向构图' : ratio > 1.06 ? '横向构图' : '方形构图',
+      light: '',
+      contrast: '',
+      colors: [],
+    }
+  }
+  const report: Report = { palette, boxes: [], poses: [], hands: [], action: null, gestures: [] }
+  const d = startDraft(report, ratio)
+  d.drawBoxes = d.drawPose = false
+  d.color = !!palette.light
+  Object.assign(scan, { canvas, report, d, title, manual: true })
+  dismissPhoto()
+  return true
+}
+
+/** Cancelling a pending scan leaves the previous image and its linked drafts alone. */
+export function clearScan() {
+  dismissPhoto()
+  scan.progress = ''
+  if (pending) {
+    pending = undefined
+    scan.busy = false
+    return false
+  }
+  Object.assign(scan, { canvas: undefined, report: undefined, d: undefined, title: '', manual: false })
+  return true
+}
+
+export async function analyze(input: File | number, render: () => void, onCommit?: () => void) {
+  if (scan.busy) return
+  const job: PendingScan = {
+    title: typeof input === 'number' ? presets[input]?.name || '桌面静物' : input.name || '粘贴的参考图',
+  }
+  pending = job
+  scan.busy = true
+  dismissPhoto()
   scan.progress = '读取图片'
-  scan.d = undefined
-  scan.report = undefined
-  scan.canvas = undefined
-  scan.title =
-    typeof input === 'number' ? presets[input]?.name || '桌面静物' : input.name || '粘贴的参考图'
   render()
   try {
-    scan.canvas = typeof input === 'number' ? await sampleSource(input) : await decode(input)
+    const canvas = typeof input === 'number' ? await sampleSource(input) : await decode(input)
+    if (pending !== job) return
+    job.canvas = canvas
+    scan.progress = '准备解析'
     render()
-    scan.report = await inspect(scan.canvas, (info) => {
+    // MediaPipe cannot interrupt an inspection. Wait for it to release its
+    // models even if the user cancelled and immediately picked another photo.
+    await modelsIdle
+    if (pending !== job) return
+    const result = inspect(canvas, (info) => {
+      if (pending !== job) return
       scan.progress = info
       const place = document.querySelector('#progress')
       if (place) place.textContent = info + '…'
     })
-    scan.d = startDraft(scan.report, aspect())
+    modelsIdle = result.then(
+      () => {},
+      () => {},
+    )
+    const report = await result
+    if (pending !== job) return
+    const d = startDraft(report, canvas.width / canvas.height)
+    Object.assign(scan, { canvas, report, d, title: job.title, manual: false })
   } catch (e) {
-    scan.error = scan.canvas
-      ? '本机模型加载失败。请检查网站的模型文件或改用离线版，再重新选择图片。'
-      : e instanceof Error
+    if (pending !== job) return
+    if (job.canvas) unprocessed = { canvas: job.canvas, title: job.title }
+    const reason = job.canvas
+      ? modelError()
+      : e instanceof Error && e.message
         ? e.message
         : '图片读取失败'
-  } finally {
-    scan.busy = false
-    render()
+    scan.error = reason.replace(/。$/, '') + (scan.d ? '。已保留上一张图和编辑内容。' : '。')
   }
+  pending = undefined
+  scan.busy = false
+  scan.progress = ''
+  if (!scan.error) onCommit?.()
+  render()
 }
 function suggestions() {
   return `<div class="scan-samples">${[1, 2, 3, 4, 5, 6].map((i) => btn('sample/' + i, `<span>${sample(i)}</span>${presets[i]?.name || '桌面静物'}`, '', '', scan.busy ? 'disabled' : '')).join('')}</div>`
 }
+// HTML drops the first line break after a textarea start tag.
+const textareaText = (value: string) => '\n' + esc(value)
+function colorOptions(t: Report, d: Draft) {
+  if (!t.palette.light) return ''
+  return `<section class="colortest"><label class="check-line"><input type="checkbox" id="use-color" ${d.color ? 'checked' : ''}>加入色调与明暗</label>
+ <div class="hues">${t.palette.colors.map((c) => `<span><i style="background:${c.hex}"></i>${c.name}<small>${c.hex}</small></span>`).join('')}</div></section>`
+}
 function candidates(t: Report, d: Draft) {
+  if (scan.manual)
+    return `<div class="scan-output">
+    <h2>手动标注</h2><p class="notes" role="status">${t.palette.light ? '仅提取了构图和色调。' : '仅保留了画幅。'}请按照片填写可见的物品和动作，图片提示词会同步更新。</p>
+    <label class="extra"><span>物品与位置</span><textarea id="additional" rows="3" maxlength="600" placeholder="如白瓷杯在书的右侧，杯把朝右">${textareaText(d.extra)}</textarea></label>
+    <label class="extra"><span>动作与手势</span><textarea id="movement" rows="3" maxlength="600" placeholder="如低头看书，右手扶住杯把。静物可留空">${textareaText(d.motion)}</textarea></label>
+    ${colorOptions(t, d)}
+    </div>`
   const { gestures } = subjectHands(t, d.person, d.aspect)
   const row = (i: number) => {
     const b = t.boxes[i],
@@ -150,32 +250,36 @@ function candidates(t: Report, d: Draft) {
  <div class="found-list">${high || '<p class="muted detail">暂未识别出明确物品，可在下方自行补充。</p>'}</div>
  ${low ? `<details class="low"><summary>低置信候选 · ${t.boxes.filter((x) => x.score < 0.5).length} ${icon('chevron-down', 15)}</summary>${low}</details>` : ''}
  <section class="pose-analysis"><div class="control-name"><h2>动作与手势</h2>${t.poses.length > 1 ? `<select id="person" aria-label="动作主体">${t.poses.map((_, i) => `<option value="${i}" ${d.person === i ? 'selected' : ''}>人物 ${i + 1}</option>`).join('')}</select>` : ''}</div>
- <textarea id="movement" rows="3" maxlength="600" aria-label="动作与手势描述" placeholder="未检测到完整人体，可手动补充动作">${esc(d.motion)}</textarea>
+ <textarea id="movement" rows="3" maxlength="600" aria-label="动作与手势描述" placeholder="未检测到完整人体，可手动补充动作">${textareaText(d.motion)}</textarea>
  <div id="pose-notes" class="notes">${m?.notes.map(esc).join('。') || (!m ? '没有可靠的人体骨架。请以照片为准。' : '左右方向按观看者视角描述。')}</div>
  ${gestures.length ? `<label class="check-line"><input id="use-gesture" type="checkbox" ${d.gesture ? 'checked' : ''}>采用手势估计 · ${esc(gestures.join('、'))}</label>` : ''}
  ${m ? '<div id="scan-prop-review" hidden><label class="control-name" for="scan-prop">套用到创作台的道具</label><select id="scan-prop" aria-describedby="scan-prop-note" style="width:100%;max-width:100%"></select><p id="scan-prop-note" class="notes" aria-live="polite"></p></div>' : ''}
- ${m ? btn('transfer', '套用姿势到创作台', 'arrow-up-right', 'plain transfer') + btn('bones', '导出人物姿势骨架', 'person-standing', 'link small bone-link') : ''}</section>
- <section class="colortest"><label class="check-line"><input type="checkbox" id="use-color" ${d.color ? 'checked' : ''}>加入色调与明暗</label>
- <div class="hues">${t.palette.colors.map((c) => `<span><i style="background:${c.hex}"></i>${c.name}<small>${c.hex}</small></span>`).join('')}</div></section>
- <label class="extra"><span>补充细节</span><textarea rows="2" maxlength="600" id="additional" placeholder="如白瓷杯放在蓝色布面书上，杯口有浅色奶泡">${esc(d.extra)}</textarea></label>
+ ${m ? '<p class="notes">创作台会套用最接近的姿势、景别和选定的道具，锁定项保持不变。手改动作和补充细节仅用于图片提示词。</p>' + btn('transfer', '套用姿势到创作台', 'arrow-up-right', 'plain transfer') + btn('bones', '导出人物姿势骨架', 'person-standing', 'link small bone-link') : ''}</section>
+ ${colorOptions(t, d)}
+ <label class="extra"><span>补充细节</span><textarea rows="2" maxlength="600" id="additional" placeholder="如白瓷杯放在蓝色布面书上，杯口有浅色奶泡">${textareaText(d.extra)}</textarea></label>
  </div>`
 }
 export function scanner() {
-  const { title, canvas: c, report: t, d, busy, error } = scan
+  const { busy, error } = scan
+  const { title, canvas: c } = pending || scan
+  const { report: t, d } = busy ? {} : scan
+  const ratio = c ? c.width / c.height : 1
+  const cancel = btn('clear-scan', scan.d ? '取消换图' : '取消解析', 'x', 'link small')
   return `<main class="scan-page"><div class="scan-title"><div><h1>图像解析</h1><p>从参考图中提取物品、相对位置和动作，整理成可编辑的提示词。</p></div><span class="private">${icon('shield-check', 17)}图片只在本机处理</span></div>
  <div class="scan-grid ${t && d ? 'ready' : ''}"><section class="scan-left card">
  ${
    c
-     ? `<div class="file-header"><strong>${esc(title)}</strong>${btn('choose', '换一张', 'image-up', 'link small', busy ? 'disabled' : '')}${glyph('clear-scan', '清除参考图', 'trash-2', busy ? 'disabled' : '')}</div>
- <div class="scan-stage" data-drop><div class="uploaded" style="--ar:${aspect()};aspect-ratio:${aspect()}"><div class="overlay">${overlay()}</div></div>
- ${busy ? `<span class="working"><span class="spinner"></span><span id="progress">${scan.progress}…</span></span>` : ''}</div>
- ${d ? `<div class="scan-toggles"><label class="check-line"><input id="draw-boxes" type="checkbox" ${d.drawBoxes ? 'checked' : ''}>物品框</label><label class="check-line"><input id="draw-pose" type="checkbox" ${d.drawPose ? 'checked' : ''}>人体与手部关键点</label></div>` : ''}`
+     ? `<div class="file-header"><strong>${esc(title)}</strong>${busy ? cancel : btn('choose', '换一张', 'image-up', 'link small') + glyph('clear-scan', '清除参考图', 'trash-2')}</div>
+ <div class="scan-stage" data-drop><div class="uploaded" style="--ar:${ratio};aspect-ratio:${ratio}"><div class="overlay">${busy ? '' : overlay()}</div></div>
+ ${busy ? `<span class="working" role="status"><span class="spinner"></span><span id="progress">${scan.progress}…</span></span>` : ''}</div>
+ ${d && !scan.manual ? `<div class="scan-toggles"><label class="check-line"><input id="draw-boxes" type="checkbox" ${d.drawBoxes ? 'checked' : ''}>物品框</label><label class="check-line"><input id="draw-pose" type="checkbox" ${d.drawPose ? 'checked' : ''}>人体与手部关键点</label></div>` : ''}`
      : `<div class="drop" data-drop><span class="drop-icon">${icon('images', 34)}</span><h2>拖入或粘贴一张图片</h2>
- <p>JPG、PNG、WebP 或 AVIF，最大 24 MB</p>${btn('choose', busy ? '读取中…' : '选择参考图', 'upload', 'primary', busy ? 'disabled' : '')}</div>`
+ <p>JPG、PNG、WebP 或 AVIF，最大 24 MB</p>${busy ? '<span role="status">读取中…</span>' + cancel : btn('choose', '选择参考图', 'upload', 'primary')}</div>`
  }
  ${error ? `<p role="alert" class="error">${esc(error)}</p>` : ''}
+ ${unprocessed ? `<div class="manual-offer"><strong>${esc(unprocessed.title)}</strong><div>${btn('manual-photo', d ? '换成新图并手动标注' : '手动标注这张图', 'file-pen-line', 'plain')}${btn('dismiss-photo', d ? '放弃新图' : '移除', 'x', 'link small')}</div>${d ? '<small>换图会替换上方的图片与改稿。需要保留时，请先下载图片提示词。</small>' : ''}</div>` : ''}
  <div class="scan-examples"><h3>试试示例</h3>${suggestions()}</div>
- ${d ? `<div class="scan-writing"><div class="control-name"><h2>图片提示词</h2>${glyph('scan-download', '保存图片提示词', 'download')}</div><textarea id="caption" aria-label="图片提示词" rows="6" maxlength="4000">${esc(draftText())}</textarea><p id="caption-edited" class="notes" ${d.description === null ? 'hidden' : ''}>手动稿已保留。更改标注不会改写此稿，点「重新整理」会替换手动文字。</p><div class="row gap">${btn('reset-caption', '重新整理', 'refresh-ccw', 'plain')}${btn('copy-scan', '复制提示词', 'copy', 'primary flex1')}</div></div>` : ''}
+ ${d ? `<div class="scan-writing"><div class="control-name"><h2>图片提示词</h2>${glyph('scan-download', '保存图片提示词', 'download')}</div><textarea id="caption" aria-label="图片提示词" rows="6" maxlength="4000">${textareaText(draftText())}</textarea><p id="caption-edited" class="notes" ${d.description === null ? 'hidden' : ''}>手动稿已保留。更改标注不会改写此稿，点「重新整理」会替换手动文字。</p><div class="row gap">${btn('reset-caption', '重新整理', 'refresh-ccw', 'plain')}${btn('copy-scan', '复制提示词', 'copy', 'primary flex1')}</div></div>` : ''}
  </section><section class="scan-right card">${
    t && d
      ? candidates(t, d)
@@ -219,13 +323,15 @@ function updatePropReview(t: Report, d: Draft) {
     reason = chosen.both ? '双腕都靠近同一物品，已预选。' : '手腕落在物品框内，已预选。'
   else if (options.some((o) => o.shared)) reason = '多人靠近同一物品，请确认归属。'
   else if (options.length > 1) reason = '多件物品靠近手腕，请选一件或留空。'
-  else if (options[0]?.prop === 2) reason = '手腕靠近推测的伞轴位置，请确认。'
+  else if (options[0]?.prop === 2) reason = '手部靠近推测的伞轴位置，请确认是否带入雨伞。'
   note.textContent = reason + '靠近不能证明握持。请核对照片，握法仅用于创作台示意。'
 }
 export function mountScan() {
   const box = document.querySelector('.uploaded')
-  if (!box || !scan.canvas) return
-  box.prepend(scan.canvas)
+  const { canvas } = pending || scan
+  if (!box || !canvas) return
+  box.prepend(canvas)
+  if (scan.busy) return
   const { report, d } = scan
   if (!report || !d) return
   updatePropReview(report, d)
@@ -238,6 +344,7 @@ export function mountScan() {
   })
 }
 export function syncScan(clear = false) {
+  if (scan.busy) return
   const { d, report: t } = scan
   if (!d || !t) return
   if (!d.motionEdited) {

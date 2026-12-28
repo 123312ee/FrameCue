@@ -11,6 +11,12 @@ nav .plan-tab svg {
   width: min(900px, 94vw);
   max-height: 94dvh;
 }
+.plan-window.plan-naming {
+  width: min(490px, 94vw);
+}
+.plan-naming form {
+  overflow: auto;
+}
 .plan-window.plan-setup {
   width: min(620px, 94vw);
 }
@@ -153,6 +159,10 @@ nav .plan-tab svg {
   font-weight: 500;
   color: #636970;
 }
+.plan-heading small.changed {
+  color: var(--accent-text);
+  background: var(--glow);
+}
 .plan-window textarea {
   width: 100%;
   margin: -5px 0 -4px;
@@ -260,6 +270,12 @@ nav .plan-tab svg {
 .plan-foot .primary {
   margin-left: auto;
   min-width: 168px;
+}
+.plan-save-button {
+  margin-left: auto;
+}
+.plan-save-button + .primary {
+  margin-left: 0;
 }
 .plan-foot .icon {
   min-width: 38px;
@@ -550,6 +566,20 @@ nav .plan-tab svg {
   }
   .plan-links {
     gap: 11px;
+  }
+}
+@media (max-width: 480px) {
+  .plan-draft .plan-foot {
+    gap: 5px;
+  }
+  .plan-draft .plan-foot .plain,
+  .plan-draft .plan-foot .primary,
+  .plan-naming .row button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .plan-draft .plan-foot button:not(.icon) svg {
+    display: none;
   }
 }
 @media (max-width: 371px) {
