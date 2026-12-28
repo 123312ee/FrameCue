@@ -11,12 +11,12 @@ function rows(text: string): Option[] {
     })
 }
 export const faces = rows(`
-元气短发|小巧的鹅蛋脸，清亮杏眼，鼻尖秀气|a petite oval face, bright almond eyes and a delicate nose
-温柔长卷|柔和的心形脸，眼形圆润，眉峰舒展|a soft heart-shaped face, gently curved eyes and relaxed brows
-清冷黑长直|窄长脸，平直眉，眼形略长，下颌线利落|a slender oval face, straight brows, elongated eyes and a clean jawline
-活力马尾|颧骨略高，眉眼明朗，轮廓清晰|defined cheekbones with expressive eyes and a clean facial contour
-松弛丸子头|短鹅蛋脸，下巴小巧，唇峰柔和|a short oval face with a delicate chin and softly shaped lips
-古典低髻|眉目舒展，眼尾微扬，脸侧向下自然内收|gently arched brows, slightly upturned eyes and a softly tapered jaw`)
+清亮杏眼|小巧的鹅蛋脸，清亮杏眼，鼻尖秀气|a petite oval face, bright almond eyes and a delicate nose
+柔和心形脸|柔和的心形脸，眼形圆润，眉峰舒展|a soft heart-shaped face, gently curved eyes and relaxed brows
+清冷窄长脸|窄长脸，平直眉，眼形略长，下颌线利落|a slender oval face, straight brows, elongated eyes and a clean jawline
+明朗高颧骨|颧骨略高，眉眼明朗，轮廓清晰|defined cheekbones with expressive eyes and a clean facial contour
+小巧短鹅蛋脸|短鹅蛋脸，下巴小巧，唇峰柔和|a short oval face with a delicate chin and softly shaped lips
+古典微扬眼|眉目舒展，眼尾微扬，脸侧向下自然内收|gently arched brows, slightly upturned eyes and a softly tapered jaw`)
 export const hairs = rows(`
 栗棕短发|栗棕齐颌短发微微内扣，薄刘海透出眉眼|a chin-length chestnut bob with softly turned ends and wispy bangs
 棕色长卷|巧克力色长卷发偏分，发梢落在肩头|side-parted chocolate waves falling over the shoulders
@@ -202,7 +202,7 @@ export const legs = rows(`
 提脚跟|一腿承重，另一侧小腿向后抬起|one leg supporting the body, the other heel lifted backward
 并膝坐|坐在稳固座椅上，双膝并拢，两脚落地|sitting on a firm chair with knees together, feet on the ground
 侧坐|侧坐在椅边，双腿并向同一侧，脚踝相叠|seated at the edge of a chair with legs angled together and ankles crossed
-翘腿坐|坐上长椅，一腿搭在另一膝上|seated on a bench with one leg crossed over the other knee
+翘腿坐|坐在长椅上，人物左膝叠在右膝上，左脚向画面左侧悬空，右脚在画面中部偏右踩实地面|seated on a bench with her left knee over her right, the raised foot hanging toward image left and the other foot planted just right of center
 小跑|一脚蹬地，另一膝抬起，后脚离地|jogging with one knee forward and the back foot lifted
 宽步站|双脚略宽于肩，膝盖放松|standing with feet slightly wider than shoulder width`)
 export const props = rows(`

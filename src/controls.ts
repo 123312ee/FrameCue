@@ -1,3 +1,4 @@
+import { linePoseId } from './shisei.ts'
 import { safe as esc, svgIcon as icon } from './assets.ts'
 import { fields, partNames, type Parts } from './catalog.ts'
 import { body } from './dialogs.ts'
@@ -16,7 +17,7 @@ export function fitRecipe(r: Recipe, fit: Fitting) {
   const { parts: p, locks } = fit
   const changed = ['shoes', 'hosiery'].some((k) => p[k as Detail] !== r.parts[k as Detail])
   let frame = r.parts.frame
-  if (changed && !locks.has('frame') && !r.custom.pose?.fixedShot) {
+  if (changed && !locks.has('frame') && (!r.custom.pose?.fixedShot || linePoseId(r)?.startsWith('P'))) {
     if (p.shoes || [8, 9, 10].includes(p.hosiery)) frame = 1
     else if (p.hosiery && p.hosiery !== 11) frame = wider(frame, 2)
   }
@@ -90,7 +91,7 @@ export function styling(s: Workspace, fit: Fitting) {
   const footwear = `<div class="pair-mini">${sockIcon(p.hosiery)}${shoeIcon(p.shoes)}</div>`
   const tip =
     t === 'fabric'
-      ? '示意图只显示透度与拼接位置。选择透光面料后默认加完整内衬，选择局部拼接后默认在侧腰。'
+      ? '织物小样展示光泽和叠层，轮廓小图标出内衬与拼接位置。换料默认加完整内衬，局部拼接默认在侧腰。'
       : '鞋袜按取景范围写入提示词。如果锁定了景别，画面外的细节会被略去。'
   return body(
     '穿搭细节',

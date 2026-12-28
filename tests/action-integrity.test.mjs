@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { catalog } from '../src/library.ts'
 import { change, fixSome, fromPreset, problems, prompt, readCustom, readRecipe } from '../src/engine.ts'
 import { readManifest, selectEntry, selectLook } from '../src/packs.ts'
 import { fields } from '../src/catalog.ts'
@@ -110,7 +111,10 @@ test('public action tags stay compact and eye direction is replaceable across al
     assert.ok(c.bodyKeywords, c.code)
     const en = block(r, 'en', '镜头')
     assert.doesNotMatch(en, /grain, [A-Z]/, c.code)
-    if (c.shotEn) assert.ok(en.includes('. ' + c.shotEn), c.code)
+    if (c.shotEn) {
+      const usingShot = c.shot === r.parts.frame && (c.angle === undefined || c.angle === r.parts.angle)
+      assert.equal(en.includes('. ' + c.shotEn), usingShot, c.code)
+    }
     for (const [head, tag] of keywords.head.entries()) {
       const q = change(r, { head })
       const action = block(q, 'sd')
@@ -147,4 +151,19 @@ test('legacy cards remain portable without new fields, edits remain literal', ()
   manual.edit = { lang: 'zh', positive: '保留手写稿。', negative: '保留。' }
   assert.equal(prompt(manual).positive, manual.edit.positive)
   assert.deepEqual(readRecipe(manual), manual)
+})
+
+test('closed eyes retain facial structure without iris color, smiles mention eye shape once', () => {
+  const book = catalog().recipeBook
+  for (const i of [143, 385, 404]) {
+    const r = book[i - 1].recipe
+    assert.equal(r.custom.pose.view, 'closed')
+    assert.doesNotMatch(prompt(r).positive, /瞳色温暖|清亮杏眼|黑亮杏眼/)
+    assert.doesNotMatch(prompt(r, 'en').positive, /warm brown eyes|clear almond eyes|bright almond eyes/)
+    assert.match(prompt(r).positive, /下巴/)
+  }
+  for (const i of [225, 364, 460]) {
+    assert.equal(prompt(book[i - 1].recipe).positive.split('眼尾微弯').length, 2)
+  }
+  assert.match(prompt(change(book[384].recipe, { head: 0 })).positive, /瞳色温暖/)
 })

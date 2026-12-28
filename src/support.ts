@@ -1,3 +1,4 @@
+import { extraSupports } from './accents.ts'
 import manifest from '../art/studio.json' with { type: 'json' }
 import { actionParts, poses } from './catalog.ts'
 import type { Recipe } from './engine.ts'
@@ -35,7 +36,10 @@ export function need(r: Recipe): Context | undefined {
   return requires.length ? { requires, supportZh: labels.join('和') } : undefined
 }
 export function place(r: Recipe): Context | undefined {
-  return r.custom.scene || builtIn.get('BS' + r.parts.scene)
+  const scene = r.custom.scene || builtIn.get('BS' + r.parts.scene)
+  const extra = extraSupports(r)
+  if (!extra.length) return scene
+  return { ...scene, provides: [...new Set([...(scene?.provides ?? []), ...extra])] }
 }
 export function supports(move?: Context, scene?: Context) {
   return !move?.requires?.length || move.requires.every((tag) => scene?.provides?.includes(tag))

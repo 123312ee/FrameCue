@@ -16,6 +16,8 @@ from renderer.prompt import phrases, prompt, portrait_prompt
 from renderer.focus import ranges
 
 root = Path(__file__).resolve().parents[1]
+LOOKS = 460
+VARIANTS = ("stock", "close", "eyes", "full", "sleeves")
 
 
 def verify(data, book, tokenizer):
@@ -28,8 +30,11 @@ def verify(data, book, tokenizer):
         assert "adult East Asian woman aged 22" in segment
         tokens.append(ids)
     assert len(tokenizer(plan["negative"], verbose=False).input_ids) <= 77
-    if data["view"] != "back":
-        assert book["face"][data["cards"]["face"]] in plan["text"]
+    face = book["face"][data["cards"]["face"]]
+    if data["view"] in {"back", "obscured"}:
+        assert face not in plan["text"]
+    else:
+        assert face in plan["text"]
     if data["parts"]["frame"] == 3:
         assert not re.search(
             r"\b(jeans|skirt|shorts|trousers|pants|heels|ankles|knees)\b",
@@ -72,15 +77,19 @@ def main():
         ["node", "--experimental-strip-types", "tests/clip-cases.mjs"], cwd=root
     )
     counts = Counter()
+    expected = {(number, label) for number in range(1, LOOKS + 1) for label in VARIANTS}
     for line in raw.splitlines():
         case = json.loads(line)
         try:
+            # A duplicate case must not mask a missing look or crop.
+            expected.remove((case["number"], case["label"]))
             counts[verify(case["data"], book, tokenizer)] += 1
         except Exception as error:
             raise AssertionError(
                 f"Look {case['number']}, variant {case['label']}"
             ) from error
-    assert counts.total() == 174 * 5
+    assert not expected, f"Missing CLIP cases: {sorted(expected)[:10]}"
+    assert counts.total() == LOOKS * len(VARIANTS)
     print(f"{counts.total()} passed. CLIP windows per prompt {dict(counts)}")
 
 

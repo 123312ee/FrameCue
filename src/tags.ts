@@ -129,7 +129,7 @@ export const keywords: Record<Part, string[]> = {
     'one leg lifted behind',
     'seated on chair, knees together',
     'sitting sideways, crossed ankles',
-    'sitting, crossed legs',
+    'sitting on a bench, left knee over right, raised foot to image left, grounded foot to image right',
     'jogging',
     'standing, wide stance',
   ],
@@ -205,7 +205,7 @@ export const keywords: Record<Part, string[]> = {
   ],
 }
 keywords.right = keywords.left
-export function poseTags(p: Parts, propName?: string) {
+export function poseTags(p: Parts, propName?: string, hideGaze = false) {
   const visible = p.frame !== 3
   const arms: string[] = []
   if (visible) {
@@ -213,7 +213,13 @@ export function poseTags(p: Parts, propName?: string) {
     else if (p.left === p.right && p.left === 6) arms.push('two-handed grip')
     else {
       const arm = (side: 'left' | 'right') =>
-        p[side] === 11 && (p.frame === 0 || p.frame === 4) ? 'forearm lowered' : keywords[side][p[side]]
+        (p.frame === 1 || p.frame === 2) && p.legs === 7 && !p.prop && p.left === 11 && p.right === 0
+          ? side === 'left'
+            ? 'palm on upper knee'
+            : 'palm on bench beside hip'
+          : p[side] === 11 && (p.frame === 0 || p.frame === 4)
+            ? 'forearm lowered'
+            : keywords[side][p[side]]
       arms.push('frame left ' + arm('left'))
       arms.push('frame right ' + arm('right'))
     }
@@ -221,13 +227,15 @@ export function poseTags(p: Parts, propName?: string) {
     if (p.frame === 1) arms.push(keywords.legs[p.legs])
     else if ([5, 6, 7].includes(p.legs)) arms.push('seated')
   }
-  return [keywords.head[p.head], keywords.torso[p.torso], ...arms].join(', ')
+  return [hideGaze ? '' : keywords.head[p.head], keywords.torso[p.torso], ...arms]
+    .filter(Boolean)
+    .join(', ')
 }
-export function cameraTags(p: Parts, ratio: number) {
+export function cameraTags(p: Parts, ratio: number, hidden = false) {
   return [
     keywords.style[p.style],
     keywords.angle[p.angle],
-    keywords.frame[p.frame],
+    hidden && p.frame === 3 ? 'close-up, hair and shoulders' : keywords.frame[p.frame],
     ratios[ratio] + ' aspect ratio',
     'solo, clean composition',
   ].join(', ')

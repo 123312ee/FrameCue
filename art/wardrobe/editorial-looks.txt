@@ -1,0 +1,243 @@
+# N01–N48, four lines per design. See editorial-notes.md for the format.
+# Header and tags, Chinese details, English details, renderer cues.
+# Braces surround material words to remove when changing the fabric.
+
+N01 乌梅金扇鱼尾裙 55283f - wrap bare dress|深V 晚装 鱼尾 金边 修身 宴会|plum evening gown, gold fan applique, deep V neckline, trumpet skirt
+乌梅色无袖礼服，深V领沿边压一道细金线，后领呈浅弧|金线在一侧胯部散成扇骨，贴身裙身在膝下放出鱼尾|厚缎面带暗红光泽，领底有同色固定内片|不透色厚缎配细金线|乌梅色鱼尾长礼服，浅弧后领接两道收省，侧面的金扇纹延伸到裙摆
+a plum sleeveless gown with a deep gold edged V neckline, curved back collar|a fan of gold rays spreading from one hip and a fitted skirt flaring below the knees|heavy opaque satin with a matching inset at the neckline|opaque satin trimmed in gold|a plum trumpet gown with a curved back neckline, twin darts and a gold fan motif on the side
+plum {satin }V-neck trumpet gown with gold fan applique|plum {satin }bodice with a gold edged V-neck|plum trumpet gown with curved back neckline and gold rays|plum curved back neckline with twin darts
+
+N02 青柚垂带长裙 b5c94f - wrap bare dress|吊带 深V 直筒 晚宴 侧飘带 长裙|chartreuse slip gown, V neckline, fine straps, trailing sash
+青柚色细带长礼服，窄V领口围着一圈同色细绳，肩带在后肩平行落下|腰侧收进一枚银扣，长飘带沿直筒裙身垂到脚踝|哑光重绉里层完整，轻软绸带有细微亮面|细绳包住不透色绉面领缘|青柚色直身礼服，两根肩带接在平直的后领上，银扣长飘带从右侧垂落
+a chartreuse gown with corded V neckline and fine straps, parallel straps at the back|a silver hip clasp and a long sash beside the straight ankle length skirt|opaque matte crepe with a softly reflective silk sash|opaque crepe edged with cord|a chartreuse column gown with a straight back edge and narrow straps, a long sash cascading from the right hip
+chartreuse {crepe }V-neck gown with slender straps and trailing sash|chartreuse {crepe }V-neck bodice with slender cord straps|chartreuse column gown with parallel straps and side sash|chartreuse straight back edge with parallel straps
+
+N03 黑领象牙白礼裙 ebdcc8 - wrap bare dress|西装领 深V 晚装 双排扣 百褶 复古|ivory tuxedo gown, black lapels, brass buttons, box pleats
+象牙白无袖礼裙，黑色枪驳领沿深V开口交叠，黑色后领贴合颈线|两排黄铜扣在腰间收拢，长裙下半段打开宽箱褶|挺括的丝毛混纺面料有全长不透色里衬，驳领用亮缎|黑缎驳领压在实色里衬上|象牙白晚礼服，黑色后领绕过颈根，后腰接展开的长箱褶
+an ivory sleeveless tuxedo gown with black peak lapels and a deep V opening, a black back collar|two rows of brass buttons and broad box pleats opening into a long skirt|structured silk wool over full opaque lining with satin lapels|black satin lapels on an opaque bodice|an ivory evening gown with a black collar around the nape and long box pleats from the back waist
+ivory tuxedo gown with black {satin }lapels and box pleats|ivory tuxedo bodice with black {satin }peak lapels|ivory pleated evening gown with black back collar|ivory shoulders framed by a black back collar
+
+N04 孔蓝绳结斜摆裙 037787 - halter bare dress|挂脖 深V 腰结 斜裁 宴会 海岛|peacock blue halter dress, twisted rope trim, diagonal folds
+孔雀蓝挂脖礼裙，双股绳带沿深V领上行，在颈后合成小结|胸下细褶斜向左腰，叠片裙从膝侧斜落到另一边脚踝|不透色双面绉配同色捻绳，交叠裙片内层固定|双面绉领缘配捻绳|孔雀蓝挂脖裙，颈后打结，宽背带横过肩胛下沿，长斜摆从一侧展开
+a peacock blue halter dress with twisted cords along a deep V, a knot at the nape|diagonal folds converging at one side and an overlapping skirt sweeping from knee to ankle|opaque double crepe with a secured inner panel and twisted cord|twisted cord against opaque crepe|a peacock blue halter dress with a nape knot, broad back band and a sweeping asymmetric skirt
+peacock blue {crepe }halter dress with twisted cords and asymmetric skirt|peacock blue {crepe }halter with twisted V trim|peacock halter dress with knotted nape and diagonal skirt|peacock blue nape knot and wide back band
+
+N05 朱砂垂披礼服 cd442d - wrap short dress|披肩 深V 红裙 晚宴 长裙 斗篷|vermilion column gown, split cape sleeves, silver brooch
+朱砂红深V礼服，短披袖从两肩向外打开，左肩别一枚银色叶扣|后肩连出两片窄披风，垂到贴身长裙两侧，裙身带两道竖向拼缝|细密双层乔其绉配不透色长衬，披片边缘包缝|红色绉面肩片覆盖实色内层|朱砂色长礼服，窄披风分成两片从肩缝垂落，背中露出一条直线拉链
+a vermilion deep V gown with split cape sleeves and a silver leaf clasp at one shoulder, twin panels at the back|narrow cape tails framing a fitted column skirt with long vertical seams|double georgette over a full opaque lining with bound cape edges|crepe cape sleeves over an opaque base|a vermilion column gown with two shoulder cape panels framing a straight center back zip
+vermilion {lined crepe }gown with split cape and silver clasp|vermilion {crepe }V bodice with split cape sleeves|vermilion column gown with long split shoulder cape|vermilion shoulder cape panels framing a center zip
+
+N06 蜂蜜晶穗短礼裙 b27a3b - wrap bare dress|深V 短礼服 流苏 水晶 舞会 金棕|honey gold party dress, crystal fringe, scalloped tiers
+蜂蜜金无袖短礼服，宽V领边缀细小晶珠，后领平直|腰下两层圆弧叠片缀着长短错落的晶穗，短摆略向外张|细闪金线织物内加完整不透衬，晶珠逐颗固定|不透色金线织面配透明晶珠|蜂蜜金短礼服，宽平后领下是细密竖省，弧形晶穗绕过短摆
+a honey gold party dress with a wide V neckline and tiny crystal beads, straight back collar|two scalloped tiers with uneven crystal fringe on a flared mini skirt|metallic brocade over an opaque lining with individually sewn beads|opaque gold brocade edged with crystals|a honey gold party dress with a straight back edge and scalloped tiers of crystal fringe
+honey gold {brocade }party dress with scalloped crystal fringe|honey gold {brocade }bodice with crystal edged V-neck|gold mini dress with a straight back and scalloped fringe|straight gold back neckline with crystal trim
+
+N07 钴蓝颈环柱裙 26489b - stand bare dress|深V 颈环 宝蓝 长礼服 水钻 修身|cobalt column gown, jeweled neck band, angular V opening
+钴蓝色长礼服，细颈环下方是菱形深V开口，后颈扣着一颗方钻|立体缝线从肩部收向腰线，直身长裙正中嵌入一条同色窄褶|弹力缎内有不透色里层，菱形领口以银线包边|双层缎面托住银线领边|钴蓝色柱形礼服，颈后方钻下是一排细扣，后摆有一道内折
+a cobalt gown with an angular V opening below a narrow collar, square crystal at the nape|sculpted shoulder seams descending to a fitted waist and a narrow inverted pleat in the straight skirt|opaque lined stretch satin with silver binding around the opening|double satin with a fine silver edge|a cobalt column gown with a crystal at the nape, covered back buttons and an inverted kick pleat
+cobalt {satin }column gown with jeweled collar and angular V|cobalt {satin }bodice with collar and angular V|cobalt column gown with crystal nape clasp and covered buttons|cobalt collar with a square crystal at the nape
+
+N08 深翠金扣连体裤 176450 - wrap short pants|深V 阔腿 连体裤 晚宴 金扣 短袖|emerald evening jumpsuit, crossover V bodice, gold square clasp, flared legs
+深翠色连身礼装，短盖袖下接深V交领，后领略抬高|左腰的方形金扣扣住交叠裁片，两条长裤腿自膝部向外张开|紧密垂坠的羊毛绉不透色，裤中线熨出平直棱线|紧密羊毛绉交叠包边|深翠色连体礼裤，后背中缝收进窄腰头，裤腿在膝下放宽
+an emerald jumpsuit with cap sleeves and a deep crossover V, a raised back collar|a square gold clasp at one side and long trouser legs flaring below the knees|opaque wool crepe with sharp pressed creases|dense wool crepe along the crossover edge|an emerald jumpsuit with a raised back collar, a fitted center seam and flared trouser legs
+emerald {crepe }wrap jumpsuit with gold clasp and flared legs|emerald {crepe }crossover V bodice with cap sleeves|emerald jumpsuit with raised back collar and flared legs|raised emerald back collar with short cap sleeves
+
+N09 橘杏双弧吊带裙 ed8a63 - wide short dress|细吊带 露肩 荷叶边 约会 夏天|apricot strap dress, curved off shoulder flounces, diagonal ruffle
+橘杏色吊带裙，两根细肩带下面各悬一片露肩小飞袖，后领有两道弧边|荷叶叠边从一侧腰下斜绕过及小腿的裙身|不透色绉缎打底，软斜裁边保留轻柔波纹|细带与弧边用同色绉缎|橘杏色中长裙，后肩细带接双弧披边，斜向荷叶边绕过背后
+an apricot dress with thin straps and curved off shoulder flounces, two arcs at the back|a loose ruffle wrapping diagonally across a calf length skirt|opaque satin crepe with rippled bias trim|matching satin crepe straps and flounces|an apricot midi dress with narrow rear straps, twin curved flounces and a trailing diagonal ruffle
+apricot {satin }strap dress with off shoulder flounces and diagonal ruffle|apricot {satin }straps with curved off shoulder flounces|apricot midi dress with twin back flounces and ruffled panels|thin apricot rear straps with paired curved flounces
+
+N10 蓝瓷白蝶结裙 4678b0 - wide bare dress|蝴蝶结 露背 宽带 长裙 夏季 花园|porcelain blue sundress, broad ivory back bow, low square back
+瓷蓝方领无袖裙，两条宽肩带在后肩用象牙白蝴蝶结相连|方形露背开口止于高腰上缘，白色结尾沿半圆裙身垂下|不透色棉缎裙身配硬挺的罗缎结带|棉缎宽肩带与罗缎蝴蝶结|瓷蓝宽带长裙，白色大蝴蝶结横跨方形露背开口，两条长结尾盖住裙身中缝
+a porcelain blue square neck dress with broad straps, a large ivory bow at the back|a square back opening ending above the high waist and long bow tails over a half circle skirt|opaque cotton sateen with a crisp grosgrain ribbon|cotton sateen straps and a grosgrain bow|a porcelain blue dress with a large ivory bow across the open square back, long tails over the flared skirt
+blue {sateen }sundress with ivory back bow and full skirt|blue {sateen }square bodice with broad straps|blue sundress with oversized ivory bow across low square back|broad blue straps linked by an ivory bow
+
+N11 藕紫单肩花冠裙 a26a94 - wide bare dress|斜肩 花瓣 立体花 铅笔裙 晚宴|mauve one shoulder dress, sculpted petals, pencil silhouette
+藕紫色斜肩连衣裙，左肩叠着三片挺立的花瓣，后肩斜线延续到右侧|裙身收进两道弧线省缝，窄摆停在膝边|定型薄呢花瓣衬着实色双面缎，衣身全幅不透|挺括呢面花瓣配厚缎肩带|藕紫单肩礼裙，花瓣开在左肩，斜背线接贴合的及膝裙身
+a mauve one shoulder dress with three sculpted petals, a sloping edge at the back|two curved darts shaping a fitted knee length pencil skirt|structured felt petals against an opaque double satin base|firm felt petals on a satin strap|a mauve one shoulder dress with a diagonal back edge, petal shoulder and slim knee length skirt
+mauve {satin }pencil dress with sculpted single shoulder petals|mauve {satin }diagonal neckline with sculpted shoulder petals|mauve one shoulder pencil dress with a diagonal back edge|mauve sloping back edge and raised shoulder petals
+
+N12 柠檬双色背结裙 e5c055 - wide bare dress|双蝴蝶结 露背 短裙 派对 吊带|lemon mini dress, twin black back bows, split straps
+柠檬黄吊带裙，两根分叉肩带在背后用上下两只黑色小结固定|两道系带之间留有窄背口，短裙的四道工字褶向两侧展开|哑光棉缎加固定内衬，结带为黑色罗纹织带|不透色棉缎配黑色织带|柠檬黄吊带短裙，两只黑色蝴蝶结沿背中排列，窄开口下方接四道短褶
+a lemon dress with split straps, two black bows at the back|a narrow opening between the ties and four inverted pleats on a short flared skirt|opaque cotton sateen with black grosgrain ties|opaque sateen and black grosgrain|a lemon mini dress with two vertically stacked black bows at the back and a pleated skirt
+lemon {sateen }mini dress with split straps and twin black bows|lemon {sateen }bodice with narrow split shoulder straps|lemon pleated mini dress with twin black back bows|two black bows bridging narrow lemon shoulder straps
+
+N13 榛子格露肩裙 b17f5a - wide short dress|露肩 细带 泡袖 格纹 花园 野餐|hazelnut gingham dress, ribbon straps, puff sleeves, full skirt
+榛子棕与奶白相间的细格裙，细带从水平领边向上延伸，后肩下方是两只蓬起的露肩袖|高腰下细褶均匀铺开，宽裙摆绕着两圈棕色饰带|棉府绸小格纹配全长不透内衬，袖口用松紧带收拢|细格棉布领缘与蓬袖|榛色细格裙，后领一圈抽褶延伸至低位短袖，裙摆缀两圈深色窄边
+a hazelnut and cream gingham dress with slim straps and off shoulder puff sleeves, gathered trim at the back|a full gathered skirt with two brown bands around the hem|cotton poplin over full opaque lining with elastic cuffs|fine checked cotton around the neckline|a hazelnut check dress with a gathered back edge, low puff sleeves and two dark hem bands
+hazelnut gingham {cotton }dress with puff sleeves and banded hem|hazelnut checked {cotton }straps and low puff sleeves|hazelnut checked dress with gathered back and puff sleeves|gathered checked back neckline and low puff sleeves
+
+N14 银雾珠链吊带裙 8dabb9 - wide bare dress|细吊带 珠链 露肩 斜裁 晚装|mist blue slip dress, silver shoulder chains, diagonal stripes
+雾蓝吊带裙，银色细链从两根肩带向外垂成双弧，后领接浅浅的圆弧|几道斜纹宽窄相间，从腰间穿过斜裁中长裙身|冷光缎面配致密里衬，银珠以细链逐颗串起|银链和不透色蓝缎细带|雾蓝吊带裙，银色肩链在后肩汇入细带，斜纹横过略微外张的裙摆
+a mist blue slip dress with narrow straps and double silver chains over the shoulders, a curved back collar|alternating diagonal stripes across a gently flared bias skirt|cool satin with opaque lining and linked silver beads|opaque blue satin straps with silver chain trim|a mist blue dress with silver chains meeting narrow rear straps and diagonal stripes across a flared skirt
+mist blue {satin }slip dress with draped silver shoulder chains|mist blue {satin }straps with silver chain loops|striped mist blue dress with narrow straps and silver chains|mist blue rear straps meeting silver shoulder chains
+
+N15 苦巧克力背结裙 57362c - wide bare dress|露背 蝴蝶结 交叉肩带 礼服 长裙|espresso gown, crossed straps, cream waist bow, long tails
+深巧色细带礼服，交叉肩带在背后围出菱形开口|奶油色大结压在后腰，双尾顺着直身长裙垂到小腿|不透色丝绒裙身配浅色硬缎长带|柔软的丝绒细带|深巧色长礼服，细带交叉于肩胛之间，奶油白蝴蝶结系在低背收口处，双尾垂落
+an espresso evening gown with slender straps crossing at the back|a diamond opening above a cream bow with long trailing tails on a straight skirt|opaque velvet with structured ivory satin ribbon|slender velvet straps|an espresso gown with crossed rear straps, a large cream bow at the base of the open back and long tails
+espresso {velvet }gown with crossed straps and trailing cream bow|espresso {velvet }bodice with narrow crossing shoulder straps|espresso column gown with crossed straps and long cream bow|slim espresso straps crossing between the shoulder blades
+
+N16 车厘子系颈舞裙 b52b47 - halter bare dress|颈后结 挂脖 波点 露背 复古 舞裙|cherry dotted halter dress, cream nape bow, open back
+樱桃红白点挂脖裙，宽带在颈后束成奶白色小结|椭圆露背开口由两侧包边围合，圆摆舞裙略过膝盖|弹力棉布有完整不透衬，点纹与颈结同色|棉布挂脖带上分布细小白点|樱桃红波点舞裙，奶白色领结下露出椭圆背口，裙摆呈完整圆弧
+a cherry red dotted halter dress with a cream bow at the nape|an oval back opening with bound edges and a circle skirt falling just below the knee|stretch cotton with opaque lining and tiny cream dots|dotted cotton neck ties|a cherry polka dot dress with a small cream nape bow above an oval back opening and a full circle skirt
+cherry dotted {cotton }halter dress with cream bow and circle skirt|cherry dotted {cotton }halter with a cream neck bow|cherry dotted dress with open oval back and nape bow|cream nape bow above a cherry oval back opening
+
+N17 墨兰花藤方领裙 373451 - wide long dress|蕾丝 透袖 方领 喇叭袖 修身 约会|ink violet lined dress, floral lace sleeves, square neck, bell cuffs
+墨兰方领连衣裙，象牙色花藤沿长袖攀到肩头，后领压着细白边|袖口在腕部展开，双道浅色包边向腰间收拢，直裙及膝|蕾丝袖身透光，衣身由同色不透内衬从领口覆盖到裙边|花藤蕾丝袖连接完整不透衬身|墨兰色方背领裙，两道白边勾出后背省线，长袖开出扇形腕口
+an ink violet square neck dress with ivory vines on long sleeves, ivory piping at the back|flared cuffs and two lines of piping curving inward above a straight knee length skirt|light floral lace sleeves beside an opaque lined body from neck to hem|lace sleeves joined to an opaque bodice|a violet dress with a square back edge, ivory piping along the darts and bell cuffs
+violet {lined }dress with floral {lace }sleeves and bell cuffs|violet {lined }square bodice with floral {lace }sleeves|violet square back dress with ivory darts and bell cuffs|violet square back neckline framed by floral sleeves
+
+N18 薄荷花瓣袖短裙 7dbfa8 - wide short dress|欧根纱 花瓣袖 珍珠 短裙 花园 蕾丝|mint lined dress, organza petal sleeves, pearl trim, scalloped hem
+薄荷绿连衣裙配叠合的花瓣短袖，宽弧领镶一排小珍珠，后领延续珠边|乳白花枝从右肩斜向腰间，短裙边剪出圆弧花瓣|双片欧根纱仅用于袖子，蕾丝花枝贴在完整不透内衬上|轻薄欧根纱袖与不透衬身相接|薄荷绿短裙，后领有一排珠饰，花瓣袖与扇贝边相呼应
+a mint dress with overlapping petal sleeves and a curved pearl edge, small pearls at the back|an ivory flower spray across the bodice and scallops along the short skirt|organza sleeves and lace appliques over a fully opaque lined body|organza sleeves and an opaque lined bodice|a mint dress with a pearl trimmed back neckline and petal sleeves above a scalloped skirt
+mint {lined }dress with {organza }petal sleeves and scalloped edge|mint {lined }bodice with pearls and {organza }petal sleeves|mint dress with petal sleeves and pearl trimmed back|a row of pearls between mint petal sleeves
+
+N19 靛夜星轨礼裙 202e5c - wide bare dress|吊带 星纹 纱层 晚宴 长裙 不对称|indigo lined evening gown, crystal straps, asymmetric star tulle
+深靛蓝长礼裙，两条细肩带嵌一排晶石，后肩接平直领缘|左腰一片绣星外层斜垂过落地裙身，右侧保留光洁长线|星点薄纱只作外层，深靛缎面不透内裙与外摆等长|晶钻细带衬着不透色缎面领口|靛蓝长礼服，晶石肩带在背后平行，星点叠片从左侧落到裙底
+an indigo evening gown with slender crystal straps, a straight band at the back|a single star embroidered panel draped diagonally from the left hip to the floor|starry tulle over an opaque full length satin gown|crystal straps and an opaque satin neckline|an indigo evening gown with parallel jeweled straps and stars sweeping across one side of the skirt
+indigo {lined }gown with crystal straps and starry {tulle }drape|indigo {satin }bodice with slender crystal shoulder straps|indigo gown with parallel crystal straps and starry side panel|indigo straight back edge with parallel jeweled straps
+
+N20 红柚双层披袖裙 df746a - wide short dress|披袖 雪纺 露肩 肩带 裙装 约会|coral lined midi dress, floating chiffon cape sleeves, gold belt
+红柚色宽肩带连衣裙，两层低位披袖勾出露肩弧线，后肩留出一段肩带|两层披边错开，细金带束在腰间，裙身呈宽松的钟形|雪纺披袖悬于实色衣身外，内裙完整不透|双层雪纺袖与实色不透肩带|红柚色中长裙，两层肩披沿后肩绕开肩带，细金带配钟形裙摆
+a coral dress with broad straps and double off shoulder cape sleeves, visible straps at the back|staggered sleeve edges and a slim gold belt above a bell shaped midi skirt|chiffon sleeve layers outside a fully opaque inner dress|chiffon sleeves beside opaque shoulder straps|a coral midi dress with twin shoulder flounces, a narrow gold belt and a bell skirt
+coral {lined }midi dress with double {chiffon }flounces and gold belt|coral {lined }straps with floating double {chiffon }sleeves|coral dress with rear shoulder flounces and gold belt|coral shoulder straps framed by twin flounces
+
+N21 玉白蝶翼婚裙 ede0c8 - wide short dress|蕾丝 婚纱 短披肩 鱼尾 礼服 轻纱|ivory lined wedding gown, lace bolero, layered fishtail
+玉白色弧领婚裙，短披肩贴着肩线展开，后颈用一粒珍珠扣合|小花从肩部延伸到胯侧，及地鱼尾分成错落的两层|花朵蕾丝短披与轻纱叠摆之下是全长不透缎面内裙|花形蕾丝短披覆盖不透色缎面衣身|玉白色鱼尾婚裙，珠扣合拢短披后领，后摆分两层呈弧形散开
+an ivory wedding gown with a curved neckline and a short bolero, a single pearl clasp at the nape|small flower clusters trailing to one hip and a double tier fishtail skirt|floral lace and soft tulle over a full length opaque satin lining|a lace bolero over an opaque satin bodice|an ivory wedding gown with a pearl clasp on a short bolero and a two tier fishtail train
+ivory {lined }bridal gown with {lace }bolero and tiered fishtail|ivory {lined }bridal bodice with floral {lace }bolero|ivory bridal gown with pearl clasp and tiered train|pearl clasp at the nape of an ivory bolero
+
+N22 紫丁香铃袖裙 9c87c2 - stand long dress|欧根纱 透袖 立领 喇叭袖 紫色 短裙|lilac lined shift dress, organza bell sleeves, star buttons
+紫丁香色小立领连衣裙，两只长袖向手腕舒展开来，后领接一条窄扣带|银色星扣沿斜襟排开，直身短裙两侧留窄褶|透光欧根纱只用于喇叭袖，双层弹力绉裙身完整不透|小立领与衣身不透，袖口为轻薄欧根纱|紫丁香色直身短裙，窄后领带由星扣固定，长袖在腕部张成铃形
+a lilac shift dress with a low stand collar and long bell sleeves, a narrow tab at the back|silver star buttons on a diagonal placket and slim side pleats on the short skirt|light organza sleeves on a double layered opaque crepe dress|organza sleeves and an opaque raised collar|a lilac shift dress with a star fastening at the back collar and broad flared cuffs
+lilac {lined }shift dress with star buttons and {organza }bell sleeves|lilac {lined }stand collar with {organza }bell sleeves|lilac shift dress with star clasp and flared cuffs|lilac stand collar with star tab at the nape
+
+N23 莓紫斜摆腰裙 97375e - stand short dress|蕾丝 立领 小飞袖 荷叶腰 轻熟 晚餐|berry lined midi dress, floral lace peplum, pointed cap sleeves
+莓紫立领裙，肩头各有一对尖角小飞袖，后颈缝着两粒同色扣|腰间叠出不对称的花边短摆，直筒裙垂到小腿中段|轻薄花朵蕾丝仅叠在腰部外侧，密织绉裙内层全长不透|双层绉面领圈和短盖袖|莓紫色中长裙，立领背后有两粒包扣，斜向短荷叶边绕过后腰
+a berry high collar dress with pointed cap sleeves, two covered buttons at the nape|an asymmetric floral peplum above a slim calf length skirt|a lace peplum over an opaque full length crepe dress|double crepe collar and short sleeves|a berry midi dress with paired nape buttons and a tilted peplum above a straight skirt
+berry {lined }dress with pointed sleeves and floral {lace }peplum|berry {crepe }high collar with pointed cap sleeves|berry dress with twin nape buttons and asymmetric peplum|berry collar fastened by two small covered buttons
+
+N24 海墨月纹连身裤 194555 - wide long pants|薄纱 连体裤 露肩 阔腿 月纹 演出|deep teal lined jumpsuit, sheer sleeves, embroidered crescents, wide legs
+墨青连身礼装，平直露肩领沿肩侧延伸为宽长袖，后领嵌一排弯月纹|两侧阔裤腿从腰部竖直垂落，袖口和裤脚绣着同色弯月|长袖用轻薄网纱，连身裤由实色不透的双层绉布制成|网纱长袖连着完整不透的上衣|墨青阔腿连身裤，弯月纹沿平直后领排开，袖口宽而飘动
+a deep teal off shoulder jumpsuit with wide long sleeves, tiny moons at the back|straight wide trouser legs with crescents embroidered at the cuffs and ankles|fine mesh sleeves joined to an opaque double crepe jumpsuit|mesh sleeves beside an opaque bodice|a deep teal wide leg jumpsuit with a straight embroidered back edge and loose cuffs
+teal {lined }jumpsuit with embroidered moons and wide {mesh }sleeves|teal {lined }off shoulder bodice with wide {mesh }sleeves|teal jumpsuit with moons along the back and wide legs|embroidered crescents along a straight teal back neckline
+
+N25 黑柠运动热裤套装 252532 c3d331 halter bare short|热裤 紧身 运动 挂脖 撞色 拉链|black halter crop top, white curved piping, lime hot pants
+曜黑色修身挂脖短上衣，两道白滚边沿弧形裁片向上收，后颈有窄搭扣|荧光青柠色高腰热裤用黑色拉链和弧形侧缝呼应上衣|致密弹力罗纹上衣配全里衬短裤|高密度罗纹与白色包边|黑色挂脖背心，窄带在颈后相接，荧光青柠短裤背面有两道黑色弧线
+a fitted black cropped halter top with curved white piping, a narrow clasp at the nape|high rise lime shorts with a black zip and curved side seams|dense rib knit with fully lined shorts|ribbed trim and white piping|a black halter top with a narrow nape clasp and lime shorts with black rear piping
+black {ribbed }halter with white piping and lime hot pants|fitted black {ribbed }halter with curved white piping|black halter with nape clasp and lime shorts|black halter joined by a narrow nape clasp
+
+N26 琥珀环带裙裤套装 d17f27 233550 wide bare short|单肩 紧身 裙裤 短裙 金属环 夜景|amber one shoulder top, gold ring, navy pleated skort
+琥珀色修身单肩上衣，窄肩带用金环衔接，后肩斜向收紧|上衣一侧收褶，深海军蓝百褶裙裤在侧腰配琥珀色小袢|厚实平纹针织配有同色内短裤的斜纹裙片|平纹针织包住金属环根部|琥珀色单肩短上衣，金环靠近肩缝，海军蓝百褶裙裤背部腰头平整
+an amber fitted one shoulder top with a gold ring, a sloping band at the back|side gathers and a navy pleated skort with an amber belt tab|compact jersey with a twill skirt panel over matching inner shorts|dense jersey at the gold ring|an amber one shoulder top with a gold shoulder ring and a navy pleated skort with a smooth rear waistband
+amber {jersey }one shoulder top and navy pleated skort|fitted amber {jersey }top with a gold shoulder ring|amber diagonal back top with gold ring and navy skort|sloping amber shoulder strap with a round gold clasp
+
+N27 粉格马甲迷你裙 ebdccf d1849d wide bare short|方领 马甲 修身 短裙 粉色 格纹|ivory square neck vest, plum buttons, pink checked mini skirt
+象牙白方领短马甲贴合身形，领口两枚小翻角朝外，后领留一道细滚边|梅紫包扣沿前襟排开，下配高腰粉色细格迷你裙|棉质马甲有挺括夹层，格纹短裙内置不透安全裤|厚棉翻角领与包布扣|象牙白短马甲，背中两道收省由短调节带相连，粉格短裙带隐藏拉链
+an ivory fitted vest with a square neckline and pointed collar tabs, narrow piping at the back|plum buttons over a high rise pink checked mini skirt|structured cotton with opaque inner shorts under the checks|cotton collar tabs and covered buttons|an ivory fitted vest with rear darts and a short adjustment strap above a pink checked skirt
+ivory {cotton }vest with plum buttons and pink plaid mini skirt|ivory {cotton }vest with square neck and plum buttons|ivory vest with back adjuster and pink checked mini skirt|ivory back collar and fitted vest seams
+
+N28 蓝绿扣带热裤套装 168993 ab5138 wrap short short|修身 交叠领 热裤 口袋 搭扣 街头|turquoise wrap tee, silver buckle, rust cargo shorts
+蓝绿色交叠短袖上衣，窄V领贴着肩线，后领有同色双道明线|银色方扣收住侧带，砖锈色热裤两侧缝有立体袋盖|柔滑的弹力棉上衣配厚实斜纹短裤|弹力棉领口以双针固定|蓝绿色短袖上衣，双道明线围过后领，砖色热裤后侧保留方形贴袋
+a fitted turquoise crossover top with short sleeves, twin topstitching at the back collar|a silver side buckle and rust cargo shorts with flap pockets|stretch cotton with sturdy twill shorts|cotton neckline secured with twin needle stitching|a turquoise tee with twin stitching along the back collar and rust shorts with square patch pockets
+turquoise {cotton }wrap top with silver buckle and rust cargo shorts|fitted turquoise {cotton }crossover top with short sleeves|turquoise stitched back tee with rust pocket shorts|turquoise back collar with twin rows of stitching
+
+N29 石墨双钩百褶短裙 424450 e9e5d4 stand long short|镂肩 长袖 紧身 百褶 白短裙 夜景|graphite fitted top, open shoulders, twin clasps, ivory knife pleats
+石墨灰小立领长袖上衣，两肩露出狭长斜窗，后颈有短拉链|两枚银钩扣住斜门襟，象牙白短裙的细褶向一侧倾斜|双层弹力针织衣身配压褶短裙，裙内衬有实色短裤|致密针织包住镂肩边缘|石墨灰上衣背后是窄拉链和两道肩窗，象牙白短裙褶线延续到背面
+a fitted graphite long sleeve top with slim shoulder openings, a short zip at the nape|two silver hook closures and an ivory mini skirt with angled knife pleats|double knit with opaque inner shorts beneath the pleated skirt|dense knit around the shoulder openings|a graphite top with a narrow rear zip and twin shoulder openings above an ivory pleated mini skirt
+graphite {knit }top with shoulder openings and ivory pleated mini skirt|graphite {knit }high collar top with open shoulders|graphite zip back top and ivory knife pleated mini skirt|graphite shoulder cutouts beside a short nape zip
+
+N30 藏红花荷叶边短装 e3a433 593b69 wide bare short|方领 修身 荷叶边 热裤 高腰 金扣|saffron square bodice, rippled peplum, purple sailor shorts
+藏红花黄色方领短上衣，宽肩带上有一排细褶，背后接方形后领|腰部张开短荷叶摆，深紫水手热裤镶两排小金扣|挺括棉缎压出波浪，短裤由致密双层平纹布制成|棉缎肩带有清晰压褶|藏红花黄色方背领上衣，弧形荷叶边在背中交叠，配紫色高腰短裤
+a saffron fitted top with finely pleated broad straps, a square edge at the back|a rippled peplum over deep purple sailor shorts with twin rows of gold buttons|structured cotton sateen with dense double layer twill shorts|cotton sateen with pressed pleats|a saffron square back top with overlapping peplum tails and purple high rise shorts
+saffron {sateen }peplum top with purple sailor shorts and gold buttons|saffron {sateen }square bodice with pleated shoulder straps|saffron square back peplum top over purple shorts|square saffron back neckline between broad pleated straps
+
+N31 草莓滚边弧摆短裙 d94c64 f5dfbf stand bare short|半拉链 修身 背心 短裙 运动 拼色|strawberry half zip vest, cream mini skirt, curved red piping
+草莓红修身背心，小立领正中装半截白色拉链，后肩有奶油色嵌条|奶油色包身短裙的弧形前片沿边压着草莓红滚条|致密罗纹背心配弹力斜纹短裙，裙内有一体式安全短裤|罗纹立领带细白拉链|草莓红背心，奶油色滚边沿后肩绕到领口，配红边米白短裙
+a fitted strawberry red sleeveless top with a white half zip, cream piping at the back|a cream mini skirt with a curved panel outlined in red|dense rib knit and stretch twill with built in undershorts|a ribbed collar with white zipper tape|a strawberry red vest with pale shoulder piping above a cream mini skirt edged in red
+strawberry {ribbed }zip vest and cream mini skirt with red piping|strawberry {ribbed }high collar top with white half zip|strawberry red vest with cream trim and piped mini skirt|cream shoulder piping around a strawberry red back collar
+
+N32 蓝铃花巾叠片短裤 899ade 23294c halter bare short|丝巾 挂脖 短上衣 裙裤 碎花 旅行|periwinkle floral scarf top, neck ties, midnight layered shorts
+蓝铃花色挂脖方巾上衣印着小朵白花，后颈系一对尖角带尾|衣摆呈倒三角，午夜蓝短裤前叠两片斜向裙片|方巾内层用紧密不透棉布固定，短裤用哑光绉布|小花印纹配固定实色内衬|蓝铃色花巾上衣，颈结下横着一条宽背带，午夜蓝短裤配错层斜叠片
+a periwinkle floral scarf halter with tiny white blooms, pointed ties at the nape|a triangular top edge above midnight shorts with two overlapping diagonal panels|opaque cotton backing on the scarf and matte crepe shorts|a floral print with opaque backing|a periwinkle floral halter with nape ties, a broad back band and midnight shorts with angled panels
+periwinkle floral {cotton }scarf top and layered midnight blue shorts|periwinkle floral {cotton }halter with pointed neck ties|floral halter with broad back band and midnight shorts|periwinkle floral nape ties above a wide band
+
+N33 苔橄榄蕾边睡衣 727b51 b3b395 wrap bare pants|蕾丝 居家 吊带 睡衣 长裤 私房|olive camisole with lined lace trim, sage striped lounge pants
+苔橄榄色细带上衣，浅V领贴着奶白色细花边，后肩带有小调节扣|腰头带抽绳，鼠尾草色直筒长裤上排着细密的米白竖条|蕾丝贴在完整不透的双层缎面上衣外，裤身采用柔软密织棉|浅色蕾丝沿不透缎领贴缝|橄榄色吊带睡衣，平直后领有细花边，配鼠尾草色竖条长裤
+an olive camisole with ivory floral V trim, small strap adjusters at the back|a drawstring and straight sage lounge pants with fine ivory pinstripes|lace applied over an opaque double satin top with dense cotton trousers|lace trim over an opaque neckline|an olive sleep top with a straight floral back edge and striped sage lounge pants
+olive camisole with {lined lace }trim and sage striped pants|olive camisole with {lined lace }V trim and slim straps|olive sleep top with fine straps and sage striped pants|adjustable olive straps and a straight floral back edge
+
+N34 枣茶点纹短睡衣 96514f 733e48 wrap long short|睡衣 波点 长袖 短裤 居家 轻熟|tea rose dotted pajama shirt, dark cuffs, matching shorts
+枣茶色小圆点长袖睡衣，深莓色翻领和后领环着一圈细白边|袖口挽出深色折边，配宽松深莓短裤，裤口镶同样白边|全套为不透色桑蚕丝斜纹，衣领和裤缘加双层嵌条|柔滑丝面带细密米白点纹|枣茶色点纹睡衣，宽翻领在后颈折平，配深莓色白边短裤
+a tea rose dotted pajama shirt with long sleeves and berry lapels, ivory piping around the back collar|wide turned cuffs and loose berry shorts with matching pale trim|opaque silk twill with doubled piping at the edges|smooth silk with tiny pale dots|a tea rose dotted pajama shirt with a dark folded collar and berry shorts edged in ivory
+tea rose dotted {silk }pajama shirt with dark berry shorts|tea rose dotted {silk }shirt with berry lapels|rose dotted pajama shirt with folded collar and berry shorts|dark berry back collar with narrow ivory piping
+
+N35 象牙叶绣系带袍 e3d8b9 58675d wrap long dress|晨袍 刺绣 腰带 叠穿 居家 私房|ivory robe, olive leaf embroidery, dark sage inner dress, wide sash
+象牙白交领长袍内搭深苔色圆领连衣裙，后领压着一圈细绿边|宽腰带在一侧打平结，橄榄叶刺绣沿袖口和右侧衣襟垂下|柔软绸袍内是覆盖完整的不透色针织内裙|双层绸面驳领围住实色内搭|象牙白长袍，窄绿边绕过后领，腰带平贴背部，叶纹袖口朝外展开
+an ivory wrap robe over a dark sage scoop neck dress, a green border around the back collar|a broad side tied sash and leaf embroidery down one edge and both cuffs|soft silk over a fully opaque knit dress|double silk lapels around a solid inner layer|an ivory robe with green collar binding, a broad sash across the back and embroidered leaf cuffs
+ivory {silk }robe with leaf embroidery over a sage dress|ivory {silk }lapels framing a sage scoop neckline|ivory robe with green rear trim and embroidered cuffs|thin green piping around an ivory robe collar
+
+N36 藕粉波边短套装 c38cb1 - wide short short|居家 短裤 蝴蝶结 波浪边 圆领 针织|mauve pink lounge set, scalloped edges, elbow bows, drawstring shorts
+藕粉色修身圆领上衣，及肘短袖口各系一只小蝴蝶结，后领呈波浪边|短裤以抽绳束住高腰，波浪形裤口与领边呼应|紧密棉针织不透色，罗纹细密而柔软|不透色棉针织领边起伏均匀|藕粉色短套装，圆弧后领压着波浪边，袖结与短裤抽绳采用同色带
+a fitted mauve pink top with small bows on elbow sleeves, scallops along the back collar|drawstring shorts with matching scalloped cuffs|dense opaque cotton knit with fine vertical ribs|subtle scallops on an opaque knit neckline|a mauve lounge set with a scalloped back edge, sleeve bows and drawstring shorts
+mauve {knit }lounge top with sleeve bows and scalloped shorts|mauve {knit }round neckline with small sleeve bows|mauve scalloped lounge top with bows and drawstring shorts|soft scallops around the mauve back neckline
+
+N37 杏橙缎光吊带裙 d98453 - wrap bare dress|吊带 睡裙 细带 刺绣 私房 缎面|apricot slip dress, curved empire band, embroidered straps
+杏橙色细带睡裙，肩带绣着小朵白花，后领为浅弧形|胸下弧形拼接线中央缀小结，短裙两侧嵌入三角裁片|不透光双层缎面配棉线刺绣，拼缝内侧有包边|双层缎面细肩带配白色花绣|杏橙色吊带短裙，两根花绣细带接弧形后领，侧边三角片撑起裙摆
+an apricot slip dress with small white embroidered flowers on the straps, a curved edge at the back|a tiny bow on the curved empire band and triangular inserts on both sides of the short skirt|opaque double satin with cotton embroidery and bound seams|embroidered double satin straps|an apricot slip dress with floral straps, a curved back edge and flared side inserts
+apricot {satin }slip dress with floral straps and curved empire band|apricot {satin }bodice with white floral shoulder straps|apricot slip dress with floral straps and flared side panels|embroidered straps above an apricot curved back edge
+
+N38 霜蓝披领家居服 95b9c6 263850 wrap long pants|居家 开衫 叠穿 吊带 长裤 秋冬|frost blue shawl cardigan, ivory camisole, tapered navy pants
+霜蓝披领开衫罩在米白细带上衣外，后领翻成宽弧|宽袖口下是短开衫的圆角前摆，藏青家居长裤向脚踝收窄|拉绒针织外套配实色不透吊带和柔软密织长裤|绒面翻领与双层吊带内搭|霜蓝短开衫，宽弧背领下有纵向罗纹，配深蓝色束脚长裤
+a frost blue shawl cardigan over an ivory camisole, a broad folded back collar|wide cuffs and a curved edge above tapered navy lounge trousers|brushed knit over an opaque camisole with dense cotton trousers|a brushed collar and double layer camisole|a frost blue cardigan with ribbed back and wide collar above tapered navy pants
+frost blue {knit }cardigan with ivory camisole and navy pants|frost blue {knit }shawl collar over ivory camisole|blue ribbed cardigan with wide back collar and navy pants|wide frost blue shawl collar and ribbed shoulders
+
+N39 玫瑰双色长睡裙 a84a6b db92a0 halter bare dress|挂脖 睡裙 双色 叠片 私房 长裙|rose halter gown, two tone diagonal panels, side knot
+玫瑰红挂脖长睡裙，贴颈宽带在后颈扣合，肩头露出浅粉滚边|浅粉斜片从右腰的布结向下展开，与深色长摆错开一层|不透色双层重绉随斜裁自然垂落，肩带内侧加衬|重绉领带压住不透色内层|玫瑰色挂脖长裙，宽后颈带下方留小弧口，两层粉色裙片错开
+a rose halter nightdress with pale pink shoulder piping, a broad band at the nape|a blush panel falling from a side knot over a darker ankle length skirt|opaque double crepe cut on the bias with a reinforced collar|heavy crepe over an opaque base|a rose halter dress with a curved back opening below the neck band and two pink skirt layers
+two tone rose {crepe }halter gown with angled panel and knot|rose {crepe }halter with blush shoulder binding|rose halter gown with curved back and two skirt layers|rose nape band above a curved back opening
+
+N40 松石条纹连体短衣 318f92 - wrap short short|居家 连体短裤 竖纹 翻领 抽绳 休闲|turquoise striped romper, soft collar, loose flutter sleeves
+松石色竖条连体短衣，柔软翻领与小飞袖都镶着白色窄边，后领略翻起|腰间用浅色抽绳收拢，宽松短裤两侧带弧形插袋|紧密棉府绸不透色，窄条纹在领片上转为斜向|细条棉布小翻领与白滚边|松石色短连身衣，背部竖纹在腰间收拢，后领与袖口镶着白边
+a turquoise striped romper with flutter sleeves and white piping, a turned back collar|a light drawstring and loose shorts with curved side pockets|opaque cotton poplin with stripes cut diagonally on the collar|a pinstriped cotton collar edged in white|a turquoise romper with vertical stripes gathered at the back and white bound sleeves
+turquoise striped {cotton }romper with piped flutter sleeves and drawstring|turquoise striped {cotton }collar with white piping|turquoise striped romper with gathered back and white cuffs|white trim around a striped turquoise back collar
+
+N41 浪白单肩泳衣 164f9a - wide bare short|连体泳衣 单肩 海岸 拼色 金环 度假|opaque cobalt one piece swimsuit, white wave, gold strap ring
+钴蓝色单肩连体泳衣，金色圆环连接左肩带，白色波纹绕过后肩|宽窄两道白色曲线斜穿衣身，接中高腿口和全包后片|不透色双层泳布，肩环下有同色加固片|双层不透色弹力泳布包住肩环|钴蓝色单肩连体泳衣，白色波纹沿斜背线延伸到宽侧片和完整后片
+a cobalt one shoulder swimsuit with a gold strap ring, a white wave at the back|two white curves across the body and moderate leg openings with a full rear panel|opaque double swim fabric reinforced around the ring|opaque double layer strap binding|a cobalt one piece swimsuit with a sloping white wave across the back and a full rear panel
+cobalt {opaque }one shoulder swimsuit with white waves and gold ring|cobalt {opaque }swim top with a gold shoulder ring|cobalt swimsuit with white back wave and wide rear panel|white wave across a cobalt diagonal rear strap
+
+N42 可可薄荷贝纹泳装 613d36 86cbae wide bare short|分体泳装 宽肩带 高腰 贝壳纹 双层 海滩|opaque cocoa swim top, mint scallops, high rise swim briefs
+可可棕分体泳装上衣，薄荷绿宽肩带下接扇贝弧边，背后肩带平行|高腰薄荷绿泳裤配深棕腰头，弧边与上衣相呼应，后片完整包覆|双层弹力泳布湿后也保持不透色，边缘加固|双层不透色泳布与弧形包边|可可色分体泳装，薄荷绿肩带落在平直背带上，高腰泳裤配深棕腰头
+a cocoa swim top with mint straps and scalloped trim, parallel straps at the back|mint high rise swim briefs with a brown waistband and full rear coverage|opaque double layer swim fabric with reinforced edges|opaque swim fabric with scalloped binding|a cocoa swim top with mint straps meeting a straight back band and matching high rise briefs
+cocoa {opaque }swim top with scallops and mint high rise briefs|cocoa {opaque }swim top with mint straps and scallops|cocoa swim set with mint rear straps and high briefs|mint straps joined to a straight cocoa back band
+
+N43 珊瑚拉链冲浪衣 e36454 - stand short short|连体泳衣 冲浪 短袖 拉链 竖条 海岸|opaque coral surf suit, white side stripes, short zip collar
+珊瑚色短袖连体冲浪衣，小立领中央有白色短拉链，后肩各嵌一条深蓝色弧线|两侧白色竖条沿腰线转弯，裤口平整，背部与臀部完整包覆|高密度双面弹力泳布不透色，拉链下有实色挡片|不透色双面泳布局部加固|珊瑚色连体冲浪衣，后肩深蓝线接白色侧条，背中是一片完整的实色后幅
+a coral short sleeve surf suit with a white half zip collar, navy arcs at the back|two white side stripes and smooth short legs with full rear coverage|dense opaque swim fabric with a protective panel behind the zip|reinforced opaque double swim fabric|a coral surf suit with navy seams across the rear shoulders and white side stripes
+coral {opaque }surf suit with short sleeves and white side stripes|coral {opaque }short sleeve swim top with white zipper|coral surf suit with navy shoulder seams and white stripes|navy arcs across coral shoulders below the back collar
+
+N44 青瓷折线泳裙 599786 - halter bare dress|泳裙 挂脖 交叉 高腰 裙裤 度假|opaque jade halter swim dress, ivory chevrons, wrap skort
+青瓷绿挂脖泳裙，象牙色V形折线从两肩向中间相接，后颈有扁扣|短围片在一侧交叠，边缘两道浅线与领线呼应，内置完整泳裤|不透色双层弹力泳衣与宽侧泳裤连成一体，围片单独叠缝|实色双层泳布配象牙色嵌条|青瓷绿色挂脖泳裙，后颈扁扣连接两条宽带，弧形围片盖住一体式泳裤
+a jade halter swim dress with ivory chevrons, a flat clasp at the nape|a short wrap skirt with twin edging over built in full coverage swim briefs|opaque double layer swimsuit with a separately stitched wrap panel|opaque double swim fabric and ivory piping|a jade halter swim dress with a flat nape clasp and a curved wrap panel above the integrated briefs
+jade {opaque }halter swim dress with ivory chevrons and wrap skirt|jade {opaque }halter swim top with ivory chevrons|jade halter swim dress with rear clasp and wrap panel|flat nape clasp joining jade swim straps
+
+N45 葡紫方背结泳衣 562b62 - wide bare short|连体泳装 方背 蝴蝶结 露背 度假 撞色|opaque plum one piece swimsuit, squared back, lilac bow
+葡紫色连体泳衣，宽肩带沿肩头伸向方形背口，淡紫蝴蝶结横在背后|两侧拼片向内弯出弧线，中等腿口配完整后片|双层不透色泳布，浅色结带只缝在背口上沿|加固宽带与双层实色泳布|葡紫色方背连体泳衣，淡紫蝴蝶结架在背口上方，两侧裁片自然包到完整后片
+a plum swimsuit with broad straps and a square opening, a lilac bow at the back|curved side panels with moderate leg openings and a full rear panel|opaque double swim fabric with a decorative bow at the upper edge|reinforced opaque swim straps|a plum one piece swimsuit with a lilac bow above a squared back opening and full rear coverage
+plum {opaque }one piece swimsuit with lilac bow and square back|plum {opaque }swim bodice with broad straps and lilac bow|plum swimsuit with lilac bow over squared back opening|lilac bow between broad plum rear straps
+
+N46 天蓝几何泳裤装 54abd1 23303d crew bare short|分体泳衣 平角短裤 工字背 几何 运动 游泳|opaque sky blue racing swim top, geometric blocks, dark swim shorts
+天蓝色运动泳装背心，黑色嵌条绕过圆领，后肩向内收成工字形|衣身拼入深色几何块，配两侧带天蓝嵌片的黑色高腰平角泳裤|双层高密度泳布完整不透，接缝采用平锁线|实色不透圆领包边|天蓝色运动泳装，工字背中央压着黑色拼条，下配左右拼色的高腰平角泳裤
+a sky blue athletic swim top with a dark bound round neckline, racer straps at the back|graphic dark inserts and high rise black swim shorts with matching blue panels|opaque double layered swim fabric with flat seams|opaque binding along the round collar|a sky blue swim set with a dark central racerback panel and high rise color block shorts
+sky blue {opaque }racer top with geometric black swim shorts|sky blue {opaque }racer top with dark geometric panels|blue racerback swim top and black shorts with blue panels|dark center stripe along a blue racerback
+
+N47 朱橘扶桑花泳装 d54c32 e8aa36 halter bare dress|连体泳衣 挂脖 围裙 热带印花 沙滩 海岛|opaque vermilion halter swimsuit, yellow hibiscus sarong, side tie
+朱橘色挂脖泳衣，宽带在颈后系紧，肩侧缀一朵金黄色扶桑花|姜黄花纹围裹裙斜系在胯侧，长短错落的外摆下是一整件连体泳衣|内层双层泳布全幅不透，带花卉印纹的薄纱只作外罩|不透色泳布配织物花饰|朱橘色挂脖连体泳衣，颈后系带落在弧形背口上方，印花罩裙沿侧边打结
+a vermilion halter swimsuit with a golden hibiscus accent, broad ties at the nape|a mustard floral sarong tied at one hip over a full one piece swimsuit|an opaque double swimsuit beneath a light chiffon outer wrap|opaque swim fabric with a flower applique|a vermilion swimsuit with tied straps above a curved back and an asymmetric printed sarong
+vermilion {opaque }halter swimsuit with yellow hibiscus {chiffon }sarong|vermilion {opaque }halter swim top with golden hibiscus trim|vermilion swimsuit with curved rear edge and floral sarong|broad vermilion ties above a curved back edge
+
+N48 玄黑绞带泳衣 20212c - wrap bare short|深V 连体泳衣 双色 腰带 编绳 泳池|opaque black one piece swimsuit, twisted ivory trim, oval belt clasp
+玄黑色连体泳衣，象牙白绞带沿固定的深V领口延伸，后肩带并行|窄腰带中央镶椭圆金扣，腿口镶白边，侧片连续包住后幅|不透色双层泳布托住领口，领底固定在实色内片上|双层实色泳布与双色捻绳|玄黑色连体泳衣，象牙色肩带汇入平直后领，窄腰带绕过完整深色后幅
+a black swimsuit with twisted ivory binding along a secured deep V, parallel straps at the back|a slim belt with an oval gold clasp and white leg trim around a full coverage base|opaque double swim fabric with a fixed neckline inset|opaque swim fabric with twisted ivory trim|a black swimsuit with parallel ivory straps meeting a straight back band and a slim belt above a full rear panel
+black {opaque }V-neck swimsuit with twisted ivory trim and gold belt|black {opaque }swim bodice with twisted ivory V trim|black belted swimsuit with straight back and ivory straps|parallel ivory straps joining a straight black back edge

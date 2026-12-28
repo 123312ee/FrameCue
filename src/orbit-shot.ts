@@ -1,0 +1,334 @@
+// A one-off camera snapshot, independent of saved recipe state. Data in
+// projection is exactly the export projection, not a fit of the preview PNG.
+import {
+  type Recipe,
+  type Prompt,
+  type Language,
+  defaultSubject,
+  defaultEn,
+  option,
+  prompt,
+} from './engine.ts'
+import { type Camera, projectMesh } from './pose3d-render.ts'
+import { type Rig, type V, dot, projectBody } from './pose3d-rig.ts'
+import type { Mesh } from './pose3d-mesh.ts'
+import { poseDocument } from './skeleton.ts'
+import { orbitMotion } from './orbit-motion.ts'
+import { fields, ratios } from './catalog.ts'
+import { keywords } from './tags.ts'
+import { buildPhrase } from './drawing.ts'
+
+export type ViewSettings = {
+  view: Camera
+  follow: boolean
+  depth: boolean
+  bones: boolean
+  move: boolean
+}
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+
+export function captureOrbit(
+  r: Recipe,
+  mesh: Mesh,
+  rig: Rig,
+  settings: ViewSettings,
+  w: number,
+  h: number,
+) {
+  const { view, follow } = settings
+  const projection = projectMesh(mesh, rig, view, w, h)
+  const { project, basis } = projection
+  const half = !!rig.id?.startsWith('U') && view.upper
+  const points = projectBody(rig, w, h, project, half, basis[2])
+  if (!points.some((x) => x.v)) return
+  const doc = poseDocument(points, w, h)
+  const inside = (point: V) => {
+    const [x, y] = project(point)
+    return x >= 0 && x < w && y >= 0 && y < h
+  }
+  const head = inside(rig.head)
+  const face = !!(points[14].v || points[15].v)
+  const feet = points[10].v && points[13].v
+  const frame = feet ? 1 : points[9].v || points[12].v ? 2 : points[8].v || points[11].v ? 0 : 3
+  const k = dot(rig.body[2], basis[2])
+  const side = dot(rig.body[0], basis[2])
+  const rear = k < -0.25
+  const facing = k > 0.9 ? 'front' : k > 0.39 ? 'diag' : rear && k < -0.75 ? 'back' : 'side'
+  const idx = facing === 'front' ? 0 : facing === 'diag' ? 1 : facing === 'side' ? (rear ? 3 : 2) : 4
+  const label = ['正面', '斜前方', '侧面', '斜后方', '背面'][idx]
+  const labelEn = [
+    'front view',
+    'three-quarter front view',
+    'side view',
+    'three-quarter rear view',
+    'rear view',
+  ][idx]
+  const looking = dot(rig.face[2], basis[0])
+  const lift = Math.round(view.pitch)
+  const pitch =
+    lift >= 85
+      ? '正上方'
+      : lift >= 30
+        ? '高位俯拍'
+        : lift >= 12
+          ? '微俯拍'
+          : lift <= -6
+            ? '低机位仰拍'
+            : '近平视'
+  const pitchEn =
+    lift >= 85
+      ? 'overhead'
+      : lift >= 30
+        ? 'high angle looking down'
+        : lift >= 12
+          ? 'slightly elevated view'
+          : lift <= -6
+            ? 'low angle looking up'
+            : 'near eye level'
+  const lens = label + ' · ' + pitch
+  const n = gcd(w, h)
+  const ratio = follow ? ratios[r.ratio] : w / n + ':' + h / n
+  let x0 = w,
+    y0 = h,
+    x1 = 0,
+    y1 = 0
+  for (let i = 0; i < mesh.bodyEnd * 3; i += 3) {
+    const x = projection.screen[i],
+      y = projection.screen[i + 1]
+    x0 = Math.min(x0, x)
+    x1 = Math.max(x1, x)
+    y0 = Math.min(y0, y)
+    y1 = Math.max(y1, y)
+  }
+  const cut = { left: x0 < 0, top: y0 < 0, right: x1 > w, bottom: y1 > h }
+  const complete = !(cut.left || cut.top || cut.right || cut.bottom)
+  const crop = !head
+    ? '局部构图'
+    : complete
+      ? '完整轮廓'
+      : frame === 1
+        ? '全身局部裁切'
+        : fields.frame[frame].name
+  const cropEn = !head
+    ? 'detail crop'
+    : complete
+      ? 'entire silhouette'
+      : frame === 1
+        ? 'tightly cropped full figure'
+        : frame === 2
+          ? 'crop near the knees'
+          : frame === 0
+            ? 'waist-up framing'
+            : 'close framing'
+  const center = (Math.max(0, x0) + Math.min(w, x1)) / (2 * w)
+  const occupied = [
+    Math.round((100 * (Math.min(w, x1) - Math.max(0, x0))) / w),
+    Math.round((100 * (Math.min(h, y1) - Math.max(0, y0))) / h),
+  ]
+  return {
+    settings: structuredClone(settings),
+    guide: { mesh, rig, projection, w, h, doc },
+    points,
+    frame,
+    ratio,
+    face,
+    head,
+    rear,
+    facing,
+    side,
+    looking,
+    cut,
+    complete,
+    center,
+    occupied,
+    lens,
+    crop,
+    cropEn,
+    pitch,
+    pitchEn,
+    label,
+    labelEn,
+    lift,
+  }
+}
+export type Orbit = NonNullable<ReturnType<typeof captureOrbit>>
+
+/** For clothing and light only. Never re-rig the body using the new crop or
+ * these temporary front/back flags. Keep artist-authored notes and edits. */
+export function orbitFrame(r: Recipe, o: Orbit): Recipe {
+  const pose = r.custom.pose
+  const parts = {
+    ...r.parts,
+    frame: o.frame,
+    angle: o.lift >= 70 ? 3 : o.lift >= 12 ? 1 : o.lift <= -6 ? 2 : 0,
+  }
+  if (!pose && !o.rear) return { ...r, parts: { ...parts, torso: parts.torso === 5 ? 0 : parts.torso } }
+  return {
+    ...r,
+    parts,
+    custom: {
+      ...r.custom,
+      pose: {
+        ...(pose || { code: 'ORBIT', name: '当前动作', zh: '固定动作' }),
+        view: o.rear ? 'back' : pose?.view === 'closed' ? 'closed' : 'front',
+        fixedShot: false,
+      },
+    },
+  }
+}
+function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
+  const zh = lang === 'zh'
+  const style = fields.style[r.parts.style]
+  if (lang === 'sd')
+    return [
+      keywords.style[r.parts.style],
+      o.labelEn,
+      o.pitchEn,
+      o.cropEn,
+      o.ratio + ' aspect ratio',
+      !o.face ? 'face not visible' : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+  const near =
+    o.facing === 'front' || o.facing === 'back' || Math.abs(o.side) < 0.25
+      ? ''
+      : zh
+        ? o.side > 0
+          ? '人物左肩靠近镜头'
+          : '人物右肩靠近镜头'
+        : o.side > 0
+          ? 'her left shoulder closer to the camera'
+          : 'her right shoulder closer to the camera'
+  const gaze = !o.face
+    ? zh
+      ? '不展示正脸或双眼'
+      : 'keep the face out of view'
+    : Math.abs(o.looking) > 0.27
+      ? zh
+        ? o.looking > 0
+          ? '面部朝画面右侧'
+          : '面部朝画面左侧'
+        : o.looking > 0
+          ? 'face angled toward frame right'
+          : 'face angled toward frame left'
+      : ''
+  const placement =
+    o.center < 0.43
+      ? zh
+        ? '偏左'
+        : 'left of center'
+      : o.center > 0.57
+        ? zh
+          ? '偏右'
+          : 'right of center'
+        : zh
+          ? '居中'
+          : 'centered'
+  const pitch = zh ? o.pitch : o.pitchEn
+  const tilt =
+    Math.abs(o.lift) < 2 || o.lift >= 85
+      ? pitch
+      : pitch +
+        (zh
+          ? o.lift > 0
+            ? '，镜头向下约'
+            : '，镜头向上约'
+          : o.lift > 0
+            ? ', angled down about '
+            : ', angled up about ') +
+        Math.abs(o.lift) +
+        '°'
+  const border = Object.values(o.cut).flatMap((flag, i) =>
+    flag ? [(zh ? ['左', '上', '右', '下'] : ['left', 'top', 'right', 'bottom'])[i]] : [],
+  )
+  const crop = border.length
+    ? zh
+      ? '允许画面从' + border.join('、') + '侧裁切'
+      : 'preserve the crop at the ' + border.join(' and ') + ' edges'
+    : ''
+  const cover = zh
+    ? '保留自然遮挡，不强行露出被身体或道具挡住的手脚'
+    : 'preserve natural occlusion, without exposing limbs hidden by the body or props'
+  const layout = zh
+    ? '主体' +
+      placement +
+      '，可见轮廓约占画面宽度的 ' +
+      o.occupied[0] +
+      '%、高度的 ' +
+      o.occupied[1] +
+      '%'
+    : 'subject ' +
+      placement +
+      ', visible silhouette spanning about ' +
+      o.occupied[0] +
+      '% of image width and ' +
+      o.occupied[1] +
+      '% of height'
+  const frame = zh
+    ? o.ratio + ' 画幅，单幅成片，无文字、界面或分栏'
+    : o.ratio + ' aspect ratio, a single image without text, UI or panels'
+  return (
+    [
+      zh ? style.zh : style.en,
+      zh ? o.label : o.labelEn,
+      near,
+      gaze,
+      tilt,
+      zh ? o.crop : o.cropEn,
+      crop,
+      layout,
+      cover,
+      frame,
+    ]
+      .filter(Boolean)
+      .join(zh ? '，' : ', ') + (zh ? '。' : '.')
+  )
+}
+
+export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, still: boolean): Prompt {
+  const p = prompt(src, lang, still)
+  if (r.edit?.lang === lang) return p
+  const zh = lang === 'zh',
+    sd = lang === 'sd'
+  const term = (k: 'face' | 'hair' | 'mood') => {
+    const item = option(r, k)
+    if (sd) {
+      const custom = k !== 'mood' && r.custom[k]
+      if (!custom) return keywords[k][r.parts[k]]
+      if (custom.keywords) return custom.keywords
+    }
+    return zh ? item.zh : item.en || item.zh
+  }
+  const closed = r.custom.pose?.view === 'closed' && !r.custom.pose.headEdited
+  const expression = closed ? (zh ? '双眼轻闭' : 'eyes closed') : term('mood')
+  const character =
+    [
+      r.subject.trim() || (zh ? defaultSubject : defaultEn),
+      o.face && !closed ? term('face') : '',
+      o.head ? term('hair') : '',
+      o.face ? expression : '',
+      buildPhrase(r.parts.build, o.frame, o.rear, lang),
+    ]
+      .filter(Boolean)
+      .join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
+  const motion = orbitMotion(r, o.guide.rig, o.points, lang)
+  const camera = orbitCamera(r, o, lang)
+  const blocks = p.blocks.map((b) => ({
+    ...b,
+    text:
+      b.name === '人物' ? character : b.name === '动作' ? motion : b.name === '镜头' ? camera : b.text,
+  }))
+  const negative = o.complete
+    ? p.negative
+    : p.negative.replace('脚部出画、裁断鞋底、', '').replace('cropped feet, cut off shoes, ', '')
+  return {
+    ...p,
+    blocks,
+    negative,
+    positive: blocks
+      .map((b) => b.text)
+      .filter(Boolean)
+      .join(sd ? ', ' : zh ? '' : ' '),
+  }
+}

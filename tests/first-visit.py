@@ -58,7 +58,7 @@ def mobile(browser, url):
 
     # The trial strip can be wider than the viewport. Preserve the selected
     # thumbnail and the scroll position through a change of preview mode.
-    expect(page.locator('.shots .shot')).to_have_count(9)
+    expect(page.locator('.shots .shot')).to_have_count(11)
     tap('查看更多样片')
     row = page.locator('.shots')
     expect(action(page, '查看前面的样片')).to_be_visible()
@@ -97,7 +97,7 @@ def mobile(browser, url):
     expect(page.locator('.stage .plate.sketch')).to_have_count(1)
     expect(page.locator('.stage .plate.photo')).to_have_count(0)
     tap('外形')
-    tap('锁定发型，用于随机搭配')
+    tap('锁定发型，用于随机和智能搭配')
     page.locator('.mobile-bar [data-do=open-prompt]').tap()
     tap('English')
     tap('关闭弹窗')
@@ -116,14 +116,16 @@ def mobile(browser, url):
     page.get_by_text('测试作品', exact=True).tap()
     tap('复制英文')
     assert page.evaluate('window.copied') == original
-    expect(action(page, '解锁发型，用于随机搭配')).to_be_visible()
+    expect(action(page, '解锁发型，用于随机和智能搭配')).to_be_visible()
     tap('搭配册')
-    tap('有样片 · 7')
+    tap('有样片 · 9')
     expect(page.locator('.mix-item')).to_have_count(6)
     expect(page.locator('.mix-item .plate.photo')).to_have_count(6)
     page.locator('[data-do="book-page/1"]').click()
-    expect(page.locator('.mix-item .plate.photo')).to_have_count(1)
-    expect(page.locator('.mix-item')).to_contain_text('松石双排扣西装')
+    expect(page.locator('.mix-item .plate.photo')).to_have_count(3)
+    expect(page.locator('.mix-item').nth(0)).to_contain_text('松石双排扣西装')
+    expect(page.locator('.mix-item').nth(1)).to_contain_text('乌梅金扇鱼尾裙')
+    expect(page.locator('.mix-item').nth(2)).to_contain_text('榛子格露肩裙')
     page.get_by_label('搜索搭配册').fill('＃００７')
     expect(page.locator('.mix-item')).to_have_count(1)
     tap('关闭弹窗')

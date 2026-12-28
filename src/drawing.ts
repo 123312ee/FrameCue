@@ -1,14 +1,24 @@
+import { contour } from './illustration-contour.ts'
+import { handbag } from './illustration-bags.ts'
+import { setPiece } from './illustration-seat.ts'
+import { bareArm, handArt, legArt, ankleSock } from './illustration-limbs.ts'
+import { faceGeometry, portrait, portraitSpace } from './illustration-portrait.ts'
+import { linePoseId } from './shisei.ts'
+import { lineDrawing } from './pose3d-lines.ts'
+import { fittedRig, lineJoints, poseContact, poseRig, projectBody } from './pose3d-rig.ts'
 /**
  * Small parametric fashion sketch using viewer-relative coordinates. It does not
  * process, modify or identify people in photos. Geometry is an approximate guide.
  */
-import { shoeAtAnkle, hosieryColor } from './finishing.ts'
+import { shoeAtAnkle, hosieryColor, bootShaft } from './finishing.ts'
 import { buildTraits, describeBuild, ratios, type Parts } from './catalog.ts'
 import type { Custom, Language, Recipe } from './engine.ts'
 import { buildTags } from './tags.ts'
 import { cropRank } from './wardrobe.ts'
 import {
   garment,
+  textile,
+  tailoredSleeve,
   bodiceOutline,
   hemLine,
   type Figure,
@@ -142,7 +152,7 @@ function legs(id: number, seat: boolean, fit: Figure): Leg[] {
     [-16, 360, -20, 475, 34, 355, 87, 292],
     [-13, 298, -19, 408, 14, 299, 18, 407],
     [30, 290, 41, 396, 50, 293, 22, 402],
-    [-11, 298, -21, 404, -23, 282, 48, 364],
+    [9, 301, 6, 395, -16, 283, -47, 359],
     [-54, 330, -76, 454, 67, 299, 52, 388],
     [-36, 357, -65, 467, 36, 357, 65, 467],
   ]
@@ -157,7 +167,7 @@ function legs(id: number, seat: boolean, fit: Figure): Leg[] {
     }
   })
 }
-function posture(p: Parts) {
+function posture(p: Parts, contact?: string) {
   const fit = figure(p.build),
     seated = [5, 6, 7].includes(p.legs),
     feet = legs(p.legs, seated, fit)
@@ -165,7 +175,7 @@ function posture(p: Parts) {
     dy = [0, 1, 10, 3, -3, 0][p.torso]
   const width = fit.shoulder * [1, 0.91, 1, 0.95, 0.97, 0.79][p.torso]
   const slope = [0, 6, 1, -8, 8, 9][p.torso]
-  const head: V = [dx + [0, 2, -3, -4, 5, 5][p.torso], 64 + dy - fit.neck]
+  const head: V = [dx + [0, 2, -3, -4, 5, 5][p.torso], 68 + dy - fit.neck]
   const turn = [0, 10, 4, -4, -7, -11, -6][p.head] + [0, 0, -3, -5, 6, -4][p.torso]
   const arms: Limb[] = sides.map((s, i) => {
     const shoulder: V = [dx + s * 44 * width, 127 + dy + s * slope]
@@ -177,7 +187,7 @@ function posture(p: Parts) {
       [s * 67, 182, dx * 0.18 + s * (fit.hips - 6), 226],
       [s * 78, 179, dx * 0.37 + s * (fit.waist + 11), 198 + dy * 0.4],
       [s * 87, 140, s * 92, 73],
-      [s * 51, 196 + s * 7, -s * 36, 182 - s * 6],
+      [s * 51, 196 + s * 7, dx * 0.61 - s * 31, 182 - s * 6],
       [s * 60, 199, s * 29, 179],
       [s * 55, 199, s * 13, 201],
       [s * 58, 188, s * 13, 223],
@@ -188,6 +198,13 @@ function posture(p: Parts) {
       [s * 51, 187, -s * 29 + dx, 142],
       [s * 53, 180, s * 18, 179],
     ]
+    // In a crossed seat, the far-side knee sits below the hand on
+    // screen left. Preserve any manually selected arm gesture.
+    if (p.legs === 7 && s === -1 && hand === 11) {
+      const [x, y] = feet[1].knee
+      controls[11] = [-56, 203, x - 5, y - 17]
+    }
+    if (p.legs === 7 && s === 1 && hand === 0) controls[0] = [58, 196, 62, 258]
     if (hand === 6) {
       const grips: Record<number, number[]> = {
         1: [s * 60, 198, s * 29, 179],
@@ -215,107 +232,108 @@ function posture(p: Parts) {
     if (hand === 7 && p.prop === 10) controls[7] = [s * 61, 206, s * 26, 208]
     if (hand === 7 && p.prop === 12) controls[7] = [s * 67, 196, s * 44, 194]
     if (hand === 7 && p.prop === 16) controls[7] = [s * 55, 191, s * 23, 185]
+    // Keep contact targets in the same geometry as the exported wrists.
+    switch (contact) {
+      case 'frame':
+        controls[hand] = [s * 75, 136, head[0] + s * 29, head[1] + 18]
+        break
+      case 'clap':
+        controls[hand] = [s * 87, 122, head[0] + s * 44, head[1] + 12]
+        break
+      case 'call':
+        controls[hand] = [s * 59, 143, head[0] + s * 19, head[1] + 21]
+        break
+      case 'vase':
+        controls[hand] = i ? [69, 197, 26, 171] : [-61, 203, -8, 215]
+        break
+      case 'curtain':
+        controls[hand] = i ? [105, 175, 95, 193] : [-30, 191, 36, 206]
+        break
+      case 'strings':
+        controls[hand] = i ? [47, 186, -20, 151] : [-68, 191, -20, 196]
+        break
+      case 'volley':
+      case 'wipe':
+        if (i) controls[hand] = [62, 185, 21, 196]
+        else if (contact === 'wipe') controls[hand] = [-92, 92, head[0] - 29, head[1]]
+        break
+    }
     const [ex, ey, wx, wy] = controls[hand]
     return { shoulder, elbow: [ex + dx * 0.48, ey], wrist: [wx, wy], hand }
   })
+  // If only one forearm is crossed, the opposite upper arm may already be
+  // raised. Reach its current location without changing that other gesture.
+  for (const [i, arm] of arms.entries()) {
+    const other = arms[1 - i]
+    if (arm.hand !== 5 || other.hand === 5 || other.elbow[1] >= 170) continue
+    const sign = i ? 1 : -1
+    const target = from(other.shoulder, other.elbow, 0.28)
+    arm.wrist = [target[0] + sign * 16, target[1] + 8]
+    arm.elbow = [arm.elbow[0] - sign * 13, arm.elbow[1] - 10]
+  }
   return { dx, dy, width, slope, head, turn, arms, feet, seated, fit }
 }
 export const outfitColors = ['#f04423', '#92aa91', '#bc926a', '#fffefa', '#729ab8', '#9f2338']
-const hairColors = ['#693d29', '#4f2f24', '#201b21', '#37252a', '#885337', '#231d21']
-function faceGeometry(p: Parts) {
-  const x = [0, 0, 6, 0, 0, 4, -6][p.head]
-  const y = [0, 0, 0, 5, -4, 1, 0][p.head]
-  return {
-    x,
-    y,
-    noseX: x * 1.3,
-    noseY: y * 0.8,
-    sx: [1, 0.99, 0.94, 1.02, 0.99, 0.98][p.face],
-    sy: [1, 0.99, 1.05, 1, 0.94, 1][p.face],
+/** The prop picker and the live sketch share the same flower asset. */
+function bouquet() {
+  const foliage = `M-7 24L10 -49M1 26L-4 -46M6 23L-11 -45`
+  let item =
+    line(foliage, '#34523c', 3.66) +
+    line(foliage, '#709448', 1.09) +
+    path('M-42 -60L8 -77L37 -36L7 13L-11 10Z', '#c78d55')
+  for (const [x, y, a, k] of [
+    [-18, -43, -39, 1.34],
+    [18, -47, 37, 1.18],
+    [-18, -48, -81, 0.73],
+    [12, -49, 56, 0.95],
+    [-1, -65, -14, 0.79],
+  ]) {
+    item += g(
+      `translate(${x} ${y}) rotate(${a}) scale(${k})`,
+      path('M0 0Q-14 -16 1 -33Q14 -19 0 0Z', '#32533c') +
+        path('M0 0Q-12 -20 1 -33L1 -8Z', '#678b4d') +
+        line('M0 -2L1 -29M0 -7L8 -17M0 -14L-5 -22', '#d4dba1', 0.6, 0.7),
+    )
   }
-}
-function faceDetails(p: Parts, hair: string, skin: string, shade: string, closed = false) {
-  const { x, y, noseX, noseY } = faceGeometry(p)
-  const jaw = [18, 16, 16, 21, 17, 16][p.face]
-  const eyes = [1, 1, 0.81, 0.94, 1, 0.9][p.face]
-  let out = ellipse(-28, 3, 5, 9, shade) + ellipse(28, 3, 5, 9, shade)
-  out += path(
-    `M-28-15Q-23-34 0-34T28-15L27 6Q26 21 ${jaw - 4 + x * 0.7} 30Q${5 + x} 37 ${x} 37Q${-5 + x} 37 ${-jaw + 4 + x * 0.7} 30Q-26 20-27 6Z`,
-    skin,
-    '#7a433f',
-    0.55,
-  )
-  out += path('M-26-9Q-27 21 -5 34Q-23 28 -28 10Z', '#bf7766', 'none', 0, 0.25)
-  const mood = p.mood
-  for (const s of sides) {
-    out += ellipse(s * 16 + x * 0.64, 13 + y * 0.5, 6, 3.5, '#ef8a7e', 0.32)
-    out += g(
-      `translate(${s * 12 + x} ${3 + y}) scale(${s} ${eyes}) rotate(${p.face === 5 ? -5 : 0})`,
-      line(`M-6 ${mood === 3 ? -6 : -9}Q2 -11 9 -8`, '#563733', 1.5) +
-        (mood === 2 || closed
-          ? line(closed ? 'M-5 0Q0 4 7 0' : 'M-5 1Q0-4 7 0', '#381c1b', 1.7)
-          : path('M-6 0Q0-5 7-1Q1 5-6 0', '#fffdf7') +
-            ellipse(x * 0.18 * s, 0, 2.9, 3.1, '#4c3029') +
-            ellipse(x * 0.18 * s, -0.4, 1.9, 2.3, '#281e22') +
-            ellipse(x * 0.18 * s - s * 0.9, -1.3, 0.82, 0.82, '#fff') +
-            line('M-6 0Q0-5 6-1L8 -2', '#332125', 1.6) +
-            line('M3 2L6 1', '#90524c', 0.65)),
+  const colors = ['#f89e74', '#ffefdc', '#ffc498', '#fff5d8']
+  for (const [x, y, size, i] of [
+    [-16, -74, 0.95, 0],
+    [8, -76, 1, 1],
+    [24, -56, 1, 3],
+    [-30, -55, 0.89, 2],
+    [0, -54, 1.18, 0],
+    [15, -39, 0.86, 2],
+    [-16, -38, 1.12, 1],
+  ]) {
+    const flower =
+      'M-2 -12C2 -18 9 -15 10 -9C17 -8 17 1 13 3C17 9 8 16 3 12C0 17 -8 16 -10 10C-17 9 -16 1 -13 -2C-18 -8 -8 -17 -2 -12Z'
+    item += g(
+      `translate(${x} ${y}) rotate(${x * 3}) scale(${size})`,
+      path(flower, colors[i], '#ce714f', 0.52) +
+        line(
+          'M-1 -11Q-7 -7 0 0M10 -9Q3 -11 1 -1M12 2Q9 -4 2 -1M3 12Q9 5 2 2M-10 10Q0 12 1 2M-13 -2Q-12 6 -1 1',
+          '#bc614a',
+          0.9,
+          0.62,
+        ) +
+        path('M-5 -2Q-5 -9 2 -7Q8 -8 7 -1Q9 5 2 6Q-4 9 -6 4Q-11 -1 -5 -2Z', colors[i], '#e38a62', 0.74) +
+        ellipse(0, 0, 3.61, 3.45, '#be542e') +
+        ellipse(-0.37, -0.4, 2.75, 2.64, '#f9b637') +
+        ellipse(0.8, -1.3, 1, 0.93, '#ffe3ad') +
+        line('M-11 1Q-12 -6 -6 -8M2 10Q5 11 7 7M5 -4Q3 -6 0 -5', '#fff9ea', 1.08, 0.85),
     )
-    out += ellipse(s * 29, 13, 1.5, 2, '#ffe1a6')
   }
-  out += g(
-    `translate(${noseX} ${noseY})`,
-    line('M0 6Q-2 12 -2 13L1 14', '#cc8273', 1.02) +
-      line('M2 12L3 12', '#fff6e6', 1.1) +
-      (mood === 2
-        ? path('M-8 20Q0 22 8 20Q0 32-8 20', '#bc525d') + path('M-6 21Q0 22 6 21Q1 26-6 21', '#fff')
-        : path('M-6 21Q-3 19 0 20Q3 19 6 21Q1 26-6 21', '#ce6067') +
-          line(
-            `M-7 ${mood === 0 ? 19 : 21}Q0 ${mood === 0 ? 24 : 21} 7 ${mood === 0 ? 19 : 21}`,
-            '#9a3d48',
-            0.92,
-          )),
-  )
-  if (p.hair === 0 || p.hair === 4)
-    out += path(
-      'M-31 7Q-47-46-3-46Q40-45 32 5L26-7Q15-16 10-30Q9-17 13-11Q6-15 4-27Q3-12-6-10Q-2-18-3-26Q-12-10-15-10Q-12-16-12-24Q-16-14-25-8L-26 14Z',
-      hair,
-    )
-  else
-    out += path(
-      'M-28 13Q-40 -6-31-26Q-23-45 -3-44Q21-46 31-24Q38-10 29 9Q29-13 19-17Q8-22 3-33Q-3-17-22-12Q-28-5-28 13Z',
-      hair,
-    )
-  out += line('M-28 -12Q-16-19 -13-33M-28 -21Q-22-31 -13-35M12-35Q19-32 25-20', '#ffd6ab', 1.5, 0.24)
-  if (p.hair === 0)
-    out += path('M-28 -16Q-37 19 -21 40Q-42 30 -38-10Z M29-18Q35 11 23 40Q39 31 37-10Z', hair)
-  else out += line('M-23 -15C-33 1-25 13-29 33M22-19Q36-3 26 28', hair, 2.6)
-  return out
-}
-
-function hands(arm: Limb, side: number, skin: string, outline: string) {
-  const { elbow, wrist, hand } = arm
-  if ([2, 8].includes(hand)) return ''
-  const a = side * [0, 157, 0, 55, 168, 102, 86, 96, 0, 165, 90, 17, 154, 126, 98][hand]
-  const direction = hand === 0 || hand === 9 ? angle(elbow, wrist) : a
-  const grip = hand === 6,
-    open = hand === 4
-  const f = [-4.2, -1.4, 1.5, 4.3]
-    .map((x, i) => {
-      const len = grip ? 4 : [10, 12, 10, 7][i]
-      const d = `M${x} 6q${x * (open ? 0.4 : 0.14)} ${len * 0.5} ${x * (open ? 1 : 0.23)} ${len}`
-      return line(d, outline, 3.6, 0.8) + line(d, skin, 2.9)
-    })
-    .join('')
-  return g(
-    pos(wrist) + ` rotate(${direction}) scale(${side} 1)`,
-    ellipse(0, 4.5, 6.4, 8, skin) +
-      f +
-      line('M-4 1 Q-9 6 -8 10', outline, 4.6) +
-      line('M-4 1 Q-9 6 -8 10', skin, 3.7),
+  return (
+    item +
+    path('M-46 -39L18 -15L7 13L-12 12ZM35 -37L-17 -11L-11 11L15 14Z', '#e7b881', '#a16a43', 0.81) +
+    path('M-45 -38L-12 12L-2 6L-19 -27ZM34 -35L9 -7L15 12Z', '#f3d4ac') +
+    line('M-26 -17L-13 -5M-34 -32L-7 -19M31 -32L-16 -9', '#fff3d5', 1.03, 0.86) +
+    line('M-13 4L16 -1M-12 -2L10 5', '#a64634', 3) +
+    path('M6 1Q28 -15 19 2Q15 5 8 3L18 24L9 18L3 6Q-16 12 -9 2Q-8 -3 6 1Z', '#c04f3c', '#873429', 0.8) +
+    line('M8 1Q18 -6 17 -1M1 2L-7 5', '#ffd7ad', 0.87)
   )
 }
-function props(prop: number, arms: Limb[], id: string) {
+function props(prop: number, arms: Limb[], id: string, contact?: string) {
   const index = arms.findIndex((a) => [6, 14].includes(a.hand))
   const ix = index < 0 ? arms.findIndex((a) => a.hand === 7) : index
   const held = ix >= 0 ? arms[ix].wrist : [0, 187],
@@ -329,9 +347,12 @@ function props(prop: number, arms: Limb[], id: string) {
         line('M17 -8Q35 -17 31 2Q30 12 18 10', '#cabdb3', 6) +
           line('M17 -8Q35 -17 31 2Q30 12 18 10', '#fff8e9', 4.2) +
           path('M-20-13L-18 12Q-17 20 0 20T18 12L20 -13Z', `url(#${id}white)`, '#bca998', 1) +
+          path('M-18 -11Q-17 21 -6 17Q-13 12 -12 -10Z', '#e8d7ca') +
+          line('M-15 14Q-1 20 14 14', '#d4c4ac', 0.98) +
           ellipse(0, -13, 20.5, 5, '#fffef7') +
           ellipse(0, -12.5, 18, 3.6, '#895737') +
-          line('M-13 -12Q-2 -17 11-12Q-3 -8 -5-12', '#ecd1ad', 1),
+          line('M-13 -12Q-2 -17 11-12Q-3 -8 -5-12M-4 -13Q-2 -11 7 -12', '#ecd1ad', 0.81) +
+          line('M8 -6Q10 0 8 12', '#fff', 2.44, 0.86),
       )
     case 2:
       return g(
@@ -354,55 +375,54 @@ function props(prop: number, arms: Limb[], id: string) {
       )
     case 3:
       return g(
-        `translate(${X} ${Y}) rotate(${side * 47})`,
+        `translate(${X} ${Y}) rotate(${side * (contact ? 36 : 47)})`,
         line('M-27 -66L0-28L29-66M0-28V28', '#25364a', 5.5) +
           line('M0-19V23', '#f8f5ef', 8) +
           line('M0-16V21', '#39444b', 1) +
           `<ellipse cx="0" cy="-93" rx="36" ry="48" fill="url(#${id}mesh)" stroke="#1c2839" stroke-width="6"/><ellipse cx="0" cy="-93" rx="33" ry="45" fill="none" stroke="#d3fd57" stroke-width="1.4"/>`,
       )
     case 4:
-      return g(
-        `translate(${X - side * 8} ${Y}) rotate(${side * 9})`,
-        line('M-7 24L10-49M1 26L-4-46M6 23L-11-45', '#4b774d', 4) +
-          path('M-42-60L8-77L37-36L7 13L-11 10Z', '#d2a16b') +
-          path('M-19-29 Q-58-64 -45-82Q-22-74-19-29M13-47Q17-88 40-90Q53-69 13-47', '#476b42') +
-          [
-            [-17, -72],
-            [6, -74],
-            [22, -55],
-            [-29, -55],
-            [0, -50],
-            [10, -36],
-            [-15, -39],
-          ]
-            .map(([a, b], k) =>
-              g(
-                `translate(${a} ${b})`,
-                Array.from({ length: 6 }, (_, n) =>
-                  g(
-                    'rotate(' + n * 60 + ')',
-                    ellipse(0, -7, 6, 8, ['#ff976d', '#ffeadb', '#feeee4', '#fac0ae'][k % 4]),
-                  ),
-                ).join('') + ellipse(0, 0, 5, 5, '#ebad47'),
-              ),
-            )
-            .join('') +
-          path('M-45-37L18-15L7 13L-12 12ZM35-36L-17-11L-11 11L15 14Z', '#f2d2a7', '#b88459', 0.7) +
-          line('M-13 4L16-1M-12-2L10 5', '#c15940', 3),
-      )
+      if (contact === 'vase')
+        return g(
+          `translate(${X - 11} ${Y})`,
+          path('M-99 57L-77 46H79L97 57V64H-99Z', '#b88559') +
+            path('M-99 57L-77 46H79L97 57Z', '#e1b88f') +
+            path('M-90 64V300H-78V64M78 64V300H90V64', '#a67552') +
+            ellipse(2, 55, 20, 3, '#946546', 0.58) +
+            path('M-9 24Q-8 30 -13 34Q-20 44 -12 54Q0 57 12 54Q20 44 13 34Q8 30 9 24Z', '#88b6be') +
+            ellipse(0, 24, 10, 3, '#e0f0ee') +
+            ellipse(0, 24, 8, 2.1, '#406e72') +
+            line('M9 36Q13 42 10 49', '#e0f0ee', 2.3, 0.72) +
+            g('scale(.63)', bouquet()),
+        )
+      return g(`translate(${X - side * 8} ${Y}) rotate(${side * 9})`, bouquet())
     case 5:
       return g(
         `translate(${index < 0 ? 0 : X} ${Y - 4}) rotate(-4)`,
         path('M-39-43Q-9-41 0-34Q8-41 39-43V5Q14 4 0 10Q-20 5-39 5Z', '#204a7f', '#143255', 2) +
           line('M-37-45Q-9-43 0-36Q8-43 39-45', '#fff7d6', 3) +
-          line('M0-35V7', '#91b3cf', 2),
+          line('M0-35V7', '#91b3cf', 2) +
+          line(
+            'M-35 -38Q-18 -37 -5 -33V2Q-26 -2 -35 1ZM5 -33Q24 -39 35 -38V1Q21 -3 5 2Z',
+            '#d9b96a',
+            0.88,
+            0.84,
+          ) +
+          line('M-32 -47Q-20 -48 -1 -38M2 -38Q15 -47 32 -47', '#fffce5', 1.69) +
+          line('M10 -21L30 -23M12 -18L25 -20', '#e4c876', 1.02) +
+          path('M27 -45L32 -46V-27L29 -29L27 -26Z', '#c14842'),
       )
     case 6:
       return g(
         `translate(${X - side * 5} ${Y - 12}) rotate(${side * 10})`,
         `<rect x="-11" y="-23" width="22" height="44" rx="4" fill="#282f3b" stroke="#747785" stroke-width="1.5"/>` +
           ellipse(-5, -16, 3, 3, '#12141c') +
-          ellipse(2, -16, 2, 2, '#12141c'),
+          ellipse(2, -16, 2, 2, '#12141c') +
+          ellipse(-5, -9.5, 2.7, 2.8, '#111622') +
+          ellipse(2, -10, 1.55, 1.46, '#ebede1') +
+          ellipse(-4.4, -17, 1, 0.74, '#879bba') +
+          ellipse(-4.4, -10.5, 0.99, 0.69, '#99acc1') +
+          line('M8 -17V14Q8 18 3 18', '#7c8894', 0.86),
       )
     case 7:
       return g(
@@ -410,7 +430,10 @@ function props(prop: number, arms: Limb[], id: string) {
         line('M-20 23Q-19-4 0-2T20 23', '#68381a', 4) +
           path('M-29 22H29L34 68H-34Z', '#b96330', '#76381d', 2) +
           path('M-28 23L-1 48L29 23Z', '#d99152') +
-          ellipse(0, 46, 4, 4, '#f8dc88'),
+          ellipse(0, 46, 4, 4, '#f8dc88') +
+          line('M-26 24L-30 65H30L26 24M-25 26L0 50L24 26', '#ffd39a', 0.9, 0.76) +
+          path('M-29 24L-23 28L-21 68H-33Z', '#813a21', 'none', 0, 0.64) +
+          ellipse(0.76, 45.5, 1.75, 1.46, '#fff7ca'),
       )
     case 8:
       return g(
@@ -421,7 +444,11 @@ function props(prop: number, arms: Limb[], id: string) {
           ellipse(1, 2, 15, 15, '#a7abad') +
           ellipse(1, 2, 12, 12, '#292b33') +
           ellipse(1, 2, 8, 8, '#10252f') +
-          ellipse(-2, -2, 3, 2, '#86b5ce'),
+          ellipse(-2, -2, 3, 2, '#86b5ce') +
+          ellipse(4, 4, 1.78, 1.65, '#5c7778') +
+          path('M-26 -13H-16V-8H-26Z', '#1d2130') +
+          line('M-27 14L-13 14M14 14L26 14M18 -18L25 -18', '#969a97', 1.09) +
+          ellipse(10, -11, 1.25, 1.29, '#b9462a'),
       )
     case 9:
       return g(
@@ -442,7 +469,9 @@ function props(prop: number, arms: Limb[], id: string) {
         'translate(0 181)',
         ellipse(0, 0, 36, 36, '#d76b29') +
           line('M-36 0 H36 M0-36V36 M-26-24Q-4 0-26 24 M26 -24Q4 0 26 24', '#663b2a', 2.3) +
-          ellipse(-11, -20, 12, 5, '#ffbf7f', 0.55),
+          path('M-35 3Q-5 39 32 12C16 45 -26 48 -35 3', '#842f11', 'none', 0, 0.46) +
+          ellipse(-11, -20, 12, 5, '#ffbf7f', 0.55) +
+          line('M-22 -20L-16 -23M-8 -26L-.5 -26', '#ffc680', 1.08),
       )
     case 11:
       return g(
@@ -458,7 +487,16 @@ function props(prop: number, arms: Limb[], id: string) {
         path('M-53-18L-19-12L18-22L54-17V24L18 20L-19 29L-53 23Z', '#fff4d9', '#d4b590', 1.2) +
           path('M-19-12L18-22V20L-19 29Z', '#e4d9b7') +
           line('M-51 9L-12 3L-8-9L16-1L37-2L52-10', '#7dac89', 3) +
-          line('M-38-14L-25 6L9 11L19 7L38 19', '#c47f5c', 1.7),
+          line('M-38-14L-25 6L9 11L19 7L38 19', '#c47f5c', 1.7) +
+          line('M-19 -11V28M18 -21V19', '#a08571', 0.89, 0.53) +
+          line(
+            'M-48 -14L-47 20M-42 -13V21M0 -14V20M9 -15V17M26 -17V15M35 -14V15M-48 0L47 6',
+            '#b09679',
+            0.77,
+            0.48,
+          ) +
+          ellipse(-9, 2, 3.12, 3.27, '#de5034') +
+          ellipse(-9, 2, 1.35, 1.32, '#ffffde'),
       )
     case 13:
       return g(
@@ -501,24 +539,26 @@ function props(prop: number, arms: Limb[], id: string) {
 }
 // Shared by the item selector and portrait so thumbnails and silhouettes agree.
 export function propIcon(id: number) {
+  // The prop is positioned relative to a real wrist below. The icon's
+  // square includes the grip, overhanging corners and a 10% margin.
   const bounds = [
     '',
-    '-46 141 92 75',
-    '-199 -83 302 302',
-    '-140 56 180 180',
-    '-67 105 128 139',
-    '-47 140 95 95',
-    '-54 108 75 75',
-    '-108 247 94 92',
-    '-48 109 100 111',
-    '-82 128 96 96',
-    '-45 136 90 90',
-    '-124 244 124 124',
-    '-62 113 124 124',
-    '-98 96 163 163',
-    '-217 224 278 278',
-    '-151 188 172 172',
-    '-53 136 60 60',
+    '-38 148 64 64',
+    '-211 -94 324 324',
+    '-149 48 209 209',
+    '-93 96 166 166',
+    '-84 121 99 99',
+    '-46 117 58 58',
+    '-103 247 85 85',
+    '-41 126 99 99',
+    '-72 133 79 79',
+    '-44 137 89 89',
+    '-117 247 115 115',
+    '-64 109 130 130',
+    '-105 82 167 167',
+    '-225 220 291 291',
+    '-150 191 171 171',
+    '-43 145 42 42',
   ]
   const holder = id === 10 || id === 16 ? 7 : 6
   const pt = posture({
@@ -543,29 +583,31 @@ function clothes(
   skin: string,
   shape: string,
   rear: boolean,
+  weave: ReturnType<typeof textile>,
   custom?: Custom,
 ) {
   const { dx, dy, width, seated, fit } = body
-  const { transform, base } = bodiceOutline(body, rear)
-  const collar = g(transform, path(base, cloth, stroke, 0.8))
+  const { transform, base, darts } = bodiceOutline(body, rear)
+  const sideInserts = darts.map(({ panel }) => weave.overlay(panel, 'side')).join('')
+  const collar = g(transform, path(base, cloth, stroke, 0.8) + weave.overlay(base, 'upper'))
   const [wx, wy] = [dx * 0.37, 204 + dy * 0.4]
   const w = fit.waist,
     hip = fit.hips
   let detail = ''
   const neck = path('M-15-31Q-11-5-23 2Q-15 22 0 24Q16 23 23 2Q12-2 15-31Z', skin)
   if ([0, 4].includes(p.outfit) || (custom && shape === 'pants')) {
-    detail = path('M-25 5Q-22 41 0 39Q22 41 25 5L30 94Q3 101-30 94Z', white) + neck
-    for (const s of sides)
+    detail = path('M-25 1Q-20 19 0 20Q20 19 25 1L30 94Q3 101-30 94Z', white) + neck
+    for (const s of sides) {
+      const panel = `M17 -2L${42 * width} ${12 + body.slope * s}Q39 46 31 80L37 97Q26 102 12 100L20 42Z`
       detail += g(
         `scale(${s} 1)`,
-        path(
-          `M17 -2L${42 * width} ${12 + body.slope * s}Q39 46 31 80L37 97Q26 102 12 100L20 42Z`,
-          cloth,
-        ) +
+        path(panel, cloth) +
+          weave.overlay(panel, 'upper') +
           line('M15 96L21 44L17 1', stroke, 2, 0.68) +
           line('M19 91L24 47L21 8', accent, 1, 0.65) +
           line('M28 91L36 89M25 84L33 81', stroke, 1, 0.35),
       )
+    }
     for (let n = 0; n < 4; n++)
       detail += ellipse(22 - n * 0.65, 45 + n * 16, 2.6, 2.6, p.outfit === 4 ? '#dcd6be' : '#783617')
     if (p.outfit === 4) detail += line('M-36 44L-28 47L-17 43M24 40L36 39', '#fffbec', 1.2)
@@ -625,11 +667,11 @@ function clothes(
   let lower = '',
     below = ''
   if (shape === 'pants') {
+    const panel = `M${wx - w} ${wy}Q${wx} ${wy + 5} ${wx + w} ${wy}C${wx + w} ${wy + 12} ${hip} 222 ${hip} 249L${hip - 8} 266L0 258L${8 - hip} 266L${-hip} 249C${-hip} 222 ${wx - w} ${wy + 12} ${wx - w} ${wy}Z`,
+      finish = white === cloth ? cloth : accent
     lower =
-      path(
-        `M${wx - w} ${wy}Q${wx} ${wy + 5} ${wx + w} ${wy}C${wx + w} ${wy + 12} ${hip} 222 ${hip} 249L${hip - 8} 266L0 258L${8 - hip} 266L${-hip} 249C${-hip} 222 ${wx - w} ${wy + 12} ${wx - w} ${wy}Z`,
-        white === cloth ? cloth : accent,
-      ) +
+      path(panel, finish) +
+      weave.overlay(panel, 'bottom') +
       line(`M${wx - w} ${wy + 8}Q${wx} ${wy + 14} ${wx + w} ${wy + 8}`, '#673c29', 6) +
       (rear
         ? line('M-34 229H-11L-12 246L-22 251L-33 246ZM34 229H11L12 246L22 251L33 246Z', stroke, 1.1, 0.6)
@@ -659,12 +701,10 @@ function clothes(
     const hem = hemLine(body, shift, length, minimum)
     const x = hem.radius
     below = hem.below
-    lower = path(
-      `M${wx - w} ${wy}C${wx - w} ${wy + 12} ${-hip} 225 ${-hip} 249Q${-hip} ${(249 + length) / 2} ${hem.at(-1)}Q${shift} ${length + 12} ${hem.at(1)}Q${hip} ${(249 + length) / 2} ${hip} 249C${hip} 225 ${wx + w} ${wy + 12} ${wx + w} ${wy}Z`,
-      accent,
-      stroke,
-      0.8,
-    )
+    const skirt = `M${wx - w} ${wy}C${wx - w} ${wy + 12} ${-hip} 225 ${-hip} 249Q${-hip} ${(249 + length) / 2} ${hem.at(-1)}Q${shift} ${length + 12} ${hem.at(1)}Q${hip} ${(249 + length) / 2} ${hip} 249C${hip} 225 ${wx + w} ${wy + 12} ${wx + w} ${wy}Z`,
+      trim = `${hem.edge}l-5 -16Q${shift} ${length - 4} ${shift - x + 5} ${length - 16}Z`
+    lower =
+      path(skirt, accent, stroke, 0.8) + weave.overlay(skirt, 'bottom') + weave.overlay(trim, 'hem')
     if (!custom && [1, 3].includes(p.outfit)) {
       for (let k = -4; k <= 4; k++)
         lower += line(
@@ -684,7 +724,20 @@ function clothes(
     else lower += line(`M-4 221L-7 ${length}`, stroke, 1.5, 0.5)
   }
   if (rear) detail = line('M-14 -1Q0 8 14 -1M0 5V87', stroke, 1.1, 0.6)
-  return { torso: collar + lower + g(d, detail), below }
+  return { torso: collar + lower + g(d, detail) + (sideInserts ? g(transform, sideInserts) : ''), below }
+}
+
+function compactLimb(a: V, b: V, c: V, widths: [number, number, number], color: string, leg = false) {
+  const { outline } = contour(a, b, c, widths, leg ? [3.5, 6.7] : [1.9, 2.3], true)
+  return g(`${pos(a)} rotate(${angle(a, b)})`, path(outline, color))
+}
+function footTransform(pose: number, i: number, ankle: V) {
+  const side = (i ? 1 : -1) * ([1, 6, 7].includes(pose) ? -1 : 1)
+  const tilt = i ? (pose === 7 ? -26 : pose === 4 ? 58 : pose === 2 ? 30 : 0) : 0
+  return `${pos(ankle)} rotate(${tilt}) scale(${side} 1)`
+}
+function compactFoot(pose: number, i: number, ankle: V, cloth: string) {
+  return g(footTransform(pose, i, ankle), path('M-9 -3H7L28 11Q32 17 26 17H-10Z', cloth))
 }
 
 /** Same stance, fitted dress and scale for every build. The bodice and legs
@@ -705,12 +758,10 @@ export function buildThumbnail(index: number) {
       elbow: V = [side * 65, 194],
       wrist: V = [side * 71, 260]
     body +=
-      limb(hip, knee, 22 * thigh, 13 * calf, skin) +
-      limb(knee, ankle, 13 * calf, 8 * calf, skin, 7 * calf) +
-      g(pos(ankle) + ` scale(${side} 1)`, path('M-9-3H7L28 11Q32 17 26 17H-10Z', cloth)) +
-      limb(socket, elbow, 12 * arm, 9 * arm, skin) +
-      limb(elbow, wrist, 9 * arm, 6 * arm, skin) +
-      ellipse(wrist[0], wrist[1] + 7, 6, 13, skin)
+      compactLimb(hip, knee, ankle, [22 * thigh, 11.7 * calf, 7.7 * calf], skin, true) +
+      compactFoot(0, i, ankle, cloth) +
+      compactLimb(socket, elbow, wrist, [11.8 * arm, 8 * arm, 5 * arm], skin) +
+      g(`${pos(wrist)} scale(${side} 1)`, path('M-5 -1Q-7 7 -4 10L-2 25Q1 28 4 22Q8 16 5 -1Z', skin))
   }
   body +=
     line('M0 69V121', skin, 24) +
@@ -742,13 +793,48 @@ export function thumbnail(p: Parts) {
   const x = dx * 0.37,
     y = 204 + dy * 0.4
   const body =
+    line(`M${head}L${dx} ${126 + dy}`, main, 24) +
     g(transform, path(base, main)) +
     path(`M${x - w} ${y}Q${-h} 225 ${-h} 253H${h}Q${h} 225 ${x + w} ${y}Z`, main)
-  return `<svg class="figure-mini" viewBox="-194 -32 388 560" aria-hidden="true">${seated ? line('M-68 398V270H66V398', '#c8c6c2', 14) : ''}
- ${feet.map(({ hip, knee, ankle }, i) => limb(hip, knee, 24 * thigh, 16 * calf, i ? main : back) + limb(knee, ankle, 16 * calf, 11 * calf, i ? main : back) + line(`M${ankle}l${i ? 19 : -19} 12`, i ? main : back, 20)).join('')}
- ${body}${g(pos(head) + ' rotate(' + turn + ')', ellipse(0, 0, 37, 43, main) + ellipse([0, 0, 25, 0, 0, 18, -25][p.head], [1, 0, 0, 21, -22, 0, 0][p.head], 10, 8, '#f5e1c5'))}
- ${arms.map(({ shoulder, elbow, wrist }, i) => limb(shoulder, elbow, 17 * arm, 13 * arm, i ? back : main) + limb(elbow, wrist, 14 * arm, 10 * arm, i ? back : main) + ellipse(wrist[0], wrist[1], 14, 15, spot)).join('')}
- ${p.prop ? ellipse(arms.find((a) => a.hand === 6)?.wrist[0] || 0, 184, 22, 23, spot, 0.4) : ''}</svg>`
+  const legs = feet
+    .map(({ hip, knee, ankle }, i) => {
+      const tone = i ? main : back
+      return (
+        compactLimb(hip, knee, ankle, [24 * thigh, 13 * calf, 9 * calf], tone, true) +
+        compactFoot(p.legs, i, ankle, tone)
+      )
+    })
+    .join('')
+  const faceX = [0, 0, 9, 0, 0, 6, -9][p.head]
+  const faceY = [0, 0, 0, 5, -5, 0, 0][p.head]
+  const face = g(
+    `${pos(head)} rotate(${turn})`,
+    ellipse(-7, -34, 20, 16, main) +
+      path('M-31 -9C-35 -52 34 -57 33 -9Q34 33 4 37Q-32 32 -31 -9Z', main) +
+      g(
+        `translate(${faceX} ${faceY})`,
+        path('M-23 -4Q-6 -5 4 -24L22 -5Q21 25 0 31Q-22 23 -23 -4Z', '#f5d7be'),
+      ),
+  )
+  const hands = arms
+    .map(({ shoulder, elbow, wrist, hand }, i) => {
+      const tone = i ? back : main
+      return (
+        compactLimb(shoulder, elbow, wrist, [15 * arm, 11 * arm, 8 * arm], tone) +
+        (hand === 8
+          ? ''
+          : g(
+              `${pos(wrist)} rotate(${angle(elbow, wrist)})`,
+              path('M-8 -5Q-13 4 -10 11L-4 22Q3 25 8 19Q13 6 8 -5Z', spot),
+            ))
+      )
+    })
+    .join('')
+  const symbol = p.prop
+    ? ellipse(arms.find((a) => a.hand === 6)?.wrist[0] || 0, 184, 22, 23, spot, 0.4)
+    : ''
+  const seat = seated ? line('M-68 398V270H66V398', '#b3b8b8', 11) : ''
+  return `<svg class="figure-mini" viewBox="-194 -32 388 560" aria-hidden="true">${seat + legs + body + face + hands + symbol}</svg>`
 }
 /** A fixed occluder limits how far out we can frame a pose. Keep tighter
  * user crops and leave the original request available to the issue checker. */
@@ -764,18 +850,23 @@ function geometry(recipe: Recipe, mini = false) {
   const p = recipe.parts
   const frame = effectiveFrame(recipe)
   const pose = recipe.custom.pose
-  const body = posture(p)
+  const body = posture(p, poseContact(recipe))
   const { arms, head, seated, fit } = body
   const [rw, rh] = ratios[recipe.ratio].split(':').map(Number)
   const aspect = rw / rh
-  const headTop = (p.hair === 4 ? -17 : 1) - fit.neck
+  const headTop = 1 - portraitSpace(recipe) - fit.neck
   const top = frame === 3 ? headTop : p.prop === 2 ? -80 : arms.some((a) => a.hand === 9) ? -42 : headTop
   const level = (y: number) => legLevel(y, seated, fit)
   const floorLimit = Math.max(level(seated ? 448 : 516), p.prop === 14 ? 506 : 0)
   const limits = [281, floorLimit, level(seated ? 343 : 393), 153 - fit.neck, level(seated ? 290 : 321)]
   const end = limits[frame]
   const sideSpace =
-    Math.max(...arms.flatMap((a) => [Math.abs(a.elbow[0]) + 17, Math.abs(a.wrist[0]) + 23])) * 2
+    Math.max(
+      ...arms.flatMap((a) => [
+        Math.abs(a.elbow[0]) + 17,
+        Math.abs(a.wrist[0]) + (a.hand === 10 ? 35 : 23),
+      ]),
+    ) * 2
   const propSpace =
     p.prop === 2 ? 392 : p.prop === 3 ? 275 : p.prop === 14 ? 270 : p.prop === 15 ? 228 : 0
   const cameraView = camera(p.angle)
@@ -818,6 +909,8 @@ function camera(angle: number) {
 /** COCO-18 sides are anatomical. Keep unclamped coordinates for crop warnings;
  * `v` indicates whether the point belongs in an exported pose or control map. */
 export function studioJoints(recipe: Recipe) {
+  const line = lineJoints(recipe)
+  if (line) return line
   const {
     body: { head, turn, arms, feet },
     w,
@@ -826,7 +919,7 @@ export function studioJoints(recipe: Recipe) {
     oy,
     cameraView,
   } = geometry(recipe)
-  const { x, y, sx, sy, noseX, noseY } = faceGeometry(recipe.parts)
+  const { x, y, sx, sy, noseX, noseY } = faceGeometry(recipe)
   const rear = recipe.custom.pose?.view === 'back'
   const order = rear ? [1, 0] : [0, 1]
   const t = (turn * Math.PI) / 180
@@ -839,8 +932,8 @@ export function studioJoints(recipe: Recipe) {
     from(arms[0].shoulder, arms[1].shoulder, 0.5),
     ...order.flatMap((i) => [arms[i].shoulder, arms[i].elbow, arms[i].wrist]),
     ...order.flatMap((i) => [feet[i].hip, feet[i].knee, feet[i].ankle]),
-    face(-12 + x, 3 + y),
-    face(12 + x, 3 + y),
+    face(-11.5 + x, 3 + y),
+    face(11.5 + x, 3 + y),
     face(-28, 3),
     face(28, 3),
   ]
@@ -852,90 +945,90 @@ export function studioJoints(recipe: Recipe) {
     return { x, y, v: !hidden && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? 1 : 0 }
   })
 }
+/** The studio surface and local pose guide use the same projection. Only
+ * the optional flat illustration uses the separate SVG construction above. */
+export function framedJoints(recipe: Recipe) {
+  const frame = effectiveFrame(recipe)
+  const r = frame === recipe.parts.frame ? recipe : { ...recipe, parts: { ...recipe.parts, frame } }
+  const rig = poseRig(r)
+  const { w, h, project, half, axis } = fittedRig(r, rig)
+  return projectBody(rig, w, h, project, half, axis)
+}
+
+// A standing pose viewed from overhead may show only the crown, while the
+// same lens can show both eyes on a reclining figure. Test the projection.
+export function eyesOutOfView(recipe: Recipe) {
+  if (!linePoseId(recipe) && recipe.parts.angle !== 3 && !recipe.custom.pose?.fixedAngle) return false
+  const joints = framedJoints(recipe)
+  return !joints[14].v && !joints[15].v
+}
+
 export function drawing(recipe: Recipe, mini = false) {
   const id = 'art' + uid++,
     p = recipe.parts,
     { custom } = recipe
+  const lineArt = lineDrawing(recipe, id)
+  if (lineArt) return lineArt
   const { body, w, vh, ox, oy, cameraView } = geometry(recipe, mini)
   const { dx, dy, head, turn, arms, feet, seated, fit } = body
   const ref = (n: string) => `url(#${id}${n})`
   const color = custom.outfit?.swatch || outfitColors[p.outfit],
     dark = tint(color, -0.37),
     bright = tint(color, 0.23)
+  const headArt = portrait(recipe, id)
+  const setting = setPiece(recipe, id, seated, feet)
+  const accessory = handbag(recipe, id, arms, feet, seated, fit.hips)
   const cloth = ref('fabric'),
     skin = ref('skin'),
-    hair = ref('hair'),
     white = ref('white')
   const shape = custom.outfit?.shape || ['pants', 'skirt', 'coat', 'short', 'pants', 'dress'][p.outfit]
   const lowerColor = custom.outfit
     ? custom.outfit.lower || (shape === 'pants' ? '#788fab' : color)
     : ['#86accd', '#f9eeda', '#252d36', '#fcfcf9', '#5484ac', '#9f2338'][p.outfit]
+  const knit = hosieryColor(p.hosiery)
   const defs =
+    (knit ? grad(id + 'stocking', knit, p.hosiery === 3 ? 0.05 : 0.16, -0.26) : '') +
+    (p.hosiery === 5
+      ? `<pattern id="${id}dots" width="7" height="10" patternUnits="userSpaceOnUse">${ellipse(1, 1, 0.95, 0.95, '#30242c') + ellipse(4.5, 6, 0.95, 0.95, '#30242c')}</pattern>`
+      : '') +
     grad(id + 'fabric', color, 0.19, -0.19) +
-    grad(id + 'skin', '#f3bc9b', 0.29, -0.13) +
-    grad(id + 'hair', hairColors[p.hair], 0.11, -0.33) +
+    headArt.defs +
+    setting.defs +
+    accessory.defs +
     grad(id + 'legs', lowerColor) +
     grad(id + 'white', '#fcf8ec', 0.14, -0.09) +
     `<pattern id="${id}mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6V6" fill="none" stroke="#fff" stroke-width="1.3"/></pattern>`
   const overpants = ['pants', 'coat'].includes(shape),
     shoeColor = p.outfit === 5 ? '#391d2c' : '#fffbed'
-  const legcolor = overpants ? ref('legs') : hosieryColor(p.hosiery) || skin
+  const legcolor = overpants ? ref('legs') : knit ? ref('stocking') : skin
   const { arm: rate, thigh, calf } = fit
+  const rear = custom.pose?.view === 'back'
+  const weave = textile(p, custom.outfit, id, rear)
   const outfit = custom.outfit?.shape
-    ? garment(custom.outfit, p, body, id, dark, custom.pose?.view === 'back')
+    ? garment(custom.outfit, p, body, id, dark, rear, weave)
     : undefined
   const accent = shape === 'coat' || shape === 'dress' ? cloth : ref('legs')
   const { torso, below } =
-    outfit ??
-    clothes(
-      p,
-      body,
-      cloth,
-      accent,
-      dark,
-      white,
-      skin,
-      shape,
-      custom.pose?.view === 'back',
-      custom.outfit,
-    )
+    outfit ?? clothes(p, body, cloth, accent, dark, white, skin, shape, rear, weave, custom.outfit)
   const clip = below ? `<clipPath id="${id}hem"><path d="${below}"/></clipPath>` : ''
-  const floor = Math.max(...feet.map(({ ankle }) => ankle[1])) + 18
-  let content = ellipse(0, floor, 105, 9, '#1f2638', 0.21)
-  if (seated)
-    content +=
-      line(`M-65 ${floor - 18}L-56 265V186M55 183V265L65 ${floor - 18}`, '#573d2b', 8) +
-      path('M-67 180H66V225H-67Z', '#956846') +
-      line('M-70 268H70', '#d6a476', 18)
-  if (p.torso === 3)
-    content +=
-      path('M-139 -88H-81V541H-139Z', p.scene === 5 ? '#753124' : '#9b8470') +
-      line('M-88-60V530', '#f4ccb0', 3, 0.55)
+  let content = setting.layer + accessory.back
   if (outfit) content += outfit.back
   if (clip) content += `<g clip-path="${ref('hem')}">`
   for (const [i, { hip, knee, ankle }] of feet.entries()) {
     const k = i ? 1 : -1
     if (outfit?.trousers) content += outfit.ankle(knee, ankle)
-    else {
-      // The lap of a seated skirt covers both thighs, including a sideways seat.
-      if (!outfit || outfit.split || !seated)
-        content += limb(
-          hip,
-          knee,
-          (outfit?.split ? 21 : 23) * thigh,
-          (overpants ? 18 : 13) * calf,
-          legcolor,
-          outfit?.split ? 1 : 2,
-        )
-      content += limb(
-        knee,
-        ankle,
-        (overpants ? 18 : 13) * calf,
-        (overpants ? 15 : 8) * calf,
+    else
+      content += legArt(
+        feet[i],
+        fit,
         legcolor,
-        overpants ? 0 : 7 * calf,
+        id,
+        overpants,
+        !!outfit?.split,
+        knit ? p.hosiery : 0,
+        k,
+        weave,
       )
-    }
     if (outfit) content += outfit.leg(i)
     else if (overpants)
       content += line(
@@ -944,27 +1037,26 @@ export function drawing(recipe: Recipe, mini = false) {
         0.95,
         0.75,
       )
-    if (!overpants && [8, 9, 10].includes(p.hosiery)) {
-      const edge = from(knee, ankle, p.hosiery === 9 ? 0.55 : 0.8)
-      const sock = p.hosiery === 9 ? '#9697a2' : '#fff9ed'
-      content += limb(edge, ankle, (p.hosiery === 9 ? 13 : 10) * calf, 9 * calf, sock)
+    if (!overpants && [8, 9, 10].includes(p.hosiery)) content += ankleSock(feet[i], calf, p.hosiery, id)
+    if (p.shoes === 8 && !overpants)
       content += g(
-        pos(edge) + ` rotate(${angle(edge, ankle)}) scale(${calf} 1)`,
-        line('M-10 0H10', p.hosiery === 10 ? '#2c4660' : '#d3c8bc', 1.7) +
-          (p.hosiery === 10 ? line('M-10 3H10', '#2c4660', 1.7) : ''),
+        `${pos(knee)} rotate(${angle(knee, ankle)})`,
+        bootShaft(Math.hypot(ankle[0] - knee[0], ankle[1] - knee[1]), calf),
       )
-    }
-    const ang = p.legs === 4 && i === 1 ? 58 : p.legs === 2 && i === 1 ? 30 : 0
     const instep = [2, 3, 4, 5, 6, 9, 11].includes(p.shoes)
       ? path(
           [4, 5].includes(p.shoes)
             ? 'M-8 -4H7Q9 3 19 10L20 13 10 10 -8 4Z'
             : 'M-8 -3H7Q9 4 20 8L24 12 13 14 -8 10Z',
-          hosieryColor(p.hosiery) || skin,
+          [8, 9, 10].includes(p.hosiery)
+            ? p.hosiery === 9
+              ? '#9697a2'
+              : white
+            : hosieryColor(p.hosiery) || skin,
         )
       : ''
     content += g(
-      pos(ankle) + ` rotate(${ang}) scale(${k} 1)`,
+      footTransform(p.legs, i, ankle),
       p.shoes
         ? instep + shoeAtAnkle(p.shoes)
         : path('M-10-3L9-3Q14 5 27 9Q33 15 27 19L-12 18Z', shoeColor, '#75655f', 1.1) +
@@ -972,78 +1064,73 @@ export function drawing(recipe: Recipe, mini = false) {
     )
   }
   if (clip) content += '</g>'
-  const { sx, sy } = faceGeometry(p)
+  const { sx, sy } = faceGeometry(recipe)
   const translate = pos(head) + ` rotate(${turn}) scale(${sx} ${sy})`
-  let back = ellipse(0, -3, 36, 43, hair)
-  if (p.hair === 0) back += path('M-34-18Q-52 58-31 49Q1 39 33 48Q46 29 34-21Z', hair)
-  if (p.hair === 1 || p.hair === 2)
-    back += path(
-      p.hair === 1
-        ? 'M-33-10C-44 15-35 27-49 47S-50 85 -48 105Q-11 142 51 112C60 82 45 54 45 44Q37 15 30-13Z'
-        : 'M-35-6Q-39 112-47 138Q-5 155 48 138Q34 60 34-9Z',
-      hair,
-    )
-  if (p.hair === 3)
-    back +=
-      path('M5-38C45-64 56-36 58 8Q65 65 89 83C51 90 42 43 33 21L11-13Z', hair) +
-      ellipse(22, -34, 8, 6, dark)
-  if (p.hair === 4) back += ellipse(4, -47, 23, 19, hair) + ellipse(-4, -49, 18, 15, hair)
-  if (p.hair === 5) back += ellipse(-19, 27, 26, 21, hair)
-  content +=
-    g(translate, back) +
-    path(
-      `M${head[0] - 14} ${head[1] + 24}L${dx - 13} ${117 + dy}Q${dx} ${127 + dy} ${dx + 13} ${117 + dy}L${head[0] + 14} ${head[1] + 24}Z`,
-      skin,
-    )
+  content += g(translate, headArt.back)
+  if (!outfit)
+    content +=
+      path(
+        `M${head[0] - 11.7} ${head[1] + 19}Q${dx - 9.5} ${109 + dy} ${dx - 14} ${114 + dy}L${dx - 14} ${123 + dy}Q${dx} ${132 + dy} ${dx + 14} ${123 + dy}L${dx + 14} ${114 + dy}Q${dx + 10} ${109 + dy} ${head[0] + 12.3} ${head[1] + 19}Z`,
+        skin,
+      ) + g(`translate(${dx} ${dy})`, path('M-11 85L-11 109Q-3 115 10 106L11 86Z', ref('underJaw')))
   const armDrawing = (a: Limb) => {
-    const { shoulder, elbow, wrist } = a
+    const { shoulder, elbow } = a
     const short = custom.outfit?.sleeve
         ? custom.outfit.sleeve === 'short'
         : [3, 5].includes(p.outfit) && shape !== 'coat',
       rolled = p.outfit === 1
-    let out =
-      limb(shoulder, elbow, 12 * rate, 9 * rate, skin) +
-      limb(elbow, wrist, 9 * rate, 5.5 * rate, skin, 1)
+    let out = bareArm(a, rate, id)
     if (outfit) return out + outfit.sleeve(a)
     if (custom.outfit?.sleeve === 'bare') return out
-    const hem = short ? from(shoulder, elbow, 0.4) : from(elbow, wrist, rolled ? 0.3 : 0.86)
-    if (short) out += limb(shoulder, hem, 15 * rate, 14 * rate, cloth)
-    else
-      out +=
-        limb(shoulder, elbow, 15.2 * rate, 12 * rate, cloth, 1) +
-        limb(elbow, hem, 12 * rate, 9 * rate, cloth, 2)
-    out += g(
-      pos(hem) + ` rotate(${short ? angle(shoulder, elbow) : angle(elbow, wrist)}) scale(${rate} 1)`,
-      line(short ? 'M-14 3H14' : 'M-9 4H9', rolled ? bright : cloth, short ? 6 : 9) +
-        line(short ? 'M-14 6H14' : 'M-9 7H9', p.outfit === 3 ? '#2b3c50' : dark, 1.2),
-    )
+    if (!short)
+      return (
+        out +
+        tailoredSleeve(
+          a,
+          rate,
+          cloth,
+          rolled ? 0.31 : 0.93,
+          weave,
+          rolled ? 'rolled' : 'long',
+          rolled ? bright : cloth,
+        )
+      )
+    const hem = from(shoulder, elbow, 0.4)
+    out +=
+      limb(shoulder, hem, 15 * rate, 14 * rate, cloth, 0, (d) => weave.overlay(d, 'sleeve')) +
+      g(
+        pos(hem) + ` rotate(${angle(shoulder, elbow)}) scale(${rate} 1)`,
+        line('M-14 3H14', cloth, 6) + line('M-14 6H14', p.outfit === 3 ? '#2b3c50' : dark, 1.2),
+      )
     return out
   }
   for (const a of arms) if (a.hand === 8) content += armDrawing(a)
-  content += torso
-  if (p.hair === 1)
-    content += g(
-      pos(head),
-      path(
-        'M-32 7Q-24 36-38 69Q-52 105-25 125C-41 74-4 45-32 7M32 4C23 52 46 55 37 98C57 56 29 34 32 4',
-        hair,
-      ),
-    )
-  content += g(
-    translate,
-    custom.pose?.view === 'back'
-      ? ellipse(0, 0, 35, 43, hair) +
-          line(
-            'M-24 -16Q-30 7-19 31M-17 -30Q-11 17-14 38M5 -31Q15 9 7 39M18 -25Q33 13 17 31',
-            '#fff',
-            0.9,
-            0.16,
-          )
-      : faceDetails(p, hair, skin, '#eeb095', custom.pose?.view === 'closed' && !custom.pose.headEdited),
-  )
+  content += torso + accessory.front
+  content += g(translate, headArt.front)
   for (const a of arms) if (a.hand !== 8) content += armDrawing(a)
-  if (p.prop) content += props(p.prop, arms, id)
-  arms.forEach((a, i) => (content += hands(a, i === 0 ? -1 : 1, skin, '#cf8f70')))
+  const contact = poseContact(recipe)
+  if (p.prop) content += props(p.prop, arms, id, contact)
+  if (contact === 'curtain')
+    content += g(
+      'translate(72 204)',
+      path('M-22 -265H50Q12 -30 11 0Q19 101 44 315H-28Q-10 105 -10 0Q-8 -55 -22 -265', '#e8dfcd') +
+        line('M-16 -260Q-4 -40 -7 0L-15 315M35 -260L7 0L29 315', '#b3a896', 3.3, 0.63) +
+        line('M-2 -261L0 0L4 315M22 -260L4 0L16 315', '#fffaf3', 5.2, 0.73) +
+        line('M-12 -1Q0 2 12 -1M-7 1Q-23 -9 -23 1T-7 1L-13 43', '#bf8642', 3.3),
+    )
+  arms.forEach((a, i) => {
+    const s = i ? 1 : -1
+    if (contact === 'frame' || contact === 'call') {
+      const outline =
+        contact === 'frame'
+          ? 'M-5 2Q-10 -11 -6 -23L-3 -30Q0 -33 0 -28L0 -24L3 -30Q6 -32 6 -27L5 -23Q8 -26 12 -26H24Q27 -24 24 -21L10 -19Q5 -15 7 -10L20 -7Q24 -4 19 -3L8 -4L4 2'
+          : 'M-5 1Q-10 -7 -9 -17Q-8 -24 -4 -19Q-2 -24 1 -18L5 -10Q12 -9 8 -6L4 1'
+      content += g(`${pos(a.wrist)} scale(${-s} 1)`, path(outline, ref('palm'), '#bd8674', 0.66))
+    } else {
+      const hand = contact === 'curtain' ? 6 : contact === 'clap' ? 1 : a.hand
+      content += handArt({ ...a, hand }, s, id, p.legs === 7, rate)
+    }
+  })
   if (p.angle === 1 || p.angle === 2) content = g(cameraView.transform, content)
-  return `<svg class="fashion" viewBox="${ox - w / 2} ${oy} ${w} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="人物构图示意"><defs>${defs}${clip}${outfit?.defs() ?? ''}</defs>${content}</svg>`
+  return `<svg class="fashion" viewBox="${ox - w / 2} ${oy} ${w} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="人物构图示意"><defs>${defs}${clip}${weave.defs()}</defs>${content}</svg>`
 }

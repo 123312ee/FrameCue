@@ -18,17 +18,19 @@ export function asset(path: string): string {
     for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j)
     chunks.push(bytes)
   }
-  const mime = path.endsWith('.js')
-    ? 'text/javascript'
-    : path.endsWith('.wasm')
-      ? 'application/wasm'
-      : path.endsWith('.png')
-        ? 'image/png'
-        : path.endsWith('.jpg') || path.endsWith('.jpeg')
-          ? 'image/jpeg'
-          : path.endsWith('.webp')
-            ? 'image/webp'
-            : 'application/octet-stream'
+  const mime = path.endsWith('.zip')
+    ? 'application/zip'
+    : path.endsWith('.js')
+      ? 'text/javascript'
+      : path.endsWith('.wasm')
+        ? 'application/wasm'
+        : path.endsWith('.png')
+          ? 'image/png'
+          : path.endsWith('.jpg') || path.endsWith('.jpeg')
+            ? 'image/jpeg'
+            : path.endsWith('.webp')
+              ? 'image/webp'
+              : 'application/octet-stream'
   const url = URL.createObjectURL(new Blob(chunks, { type: mime }))
   entry.remove()
   raw.delete(path)

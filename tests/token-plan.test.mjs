@@ -115,7 +115,7 @@ test('natural language follows the active edit, with exclusions appended only on
 })
 test('all public recipes are ready to review in Chinese or English, with or without exclusions', () => {
   const items = catalog().recipeBook
-  assert.equal(items.length, 174)
+  assert.equal(items.length, 460)
   for (const { recipe } of items)
     for (const lang of ['zh', 'en']) {
       const d = planDraft(recipe, lang)

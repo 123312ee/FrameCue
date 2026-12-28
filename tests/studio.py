@@ -76,12 +76,12 @@ def run(browser):
 
     click('library')
     click('book')
-    assert '174 / 174' in page.locator('.book-head small').inner_text()
-    assert len(output('book-export')['items']) == 174
+    assert '460 / 460' in page.locator('.book-head small').inner_text()
+    assert len(output('book-export')['items']) == 460
     click('book-page/1')
     click('book-view/6')
     click('book-back')
-    assert '2 / 29' in page.locator('.book-dialog .pagers').inner_text()
+    assert '2 / 77' in page.locator('.book-dialog .pagers').inner_text()
     page.locator('#search-book').fill('V12 I01')
     assert page.locator('.mix-item').count() == 1
     assert '浅藤黄' in page.locator('.mix-item strong').inner_text()
@@ -103,11 +103,10 @@ def run(browser):
     page.locator('#search-pack').blur()
     capture('gallery')
     check_layout()
-    click('gallery-page/1')
-    assert '2 / 3' in page.locator('.results-bar').inner_text()
-    click('gallery-page/2')
-    assert '3 / 3' in page.locator('.results-bar').inner_text()
-    assert cards.count() == 30
+    for group in range(1, 8):
+        click('gallery-page/'+str(group))
+        assert str(group+1)+' / 8' in page.locator('.results-bar').inner_text()
+        assert cards.count() == (16 if group == 7 else 60)
     page.locator('#search-pack').fill('V12')
     page.locator('.heart-btn').first.click()
     click('shelf/favorite')
@@ -170,8 +169,10 @@ def run(browser):
     page.locator('#seed').fill('173821')
     page.locator('#seed').press('Enter')
     data = output('mix-json')
-    assert len(data['items']) == 1
-    assert data['items'][0]['recipe']['custom']['scene']['code'] == 'R10'
+    assert len(data['items']) == 5
+    assert {item['recipe']['custom']['scene']['code'] for item in data['items']} == {
+        'R10', 'SE001', 'SE002', 'SE003', 'SE025',
+    }
     click('mix-mode/pose')
     assert len({x['title'] for x in output('mix-json')['items']}) == 6
     before = output('mix-txt', False)

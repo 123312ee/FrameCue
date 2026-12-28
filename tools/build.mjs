@@ -34,9 +34,17 @@ const js = (
 ).outputFiles[0].text
 const css = (
   await Promise.all(
-    ['src/style.css', 'src/details.css', 'src/camera.css', 'src/plan.css', 'src/first-run.css'].map(
-      (n) => readFile(n, 'utf8'),
-    ),
+    [
+      'src/style.css',
+      'src/details.css',
+      'src/camera.css',
+      'src/plan.css',
+      'src/first-run.css',
+      'src/recommendations.css',
+      'src/pose3d.css',
+      'src/reference.css',
+      'src/production.css',
+    ].map((n) => readFile(n, 'utf8')),
   )
 ).join('\n')
 await writeFile('dist/app.js', js)

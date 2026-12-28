@@ -1,3 +1,4 @@
+import { enrichTiles } from './shot-guide.ts'
 import { safe as esc, saveData, svgIcon as icon } from './assets.ts'
 import { ratios } from './catalog.ts'
 import { body } from './dialogs.ts'
@@ -367,6 +368,8 @@ export function createPlan(services: Services) {
       refresh()
     }
     if (view === 'draft' || view === 'compare') {
+      const source = view === 'draft' ? draft.recipe : slot.recipe
+      if (source) enrichTiles(modal, '.plan-mat', [source], s.pack)
       const cn = services.scan()?.canvas
       const available = view === 'draft' ? !draft.recipe : slot.sourceId === scanId
       if (cn && available) {

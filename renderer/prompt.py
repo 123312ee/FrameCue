@@ -6,6 +6,10 @@ from pathlib import Path
 
 ART = Path(__file__).resolve().parent.parent / "art"
 CAMERA = json.loads((ART / "camera.json").read_text("utf-8"))
+ACCENTS = {
+    row["code"]: row
+    for row in json.loads((ART / "accents.json").read_text("utf-8"))
+}
 BACKS = json.loads((ART / "backs.json").read_text("utf-8"))
 STYLES = (
     "phone photo",
@@ -184,7 +188,7 @@ def phrases(extra=None):
 
 
 def valid(job, book):
-    if type(job) is not dict or set(job) != {
+    if type(job) is not dict or set(job) - {"accents"} != {
         "cards",
         "parts",
         "ratio",
@@ -196,6 +200,13 @@ def valid(job, book):
         "joints",
     }:
         return False
+    if "accents" in job:
+        choices = job["accents"]
+        if type(choices) is not dict or not choices:
+            return False
+        for key, code in choices.items():
+            if type(code) is not str or ACCENTS.get(code, {}).get("kind") != key:
+                return False
     p, c = job["parts"], job["cards"]
     if (
         type(p) is not dict
@@ -219,7 +230,15 @@ def valid(job, book):
         or job["pass"] not in CAMERA["passes"]
         or type(job["seed"]) is not int
         or not 0 <= job["seed"] < 2**31
-        or job["view"] not in ("front", "back", "hidden")
+        or job["view"] not in ("front", "back", "hidden", "obscured")
+        or (
+            job["view"] == "obscured"
+            and (
+                p["frame"] not in (0, 3)
+                if re.fullmatch(r"QU\d{3}", c["pose"] or "")
+                else p["angle"] != 3 and not re.fullmatch(r"QP\d{3}", c["pose"] or "")
+            )
+        )
         or type(job["headEdit"]) is not bool
         or type(job["adapt"]) is not bool
     ):
@@ -391,7 +410,7 @@ def movement(book, c, p, job):
     code = c["pose"]
     rear = job["view"] == "back"
     if not code:
-        return manual_pose(p), "" if rear else GAZE[p["head"]]
+        return manual_pose(p), "" if rear or job["view"] == "obscured" else GAZE[p["head"]]
     variants = book["views"].get(code)
     if variants:
         index = (0, 3, 1, 4, 1)[p["frame"]]
@@ -402,6 +421,8 @@ def movement(book, c, p, job):
         gaze = GAZE[p["head"]] if job["headEdit"] else ""
     if rear:
         return "rear view" + (", " + pose if pose else ""), ""
+    if job["view"] == "obscured":
+        return pose, ""
     return pose, gaze
 
 
@@ -420,8 +441,11 @@ def segments(slots, tokenizer):
     # Each segment conditions the same single image. Repeat the subject, crop and
     # garment so that a second CLIP window doesn't introduce a second model.
     shared = {"style", "frame", "subject", "outfit"}
-    first = shared | {"face", "hair", "body", "mood", "pose", "gaze"}
-    second = shared | {"fabric", "hosiery", "shoes", "pose", "scene", "light", "angle"}
+    first = shared | {"face", "hair", "body", "mood", "pose", "gaze", "accessory"}
+    second = shared | {
+        "fabric", "hosiery", "shoes", "pose", "scene", "light", "angle",
+        "furniture", "prop",
+    }
     # Keep room for unusually long compound poses.
     if render(first)[1] > 75:
         first.discard("pose")
@@ -444,6 +468,14 @@ def segments(slots, tokenizer):
     return text, [t for t, _ in chunks], [n for _, n in chunks]
 
 
+def accent(job, key, *, close=False):
+    code = job.get("accents", {}).get(key)
+    row = ACCENTS.get(code)
+    if not row or ((close or job["parts"]["frame"] == 3) and row.get("hideClose")):
+        return ""
+    return row["cue"]
+
+
 def portrait_prompt(job, book):
     p, c = job["parts"], job["cards"]
     _, gaze = movement(book, c, p, job)
@@ -455,7 +487,8 @@ def portrait_prompt(job, book):
         MOODS[p["mood"]],
         gaze,
         "natural skin texture, sharply focused eyes",
-        LIGHT[p["light"]],
+        accent(job, "accessory", close=True),
+        accent(job, "light") or LIGHT[p["light"]],
     ]
     return ", ".join(filter(bool, terms))
 
@@ -490,6 +523,7 @@ def prompt(job, book, tokenizer):
     w, h = mode["sizes"][job["ratio"]]
     full = p["frame"] == 1
     rear = job["view"] == "back"
+    obscured = job["view"] == "obscured"
     # Shoulder turns expose the back of the garment even when she looks at the camera.
     rear_cut = rear or p["torso"] == 5
     pose, gaze = movement(book, c, p, job)
@@ -504,10 +538,11 @@ def prompt(job, book, tokenizer):
         "style": STYLES[p["style"]],
         "frame": FRAMES[p["frame"]],
         "subject": "adult East Asian woman aged 22",
-        "face": "" if rear else book["face"][c["face"]],
+        "face": "" if rear or obscured else book["face"][c["face"]],
         "hair": book["hair"][c["hair"]],
         "mood": MOODS[p["mood"]] if job["view"] == "front" else "",
         "body": build_line(p, rear),
+        "accessory": accent(job, "accessory"),
         "outfit": dressed(book, c["outfit"], p, rear_cut),
         "fabric": material(p, p["frame"] in (0, 3)),
         "hosiery": legwear,
@@ -515,7 +550,9 @@ def prompt(job, book, tokenizer):
         "pose": pose,
         "gaze": gaze,
         "scene": book["scene"][c["scene"]],
-        "light": LIGHT[p["light"]],
+        "furniture": accent(job, "furniture"),
+        "prop": accent(job, "prop"),
+        "light": accent(job, "light") or LIGHT[p["light"]],
         "angle": ANGLE[p["angle"]],
     }
     text, chunks, lengths = segments(slots, tokenizer)

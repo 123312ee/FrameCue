@@ -1,9 +1,19 @@
+import { createAccentPicker } from './accent-picker.ts'
+import { bindReferencePanel } from './reference-panel.ts'
+import { changeAccents } from './accents.ts'
 import { asset, safe as esc, saveData, standalone } from './assets.ts'
+import { materialPanel } from './material-panel.ts'
+import { createProduction } from './production.ts'
+import { sampleOrbit, sampleView } from './sample-view.ts'
+import type { ViewSettings } from './orbit-shot.ts'
+import { cameraGuide, enrichStage, enrichTiles } from './shot-guide.ts'
+import { createRecommendations } from './recommendations.ts'
+import { mountPose3d, pose3dPanel } from './pose3d.ts'
 import { paintIcons } from './icons.ts'
 import { createCamera } from './camera.ts'
 import { createPlan } from './plan.ts'
 import { capabilities } from './shoot.ts'
-import { poses, partNames, ratios, type Part } from './catalog.ts'
+import { actionParts, poses, partNames, ratios, type Part } from './catalog.ts'
 import {
   change,
   applyPose,
@@ -47,7 +57,7 @@ import { DraftShelf, originalWording, type Wording, type EditDraft } from './dra
 import { unsafeText } from './plan-options.ts'
 import { Saving, addSaved, includesSaved } from './saving.ts'
 import { recipes, hearts, removeSaved } from './storage.ts'
-import { catalog, favoriteKey, bookNumber, findBook, type Shelf } from './library.ts'
+import { catalog, favoriteKey, bookNumber, findBook, isSelected, type Shelf } from './library.ts'
 import {
   batch,
   markDuplicates,
@@ -92,6 +102,13 @@ function bones() {
       scan.canvas.height,
     )
   }
+  const featured = !s.flatPreview && sampleOrbit(s.recipe, s.pack, 1024)
+  if (featured) return featured.guide.doc
+  if (!s.flatPreview && (s.mode === 'diagram' || !hasSample(s.recipe, s.pack) || s.mode === 'board')) {
+    const [a, b] = ratios[s.recipe.ratio].split(':').map(Number)
+    const edge = Math.floor(1024 / Math.max(a, b) / 8) * 8 * Math.max(a, b)
+    return cameraGuide(s.recipe, edge).doc
+  }
   return studioPose(s.recipe)
 }
 
@@ -131,6 +148,78 @@ let fitting: Fitting,
 const drafts = new DraftShelf()
 let deleteTarget: Saved | undefined
 let timer = 0
+let disposePose: (() => void) | undefined
+let resumePreview: (() => void) | undefined
+function peekPose(r: Recipe) {
+  const view = modal.firstElementChild
+  if (!modal.open || !view) return
+  const trigger = document.activeElement
+  const scrolls = Array.from(
+    view.querySelectorAll<HTMLElement>('.pop-text,.style-detail-scroll,.stylist-scroll'),
+  ).map((x) => ({ node: x, y: x.scrollTop }))
+  poseViewer(r, () => {
+    releasePose()
+    document.body.append(snack)
+    modal.replaceChildren(view)
+    for (const { node, y } of scrolls) node.scrollTop = y
+    if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+  })
+}
+function poseViewer(r: Recipe, previous?: () => void, settings?: ViewSettings) {
+  popup(pose3dPanel(r, !!previous))
+  resumePreview = previous
+  disposePose = mountPose3d(
+    modal,
+    r,
+    notify,
+    (orbit) => {
+      const back = () => poseViewer(r, previous, orbit.settings)
+      void production.fromOrbit(r, orbit, back)
+      resumePreview = back
+    },
+    settings ?? sampleView(r, s.pack),
+  )
+}
+function releasePose() {
+  resumePreview = undefined
+  disposePose?.()
+  disposePose = undefined
+}
+bindReferencePanel(modal, notify)
+const picker = createAccentPicker({
+  studio: s,
+  modal,
+  show: popup,
+  copy,
+  use: (recipe) => {
+    const draft = s.recipe.edit
+    close()
+    page = 'studio'
+    assign(recipe)
+    if (!draft) notify('已应用配饰与布景。可以撤销。')
+  },
+  leave: (from) => {
+    if (from === 'gallery') openGallery(gallery, true)
+    else if (from === 'selection') popup(dialogs.selection(s))
+    else close()
+  },
+})
+const production = createProduction({ modal, state: s, open: popup, notify, copy })
+const suggestions = createRecommendations({
+  studio: s,
+  peekPose,
+  modal,
+  show: popup,
+  notice: notify,
+  copy,
+  use: (recipe) => {
+    const manual = s.recipe.edit
+    close()
+    page = 'studio'
+    assign(recipe)
+    if (!manual) notify('已采用搭配，可以撤销。')
+  },
+})
 const camera = createCamera({
   studio: s,
   modal,
@@ -169,6 +258,16 @@ function showLibrary() {
   popup(dialogs.library(s, saved, recipes.temporary, visibleDrafts, drafts.volatile))
 }
 let installCards: (() => void) | undefined
+// Always resolve actions against the book that supplied the visible rows.
+// Private and bundled numbers are independent. Switching books must never
+// replace an imported pack, its samples, or the user's current recipe.
+let inStudioBook = false
+const bookState = (): Workspace =>
+  inStudioBook && s.pack?.addon?.recipeBook ? { ...s, pack: catalog() } : s
+const sourceRecipe = (recipe: Recipe) => ({
+  ...structuredClone(recipe),
+  ...(bookState() !== s && recipe.basedOn ? { builtInBook: true as const } : {}),
+})
 let bookQuery = '',
   bookPosition = 0,
   bookScroll = 0
@@ -176,7 +275,19 @@ function openBook(position = 0, query = '', typing = false) {
   if (s.packState === 'ready') installCards?.()
   bookQuery = query
   bookPosition = position
-  const html = dialogs.book(s, query, position)
+  const studio = bookState()
+  const html = dialogs.book(
+    studio,
+    query,
+    position,
+    s.pack?.addon?.recipeBook
+      ? {
+          imported: s.pack.addon.recipeBook.length,
+          studio: catalog().recipeBook!.length,
+          inStudio: studio !== s,
+        }
+      : undefined,
+  )
   if (typing && modal.querySelector('#search-book')) {
     const template = document.createElement('template')
     template.innerHTML = html
@@ -294,12 +405,15 @@ window.addEventListener('storage', (e) => {
   if (!e.key || e.key === hearts.key) {
     s.favorites = new Set(hearts.read())
     if (modal.querySelector('#search-pack')) {
-      galleryScroll = modal.querySelector('.catalog-scroll')?.scrollTop || 0
+      galleryScroll = sheetScroller('.catalog-scroll')?.scrollTop || 0
       openGallery(gallery, true, true)
     }
   }
+  suggestions.storage(e.key)
 })
 function close() {
+  production.release()
+  releasePose()
   deleteTarget = undefined
   document.body.append(snack)
   const pending = modal.querySelector('#edited-prompt') && s.pendingEdit
@@ -309,6 +423,8 @@ function close() {
   if (pending) notify('改稿尚未应用。可从「我的方案」继续编辑。')
 }
 function popup(html: string) {
+  production.release()
+  releasePose()
   deleteTarget = undefined
   document.body.append(snack)
   modal.innerHTML = html
@@ -320,7 +436,8 @@ function popup(html: string) {
 }
 modal.addEventListener('cancel', (e) => {
   e.preventDefault()
-  close()
+  if (resumePreview) resumePreview()
+  else close()
 })
 modal.addEventListener('click', (e) => {
   if (e.target === modal) close()
@@ -385,6 +502,7 @@ function render(reset = false) {
       ? `<main class="desk"><aside class="card library" aria-label="选款">${sidebar(s)}</aside><section class="stage card" aria-label="效果预览">${stage(s)}</section><section class="inspector card" aria-label="提示词">${inspector(s)}</section></main>${mobile(s)}`
       : scanner())
   mountSamples(stripScroll, previous)
+  if (page === 'studio') enrichStage(root, s.recipe, s.flatPreview, s.pack)
   if (page === 'scan') mountScan()
   camera.badge()
   syncDraftFlag()
@@ -460,7 +578,13 @@ function set(k: Part, i: number) {
   const values: Partial<Recipe['parts']> = { [k]: i }
   if (k === 'face' && !s.locks.has('hair')) values.hair = i
   if (k === 'scene' && !s.locks.has('light')) values.light = i
-  assign(change(s.recipe, values))
+  const r = change(s.recipe, values)
+  if (k === 'light' && r.accents?.light) {
+    const accents = { ...r.accents }
+    delete accents.light
+    return assign(changeAccents(r, accents))
+  }
+  assign(r)
 }
 function pickRatio(i: number) {
   if (i >= 0 && i < ratios.length) {
@@ -477,6 +601,13 @@ function saveFile(items: Saved[]) {
     'application/json;charset=utf-8',
     'FrameCue-' + (items.length === 1 ? 'recipe' : 'collection') + '.json',
   )
+}
+// In landscape phone layouts the whole popup scrolls, including its filters.
+// Read and restore offsets on the same element when a sheet is rebuilt.
+function sheetScroller(panel: '.catalog-scroll' | '.mix-scroll' | '.fit-main') {
+  const inner = modal.querySelector<HTMLElement>(panel)
+  if (!inner || getComputedStyle(inner).overflowY !== 'visible') return inner
+  return inner.closest<HTMLElement>('.popup') ?? inner
 }
 function openGallery(kind: Extend | 'all', keep = false, typing = false) {
   gallery = kind
@@ -495,7 +626,7 @@ function openGallery(kind: Extend | 'all', keep = false, typing = false) {
     }
     paintIcons()
   } else popup(html)
-  const view = modal.querySelector('.catalog-scroll')
+  const view = sheetScroller('.catalog-scroll')
   if (view) view.scrollTop = galleryScroll
 }
 function updateGallery() {
@@ -513,7 +644,7 @@ async function toggleFavorite(i: number) {
     )
     s.favorites = new Set(value)
     if (modal.querySelector('#search-pack')) {
-      galleryScroll = modal.querySelector('.catalog-scroll')?.scrollTop || 0
+      galleryScroll = sheetScroller('.catalog-scroll')?.scrollTop || 0
       openGallery(gallery, true)
       modal
         .querySelector<HTMLButtonElement>('button[data-do="fav/' + i + '"]')
@@ -525,10 +656,11 @@ async function toggleFavorite(i: number) {
   }
 }
 function chooseStyle(same = true) {
-  const scroll = same ? modal.querySelector('.fit-main')?.scrollTop : 0
+  const scroll = same ? sheetScroller('.fit-main')?.scrollTop : 0
   const prev = same ? document.activeElement?.getAttribute('data-do') : null
   popup(styling(s, fitting))
-  if (scroll) modal.querySelector('.fit-main')!.scrollTop = scroll
+  if (fitting.tab === 'fabric') materialPanel(modal, fitRecipe(s.recipe, fitting), s.pack)
+  if (scroll) sheetScroller('.fit-main')!.scrollTop = scroll
   if (prev)
     modal
       .querySelector<HTMLButtonElement>('button[data-do="' + CSS.escape(prev) + '"]')
@@ -822,6 +954,64 @@ async function dispatch(todo: string) {
     case 'close':
       close()
       break
+    case 'accent':
+      if (arg === 'gallery') galleryScroll = sheetScroller('.catalog-scroll')?.scrollTop || 0
+      await picker.act(arg, extra)
+      break
+    case 'produce':
+      await production.act(arg, extra)
+      break
+    case 'with-card': {
+      const item = s.pack?.entries[i]
+      if (!item || item.kind === 'hair' || item.kind === 'face') break
+      const base = s.pack?.examples.some((x) => x.recipe.note === r.note) ? { ...r, note: '' } : r
+      const back = modal.querySelector('.dialog-foot [data-do="selection"]')
+        ? 'detail-selected/'
+        : 'detail/'
+      const locked =
+        item.kind === 'pose'
+          ? actionParts.find((key) => s.locks.has(key))
+          : s.locks.has(item.kind)
+            ? item.kind
+            : undefined
+      const sameCard = isSelected(r, item)
+      if (locked && !sameCard)
+        return notify('请先在创作台解锁「' + partNames[locked] + '」，再用这张图卡搭配。')
+      // The active card may already have a hand-edited gaze, lighting or framing.
+      suggestions.anchor(sameCard ? r : selectEntry(base, item, s.locks), item.kind, back + i)
+      break
+    }
+    case 'recommend':
+      await suggestions.act(arg, extra)
+      break
+    case 'peek-entry': {
+      const item = s.pack?.entries[i]
+      if (item?.kind === 'pose') peekPose(selectEntry(r, item))
+      break
+    }
+    case 'prepare-book': {
+      const item = bookState().pack?.recipeBook?.[i]
+      if (item) prepareBook(item, i)
+      break
+    }
+    case 'peek-book': {
+      const item = bookState().pack?.recipeBook?.[i]
+      if (item) peekPose(item.recipe)
+      break
+    }
+    case 'pose-return':
+      resumePreview?.()
+      break
+    case 'pose3d':
+      poseViewer(r)
+      break
+    case 'pose-angle':
+      if (Number.isInteger(i) && i >= 0 && i <= 3 && !r.custom.pose?.fixedAngle) {
+        close()
+        if (r.parts.angle !== i) set('angle', i)
+        else notify('已在使用这个机位。')
+      }
+      break
     case 'bones': {
       const canvas = renderSkeleton(bones())
       popup(dialogs.skeleton(page === 'scan'))
@@ -871,7 +1061,7 @@ async function dispatch(todo: string) {
         popup(
           dialogs.body(
             '开源许可',
-            `<div class="pop-text opts">${['LICENSE', 'NOTICE.md', 'licenses/Apache-2.0.txt', 'licenses/Lucide.txt', 'licenses/Fflate.txt', 'licenses/Scenes.md', 'licenses/Scenes.json'].map((n) => `<a href="./${n}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`,
+            `<div class="pop-text opts">${['LICENSE', 'NOTICE.md', 'licenses/Apache-2.0.txt', 'licenses/Lucide.txt', 'licenses/Fflate.txt', 'licenses/Scenes.md', 'licenses/Scenes.json', 'licenses/Shisei-CC0.txt', 'licenses/Shisei.json'].map((n) => `<a href="./${n}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`,
           ),
         )
       break
@@ -893,7 +1083,7 @@ async function dispatch(todo: string) {
       if (s.locks.has(k)) s.locks.delete(k)
       else s.locks.add(k)
       render()
-      notify((s.locks.has(k) ? '随机时保留' : '已解锁') + (k === 'ratio' ? '画幅' : partNames[k]), true)
+      notify((s.locks.has(k) ? '搭配时保留' : '已解锁') + (k === 'ratio' ? '画幅' : partNames[k]), true)
       break
     }
     case 'lockgroup': {
@@ -922,6 +1112,14 @@ async function dispatch(todo: string) {
       break
     case 'pose':
       assign(applyPose(r, i, s.locks))
+      break
+    case 'projection':
+      s.flatPreview = arg === 'flat'
+      s.mode = 'diagram'
+      render()
+      root
+        .querySelector<HTMLButtonElement>('[data-do="projection/' + arg + '"]')
+        ?.focus({ preventScroll: true })
       break
     case 'mode':
       if (arg === 'sample' && !hasSample(r, s.pack)) {
@@ -1050,6 +1248,7 @@ async function dispatch(todo: string) {
       break
     case 'full':
       popup(dialogs.expanded(s))
+      enrichStage(modal, s.recipe, s.flatPreview, s.pack)
       break
     case 'lang':
       s.lang = arg as Language
@@ -1180,7 +1379,7 @@ async function dispatch(todo: string) {
         s.compare = selectedVersion(s)
         render()
         notify('已固定为 A。换一套搭配后，点「对比方案」。')
-      } else popup(dialogs.comparison(s))
+      } else showComparison()
       break
     case 'unpin':
       s.compare = undefined
@@ -1209,20 +1408,40 @@ async function dispatch(todo: string) {
       installCards?.()
       openGallery(gallery, true)
       break
+    case 'book-source':
+      inStudioBook = arg === 'studio'
+      openBook()
+      break
+    case 'guide-proof': {
+      inStudioBook = true
+      const item = catalog().recipeBook![412]
+      bookQuery = '413'
+      bookScroll = bookPosition = 0
+      prepareBook(item, 412)
+      break
+    }
     case 'quick-book':
     case 'book':
+      if (!modal.querySelector('.book-dialog')) inStudioBook = false
       openBook()
+      break
+    case 'book-dressed':
+      openBook(0, '含布景')
+      break
+    case 'book-new':
+      openBook(0, '本期新增')
       break
     case 'book-samples':
     case 'book-photos':
       openBook(0, cmd === 'book-samples' ? '有样片' : '千问实测')
       break
     case 'find-look': {
-      const item = s.pack?.recipeBook?.[i]
+      inStudioBook = extra === 'studio'
+      const item = bookState().pack?.recipeBook?.[i]
       if (item) {
         bookQuery = String(bookNumber(item, i))
         bookScroll = bookPosition = 0
-        popup(dialogs.bookDetail(s, item, i))
+        showBookItem(item, i)
       }
       break
     }
@@ -1230,18 +1449,19 @@ async function dispatch(todo: string) {
       openBook(i, bookQuery)
       break
     case 'book-view': {
-      const item = s.pack?.recipeBook?.[i]
-      bookScroll = modal.querySelector('.mix-scroll')?.scrollTop || 0
-      if (item) popup(dialogs.bookDetail(s, item, i))
+      const item = bookState().pack?.recipeBook?.[i]
+      bookScroll = sheetScroller('.mix-scroll')?.scrollTop || 0
+      if (item) showBookItem(item, i)
       break
     }
     case 'book-back':
       openBook(bookPosition, bookQuery)
-      modal.querySelector('.mix-scroll')!.scrollTop = bookScroll
+      sheetScroller('.mix-scroll')!.scrollTop = bookScroll
       break
     case 'book-use':
     case 'book-copy': {
-      const item = s.pack?.recipeBook?.[i]
+      if (!modal.querySelector('.book-dialog,.mix-detail')) inStudioBook = false
+      const item = bookState().pack?.recipeBook?.[i]
       if (item) {
         const lang = savedLanguage(item, s.lang)
         if (cmd === 'book-copy')
@@ -1253,7 +1473,7 @@ async function dispatch(todo: string) {
             item.locks ??
             (s.pack?.addon?.recipeBook ? [...new Set([...s.locks, ...s.pack.defaultLocks])] : undefined)
           assign(
-            { ...structuredClone(item.recipe), basedOn: bookNumber(item, i) },
+            sourceRecipe({ ...item.recipe, basedOn: bookNumber(item, i) }),
             true,
             lang,
             locks,
@@ -1267,9 +1487,11 @@ async function dispatch(todo: string) {
       }
       break
     }
-    case 'book-export':
-      if (s.pack?.recipeBook?.length) saveFile(s.pack.recipeBook)
+    case 'book-export': {
+      const book = bookState().pack?.recipeBook
+      if (book?.length) saveFile(book)
       break
+    }
     case 'saved-page':
       savedPage(i)
       break
@@ -1285,7 +1507,7 @@ async function dispatch(todo: string) {
       page = 'studio'
       s.compare = { ...structuredClone(saved[i]), language: savedLanguage(saved[i], s.lang) }
       render()
-      popup(dialogs.comparison(s))
+      showComparison()
       break
     case 'remove': {
       const target = saved[i]
@@ -1332,12 +1554,14 @@ async function dispatch(todo: string) {
       break
     case 'book-result':
     case 'example': {
-      const ex = s.pack?.examples[i]
+      const bookSample =
+        !!modal.querySelector('.mix-detail') && inStudioBook && !!s.pack?.addon?.recipeBook
+      const ex = (bookSample ? catalog() : s.pack)?.examples[i]
       if (ex) {
         navigate('studio')
         s.mode = 'auto'
         assign(
-          structuredClone(ex.recipe),
+          bookSample ? sourceRecipe(ex.recipe) : structuredClone(ex.recipe),
           true,
           ex.recipe.edit?.lang ?? s.lang,
           [...new Set([...s.locks, ...(s.pack?.defaultLocks ?? [])])],
@@ -1395,10 +1619,14 @@ async function dispatch(todo: string) {
       galleryPage = i
       openGallery(gallery, true)
       break
+    case 'detail-selected':
     case 'detail': {
-      galleryScroll = modal.querySelector('.catalog-scroll')?.scrollTop || 0
+      if (cmd === 'detail') {
+        const view = sheetScroller('.catalog-scroll')
+        if (view) galleryScroll = view.scrollTop
+      }
       const t = s.pack?.entries[i]
-      if (t && s.pack) popup(dialogs.entry(t, i, s.pack))
+      if (t && s.pack) popup(dialogs.entry(t, i, s.pack, cmd === 'detail-selected'))
       break
     }
     case 'back-gallery':
@@ -1634,12 +1862,42 @@ document.addEventListener('drop', (e) => {
   else if (/\.json$/i.test(file.name)) importSaved(file)
   else if (!modal.open) inspectPhoto(file)
 })
+function showComparison() {
+  if (!s.compare) return
+  popup(dialogs.comparison(s))
+  enrichTiles(modal, '.duo .duo-art', [s.compare.recipe, s.recipe], s.pack)
+}
+function showBookItem(item: Saved, i: number) {
+  const state = bookState()
+  popup(dialogs.bookDetail(state, item, i))
+  enrichTiles(modal, '.mix-detail .duo-art', [item.recipe], state.pack)
+}
+function prepareBook(item: Saved, i: number) {
+  const pos = modal.querySelector('.mix-detail .pop-text')?.scrollTop ?? 0
+  const back = () => {
+    showBookItem(item, i)
+    const scroll = modal.querySelector('.mix-detail .pop-text')
+    if (scroll) scroll.scrollTop = pos
+    modal
+      .querySelector<HTMLButtonElement>('[data-do="prepare-book/' + i + '"]')
+      ?.focus({ preventScroll: true })
+  }
+  const recipe = sourceRecipe({ ...item.recipe, basedOn: bookNumber(item, i) })
+  void production.fromBook(recipe, savedLanguage(item, s.lang), back)
+  resumePreview = back
+}
 // A fragment may point to an existing local look number only.
 function showLinkedLook() {
-  const id = location.hash.match(/^#look=(\d{1,3})$/)?.[1]
-  if (!id) return
-  const item = findBook(s.pack?.recipeBook || [], id)[0]
-  if (item) void dispatch('find-look/' + item.i)
+  const link = location.hash.match(/^#(look|studio)=(\d{1,3})(&view=compare)?$/)
+  if (!link) return
+  const [, source, id] = link
+  inStudioBook = source === 'studio'
+  const item = findBook(bookState().pack?.recipeBook || [], id)[0]
+  if (item && link[3]) {
+    bookQuery = id
+    bookScroll = bookPosition = 0
+    prepareBook(item.entry, item.i)
+  } else if (item) void dispatch('find-look/' + item.i + '/' + source)
   else openBook(0, id)
 }
 

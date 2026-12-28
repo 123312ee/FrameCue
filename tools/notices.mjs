@@ -11,6 +11,8 @@ export async function notices() {
         'licenses/Fflate.txt',
         'licenses/Scenes.md',
         'licenses/Scenes.json',
+        'licenses/Shisei-CC0.txt',
+        'licenses/Shisei.json',
       ].map((n) => readFile(new URL('../' + n, import.meta.url), 'utf8')),
     )
   ).join('\n\n')

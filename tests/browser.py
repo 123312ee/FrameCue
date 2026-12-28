@@ -75,6 +75,8 @@ def run():
         click('extras/face')
         assert page.locator('dialog .default-card').count() == 6
         click('builtin/face/3')
+        page.locator('.stage .sketch canvas.fc-surface').wait_for()
+        click('projection/flat')
         assert page.locator('.stage .fashion').count() == 1
         assert has_text('高马尾')
         click('lock/face')
@@ -119,6 +121,7 @@ def run():
             page.locator('.text-body').last.evaluate('el => el.scrollTop=0')
         screen('motion')
         click('compare')
+        page.locator('dialog .duo .fc-lit canvas.fc-surface').nth(1).wait_for(timeout=20000)
         assert page.locator('dialog .duo .fashion').count() == 2
         screen('compare')
         click('close')

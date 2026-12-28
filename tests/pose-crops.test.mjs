@@ -4,6 +4,7 @@ import { catalog } from '../src/library.ts'
 import { selectEntry } from '../src/packs.ts'
 import { change, fromPreset, prompt, readCustom, readRecipe } from '../src/engine.ts'
 import { fields } from '../src/catalog.ts'
+import { framedJoints } from '../src/drawing.ts'
 import { keywords } from '../src/tags.ts'
 import { cropRank } from '../src/wardrobe.ts'
 import crops from '../art/motion-crops.json' with { type: 'json' }
@@ -18,8 +19,8 @@ const action = (r, lang = 'zh') => prompt(r, lang).blocks.find((b) => b.name ===
 const languages = ['zh', 'en', 'sd']
 const middle = [0, 4, 2]
 
-test('the 120 built-in poses describe only visible body parts after reframing', () => {
-  assert.equal(entries.length, 120)
+test('the 216 built-in poses describe only visible body parts after reframing', () => {
+  assert.equal(entries.length, 216)
   for (const {
     data: { code },
   } of entries) {
@@ -68,10 +69,20 @@ test('every authored crop is used, and head edits replace only the direction', (
         const id = [code, frame, lang].join('/')
         assert.ok(original.startsWith(body), id)
         assert.ok(edited.startsWith(body), id)
-        if (lang === 'sd') {
+        const visible = (r) =>
+          framedJoints(r)
+            .slice(14, 16)
+            .some((p) => p.v)
+        if (!visible(redirected)) {
+          assert.ok(
+            edited.includes(lang === 'zh' ? '头转向画面左侧' : 'head turned toward frame left'),
+            id,
+          )
+          assert.doesNotMatch(edited, /目光跟随|gaze turned|looking left/i, id)
+        } else if (lang === 'sd') {
           assert.equal(edited, body + ', ' + keywords.head[6], id)
-          assert.ok(original.endsWith(row.gazeKeywords), id)
         } else assert.ok(edited.includes(fields.head[6][lang]), id)
+        if (lang === 'sd' && visible(r)) assert.ok(original.endsWith(row.gazeKeywords), id)
       }
     }
   }
@@ -100,7 +111,13 @@ test('waist, thigh, knee and full-length actions keep different amounts of usefu
     for (const frame of [1, 2]) {
       const r = change(base, { frame })
       assert.match(action(r), /膝/)
-      assert.match(action(r, 'sd'), /hand on knee/)
+      if (code === 'BM14') {
+        assert.match(
+          action(r, 'sd'),
+          /frame left palm on upper knee, frame right palm on bench beside hip/,
+        )
+        assert.match(action(r), /上方的膝盖.*长椅座面/)
+      } else assert.match(action(r, 'sd'), /hand on knee/)
     }
   }
 })

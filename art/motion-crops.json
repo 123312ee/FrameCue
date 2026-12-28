@@ -620,5 +620,581 @@
     "waistEn": "Standing between the reading lamp and a plain wall, she turns toward the light, weight shifted to one side. The hand at frame left rises beside the ear, fingers gently spread to cast a shadow. The other knuckles touch the side of the jaw",
     "waistKeywords": "hand shadow on wall, raised fingers, standing by lamp",
     "gazeKeywords": "looking left at shadow"
+  },
+  "QP001": {
+    "waistZh": "上身斜倚，双掌在身后撑稳，肘关节留一点弯度",
+    "waistEn": "Lean back on both palms with soft elbows",
+    "waistKeywords": "reclining on both hands",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP002": {
+    "waistZh": "坐直，肩线稍偏向一侧，靠外的手落到身侧支撑",
+    "waistEn": "Sit tall, one shoulder forward and one palm planted at the side",
+    "waistKeywords": "upright side sit",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP003": {
+    "waistZh": "坐姿稍后倚，双手向后撑地，两肩放低向后打开",
+    "waistEn": "Sit back on both hands with the shoulders drawn gently back",
+    "waistKeywords": "seated shoulders open",
+    "gazeKeywords": "looking up"
+  },
+  "QP004": {
+    "waistZh": "上身端正，前臂顺着身体两侧垂下，双手在身前低处交叠",
+    "waistEn": "Sit upright with the forearms lowered and hands overlapping in front",
+    "waistKeywords": "side saddle sit",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP005": {
+    "waistZh": "一手按住发顶，肘尖朝外，另一手在身侧支住重心",
+    "waistEn": "Rest one hand on the crown and brace with the other hand",
+    "waistKeywords": "seated hair touch",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP006": {
+    "waistZh": "一边肩膀略往后撤，同侧掌心在体侧撑稳，另一手扶住腰线",
+    "waistEn": "Turn one shoulder back, resting one hand at the waist and the other beside the hip",
+    "waistKeywords": "seated hand on waist",
+    "gazeKeywords": "looking left"
+  },
+  "QP007": {
+    "waistZh": "俯卧时用两条前臂支起上身，双肘在肩下，手掌贴地",
+    "waistEn": "Lie face down and rise onto both forearms, elbows under shoulders",
+    "waistKeywords": "prone on forearms",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP008": {
+    "waistZh": "双手交叠在脑后，肘尖向两边打开，胸廓自然上提",
+    "waistEn": "Sit with fingers laced behind the head and elbows wide",
+    "waistKeywords": "seated elbows wide",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP009": {
+    "waistZh": "身体侧倾，一侧前臂承重，另一只手顺势向下延伸",
+    "waistEn": "Lean sideways onto one forearm and lower the free hand",
+    "waistKeywords": "side lean on elbow",
+    "gazeKeywords": "looking right"
+  },
+  "QP010": {
+    "waistZh": "坐着从髋部向前折，双臂沿身体前方向下伸展，肩背放松",
+    "waistEn": "Sit and hinge forward with both hands reaching down",
+    "waistKeywords": "seated reaching forward",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP011": {
+    "waistZh": "上身笔直，手掌托住后脑，双肘与肩齐平",
+    "waistEn": "Sit upright with both hands behind the head, elbows level",
+    "waistKeywords": "long sit hands behind head",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP012": {
+    "waistZh": "身体轻轻靠向一边，手指掠过耳际，另一手落在身前",
+    "waistEn": "Lean gently toward one hand by the ear, the other hand lowered in front",
+    "waistKeywords": "seated cheek support",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP013": {
+    "waistZh": "上身向后倾斜，两手在髋后撑住，肩膀远离耳朵",
+    "waistEn": "Lean back on straight arms with shoulders relaxed",
+    "waistKeywords": "seated V balance",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP014": {
+    "waistZh": "坐姿轻轻向前，双手在身前靠拢，指尖自然交错",
+    "waistEn": "Incline the seated torso forward and bring the hands together low",
+    "waistKeywords": "seated hands touching",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP015": {
+    "waistZh": "一手扶在侧腰，肘向外留出窄三角，另一只手自然下垂",
+    "waistEn": "Rest one hand at the waist with its elbow out and relax the other arm",
+    "waistKeywords": "asymmetric standing pose",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP016": {
+    "waistZh": "双手拨到发顶，手指伸入发丝，双肘向外形成弧线",
+    "waistEn": "Lift both hands into the hair at the crown with elbows out",
+    "waistKeywords": "hands on crown",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP017": {
+    "waistZh": "肩膀放松，一边稍靠前，双臂松垂，手腕保持自然",
+    "waistEn": "Relax both arms with one shoulder slightly forward",
+    "waistKeywords": "relaxed arms down",
+    "gazeKeywords": "looking right"
+  },
+  "QP018": {
+    "waistZh": "双手落在腰侧，拇指朝后，肘部对称展开",
+    "waistEn": "Place both hands at the waist, thumbs back and elbows flared",
+    "waistKeywords": "hands on hips",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP019": {
+    "waistZh": "双掌在头顶相合，手指向上延伸，手臂贴近两耳",
+    "waistEn": "Reach both arms up, palms together above the crown",
+    "waistKeywords": "palms together overhead",
+    "gazeKeywords": "looking up"
+  },
+  "QP020": {
+    "waistZh": "一只手弯向脑后，另一手轻托腰侧，肩胯稍微错开",
+    "waistEn": "Bend one arm behind the head and keep the other hand at the waist",
+    "waistKeywords": "one hand behind head",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP021": {
+    "waistZh": "一只手斜向上举过头顶，掌心朝向镜头，另一臂自然垂下",
+    "waistEn": "Wave with one open palm held high and let the other arm hang",
+    "waistKeywords": "high wave",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP022": {
+    "waistZh": "两臂绕向背后并拢，肘尖稍稍向外，锁骨舒展",
+    "waistEn": "Join both hands behind the back and open the shoulders",
+    "waistKeywords": "hands behind back",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP024": {
+    "waistZh": "一手轻落发顶，另一手扶住侧腰，肩膀顺势倾斜",
+    "waistEn": "Rest one hand on the crown and one at the hip, shoulders slanted",
+    "waistKeywords": "hand on crown",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP025": {
+    "waistZh": "正面站立，双手按在髋部，手肘坚定地向两侧展开",
+    "waistEn": "Face forward with both hands on the hips and elbows out",
+    "waistKeywords": "wide stance",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP026": {
+    "waistZh": "一臂向上伸出，肘部略弯，另一只手停在胯侧",
+    "waistEn": "Reach up with one arm slightly bent, opposite hand on hip",
+    "waistKeywords": "single arm raised",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP027": {
+    "waistZh": "手掌在颈后交叠，双肘舒展，肩颈放松",
+    "waistEn": "Overlap the hands behind the neck and open both elbows",
+    "waistKeywords": "hands behind neck",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP029": {
+    "waistZh": "一手掌心靠近额前遮光，另一臂向侧下方自然延伸",
+    "waistEn": "Shade the brow with one hand and extend the other arm low to the side",
+    "waistKeywords": "shading the brow",
+    "gazeKeywords": "looking left"
+  },
+  "QP030": {
+    "waistZh": "双臂向左右上方展开成宽阔的 V 字，胸口向上延伸",
+    "waistEn": "Open the arms into a high V and reach upward",
+    "waistKeywords": "arms in a high V",
+    "gazeKeywords": "looking up"
+  },
+  "QP031": {
+    "waistZh": "上身朝侧前方竖直展开，两手顺着身侧落下，手指放松",
+    "waistEn": "Keep the torso upright at an angle with both hands lowered",
+    "waistKeywords": "upright kneeling",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP032": {
+    "waistZh": "双手放在后颈，两肘向两边舒展，腰背保持竖直",
+    "waistEn": "Hold both hands behind the neck with elbows spread and torso tall",
+    "waistKeywords": "elbows spread",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP033": {
+    "waistZh": "躯干直立，一手向前下方轻搭，另一臂垂在身侧",
+    "waistEn": "Stay upright, one hand resting in front and one arm at the side",
+    "waistKeywords": "upright half kneel",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP034": {
+    "waistZh": "胸口抬高，背部形成舒展弧线，两臂自然垂落",
+    "waistEn": "Open the chest in a gentle back arch with arms hanging free",
+    "waistKeywords": "kneeling back arch",
+    "gazeKeywords": "looking up"
+  },
+  "QP035": {
+    "waistZh": "双臂平行向上伸直，掌心相对，肩胛向上舒展",
+    "waistEn": "Stretch both arms straight up, palms facing inward",
+    "waistKeywords": "parallel arms overhead",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP036": {
+    "waistZh": "一手轻搭发顶，一手按在腰侧，肘部一高一低",
+    "waistEn": "Rest one hand on top of the head and one on the waist",
+    "waistKeywords": "hand on hair and hip",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP037": {
+    "waistZh": "肩线朝前斜探，同侧手向前落下，另一臂在体侧放松",
+    "waistEn": "Angle the torso forward with one arm reaching down in front",
+    "waistKeywords": "leaning half kneel",
+    "gazeKeywords": "looking up"
+  },
+  "QP039": {
+    "waistZh": "上身挺直，两肘贴近身体，双掌平行放低",
+    "waistEn": "Keep the torso vertical and lower both palms with elbows tucked",
+    "waistKeywords": "sitting upright",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP040": {
+    "waistZh": "一只手臂向上斜伸，另一手扶腰，肩线随动作轻轻抬起",
+    "waistEn": "Reach one arm diagonally up with the other hand at the waist",
+    "waistKeywords": "kneeling side reach",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP041": {
+    "waistZh": "上身略转，双手低低相叠，肩膀朝镜头放平",
+    "waistEn": "Turn slightly and overlap the hands low in front",
+    "waistKeywords": "side folded kneel",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP042": {
+    "waistZh": "身体前倾，两臂伸直承重，左右手掌分开与肩同宽",
+    "waistEn": "Lean forward onto the palms, arms extended shoulder width apart",
+    "waistKeywords": "leaning on palms",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP043": {
+    "waistZh": "叠手枕于脑后，手肘横向展开，背部保持笔直",
+    "waistEn": "Rest the hands behind the head, elbows out and back upright",
+    "waistKeywords": "seated hands behind head",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP044": {
+    "waistZh": "两手绕到身后支住上身，双肘略向后收，锁骨舒展",
+    "waistEn": "Brace the hands behind the body with elbows tucked back",
+    "waistKeywords": "seated arms braced",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP045": {
+    "waistZh": "坐姿侧过身体，一只手撑住重心，另一手自然落在身前",
+    "waistEn": "Sit angled to one side with one palm supporting the torso",
+    "waistKeywords": "side sit hand braced",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP046": {
+    "waistZh": "一手稳住侧倾的身体，另一只手托住脸颊，肩线放松",
+    "waistEn": "Prop the cheek on one hand and lean into the opposite palm",
+    "waistKeywords": "seated cheek in hand",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP047": {
+    "waistZh": "一只手撑在体侧，另一臂向对角线高处抬起，手指伸直",
+    "waistEn": "Brace with one palm and stretch the other arm high on a diagonal",
+    "waistKeywords": "seated diagonal reach",
+    "gazeKeywords": "looking up"
+  },
+  "QP048": {
+    "waistZh": "一手指尖轻碰下颌，另一手放在身前，肩肘微屈",
+    "waistEn": "Touch the jaw lightly with one hand and lower the other in front",
+    "waistKeywords": "hand near chin",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP049": {
+    "waistZh": "仰面平躺，双臂越过头顶，掌心向上呈宽阔的 V 字",
+    "waistEn": "Lie face up with both arms extended past the head in a wide V",
+    "waistKeywords": "lying supine arms overhead",
+    "gazeKeywords": "looking up"
+  },
+  "QP050": {
+    "waistZh": "身体侧卧，一侧前臂稳稳贴地，另一手在腰侧停下",
+    "waistEn": "Recline on one forearm with the other hand resting at the waist",
+    "waistKeywords": "reclining on one elbow",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP051": {
+    "waistZh": "俯卧时两手叠在脸旁，前臂贴住垫面，肩背放松",
+    "waistEn": "Rest face down with hands stacked beside the cheek and forearms flat",
+    "waistKeywords": "prone hands stacked",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP053": {
+    "waistZh": "侧卧，一只手放松在身前，另一臂顺着身体轮廓贴合",
+    "waistEn": "Lie on one side, one hand in front and the other arm along the body",
+    "waistKeywords": "side lying",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP054": {
+    "waistZh": "背部贴垫仰卧，两臂贴近身体两侧，掌心向下稳住重心",
+    "waistEn": "Lie on the back with arms at the sides and palms pressing down",
+    "waistKeywords": "resting supine",
+    "gazeKeywords": "looking up"
+  },
+  "QP055": {
+    "waistZh": "侧身平躺，下侧手臂沿地面越过头顶伸长，另一手停在体侧",
+    "waistEn": "Lie on one side with the lower arm reaching past the head",
+    "waistKeywords": "side lying long stretch",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP056": {
+    "waistZh": "俯卧，脸侧轻贴交叠的前臂，双肩自然下沉",
+    "waistEn": "Lie prone and rest one cheek on folded forearms",
+    "waistKeywords": "prone resting on arms",
+    "gazeKeywords": "looking right"
+  },
+  "QP058": {
+    "waistZh": "躯干保持正直，两臂向下分开，手掌朝下放平",
+    "waistEn": "Lower the body with the torso upright and palms spread low",
+    "waistKeywords": "balanced low squat",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP059": {
+    "waistZh": "躯干转向斜前方，一手伸到侧下方支撑，另一臂放松弯起",
+    "waistEn": "Angle the torso and reach one hand down to brace at the side",
+    "waistKeywords": "side squat hand down",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP060": {
+    "waistZh": "上身前倾，一手托住面颊，另一前臂平放在身前",
+    "waistEn": "Lean forward and cup the cheek while the free forearm rests across the body",
+    "waistKeywords": "crouching chin in hand",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP061": {
+    "waistZh": "上身稍侧，一手从头侧拢住头发，另一手松松放低",
+    "waistEn": "Turn slightly with one hand on the hair and the other hand lowered",
+    "waistKeywords": "squat hand on head",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QP062": {
+    "waistZh": "背部稍向前，双臂平行向下伸展，手掌在身前支住地面",
+    "waistEn": "Angle the torso forward and plant both hands close together in front",
+    "waistKeywords": "squat hands grounded",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP063": {
+    "waistZh": "上身转向侧面，一边肩头向后带，双手在腰下放松",
+    "waistEn": "Rotate the shoulders to the side and relax both hands low",
+    "waistKeywords": "twisting crouch",
+    "gazeKeywords": "looking right"
+  },
+  "QP064": {
+    "waistZh": "身体从髋部前倾，两臂分开向前下方支撑，背部平展",
+    "waistEn": "Hinge forward with a flat back and brace both arms in front",
+    "waistKeywords": "standing forward lean",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP065": {
+    "waistZh": "腰背向前折叠，两手垂直向下，肩颈自然放松",
+    "waistEn": "Fold at the hips and lower both arms toward the ground",
+    "waistKeywords": "forward fold reaching",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP066": {
+    "waistZh": "上身向斜前方靠，一只手稳在胯侧，另一只手自然下垂",
+    "waistEn": "Lean diagonally forward, one hand on hip and the other hanging loose",
+    "waistKeywords": "angled lean hand on hip",
+    "gazeKeywords": "looking up"
+  },
+  "QP067": {
+    "waistZh": "上身微向前，双肩放低，双手并行向下，肘关节放松",
+    "waistEn": "Tip forward and lower the shoulders with arms parallel in front",
+    "waistKeywords": "leaning forward",
+    "gazeKeywords": "looking at camera"
+  },
+  "QP068": {
+    "waistZh": "从髋部俯身，双臂顺着重力自然垂下，手指松开",
+    "waistEn": "Hinge at the waist and let both arms hang with fingers relaxed",
+    "waistKeywords": "arms hanging forward",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP069": {
+    "waistZh": "上身前倾接近水平，双臂向下自然垂落，肩线平稳",
+    "waistEn": "Tilt the torso nearly horizontal and let both arms hang freely",
+    "waistKeywords": "balancing angled forward",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QP070": {
+    "waistZh": "侧身将胸廓抬起，肩部缓缓向后打开，双臂落向身后",
+    "waistEn": "In profile, lift the chest in a gentle back arc and release both arms",
+    "waistKeywords": "standing back arc",
+    "gazeKeywords": "looking up"
+  },
+  "QP072": {
+    "waistZh": "两只手一起向上后方延伸，身体从侧面呈弧形",
+    "waistEn": "Sweep both arms high behind the head in a soft side profile arc",
+    "waistKeywords": "overhead backwards reach",
+    "gazeKeywords": "looking up"
+  },
+  "QP073": {
+    "waistZh": "双臂在肩高展开成水平线，胸廓微微扭向一边",
+    "waistEn": "Extend both arms at shoulder height and rotate the chest slightly",
+    "waistKeywords": "level outstretched arms",
+    "gazeKeywords": "looking right"
+  },
+  "QP074": {
+    "waistZh": "腰部保持稳定，肩头向侧后方转开，一手扶腰另一手放低",
+    "waistEn": "Rotate the shoulders with one hand at the waist and one lowered",
+    "waistKeywords": "kneeling torso turn",
+    "gazeKeywords": "looking left"
+  },
+  "QP075": {
+    "waistZh": "身体稍微扭向一边，身后的手掌稳住身体，另一臂垂到身侧",
+    "waistEn": "Twist gently to one side with a hand braced behind the body",
+    "waistKeywords": "seated torso twist",
+    "gazeKeywords": "looking right"
+  },
+  "QU001": {
+    "waistZh": "双手抬在胸前，拇指相接成心尖，食指弯成两侧弧线，肘部自然外展",
+    "waistEn": "Join thumbs and curve both index fingers into a heart at chest height",
+    "waistKeywords": "two hand heart",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU002": {
+    "waistZh": "双臂绕过头顶形成大圆弧，两手在发顶上方拼成小小的心形",
+    "waistEn": "Arc both arms overhead and form a heart with the hands above the hair",
+    "waistKeywords": "overhead heart hands",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU003": {
+    "waistZh": "一手贴近脸侧，拇指与食指交叉比出小心形，另一臂轻松垂下",
+    "waistEn": "Cross the thumb and index finger in a tiny heart by the cheek",
+    "waistKeywords": "finger heart by cheek",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU004": {
+    "waistZh": "两手抬到下颌两侧，各自伸出食指和中指做出 V 字，掌心朝外",
+    "waistEn": "Make matching V signs on either side of the chin, palms out",
+    "waistKeywords": "double peace signs",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU005": {
+    "waistZh": "一只手在耳旁举起，手背朝外，食指与中指舒展分开，其余手指轻扣",
+    "waistEn": "Hold a V sign by one ear with the back of the hand forward",
+    "waistKeywords": "single peace sign",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU006": {
+    "waistZh": "手掌松松握拳抵在一侧脸颊下，手腕与前臂连成自然弧线",
+    "waistEn": "Rest one cheek on loose knuckles with the wrist relaxed",
+    "waistKeywords": "cheek on fist",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU007": {
+    "waistZh": "双手举到发顶左右，食指朝上竖起，手腕向内弯，肘尖向两侧展开",
+    "waistEn": "Raise both index fingers above the hairline with elbows pointing out",
+    "waistKeywords": "both index fingers up",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU008": {
+    "waistZh": "两手在太阳穴外侧放松握起，手腕向下弯，指尖自然收拢",
+    "waistEn": "Curl both hands near the temples with wrists softly bent downward",
+    "waistKeywords": "curled hands by temples",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU009": {
+    "waistZh": "两掌举到头部两侧，掌心正对镜头，十指张开，双肩放松",
+    "waistEn": "Frame the head with open palms and fingers spread toward the lens",
+    "waistKeywords": "open palms by head",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU010": {
+    "waistZh": "举起一侧食指停在脸旁，其余手指轻握，指尖和面部之间留出空隙",
+    "waistEn": "Lift one index finger upright beside the face with a small gap",
+    "waistKeywords": "index finger raised",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU011": {
+    "waistZh": "手掌轻放太阳穴，肩膀顺势倾斜，另一侧手臂保持松弛",
+    "waistEn": "Cup one temple lightly and let the opposite arm relax",
+    "waistKeywords": "touching temple",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU012": {
+    "waistZh": "向镜头伸出一只手，掌心朝上，指尖松开，前臂略低于肩线",
+    "waistEn": "Offer an open palm toward the lens below shoulder level",
+    "waistKeywords": "open palm reaching forward",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU013": {
+    "waistZh": "两手腕在下巴下方轻碰，掌心向上托住脸侧，指尖沿面颊展开成花瓣状",
+    "waistEn": "Touch the wrists beneath the chin and fan the palms around both cheeks",
+    "waistKeywords": "flower pose under chin",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU014": {
+    "waistZh": "一手食指轻点靠近嘴角的面颊，其余手指松曲，露出完整眼睛",
+    "waistEn": "Touch one cheek near the smile line with the index fingertip",
+    "waistKeywords": "finger touching cheek",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU015": {
+    "waistZh": "两掌在下巴前相合，指尖靠近唇边，手肘轻轻收向身前",
+    "waistEn": "Join both palms below the chin with fingertips near the lips",
+    "waistKeywords": "palms together by chin",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QU016": {
+    "waistZh": "两掌相合停在胸前，拇指贴近胸骨，双肘自然向下，手指朝上舒展",
+    "waistEn": "Press the palms together at chest height, fingertips up and elbows down",
+    "waistKeywords": "prayer hands at chest",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU017": {
+    "waistZh": "前臂在胸前交叉，两手分别握住对侧上臂，肩膀稍稍向内收",
+    "waistEn": "Cross the forearms and hold the opposite upper arms in a soft embrace",
+    "waistKeywords": "self hug arms crossed",
+    "gazeKeywords": "gaze lowered"
+  },
+  "QU018": {
+    "waistZh": "双手举到脸前，拇指与食指围成取景框，眼睛出现在留白中间",
+    "waistEn": "Form a viewfinder around the eyes using thumbs and index fingers",
+    "waistKeywords": "hand frame around eyes",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU019": {
+    "waistZh": "一手伸向耳后，肘尖向外，另一肩放松下沉",
+    "waistEn": "Reach behind one ear with the elbow out and opposite shoulder relaxed",
+    "waistKeywords": "hand behind ear",
+    "gazeKeywords": "looking right"
+  },
+  "QU020": {
+    "waistZh": "掌心轻贴双颊，指尖沿太阳穴向上，双肘自然靠拢",
+    "waistEn": "Cup both cheeks with fingers pointing up and elbows close",
+    "waistKeywords": "both palms on cheeks",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU021": {
+    "waistZh": "一手横抬至眉梢，手指并拢，肘尖向外，手掌与额头留一道缝隙",
+    "waistEn": "Raise a flat hand just clear of the brow with fingers together",
+    "waistKeywords": "hand saluting",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU022": {
+    "waistZh": "一侧手臂朝镜头伸出，食指对准镜头，其他手指松握，肩线自然前后错开",
+    "waistEn": "Point the index finger toward the lens with the other fingers curled",
+    "waistKeywords": "pointing toward camera",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU023": {
+    "waistZh": "一手在眼前斜挡光线，另一臂沿肩线向画外侧平伸，掌心放松",
+    "waistEn": "Shield the eyes at an angle and stretch the opposite arm sideways",
+    "waistKeywords": "one hand shading eyes",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU024": {
+    "waistZh": "一手用拇指和食指在脸侧围出半颗心，另一掌轻贴上胸口",
+    "waistEn": "Shape half a heart by the cheek while the other palm rests on the chest",
+    "waistKeywords": "half heart by cheek",
+    "gazeKeywords": "gentle head tilt"
+  },
+  "QU025": {
+    "waistZh": "双手挡在眼睛前，手指分开，双眼从指缝中露出，指尖不重叠",
+    "waistEn": "Spread both hands in front of the eyes and peek through the fingers",
+    "waistKeywords": "peeking through fingers",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU035": {
+    "waistZh": "双手抬到肩头内侧，指尖轻轻落在锁骨上，手腕放松，双肘垂下",
+    "waistEn": "Lay the fingertips lightly along both collarbones with wrists relaxed",
+    "waistKeywords": "fingers resting on collarbones",
+    "gazeKeywords": "looking at camera"
+  },
+  "QU040": {
+    "waistZh": "一手轻托下巴，弯曲的肘部在身前低处找到支点，另一手放松垂下",
+    "waistEn": "Rest the chin in one palm with the elbow supported low in front",
+    "waistKeywords": "chin propped in palm",
+    "gazeKeywords": "gentle head tilt"
   }
 }

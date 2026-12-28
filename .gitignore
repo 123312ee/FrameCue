@@ -15,6 +15,9 @@ FrameCue.html
 private/
 collection/
 *.zip
+# Unmodified inputs to the two public worked examples only.
+!/assets/guide-413.zip
+!/assets/guide-425.zip
 *.bundle
 *.tgz
 *.local.json

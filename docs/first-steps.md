@@ -2,7 +2,11 @@
 
 **试着把一张双手插袋的搭配，改成低头查看手机。** 这次用公开版的第 7 组。选款、看构图、改稿和保存都可以离线完成，无需账号或密钥。
 
-电脑上建议完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.4.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
+**想先看成图？** 打开「上手指南 → 预览和成图能对上吗？」。也可在内置搭配册搜 `425`，点「查看搭配 → 成片对照」，放大后选手部，比较落在座面上和膝盖上的两只手。再试 `413`，看金线和裙摆。点击「下载实测原包」能拿到当时的原始输入。详见[两次出图实测](production.md)。
+
+想先转一转人台，可以搜 `425`，打开「查看搭配 → 3D 预览」。返回后点「采用搭配 → 搭配板」，对照服装、长椅、礼帽和光线。也可以读[从一张图卡开始的图解](styling.md)。
+
+电脑上建议完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
 
 | ① 找到一套搭配 | ② 改一个动作 | ③ 找回未存的文字 |
 | --- | --- | --- |
@@ -31,6 +35,12 @@
 > 她在天窗投下的一片光里停步，一只手把手机举到胸前，另一只手自然垂在西装下摆旁。视线落在屏幕上，构图保留鞋底下方的一点地面。
 
 选中文、English 或 SD 标签后看复制按钮上的语言。点「复制英文」等按钮会复制正向词。需要负面词时展开「负面提示词」单独复制。浏览器拒绝访问剪贴板时，可在弹出的文本框中手动复制。
+
+### 把预览交给其他模型
+
+点「出图准备」看大图。想用当前旋转角度，先在「3D」调整，再点「按此视角出图」。右边点「动作」核对支点，点「面料」核对织物和光线。模型只能接收文字时，点「纯文字」并复制「全文」。能同时看图时，点「配合参考图」并下载出图包，解压后依照说明上传对应文件。成图可以拖回本窗口对照，不会自动保存。
+
+![出图准备的面料页和可单独下载的参考图](production-fabric.png)
 
 ## 3　保存，再试着找回来
 

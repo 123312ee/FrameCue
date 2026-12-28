@@ -62,24 +62,47 @@ def ids(prefix, count):
     return {f"{prefix}{n:02d}" for n in range(1, count + 1)}
 
 
+TRAINING_GARMENTS = ids("W", 48) | ids("T", 48) | ids("V", 32) | ids("L", 16)
+REFERENCES = json.loads(
+    (camera.ART.parent / "licenses" / "Shisei.json").read_text("utf-8")
+)["groups"]
+
+
 class PublicVocabulary(unittest.TestCase):
     def test_full_public_catalog_and_crop_variants(self):
+        # The reference IDs are sparse. Use the source manifest, independent of
+        # the caption files, so a missing entry cannot be masked by a duplicate.
+        imported = {}
+        for prefix, count in (("WC", 238), ("SE", 64), ("QP", 69), ("QU", 27)):
+            imported[prefix] = {code for code in REFERENCES if code.startswith(prefix)}
+            self.assertEqual(len(imported[prefix]), count, prefix)
         expected = {
             "face": ids("A", 12),
             "hair": ids("H", 12),
-            "outfit": ids("W", 48) | ids("T", 48) | ids("V", 32) | ids("L", 16),
-            "scene": ids("R", 12) | ids("SC", 40),
-            "pose": ids("M", 60) | ids("I", 36) | {f"BM{n:02d}" for n in range(24)},
+            "outfit": TRAINING_GARMENTS | ids("N", 48) | imported["WC"],
+            "scene": ids("R", 12) | ids("SC", 40) | imported["SE"],
+            "pose": (
+                ids("M", 60)
+                | ids("I", 36)
+                | {f"BM{n:02d}" for n in range(24)}
+                | imported["QP"]
+                | imported["QU"]
+            ),
         }
         for key, prefix in zip(
             ("face", "hair", "outfit", "scene"), ("BF", "BH", "BW", "BS")
         ):
             expected[key].update(f"{prefix}{n}" for n in range(6))
+        catalog = json.loads((camera.ART / "studio.json").read_text("utf-8"))["entries"]
+        self.assertEqual(len(catalog), sum(map(len, expected.values())))
         for kind, codes in expected.items():
+            self.assertEqual({c["code"] for c in catalog if c["kind"] == kind}, codes)
             self.assertEqual(set(BOOK[kind]), codes, kind)
         self.assertEqual(BOOK["outfit"].keys(), BOOK["cuts"].keys())
         self.assertEqual(BOOK["pose"].keys(), BOOK["views"].keys())
-        self.assertTrue(ids("T", 48) <= camera.BACKS.keys() <= BOOK["outfit"].keys())
+        self.assertEqual(
+            camera.BACKS.keys(), ids("T", 48) | ids("N", 48) | imported["WC"]
+        )
         for code, views in BOOK["views"].items():
             # Only the close gesture may be out of frame.
             self.assertTrue(all(views[:4]), code)
@@ -91,6 +114,45 @@ class PublicVocabulary(unittest.TestCase):
                     r"\b(?:child|teenager|schoolgirl|underage)\b",
                     f"{kind}/{code}",
                 )
+
+    def test_accents_match_the_source_manifest_and_render_in_their_own_slots(self):
+        public = json.loads((camera.ART / "accents.json").read_text("utf-8"))
+        self.assertEqual(len(public), len(camera.ACCENTS))
+        self.assertEqual(
+            camera.ACCENTS.keys(), {code for code in REFERENCES if code.startswith("X")}
+        )
+        for kind, prefix, count in (
+            ("accessory", "XC", 43),
+            ("light", "XL", 50),
+            ("furniture", "XF", 41),
+            ("prop", "XT", 32),
+        ):
+            entries = [r for r in public if r["kind"] == kind]
+            self.assertEqual(len(entries), count, kind)
+            for row in entries:
+                code, cue = row["code"], row["cue"]
+                with self.subTest(code=code):
+                    self.assertTrue(code.startswith(prefix))
+                    self.assertTrue(cue.isascii() and cue.isprintable() and cue.strip())
+                    if kind == "light":
+                        self.assertIn(row["ambient"], range(RANGES["light"]))
+                    if kind in ("furniture", "prop"):
+                        self.assertTrue(row["hideClose"])
+                    request = {**job(frame=1), "accents": {kind: code}}
+                    result = plan(request)
+                    self.assertIn(cue, result["text"])
+                    self.assertTrue(any(cue in s for s in result["segments"]))
+                    portrait = camera.portrait_prompt(request, BOOK)
+                    self.assertEqual(
+                        cue in portrait,
+                        kind in ("light", "accessory") and not row.get("hideClose"),
+                    )
+                    if kind == "light":
+                        self.assertNotIn(camera.LIGHT[0], result["text"])
+                    request["parts"]["frame"] = 3
+                    self.assertEqual(
+                        cue in plan(request)["text"], not row.get("hideClose")
+                    )
 
     def test_translucent_fabrics_retain_a_lining_in_real_garment_descriptions(self):
         translucent = re.compile(
@@ -162,6 +224,23 @@ class PublicVocabulary(unittest.TestCase):
 
 
 class RequestContract(unittest.TestCase):
+    def test_optional_accents_accept_only_known_ids_of_the_matching_kind(self):
+        for choices in (
+            None,
+            {},
+            ["XL001"],
+            {"light": None},
+            {"light": []},
+            {"light": 1},
+            {"light": "free text"},
+            {"light": "A01"},
+            {"light": "XT001"},
+            {"light": "XL001", "other": "XC405"},
+            {"light": "XL001", "prop": "XT999"},
+        ):
+            with self.subTest(choices=choices), self.assertRaises(ValueError):
+                plan({**job(), "accents": choices})
+
     def test_exact_fields_and_known_card_kind(self):
         for field in (None, "cards", "parts"):
             request = job()
@@ -230,6 +309,26 @@ class RequestContract(unittest.TestCase):
 
 
 class Composition(unittest.TestCase):
+    def test_set_dressing_and_bags_stay_out_of_the_face_detail_pass(self):
+        request = job(frame=1)
+        request["accents"] = {
+            "accessory": "XC445",
+            "light": "XL001",
+            "prop": "XT001",
+            "furniture": "XF001",
+        }
+        result = plan(request)
+        portrait = camera.portrait_prompt(request, BOOK)
+        for kind, code in request["accents"].items():
+            cue = camera.ACCENTS[code]["cue"]
+            self.assertIn(cue, result["text"])
+            self.assertEqual(cue in portrait, kind == "light")
+        self.assertNotIn(camera.LIGHT[0], portrait)
+        request["accents"]["accessory"] = "XC405"
+        self.assertIn(
+            camera.ACCENTS["XC405"]["cue"], camera.portrait_prompt(request, BOOK)
+        )
+
     def test_camera_sizes_pass_steps_and_adult_subject(self):
         for name, mode in camera.CAMERA["passes"].items():
             self.assertEqual(len(mode["sizes"]), len(camera.CAMERA["crops"]))
@@ -275,6 +374,28 @@ class Composition(unittest.TestCase):
         self.assertNotIn("eyes closed", changed)
         for text in (original, changed):
             self.assertIn("covering both ears", text)
+
+    def test_hidden_close_portrait_omits_gaze_and_face_but_retains_hand_pose(self):
+        request = job(frame=3, angle=3, head=6)
+        request["cards"]["pose"] = "QU001"
+        request.update(view="obscured", headEdit=True)
+        hidden = plan(request)["text"]
+        self.assertIn(BOOK["views"]["QU001"][4], hidden)
+        self.assertIn(BOOK["hair"]["H02"], hidden)
+        self.assertNotIn(BOOK["face"]["A01"], hidden)
+        self.assertNotIn("looking left", hidden)
+        request["parts"]["frame"] = 1
+        self.assertFalse(camera.valid(request, BOOK))
+        request["parts"]["frame"] = 3
+        request["cards"]["pose"] = "QU025"
+        request.update(view="hidden", headEdit=False)
+        self.assertIn(BOOK["face"]["A01"], plan(request)["text"])
+        request.update(headEdit=True)
+        request["cards"]["pose"] = "QP049"
+        request.update(view="front")
+        visible = plan(request)["text"]
+        self.assertIn(BOOK["face"]["A01"], visible)
+        self.assertIn("looking left", visible)
 
     def test_back_view_retains_hair_but_omits_face_gaze_and_front_neckline(self):
         request = job(frame=1, head=2, build=3)
@@ -585,9 +706,10 @@ class OfflineManifests(unittest.TestCase):
                 )
             codes.update(ids(meta["prefix"], meta["rows"] * 8))
         self.assertEqual(len(codes), 144)
-        self.assertEqual(
-            codes, {code for code in BOOK["outfit"] if not code.startswith("BW")}
-        )
+        # The locked adapter corpus stays at the four original sheets. The
+        # prompt catalog also includes built-ins, editorial looks and CC0 art.
+        self.assertEqual(codes, TRAINING_GARMENTS)
+        self.assertTrue(codes <= BOOK["outfit"].keys())
 
     def test_installer_pins_revisions_and_keeps_both_guards_without_pose(self):
         root = Path("offline")

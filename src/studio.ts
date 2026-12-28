@@ -1,3 +1,5 @@
+import { accentNames, accents, selected, type AccentKind } from './accents.ts'
+import { views, linePoseId } from './shisei.ts'
 import { svgIcon as icon, safe as esc, cell, picture, tileStyle, type Tile } from './assets.ts'
 import { actionParts, fields, poses, presets, ratios, partNames, type Part } from './catalog.ts'
 import {
@@ -47,6 +49,7 @@ export type Workspace = {
   undo: boolean
   redo: boolean
   negative: boolean
+  flatPreview?: boolean
   showGrid: boolean
   showChecks: boolean
 }
@@ -82,7 +85,7 @@ export function lock(s: Workspace, k: Lock) {
   const locked = s.locks.has(k)
   return glyph(
     'lock/' + k,
-    (locked ? '解锁' : '锁定') + (k === 'ratio' ? '画幅' : partNames[k]) + '，用于随机搭配',
+    (locked ? '解锁' : '锁定') + (k === 'ratio' ? '画幅' : partNames[k]) + '，用于随机和智能搭配',
     locked ? 'lock-keyhole' : 'lock-keyhole-open',
     'lock ' + (locked ? 'locked' : ''),
   )
@@ -155,7 +158,7 @@ function actions(s: Workspace) {
   const filter = s.poseFilter,
     selected = matchingPose(s.recipe)
   const id = s.recipe.custom.pose
-  return `<section><div class="control-name"><div>全身动作</div>${btn('extras/pose', '全部 ' + (s.pack?.entries.filter((t) => t.kind === 'pose').length || 24) + ' ' + icon('chevron-right', 14), '', 'link tiny')}</div>
+  return `<section><div class="control-name"><div><span>全身动作</span>${btn('pose3d', '3D 预览', 'box', 'link tiny pose-check', 'aria-haspopup="dialog"')}</div>${btn('extras/pose', '全部 ' + (s.pack?.entries.filter((t) => t.kind === 'pose').length || 24) + ' ' + icon('chevron-right', 14), '', 'link tiny')}</div>
  <div class="action-types">${['站姿', '坐姿', '动态', '全部'].map((t, i) => btn('filter/' + i, t, '', 'pill', active(t === filter))).join('')}</div>
  <div class="pose-grid">${poses
    .map((a, i) => {
@@ -196,7 +199,23 @@ function styling(s: Workspace) {
       .join(' · ') || '丝袜、短袜与鞋款'
   return `<section class="styling-links">${btn('style-panel/fabric', '<span>面料与透度<small>' + paired + '</small></span>' + icon('chevron-right', 15), 'swatch-book', 'style-link' + (spec.active ? ' chosen' : ''))}${btn('style-panel/shoes', '<span>鞋履与袜装<small>' + shoes + '</small></span>' + icon('chevron-right', 15), 'footprints', 'style-link' + (p.shoes || p.hosiery ? ' chosen' : ''))}</section>`
 }
+function accentLinks(s: Workspace, keys: AccentKind[]) {
+  return `<section class="studio-layers">${keys
+    .map((k) => {
+      const item = selected(s.recipe, k)
+      const pool = accents.filter((x) => x.kind === k)
+      return btn(
+        'accent/studio/' + k,
+        `<span class="set-icon">${packThumb(views((item ?? pool[0]).code)[0].art)}</span><span>${accentNames[k]}<small>${esc(item?.name || '共 ' + pool.length + ' 组')}</small></span>${icon('chevron-right', 15)}`,
+        '',
+        'studio-layer' + (item ? ' chosen' : ''),
+        'aria-haspopup="dialog"',
+      )
+    })
+    .join('')}</section>`
+}
 function lighting(s: Workspace) {
+  const override = selected(s.recipe, 'light')
   const colors = [
     '#ffcf83,#fff9da',
     '#faf7ee,#b6c3cc',
@@ -205,7 +224,7 @@ function lighting(s: Workspace) {
     '#e3edf4,#a6b0be',
     '#3e5832,#ebac56',
   ]
-  return `<section>${label(s, 'light', '光线氛围')}<div class="grid2">${fields.light.map((a, i) => btn('set/light/' + i, `<i style="background:linear-gradient(120deg,${colors[i]})"></i>${a.name}`, '', 'sun', active(s.recipe.parts.light === i) + ` title="${a.zh}"`)).join('')}</div><p class="detail muted">${esc(s.recipe.custom.scene?.ambient === s.recipe.parts.light ? '使用场景自带的光线，切换后以新光线为准' : fields.light[s.recipe.parts.light].zh)}。</p></section>`
+  return `<section>${label(s, 'light', '光线氛围')}<div class="grid2">${fields.light.map((a, i) => btn('set/light/' + i, `<i style="background:linear-gradient(120deg,${colors[i]})"></i>${a.name}`, '', 'sun', active(!override && s.recipe.parts.light === i) + ` title="${a.zh}"`)).join('')}</div><p class="detail muted">${esc(override?.zh ?? (s.recipe.custom.scene?.ambient === s.recipe.parts.light ? '使用场景自带的光线，切换后以新光线为准' : fields.light[s.recipe.parts.light].zh))}。</p></section>`
 }
 function framing(s: Workspace) {
   return `<section>${label(s, 'ratio', '画面比例')}<div class="ratios">${ratios
@@ -250,12 +269,14 @@ export function sidebar(s: Workspace) {
       cards(s, 'outfit', 'clothes', '服装搭配') +
       `<p class="detail muted">${esc(prompt({ ...s.recipe, edit: undefined }, 'zh').blocks[1].text)}</p>` +
       styling(s) +
+      accentLinks(s, ['accessory', 'prop']) +
       propChoices(s)
   if (n === 2) content = actions(s)
   if (n === 3)
     content =
       cards(s, 'scene', 'scenes', '场景样式') +
       `<p class="detail muted">${esc(option(s.recipe, 'scene').zh)}</p>` +
+      accentLinks(s, ['light', 'furniture']) +
       lighting(s)
   if (n === 4) content = framing(s)
   return `<div class="parts-nav" aria-label="分类">${groups.map((t, i) => btn('section/' + i, t.name, t.icon, 'part', active(n === i))).join('')}</div>
@@ -283,7 +304,9 @@ export function plate(
   const tile = diagram ? scene?.visual || cell('scenes', r.parts.scene) : ex?.photo
   const artwork = tile ? thumb(tile) : sample(m)
   const ratio = tile && 'aspect' in tile ? Number(tile.aspect) : !tile && m === 0 ? 0.75 : 1
-  const style = diagram ? `type${r.parts.style} light${r.parts.light}` : ''
+  const style = diagram
+    ? `type${r.parts.style} light${selected(r, 'light')?.ambient ?? r.parts.light}`
+    : ''
   const general =
     !diagram &&
     !!(r.edit || r.note) &&
@@ -308,7 +331,8 @@ export function stage(s: Workspace) {
   const example = identifyExample(r, s.pack)
   const hasSample = i >= 0 || !!example
   const title = example
-    ? (r.basedOn ? '#' + String(r.basedOn).padStart(3, '0') + ' · ' : '') + example.title
+    ? (r.basedOn ? (r.builtInBook ? '内置 #' : '#') + String(r.basedOn).padStart(3, '0') + ' · ' : '') +
+      example.title
     : titleFor(r)
   const tag = im.general
     ? '样片 · 不含文字修改'
@@ -329,11 +353,19 @@ export function stage(s: Workspace) {
         : '原创 AI 样片，非实时生图'
   return `<div class="stage-top">
  <label class="ratio-select">${icon('proportions', 17)}<select data-ratio aria-label="画面比例">${ratios.map((a, n) => `<option value="${n}" ${r.ratio === n ? 'selected' : ''}>${a}</option>`).join('')}</select>${icon('chevron-down', 14)}</label>
- <div class="seg view-mode">${btn('mode/sample', hasSample ? '样片' : '无样片', '', hasSample ? '' : 'missing-sample', active(!im.diagram && !boardMode) + (hasSample ? '' : ' title="当前搭配暂无样片，可查看构图或搭配板"'))}${btn('mode/diagram', '构图', '', '', active(im.diagram))}${btn('mode/board', '搭配板', '', '', active(boardMode))}</div>
+ <div class="seg view-mode">${btn('mode/sample', hasSample ? '样片' : '无样片', '', hasSample ? '' : 'missing-sample', active(!im.diagram && !boardMode) + (hasSample ? '' : ' title="当前搭配暂无样片，可查看构图或搭配板"'))}${btn('mode/diagram', '构图', '', '', active(im.diagram))}${btn('mode/board', '搭配板', '', '', active(boardMode))}${btn('pose3d', '3D', 'box', 'open-3d', 'aria-label="3D 动作预览" title="旋转查看 3D 动作" aria-haspopup="dialog"')}</div>
  <div class="stage-icons">${boardMode ? glyph('selection', '查看图卡详情', 'images') : glyph('grid', '三分构图线', 'grid-3x3', s.showGrid ? 'accent' : '')}${glyph('full', '放大预览', 'maximize-2')}</div>
  </div>
  <div class="stage-main"><div class="view-mat">
  ${im.markup}
+ ${
+   im.diagram
+     ? `<div class="projection-toggle" role="group" aria-label="构图样式">
+  ${btn('projection/flat', linePoseId(r) ? '线稿' : '插画', '', '', active(!!s.flatPreview))}
+  ${btn('projection/solid', '立体', '', '', active(!s.flatPreview))}
+ </div>`
+     : ''
+ }
  ${boardMode ? '' : `<span class="photo-caption" title="${modeinfo}">${icon(im.diagram ? 'pencil-ruler' : 'image', 13)}${tag}</span>`}
  </div></div>
  <div class="variants">
@@ -359,7 +391,7 @@ export function stage(s: Workspace) {
      '',
    )}${presets.map((p, n) => btn('preset/' + n, sample(n), '', 'shot', active(i === n) + ` aria-label="套用${p.name}" title="套用${p.name}"`)).join('')}</div>
  ${btn('more-shots/1', '', 'chevron-right', 'shot-arrow next', 'aria-label="查看更多样片" disabled')}</div>
- <div class="stage-ops">${btn('random', s.pack?.addon ? '图库随机' : '随机搭配', 'shuffle', 'dark flex1')}${btn('mix', '灵感', 'dices', 'plain mix-trigger', 'title="批量搭配与局部变化"')}${btn('compare', s.compare ? '对比方案' : '加入对比', 'columns-2', 'plain')}${glyph('undo', '撤销', 'undo-2', !s.undo ? 'disabled' : '')}${glyph('redo', '重做', 'redo-2', !s.redo ? 'disabled' : '')}</div>
+ <div class="stage-ops">${btn('recommend/open', '智能搭配', 'wand-sparkles', 'dark style-trigger', 'aria-haspopup="dialog"')}${btn('random', '<span>随机</span>', 'shuffle', 'plain roll-trigger', `title="${s.pack?.addon ? '图库随机' : '随机搭配'}" aria-label="${s.pack?.addon ? '图库随机' : '随机搭配'}"`)}${btn('mix', '灵感', 'dices', 'plain mix-trigger', 'title="批量搭配与局部变化" aria-label="灵感"')}${btn('compare', s.compare ? '对比方案' : '对比', 'columns-2', 'plain compare-trigger', s.compare ? 'aria-label="对比方案"' : 'aria-label="加入对比"')}${glyph('undo', '撤销', 'undo-2', !s.undo ? 'disabled' : '')}${glyph('redo', '重做', 'redo-2', !s.redo ? 'disabled' : '')}</div>
  </div>`
 }
 function shutter() {
@@ -410,6 +442,7 @@ export function inspector(s: Workspace, compact = false) {
  ${issues.length > 1 ? btn('fix-all', '调整未锁定项', 'wand-sparkles', 'link small') : ''}
  ${issues.length ? issues.map((a, i) => `<div class="issue"><strong>${esc(a.title)}</strong><p>${esc(a.body)}</p>${Object.keys(a.changes).some((k) => s.locks.has(k as Part) && a.changes[k as Part] !== r.parts[k as Part]) ? '<small>需要先解锁关联选项</small>' : btn('fix/' + i, '调整这项', 'wand-sparkles', 'link tiny')}</div>`).join('') : '<p>已检查手势与道具、姿态与景别、场景与光线。模型仍可能画错手指，出图后请检查细节。</p>'}
  </details></div>
+ ${btn('produce/open', '<strong>出图准备</strong><span>面料细节 · 控制图 · 对照</span>' + icon('arrow-up-right', 16), 'layers-3', 'prod-launch', 'aria-haspopup="dialog"')}
  <div class="copy-area">${shutter()}${btn('copy', copyLabel(s), 'copy', 'primary flex1', 'title="复制正向提示词"')}${glyph('options', '其他复制方式', 'chevron-down', 'copy-more')}</div>`
 }
 export function mobilePrompt(s: Workspace) {

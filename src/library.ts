@@ -1,3 +1,6 @@
+import { accentKinds, selected } from './accents.ts'
+import { referenceCode, viewCount } from './shisei.ts'
+import trialPoses from '../art/trial-poses.json' with { type: 'json' }
 import manifest from '../art/studio.json' with { type: 'json' }
 import { readManifest, selectEntry, selectLook, type Pack, type Entry } from './packs.ts'
 import { fromPreset, type Recipe, type Saved, matchingPose, option, prompt } from './engine.ts'
@@ -74,6 +77,29 @@ export function catalog(addon?: Pack): Pack {
         title,
         recipe,
         shot,
+        shotJoints: trialPoses[seed],
+        photo: {
+          get url() {
+            return asset('assets/' + file)
+          },
+          cols: 1,
+          rows: 1,
+          index: 0,
+          aspect: 3 / 4,
+        },
+      })
+    }
+    // Original outputs using public references. These are visual examples
+    // without local seeds. One also demonstrates a specific 3D camera.
+    for (const [n, title, file, lens] of [
+      [425, '榛子格裙 · 公园晨光', 'guide-park.png', undefined],
+      [413, '金扇鱼尾裙 · 水晶舞厅', 'guide-413.png', { yaw: -38, pitch: 5 }],
+    ] as const) {
+      core.examples.push({
+        title,
+        recipe: { ...structuredClone(core.recipeBook[n - 1].recipe), basedOn: n },
+        lens,
+        publicInput: n,
         photo: {
           get url() {
             return asset('assets/' + file)
@@ -118,6 +144,15 @@ export function catalog(addon?: Pack): Pack {
   }
 }
 
+export function isSelected(r: Recipe, item: Entry) {
+  if (item.builtin) {
+    return item.kind === 'pose'
+      ? matchingPose(r) === item.base
+      : !r.custom[item.kind] && r.parts[item.kind] === item.base
+  }
+  const selected = r.custom[item.kind]
+  return selected?.code === item.data.code && selected?.zh === item.data.zh
+}
 export function keyFor(x: Entry) {
   return x.kind + '-' + x.data.code
 }
@@ -130,7 +165,7 @@ export function favoriteKey(x: Entry) {
     id = (Math.imul(id, 33) ^ ch.codePointAt(0)!) >>> 0
   return prefix + '-' + id.toString(36)
 }
-export type Shelf = 'all' | 'import' | 'studio' | 'favorite'
+export type Shelf = 'all' | 'import' | 'studio' | 'favorite' | 'views'
 
 const normalize = (q: string) =>
   q
@@ -150,6 +185,14 @@ const aliases = [
   ['短裤', 'shorts', '热裤'],
   ['肩带', '细带', '宽带', '吊带'],
   ['站姿', '站立', '站在'],
+  ['蹲姿', '下蹲', '蹲下', '深蹲', 'squat'],
+  ['跪姿', '跪地', '跪立', '弓步', 'kneeling'],
+  ['卧姿', '侧卧', '俯卧', '仰卧', '仰面平躺', 'reclining'],
+  ['比心', '指尖心', '爱心', '半颗心', 'heart'],
+  ['影棚', '摄影棚', '无缝纸', 'studio'],
+  ['旗袍', 'qipao', 'cheongsam'],
+  ['多视角', '多角度'],
+  ['晚礼服', '晚装', '礼裙', '晚宴', 'gown'],
   ['坐姿', '坐下', '坐在', '坐着', '半坐', '侧坐'],
   ['裙装', '连衣裙', '礼裙', '裙子', '半裙', '吊带裙', '短裙'],
   ['杯子', '咖啡杯', '白瓷杯', '茶杯', '捧杯', '递杯'],
@@ -174,14 +217,19 @@ const latin = (q: string) =>
     )
     .replace(/\b(spaghettistrap|miniskirt|sidecutout)s\b/g, '$1') +
   ' '
+// Legacy search terms referred to the hairstyles drawn on the original face cards.
+const originalFaceNames = ['元气短发', '温柔长卷', '清冷黑长直', '活力马尾', '松弛丸子头', '古典低髻']
 const index = new WeakMap<Entry, { raw: string; words: string }>()
 function searchable(item: Entry) {
   if (!index.has(item)) {
     const c = item.data
     const all = [
       c.code,
-      item.kind === 'outfit' && item.source === 'studio' && /^T\d{2}$/.test(c.code) ? '新款' : '',
+      item.kind === 'outfit' && item.source === 'studio' && /^[TN]\d{2}$/.test(c.code) ? '新款' : '',
+      viewCount(referenceCode(item) ?? '') > 1 ? '多视角 多角度' : '',
+      item.source === 'studio' && /^N\d{2}$/.test(c.code) ? '原创新作' : '',
       c.name,
+      item.builtin && item.kind === 'face' ? originalFaceNames[item.base] : '',
       { outfit: '穿搭服装', pose: '拍照动作', scene: '场景', hair: '发型', face: '外形脸型' }[item.kind],
       c.zh,
       c.en ?? '',
@@ -240,6 +288,17 @@ export function bookNumber(entry: Saved, index: number) {
   const n = Number(entry.title.match(/^(\d{1,3})\s*[·.、-]/)?.[1])
   return n > 0 && n <= 500 ? n : index + 1
 }
+// Imported books can reference the bundled wardrobe too. A matching ID
+// on its own does not turn an unrelated imported design into a release look.
+const recentOutfits = new Map(
+  manifest.entries
+    .filter((e) => e.kind === 'outfit' && /^(WC\d{3}|N\d{2})$/.test(e.code))
+    .map((e) => [e.code, e.zh]),
+)
+export function recentLook(entry: Saved) {
+  const outfit = entry.recipe.custom.outfit
+  return !!outfit && recentOutfits.get(outfit.code) === outfit.zh
+}
 export function findBook(items: Saved[], query: string) {
   const n = lookNumber(query)
   return n === undefined
@@ -281,6 +340,10 @@ export function findRecipes(items: Saved[], query: string) {
               entry.plan ? '千问 ' + entry.plan.model : '',
               r.subject,
               r.note,
+              ...accentKinds.flatMap((k) => {
+                const a = selected(r, k)
+                return a ? [a.name, a.zh, a.en, a.code, a.tags] : []
+              }),
               r.edit?.positive,
               r.edit?.negative,
               prompt(r).positive,

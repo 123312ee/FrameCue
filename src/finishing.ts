@@ -65,7 +65,10 @@ export function shoeAtAnkle(id: number): string {
         panel('M-2 8L3 -2Q5 -3 7 0L2 10Z', '#23242b') +
         panel('M0 2H5V5H0Z', 'none', gold, 0.95) +
         stitch('M-8 2L-7 8M17 8Q23 6 26 10', '#a2a6b1', 1.35) +
-        stitch('M10 14H26', '#51545b')
+        stitch('M10 14H26', '#51545b') +
+        panel('M14 8Q22 3 28 10Q21 7 14 8Z', '#535364', 'none') +
+        stitch('M18 7Q22 6 25 8M-7 5L-7 7', '#f5e9d1', 0.73) +
+        stitch('M-9 12L-4 12M12 15L25 15', '#14141c', 1.28)
       break
     case 3:
       art =
@@ -102,7 +105,9 @@ export function shoeAtAnkle(id: number): string {
         stitch('M-9 12Q16 17 28 14', '#583321', 1.35) +
         stitch('M-7 3L-4 11M14 10Q17 5 26 10', '#e5a974') +
         panel('M3 3L14 1 16 6 5 9Z', '#8a492d', '#653924') +
-        panel('M6 4L13 3 14 6 7 7Z', 'none', gold, 1.45)
+        panel('M6 4L13 3 14 6 7 7Z', 'none', gold, 1.45) +
+        stitch('M17 9Q26 8 26 11Q22 14 15 12', '#e7b67c', 0.67) +
+        stitch('M6 4L10 3.5M-7 12L-3 13', '#ffefbe', 0.91)
       break
     case 7:
       art =
@@ -169,6 +174,36 @@ export function shoeIcon(id: number): string {
 const tights = ['', '#665c5e', '#f3e9d5', '#42414b', '#bc8d72', '#766769', '#55505b', '#702f43']
 export function hosieryColor(id: number): string {
   return Number.isInteger(id) ? tights[id] || '' : ''
+}
+
+/** The boot foot is ankle-local, while the shaft follows the lower leg.
+ * Separating them keeps a lifted heel from twisting the shaft off the calf. */
+export function bootShaft(len: number, scale: number) {
+  const w = 14.6 * scale
+  const h = len * 0.12
+  return (
+    panel(
+      `M${-w} ${h}Q0 ${h + 3} ${w} ${h}C${w + 2} ${len * 0.32} 9.6 ${len * 0.7} 11 ${len}H-11C-8.7 ${len * 0.74} ${-w - 3} ${len * 0.36} ${-w} ${h}Z`,
+      '#784a35',
+      '#452b24',
+    ) +
+    stitch(
+      `M${-w} ${h + 4}Q0 ${h + 8} ${w} ${h + 4}M${-w + 0.2} ${h + 10}Q0 ${h + 14} ${w - 0.2} ${h + 10}`,
+      '#492c23',
+      1.67,
+    ) +
+    panel(
+      `M${-w + 2} ${h + 12}L${-w + 7} ${h + 13}Q-4 ${len * 0.74} -7 ${len - 9}Z`,
+      '#91593b',
+      'none',
+    ) +
+    stitch(
+      `M${w - 3} ${h + 12}L7 ${len - 9}M-9 ${len - 21}Q-1 ${len - 18} 8 ${len - 20}`,
+      '#c3895e',
+      0.97,
+    ) +
+    panel(`M${w - 7} ${h + 4}h6v7h-6Z`, 'none', gold, 1)
+  )
 }
 
 function tightsArt(id: number, color: string): string {

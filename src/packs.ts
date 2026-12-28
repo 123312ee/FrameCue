@@ -1,3 +1,4 @@
+import { readAccents, sameAccents, type Accents } from './accents.ts'
 import { unzipSync, strFromU8 } from 'fflate'
 import { actionParts, fields, poses, type Part, type Parts } from './catalog.ts'
 import {
@@ -18,7 +19,8 @@ import {
   type Lock,
 } from './engine.ts'
 import { asset, type Tile } from './assets.ts'
-import { details, cropRank } from './wardrobe.ts'
+import { frameAllowed } from './shisei.ts'
+import { details } from './wardrobe.ts'
 import { pixels, serializeTask, type ImageTask } from './token-plan.ts'
 import { compatible } from './support.ts'
 export type Visual = Tile & { aspect: number }
@@ -36,12 +38,21 @@ export type Entry = {
   credit?: { author: string; source: string }
 }
 export type Comparison = { photo: Visual; extension: string; task: ImageTask }
-export type Example = Saved & { photo: Visual; comparison?: Comparison }
+export type Example = Saved & {
+  photo: Visual
+  publicInput?: 413 | 425
+  comparison?: Comparison
+  shotJoints?: (number[] | null)[]
+  /** A curated camera for a public reference. Never imported from a pack. */
+  lens?: { yaw: number; pitch: number }
+}
 export type Look = {
   outfit: Entry
   pose: Entry
   scene: { data: Custom; base: number; builtin?: boolean }
   styling?: Partial<Parts>
+  angle?: number
+  accents?: Accents
   manualOnly?: boolean
 }
 export type Pack = {
@@ -204,6 +215,23 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
           items: [{ title, recipe: ex.recipe, shot: ex.shot }],
         })
         const sample: Example = { ...saved, photo: visual(ex) }
+        // Archive the COCO-18 control used for a past trial. It is never
+        // applied to the live preview, other recipes or new random seeds.
+        if (ex.shotJoints !== undefined) {
+          const points = ex.shotJoints
+          if (
+            !sample.shot?.pose ||
+            !Array.isArray(points) ||
+            points.length !== 18 ||
+            !points.every(
+              (pair) =>
+                pair === null ||
+                (Array.isArray(pair) && pair.length === 2 && pair.every((n) => integer(n, 10001))),
+            )
+          )
+            return fail()
+          sample.shotJoints = structuredClone(points)
+        }
         // Bind a reference to one exact instruction. A different draft, model
         // or size must never inherit this picture as its generated result.
         if (ex.comparison !== undefined) {
@@ -267,7 +295,11 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
           if (!integer(item[k], fields[k].length)) fail()
           styling[k] = item[k]
         }
+        if (item.angle !== undefined && !integer(item.angle, 3)) fail()
+        const set = readAccents(item.accents)
         looks.push({
+          ...(set ? { accents: set } : {}),
+          ...(item.angle === undefined ? {} : { angle: item.angle }),
           outfit,
           pose,
           scene,
@@ -309,6 +341,7 @@ export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
 }
 function sameSelection(r: Recipe, b: Recipe) {
   return (
+    sameAccents(r, b) &&
     r.ratio === b.ratio &&
     r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
     r.propName === b.propName &&
@@ -382,11 +415,7 @@ function tryShuffle(r: Recipe, pack: Pack, locks: Set<Lock>, rng: () => number) 
         (a.scene.builtin
           ? !r.custom.scene && a.scene.base === r.parts.scene
           : a.scene.data.code === r.custom.scene?.code)) &&
-      (!locks.has('frame') ||
-        a.pose.data.shot === undefined ||
-        (a.pose.data.fixedShot
-          ? r.parts.frame === a.pose.data.shot
-          : cropRank[r.parts.frame] >= cropRank[a.pose.data.shot])) &&
+      (!locks.has('frame') || frameAllowed(a.pose.data, r.parts.frame)) &&
       (!locks.has('angle') || !a.pose.data.fixedAngle || r.parts.angle === a.pose.data.angle) &&
       (canMove || !r.custom.pose || a.pose.data.code === r.custom.pose.code),
   )
@@ -421,7 +450,24 @@ export function selectLook(r: Recipe, look: Look, locks = new Set<Lock>()) {
     result.parts.scene = look.scene.base
     if (!locks.has('light')) result.parts.light = look.scene.data.ambient ?? look.scene.base
   } else if (!locks.has('light')) result.parts.light = r.custom.scene?.ambient ?? r.parts.scene
-  if (!actionParts.some((k) => locks.has(k))) result = selectEntry(result, look.pose, locks)
+  if (!actionParts.some((k) => locks.has(k))) {
+    result = selectEntry(result, look.pose, locks)
+    if (look.angle !== undefined && !locks.has('angle') && !look.pose.data.fixedAngle)
+      result.parts.angle = look.angle
+  }
+  // A user's explicit props and lighting take precedence over look defaults.
+  // Don't bring a supporting prop across a locked action or setting.
+  if (
+    look.accents &&
+    !r.accents &&
+    !locks.has('scene') &&
+    !locks.has('outfit') &&
+    !actionParts.some((k) => locks.has(k))
+  ) {
+    const set = { ...look.accents }
+    if (locks.has('light')) delete set.light
+    if (Object.keys(set).length) result.accents = set
+  }
   if (r.edit && diff(r, result).length) delete result.edit
   return result
 }

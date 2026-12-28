@@ -1,7 +1,10 @@
+import { stillInFrame } from './pose3d-still-view.ts'
+import { accentKinds, visible } from './accents.ts'
+import { views } from './shisei.ts'
 import { safe as esc, cell, tileStyle } from './assets.ts'
 import { fields, ratios, poses } from './catalog.ts'
 import { matchingPose, option, type Recipe, type Extend } from './engine.ts'
-import { propIcon, outfitColors, thumbnail } from './drawing.ts'
+import { effectiveFrame, propIcon, outfitColors, thumbnail } from './drawing.ts'
 import { sockIcon, shoeIcon } from './finishing.ts'
 import type { Pack, Visual } from './packs.ts'
 import { swatch, fabricRule } from './wardrobe.ts'
@@ -21,7 +24,7 @@ export function fittedTile(t: Visual, fill = false) {
   return `<span class="board-tile ${fill ? 'fill' : ''}" style="--t:${t.aspect};aspect-ratio:${t.aspect};${tileStyle(t)}"></span>`
 }
 let serial = 0
-export function trimArt(r: Recipe) {
+export function trimArt(r: Recipe, withSet = false, still = withSet && stillInFrame(r)) {
   const p = r.parts,
     rule = fabricRule(p)
   const chips: string[] = []
@@ -35,6 +38,13 @@ export function trimArt(r: Recipe) {
   if (p.hosiery) add(sockIcon(p.hosiery), fields.hosiery[p.hosiery].name)
   if (p.shoes) add(shoeIcon(p.shoes), fields.shoes[p.shoes].name)
   if (p.prop && !r.custom.pose) add(propIcon(p.prop), r.propName || fields.prop[p.prop].name)
+  if (withSet)
+    for (const kind of accentKinds) {
+      const x = visible(r, kind, effectiveFrame(r), still)
+      if (!x) continue
+      const art = views(x.code)[0]?.art
+      if (art) add(fittedTile(art), x.name)
+    }
   return chips.join('')
 }
 export function board(r: Recipe, pack?: Pack) {
@@ -59,15 +69,20 @@ export function board(r: Recipe, pack?: Pack) {
     return `<div class="board-piece b-${kind}"><div class="board-img">${art}</div>
    <div class="board-text"><small>${!original && r.custom[kind] ? '相近' + caption : caption}</small><b>${esc(title)}</b></div></div>`
   }
-  const trims = trimArt(r)
+  const still = stillInFrame(r)
+  const trims = trimArt(r, true, still)
   const hair = option(r, 'hair').name
   const shape = fields.build[p.build].name
   const names = [option(r, 'face').name, hair, shape, option(r, 'outfit').name, option(r, 'scene').name]
   const rule = fabricRule(p)
-  return `<div class="plate board" style="--ar:0.8;aspect-ratio:4/5" role="img" aria-label="搭配板 · ${esc(names.join(' · '))}">
- <div class="board-page"><div class="board-head"><strong>FrameCue</strong><span>${[ratios[r.ratio], fields.frame[p.frame].name, fields.style[p.style].name].join('　')}</span></div>
+  const visibleSet = accentKinds.flatMap(
+    (kind) => visible(r, kind, effectiveFrame(r), still)?.name ?? [],
+  )
+  names.push(...visibleSet)
+  return `<div class="plate board"  style="--ar:0.8;aspect-ratio:4/5" role="img" aria-label="搭配板 · ${esc(names.join(' · '))}">
+ <div class="board-page"><div class="board-head"><strong>FrameCue</strong><span>${[ratios[r.ratio], fields.frame[effectiveFrame(r)].name, fields.style[p.style].name].join('　')}</span></div>
  <div class="board-cells">${pic('face', '外形 · ' + shape)}${pic('outfit', '穿搭')}${pic('scene', '场景')}${pic('pose', '动作')}</div>
- <div class="board-foot"><div class="b-info"><b>${esc(hair)} · ${fields.mood[p.mood].name}</b>
- <small>${esc(rule.active ? [fields.cover[rule.cover].name, rule.panel ? fields.panel[rule.panel].name : ''].filter(Boolean).join(' · ') : fields.light[p.light].name)}</small></div>${trims}</div>
+ <div class="board-foot" style="--trim-count:${trims.match(/class="trim"/g)?.length || 1}"><div class="b-info"><b>${esc(hair)} · ${fields.mood[p.mood].name}</b>
+ <small>${esc(rule.active ? [fields.cover[rule.cover].name, rule.panel ? fields.panel[rule.panel].name : ''].filter(Boolean).join(' · ') : (visible(r, 'light')?.name ?? fields.light[p.light].name))}</small></div>${trims}</div>
  </div></div>`
 }

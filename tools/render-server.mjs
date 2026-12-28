@@ -1,5 +1,6 @@
 // Private, optional inference service. Only signed-off catalog IDs and numeric
 // controls cross this boundary. No URLs, custom prompts or uploaded photographs.
+import accents from '../art/accents.json' with { type: 'json' }
 import { spawn } from 'node:child_process'
 import { crc32 } from 'node:zlib'
 import { randomUUID } from 'node:crypto'
@@ -11,6 +12,7 @@ import camera from '../art/camera.json' with { type: 'json' }
 import phrases from '../art/phrases.json' with { type: 'json' }
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const knownAccents = new Map(accents.map(({ code, kind }) => [code, kind]))
 const terminal = new Set(['done', 'blocked', 'cancelled', 'invalid', 'failed'])
 const MAX_BODY = 4096
 const MAX_PNG = 2300000
@@ -69,8 +71,20 @@ export function rendererHead(settings, book) {
 }
 
 export function validRequest(job, book, settings) {
-  if (!exact(job, ['cards', 'parts', 'ratio', 'pass', 'seed', 'view', 'headEdit', 'adapt', 'joints']))
-    return false
+  const properties = ['cards', 'parts', 'ratio', 'pass', 'seed', 'view', 'headEdit', 'adapt', 'joints']
+  if (job && Object.hasOwn(job, 'accents')) {
+    const choices = job.accents
+    if (
+      !choices ||
+      typeof choices !== 'object' ||
+      Array.isArray(choices) ||
+      !Object.keys(choices).length ||
+      !Object.entries(choices).every(([kind, id]) => knownAccents.get(id) === kind)
+    )
+      return false
+    properties.push('accents')
+  }
+  if (!exact(job, properties)) return false
   const { parts, cards, joints } = job
   if (
     !exact(parts, Object.keys(camera.ranges)) ||
@@ -90,7 +104,11 @@ export function validRequest(job, book, settings) {
   )
     return false
   if (
-    !['front', 'hidden', 'back'].includes(job.view) ||
+    !['front', 'hidden', 'back', 'obscured'].includes(job.view) ||
+    (job.view === 'obscured' &&
+      (/^QU\d{3}$/.test(cards.pose || '')
+        ? ![0, 3].includes(parts.frame)
+        : parts.angle !== 3 && !/^QP\d{3}$/.test(cards.pose || ''))) ||
     typeof job.headEdit !== 'boolean' ||
     typeof job.adapt !== 'boolean' ||
     (job.adapt && !settings.adapter)

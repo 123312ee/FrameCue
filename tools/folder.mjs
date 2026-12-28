@@ -33,7 +33,8 @@ export async function* resources(pack) {
   for (const folder of ['vision', 'assets']) {
     const names = await readdir(resolve(root, 'dist', folder))
     for (const name of names.sort()) {
-      if (!/^[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g|wasm|js|task|tflite)$/.test(name))
+      const proof = folder === 'assets' && (name === 'guide-413.zip' || name === 'guide-425.zip')
+      if (!proof && !/^[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g|wasm|js|task|tflite)$/.test(name))
         throw Error('Invalid distribution file')
       const path = folder + '/' + name
       yield [path, await read(path)]

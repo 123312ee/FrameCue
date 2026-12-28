@@ -1642,3 +1642,53 @@ button:disabled {
   background: #20252ccc;
   pointer-events: none;
 }
+/* Full-size cloth and a separate diagram of where the lining will sit. */
+.fit-preview.with-sample,
+.fit-preview.with-source {
+  isolation: isolate;
+  overflow: hidden;
+}
+.fit-preview.with-source .cloth-swatch {
+  display: none;
+}
+.fit-textile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fit-preview > .fit-textile {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.fit-preview.with-source > .fit-textile,
+.weave-0 > .fit-textile {
+  object-fit: contain;
+  background: #f4f2ee;
+}
+.fit-preview.with-sample .cloth-swatch {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  width: 34%;
+  height: auto;
+  max-height: 54%;
+  background: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 14px #28241135;
+  border-radius: 10px;
+}
+.weave:has(.fit-textile)::before,
+.weave:has(.fit-textile)::after {
+  display: none;
+}
+@media (max-width: 700px) {
+  .fit-preview.with-sample .cloth-swatch {
+    bottom: 4px;
+    right: 4px;
+    width: 51%;
+    border-width: 1px;
+    border-radius: 5px;
+  }
+}

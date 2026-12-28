@@ -27,7 +27,7 @@ args = cli.parse_args()
 site = urlsplit(args.url)
 if site.hostname not in ("127.0.0.1", "localhost", "::1") or site.scheme != "http":
     cli.error("Use a local build.")
-if not 0 <= args.seed < 2**31 or not 1 <= args.look <= 174:
+if not 0 <= args.seed < 2**31 or not 1 <= args.look <= 460:
     cli.error("Unknown look or seed")
 if args.output:
     args.output.mkdir(parents=True, exist_ok=False)

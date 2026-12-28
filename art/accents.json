@@ -1,0 +1,1914 @@
+[
+  {
+    "code": "XL001",
+    "kind": "light",
+    "name": "黎明蓝雾",
+    "group": "天光时刻",
+    "zh": "天亮前的蓝灰漫射光，地平线略亮，整体反差很小",
+    "en": "soft blue gray predawn light with low contrast and a brighter horizon",
+    "tags": "日出前 清冷 柔光 dawn",
+    "ambient": 2,
+    "cue": "soft blue dawn"
+  },
+  {
+    "code": "XL002",
+    "kind": "light",
+    "name": "日出侧光",
+    "group": "天光时刻",
+    "zh": "低角度晨光从侧面掠过，暖金色高光衬着冷蓝阴影",
+    "en": "low sunrise light from one side with golden highlights and cool blue shadows",
+    "tags": "清晨 日出 晨曦 sunrise",
+    "ambient": 0,
+    "cue": "side sunrise"
+  },
+  {
+    "code": "XL003",
+    "kind": "light",
+    "name": "上午斜阳",
+    "group": "天光时刻",
+    "zh": "清透日光从斜上方照下，影子边缘清晰",
+    "en": "clear morning sunlight from above and to one side with crisp shadow edges",
+    "tags": "晨光 侧光 日光 morning",
+    "ambient": 0,
+    "cue": "slanting morning sun"
+  },
+  {
+    "code": "XL004",
+    "kind": "light",
+    "name": "正午直射",
+    "group": "天光时刻",
+    "zh": "正午阳光从头顶直落，高光明亮，投影短而集中",
+    "en": "bright overhead noon sun with short concentrated shadows",
+    "tags": "顶光 大太阳 硬光 noon",
+    "ambient": 3,
+    "cue": "overhead noon sun"
+  },
+  {
+    "code": "XL005",
+    "kind": "light",
+    "name": "午后侧逆光",
+    "group": "天光时刻",
+    "zh": "午后阳光从侧后方勾出暖边，正面留着柔和的天光",
+    "en": "late afternoon side backlight with warm edges and gentle skylight fill",
+    "tags": "午后 逆光 轮廓 afternoon",
+    "ambient": 3,
+    "cue": "warm afternoon rim light"
+  },
+  {
+    "code": "XL007",
+    "kind": "light",
+    "name": "黄金时刻逆光",
+    "group": "天光时刻",
+    "zh": "低垂的太阳在背后勾出金色轮廓，阴影向前延伸",
+    "en": "low golden sunlight from behind with luminous contours and long forward shadows",
+    "tags": "夕阳 金边 逆光 sunset",
+    "ambient": 3,
+    "cue": "golden hour backlight"
+  },
+  {
+    "code": "XL008",
+    "kind": "light",
+    "name": "粉橙余晖",
+    "group": "天光时刻",
+    "zh": "落日余晖映出蜜桃色高光，暗部带淡紫色",
+    "en": "peach sunset glow with muted violet shadows",
+    "tags": "日落 晚霞 粉紫 twilight",
+    "ambient": 2,
+    "cue": "peach sunset"
+  },
+  {
+    "code": "XL009",
+    "kind": "light",
+    "name": "蓝调时刻",
+    "group": "天光时刻",
+    "zh": "暮蓝天光铺满暗部，一侧留着细窄的橙色余光",
+    "en": "deep blue twilight fill and a narrow amber edge light",
+    "tags": "暮色 蓝调 冷暖 blue-hour",
+    "ambient": 2,
+    "cue": "blue hour"
+  },
+  {
+    "code": "XL010",
+    "kind": "light",
+    "name": "银蓝月色",
+    "group": "天光时刻",
+    "zh": "银蓝色月光从高处斜照，背光面沉入深蓝",
+    "en": "cool silver moonlight from high on one side with deep blue shadows",
+    "tags": "夜晚 月光 冷调 moonlight",
+    "ambient": 2,
+    "cue": "cool moonlight"
+  },
+  {
+    "code": "XL011",
+    "kind": "light",
+    "name": "阴天柔光",
+    "group": "天光时刻",
+    "zh": "厚云把日光均匀散开，明暗过渡柔和，投影很浅",
+    "en": "soft overcast daylight with gradual transitions and faint shadows",
+    "tags": "薄云 阴天 漫射 overcast",
+    "ambient": 4,
+    "cue": "cloudy soft light"
+  },
+  {
+    "code": "XL012",
+    "kind": "light",
+    "name": "暴雨前破云光",
+    "group": "天光时刻",
+    "zh": "深灰云隙漏下一束明亮的斜光，周围保留冷色阴影",
+    "en": "a bright shaft of sunlight through storm clouds with cool surrounding shadows",
+    "tags": "雷雨 云隙 戏剧光 storm",
+    "ambient": 0,
+    "cue": "storm clouds and sun rays"
+  },
+  {
+    "code": "XL013",
+    "kind": "light",
+    "name": "北窗漫射光",
+    "group": "窗影与反射",
+    "zh": "宽阔的侧窗送入柔和天光，向室内自然衰减",
+    "en": "broad soft north window light fading gradually into the room",
+    "tags": "窗边 室内 自然光 window",
+    "ambient": 1,
+    "cue": "soft north window light"
+  },
+  {
+    "code": "XL014",
+    "kind": "light",
+    "name": "直射窗光",
+    "group": "窗影与反射",
+    "zh": "阳光从高窗斜射进来，在地面和墙上投下明亮的方块",
+    "en": "direct sunlight through a high window casting sharp rectangles on floor and wall",
+    "tags": "高窗 光斑 斜阳 sunlight",
+    "ambient": 3,
+    "cue": "direct window light"
+  },
+  {
+    "code": "XL015",
+    "kind": "light",
+    "name": "百叶窗条影",
+    "group": "窗影与反射",
+    "zh": "斜照的日光穿过百叶窗，平行细影横过墙面和衣料",
+    "en": "angled sunlight through Venetian blinds drawing parallel stripes on fabric and wall",
+    "tags": "百叶窗 线条 投影 blinds",
+    "ambient": 3,
+    "cue": "venetian blind shadows"
+  },
+  {
+    "code": "XL016",
+    "kind": "light",
+    "name": "白纱透光",
+    "group": "窗影与反射",
+    "zh": "纱帘滤过的窗光从背后漫进来，边缘透亮，正面保留柔光",
+    "en": "backlight diffused through sheer curtains with luminous edges and soft frontal fill",
+    "tags": "纱帘 逆光 柔焦 sheer",
+    "ambient": 1,
+    "cue": "diffused curtain light"
+  },
+  {
+    "code": "XL017",
+    "kind": "light",
+    "name": "天窗顶光",
+    "group": "窗影与反射",
+    "zh": "天窗透下大块柔光，地面中央明亮，四角逐渐暗下",
+    "en": "broad skylight from overhead with a bright center and softly shaded corners",
+    "tags": "天窗 室内 顶光 skylight",
+    "ambient": 1,
+    "cue": "skylight from above"
+  },
+  {
+    "code": "XL018",
+    "kind": "light",
+    "name": "门口侧光",
+    "group": "窗影与反射",
+    "zh": "暗室门口透入一道明亮侧光，靠门一侧轮廓清楚",
+    "en": "a bright slice of side light from an open doorway in a dark room",
+    "tags": "门口 明暗 轮廓 doorway",
+    "ambient": 1,
+    "cue": "soft door light"
+  },
+  {
+    "code": "XL019",
+    "kind": "light",
+    "name": "建筑阴影",
+    "group": "窗影与反射",
+    "zh": "建筑遮住直射阳光，街面反射的柔光托亮阴影",
+    "en": "open shade beside a building with gentle light reflected from the street",
+    "tags": "街头 阴影 反光 shade",
+    "ambient": 4,
+    "cue": "open shade"
+  },
+  {
+    "code": "XL020",
+    "kind": "light",
+    "name": "树冠碎光",
+    "group": "窗影与反射",
+    "zh": "日光穿过枝叶，在地面与衣料上落下不规则的暖色光斑",
+    "en": "warm sunlight filtered through leaves with scattered highlights on fabric and ground",
+    "tags": "树荫 树影 斑驳 foliage",
+    "ambient": 5,
+    "cue": "leaf shadows"
+  },
+  {
+    "code": "XL021",
+    "kind": "light",
+    "name": "雪地回光",
+    "group": "窗影与反射",
+    "zh": "清亮日光照在雪面上，冷白色反光从下方补亮阴影",
+    "en": "clear sun with cool white fill reflected upward from snow",
+    "tags": "冬日 雪地 反光 snow",
+    "ambient": 0,
+    "cue": "snow reflected light"
+  },
+  {
+    "code": "XL022",
+    "kind": "light",
+    "name": "水波映光",
+    "group": "窗影与反射",
+    "zh": "水面折射的亮纹在衣料上交错，轮廓带一圈暖光",
+    "en": "rippling water reflections across the fabric with a warm rim of sunlight",
+    "tags": "泳池 反光 水纹 caustics",
+    "ambient": 5,
+    "cue": "water reflections"
+  },
+  {
+    "code": "XL023",
+    "kind": "light",
+    "name": "隧道口逆光",
+    "group": "窗影与反射",
+    "zh": "隧道尽头的日光从背后照入，明亮边线衬着深色前景",
+    "en": "daylight from a tunnel exit creating a bright rim against a dark foreground",
+    "tags": "隧道 逆光 明暗 tunnel",
+    "ambient": 0,
+    "cue": "tunnel backlight"
+  },
+  {
+    "code": "XL024",
+    "kind": "light",
+    "name": "布罩台灯光",
+    "group": "夜间光源",
+    "zh": "低处台灯透过布罩投出琥珀色侧光，远处渐暗",
+    "en": "low amber side light from a shaded table lamp with gentle falloff",
+    "tags": "台灯 室内 暖光 lamp",
+    "ambient": 2,
+    "cue": "warm table lamp"
+  },
+  {
+    "code": "XL025",
+    "kind": "light",
+    "name": "冷白灯排",
+    "group": "夜间光源",
+    "zh": "成排的冷白顶灯均匀照亮室内，阴影略带青灰色",
+    "en": "even cool fluorescent ceiling light with a subtle green gray cast",
+    "tags": "办公室 日光灯 平光 fluorescent",
+    "ambient": 4,
+    "cue": "fluorescent light"
+  },
+  {
+    "code": "XL026",
+    "kind": "light",
+    "name": "烛火微光",
+    "group": "夜间光源",
+    "zh": "一侧的烛光从低处向上照亮近景，远处隐在暗色里",
+    "en": "low candlelight from one side with a warm foreground and rapid falloff",
+    "tags": "蜡烛 暖调 明暗 candlelight",
+    "ambient": 2,
+    "cue": "candlelight"
+  },
+  {
+    "code": "XL027",
+    "kind": "light",
+    "name": "篝火映照",
+    "group": "夜间光源",
+    "zh": "跳动的橙红火光从斜下方映上来，暗部保留夜空的冷蓝",
+    "en": "flickering orange firelight from below against cool blue evening shadows",
+    "tags": "篝火 露营 夜晚 firelight",
+    "ambient": 2,
+    "cue": "campfire glow"
+  },
+  {
+    "code": "XL028",
+    "kind": "light",
+    "name": "霓虹对色",
+    "group": "夜间光源",
+    "zh": "一侧是玫红霓虹，另一侧透出青蓝，暗部留着微弱反光",
+    "en": "magenta and cyan neon from opposite sides with subtle reflected highlights",
+    "tags": "赛博朋克 霓虹 双色 neon",
+    "ambient": 2,
+    "cue": "neon rim light"
+  },
+  {
+    "code": "XL029",
+    "kind": "light",
+    "name": "琥珀街灯",
+    "group": "夜间光源",
+    "zh": "高处路灯在肩线勾出一圈暖边，脚下落着橙黄色光晕",
+    "en": "high amber streetlight outlining the shoulders above a warm pool of light",
+    "tags": "街头 夜景 路灯 streetlight",
+    "ambient": 2,
+    "cue": "amber street lamps"
+  },
+  {
+    "code": "XL030",
+    "kind": "light",
+    "name": "屏幕冷光",
+    "group": "夜间光源",
+    "zh": "柔和的蓝白屏幕光从前下方照来，四周压暗",
+    "en": "soft blue white screen glow from low in front with dark surroundings",
+    "tags": "屏幕 夜景 冷色 screen",
+    "ambient": 2,
+    "cue": "blue screen glow"
+  },
+  {
+    "code": "XL031",
+    "kind": "light",
+    "name": "小灯串散景",
+    "group": "夜间光源",
+    "zh": "暖白小灯串在远处散成圆形光点，近处以柔光补亮",
+    "en": "warm fairy light bokeh in the distance with a soft foreground fill",
+    "tags": "灯串 夜景 光斑 bokeh",
+    "ambient": 2,
+    "cue": "fairy light bokeh"
+  },
+  {
+    "code": "XL032",
+    "kind": "light",
+    "name": "车灯交会",
+    "group": "夜间光源",
+    "zh": "两束低位白色车灯交叠，在地面留下成对的亮斑",
+    "en": "twin low white headlight beams overlapping in pools of light on the ground",
+    "tags": "车灯 夜景 硬光 headlights",
+    "ambient": 2,
+    "cue": "crossing headlights"
+  },
+  {
+    "code": "XL033",
+    "kind": "light",
+    "name": "舞台追光",
+    "group": "夜间光源",
+    "zh": "一道白色追光从高处斜落，在暗场里划出窄窄的光束",
+    "en": "a narrow white stage spotlight angled down through darkness",
+    "tags": "舞台 聚光灯 戏剧 spotlight",
+    "ambient": 2,
+    "cue": "stage spotlight"
+  },
+  {
+    "code": "XL034",
+    "kind": "light",
+    "name": "窗蓝灯暖",
+    "group": "夜间光源",
+    "zh": "一侧是室内暖灯，另一侧是窗外暮蓝天光，冷暖交界柔和",
+    "en": "warm lamplight blending with cool dusk light from the opposite window",
+    "tags": "窗户 台灯 冷暖混合 dusk",
+    "ambient": 2,
+    "cue": "mixed cool and warm light"
+  },
+  {
+    "code": "XL035",
+    "kind": "light",
+    "name": "柔和正面光",
+    "group": "人像布光",
+    "zh": "大面积正面柔光均匀铺开，轮廓保留细微层次",
+    "en": "broad frontal soft light with subtle contour shading",
+    "tags": "平光 人像 柔光 frontal",
+    "ambient": 4,
+    "cue": "soft front light"
+  },
+  {
+    "code": "XL036",
+    "kind": "light",
+    "name": "蝴蝶光",
+    "group": "人像布光",
+    "zh": "主灯位于正前方偏高处，鼻下留一小片蝶形阴影",
+    "en": "high centered beauty light creating a small butterfly shadow beneath the nose",
+    "tags": "美人光 派拉蒙 蝶形 butterfly",
+    "ambient": 1,
+    "cue": "butterfly light"
+  },
+  {
+    "code": "XL037",
+    "kind": "light",
+    "name": "环形侧光",
+    "group": "人像布光",
+    "zh": "主光从侧上方斜照，鼻侧留下一小段与脸颊阴影分开的弯影",
+    "en": "soft angled loop lighting with a short curved nose shadow separate from the cheek shadow",
+    "tags": "环形光 鼻影 人像 loop",
+    "ambient": 1,
+    "cue": "loop lighting"
+  },
+  {
+    "code": "XL038",
+    "kind": "light",
+    "name": "伦勃朗光",
+    "group": "人像布光",
+    "zh": "主灯从斜上方照来，暗侧脸颊留下一小块三角亮面",
+    "en": "angled Rembrandt key light with a small triangle of light on the shaded cheek",
+    "tags": "古典 侧光 三角光 Rembrandt",
+    "ambient": 1,
+    "cue": "Rembrandt portrait lighting"
+  },
+  {
+    "code": "XL041",
+    "kind": "light",
+    "name": "硬质顶光",
+    "group": "人像布光",
+    "zh": "收窄的顶灯垂直照下，眉骨和下颌下方形成明显阴影",
+    "en": "hard vertical top light with pronounced shadows below brow and jaw",
+    "tags": "顶光 硬光 戏剧 overhead",
+    "ambient": 3,
+    "cue": "hard overhead light"
+  },
+  {
+    "code": "XL043",
+    "kind": "light",
+    "name": "蚌壳柔光",
+    "group": "人像布光",
+    "zh": "上方柔光箱与下方反光板相对，柔化眼窝和下颌阴影",
+    "en": "clamshell beauty lighting with a high softbox and a reflector below",
+    "tags": "美妆 反光板 柔光 clamshell",
+    "ambient": 4,
+    "cue": "soft clamshell lighting"
+  },
+  {
+    "code": "XL044",
+    "kind": "light",
+    "name": "经典三点光",
+    "group": "人像布光",
+    "zh": "斜前方主光塑造轮廓，弱补光保留暗部，后方边光分开人物与背景",
+    "en": "three point lighting with an angled key, gentle fill and a rear rim",
+    "tags": "主灯 补光 轮廓光 three-point",
+    "ambient": 1,
+    "cue": "three point lighting"
+  },
+  {
+    "code": "XL045",
+    "kind": "light",
+    "name": "高调白棚光",
+    "group": "人像布光",
+    "zh": "宽大的柔光从两侧包围主体，浅色背景明亮，投影轻微",
+    "en": "bright high key studio lighting with wraparound fill and pale shadows",
+    "tags": "高调 白棚 漫射 high-key",
+    "ambient": 4,
+    "cue": "bright studio lighting"
+  },
+  {
+    "code": "XL046",
+    "kind": "light",
+    "name": "低调半面光",
+    "group": "人像布光",
+    "zh": "窄幅侧光只照亮一侧轮廓，背景与另一侧渐沉入黑色",
+    "en": "low key studio lighting with a narrow side beam and deep black falloff",
+    "tags": "低调 侧光 明暗 low-key",
+    "ambient": 2,
+    "cue": "low key split light"
+  },
+  {
+    "code": "XL047",
+    "kind": "light",
+    "name": "纯剪影",
+    "group": "人像布光",
+    "zh": "高亮背景衬出完整的深色剪影，轮廓内几乎没有纹理",
+    "en": "bright backlighting with a crisp dark silhouette and minimal interior detail",
+    "tags": "剪影 逆光 黑白 silhouette",
+    "ambient": 2,
+    "cue": "backlit silhouette"
+  },
+  {
+    "code": "XL048",
+    "kind": "light",
+    "name": "青橙轮廓光",
+    "group": "色片与投影",
+    "zh": "暖橙和青绿色灯从两侧后方勾出不同颜色的边线",
+    "en": "teal and orange rim lights from opposite rear angles",
+    "tags": "双色 青橙 色片 teal",
+    "ambient": 2,
+    "cue": "teal orange rim light"
+  },
+  {
+    "code": "XL050",
+    "kind": "light",
+    "name": "紫蓝渐变光",
+    "group": "色片与投影",
+    "zh": "上方紫色柔光过渡到下方深蓝，边缘微微泛亮",
+    "en": "soft violet light grading into deep blue below with luminous edges",
+    "tags": "渐变 紫蓝 灯光 violet",
+    "ambient": 2,
+    "cue": "purple blue gradient"
+  },
+  {
+    "code": "XL051",
+    "kind": "light",
+    "name": "斜束尘光",
+    "group": "色片与投影",
+    "zh": "侧上方的光穿过薄薄浮尘，几道清晰光束斜切背景",
+    "en": "diagonal shafts of light visible in fine airborne dust",
+    "tags": "丁达尔 尘埃 光束 volumetric",
+    "ambient": 1,
+    "cue": "dusty sunbeams"
+  },
+  {
+    "code": "XL052",
+    "kind": "light",
+    "name": "雾后轮廓光",
+    "group": "色片与投影",
+    "zh": "逆光穿过薄雾，在主体背后散成一圈柔白光晕",
+    "en": "a strong backlight blooming through fine haze into a soft white halo",
+    "tags": "薄雾 逆光 晕光 halo",
+    "ambient": 2,
+    "cue": "misty backlight"
+  },
+  {
+    "code": "XL053",
+    "kind": "light",
+    "name": "窗格斜影",
+    "group": "色片与投影",
+    "zh": "暖色斜阳投出清晰的窗格长影，从墙面一直延伸到地面",
+    "en": "warm angled window grid shadows across the wall and floor",
+    "tags": "窗格 硬光 投影 gobo",
+    "ambient": 3,
+    "cue": "window shadows"
+  },
+  {
+    "code": "XL054",
+    "kind": "light",
+    "name": "枝叶投影",
+    "group": "色片与投影",
+    "zh": "暖色侧灯把清晰的枝叶影子投在衣料和背景上",
+    "en": "warm side light projecting crisp leaf shadows on fabric and backdrop",
+    "tags": "树影 叶片 棚拍 foliage",
+    "ambient": 5,
+    "cue": "branch shadows"
+  },
+  {
+    "code": "XL055",
+    "kind": "light",
+    "name": "舞池光点",
+    "group": "色片与投影",
+    "zh": "旋转镜球把粉、蓝、银色小光点散在背景和衣料上",
+    "en": "scattered pink, blue and silver mirror ball reflections on the backdrop and fabric",
+    "tags": "舞会 镜球 彩灯 disco",
+    "ambient": 2,
+    "cue": "disco reflections"
+  },
+  {
+    "code": "XT001",
+    "kind": "prop",
+    "name": "原木民谣吉他",
+    "group": "乐器陈设",
+    "zh": "一把浅木色民谣吉他立在侧后方的琴架上，圆音孔旁贴着深色护板",
+    "en": "a natural wood acoustic guitar with a dark pickguard on a stand to one side",
+    "tags": "原声 木吉他 音乐 guitar",
+    "cue": "acoustic guitar on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT002",
+    "kind": "prop",
+    "name": "樱桃红电吉他",
+    "group": "乐器陈设",
+    "zh": "一把樱桃红双缺角电吉他斜立在背景琴架上，黑色拾音器清晰可见",
+    "en": "a cherry red double cutaway electric guitar with black pickups on a stand behind",
+    "tags": "摇滚 红色 舞台 electric",
+    "cue": "red guitar on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT003",
+    "kind": "prop",
+    "name": "琥珀小提琴",
+    "group": "乐器陈设",
+    "zh": "一把琥珀色小提琴搁在矮架上，细长琴弓斜靠在旁边",
+    "en": "an amber varnished violin on a low stand with its bow resting alongside",
+    "tags": "弦乐 古典 琴弓 violin",
+    "cue": "violin on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT004",
+    "kind": "prop",
+    "name": "红棕大提琴",
+    "group": "乐器陈设",
+    "zh": "红棕色大提琴停在侧面的落地琴架上，乌木指板沿琴颈延伸",
+    "en": "a reddish brown cello with an ebony fingerboard on a floor stand to one side",
+    "tags": "弦乐 古典 乐团 cello",
+    "cue": "cello on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT005",
+    "kind": "prop",
+    "name": "金漆萨克斯",
+    "group": "乐器陈设",
+    "zh": "一支金漆中音萨克斯放在小支架上，弯曲的喇叭口朝外",
+    "en": "a gold lacquered alto saxophone on a short stand with the bell facing outward",
+    "tags": "管乐 爵士 金色 saxophone",
+    "cue": "golden saxophone on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT006",
+    "kind": "prop",
+    "name": "黄铜小号",
+    "group": "乐器陈设",
+    "zh": "一支金色小号横放在侧面的深色矮台上，三枚活塞朝上",
+    "en": "a brass trumpet resting horizontally on a low dark plinth with three valves facing up",
+    "tags": "爵士 管乐 铜管 trumpet",
+    "cue": "trumpet on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT007",
+    "kind": "prop",
+    "name": "银色长笛",
+    "group": "乐器陈设",
+    "zh": "一支银色长笛平放在窄台一角，细密圆键沿笛身排开",
+    "en": "a silver concert flute with rows of round keys resting on a narrow side ledge",
+    "tags": "长笛 木管 古典 flute",
+    "cue": "silver flute on table",
+    "hideClose": true
+  },
+  {
+    "code": "XT008",
+    "kind": "prop",
+    "name": "红木古筝",
+    "group": "乐器陈设",
+    "zh": "一张红木古筝横置在后方木架上，浅色面板上斜排着一列弦码",
+    "en": "a rosewood guzheng on a wooden stand behind with diagonal bridges across a pale soundboard",
+    "tags": "中式 民乐 弦乐 guzheng",
+    "cue": "guzheng on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT009",
+    "kind": "prop",
+    "name": "梨形琵琶",
+    "group": "乐器陈设",
+    "zh": "梨形木琵琶竖放在一侧的琴座上，浅木面板衬着深色琴头",
+    "en": "a pear shaped pipa on a side stand with a pale soundboard and dark tuning head",
+    "tags": "中式 民乐 古风 pipa",
+    "cue": "pipa on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT011",
+    "kind": "prop",
+    "name": "黑漆古琴",
+    "group": "乐器陈设",
+    "zh": "一张黑漆古琴平置于窄木琴案上，琴尾垂下几缕细穗",
+    "en": "a black lacquer guqin on a narrow wooden table with fine tassels at one end",
+    "tags": "七弦琴 国风 中式 guqin",
+    "cue": "guqin on table",
+    "hideClose": true
+  },
+  {
+    "code": "XT013",
+    "kind": "prop",
+    "name": "红梅油纸伞",
+    "group": "东方器物",
+    "zh": "一把撑开的朱红油纸伞斜置在背景一侧，伞面点着细小梅花",
+    "en": "an open vermilion paper parasol resting at an angle to one side with a plum blossom motif",
+    "tags": "中式 古风 梅花 parasol",
+    "cue": "red painted paper umbrella",
+    "hideClose": true
+  },
+  {
+    "code": "XT014",
+    "kind": "prop",
+    "name": "牡丹团扇",
+    "group": "东方器物",
+    "zh": "一柄米白绢面团扇置于小扇架上，扇心绘着粉牡丹",
+    "en": "a round ivory silk fan with a pink peony motif on a small display stand",
+    "tags": "古风 扇子 绢面 peony",
+    "cue": "painted round fan",
+    "hideClose": true
+  },
+  {
+    "code": "XT015",
+    "kind": "prop",
+    "name": "素面折扇",
+    "group": "东方器物",
+    "zh": "一把展开的素纸折扇立在侧边小架上，竹骨呈扇形排开",
+    "en": "an open cream paper fan with radiating bamboo ribs on a side stand",
+    "tags": "古风 素纸 竹骨 fan",
+    "cue": "folding fan on table",
+    "hideClose": true
+  },
+  {
+    "code": "XT016",
+    "kind": "prop",
+    "name": "垂穗宫灯",
+    "group": "东方器物",
+    "zh": "背景一侧悬着红木宫灯，浅色绘花灯面垂下几条细红穗",
+    "en": "a suspended rosewood palace lantern with pale painted panels and fine crimson tassels",
+    "tags": "灯笼 古风 中国风 lantern",
+    "cue": "Chinese tassel lantern",
+    "hideClose": true
+  },
+  {
+    "code": "XT018",
+    "kind": "prop",
+    "name": "青花盖碗",
+    "group": "东方器物",
+    "zh": "一只青花瓷盖碗连着浅托碟放在小几上，蓝色枝叶纹绕过碗沿",
+    "en": "a lidded porcelain tea bowl with blue floral scrollwork and a saucer on a side table",
+    "tags": "茶具 盖碗 瓷器 gaiwan",
+    "cue": "porcelain tea bowl",
+    "hideClose": true
+  },
+  {
+    "code": "XT019",
+    "kind": "prop",
+    "name": "蓝锦卷轴",
+    "group": "东方器物",
+    "zh": "一卷蓝灰锦面卷轴横放在案角，细绳系在卷身中央",
+    "en": "a rolled blue brocade scroll tied with a thin cord at the edge of a desk",
+    "tags": "书斋 中式 书画 scroll",
+    "cue": "blue silk scroll",
+    "hideClose": true
+  },
+  {
+    "code": "XT021",
+    "kind": "prop",
+    "name": "黄铜望远镜",
+    "group": "复古陈设",
+    "zh": "一架长筒黄铜望远镜架在侧后方的深木三脚架上",
+    "en": "a long brass telescope on a dark wooden tripod in the background",
+    "tags": "观星 天文 旅行 telescope",
+    "cue": "brass telescope on tripod",
+    "hideClose": true
+  },
+  {
+    "code": "XT022",
+    "kind": "prop",
+    "name": "黄铜提灯",
+    "group": "复古陈设",
+    "zh": "黄铜煤油提灯搁在近旁的矮台上，圆弧提环下是透明玻璃灯罩",
+    "en": "a brass oil lantern with a wire handle and glass chimney on a low side plinth",
+    "tags": "复古 煤油灯 露营 lantern",
+    "cue": "brass lantern",
+    "hideClose": true
+  },
+  {
+    "code": "XT023",
+    "kind": "prop",
+    "name": "卷足水晶球",
+    "group": "复古陈设",
+    "zh": "一颗透明水晶球安放在黄铜卷足底座上，球面映着周围的颜色",
+    "en": "a clear crystal sphere on a curled brass pedestal reflecting the surrounding colors",
+    "tags": "奇幻 占星 玻璃 crystal",
+    "cue": "crystal ball on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT024",
+    "kind": "prop",
+    "name": "胡桃木沙漏",
+    "group": "复古陈设",
+    "zh": "侧桌上立着胡桃木框沙漏，白色细沙积在下半截玻璃里",
+    "en": "a walnut framed hourglass on a side table with white sand in the lower bulb",
+    "tags": "复古 计时 玻璃 hourglass",
+    "cue": "walnut hourglass",
+    "hideClose": true
+  },
+  {
+    "code": "XT025",
+    "kind": "prop",
+    "name": "红色弯柄伞",
+    "group": "生活静物",
+    "zh": "一把红色长柄伞撑开斜搁在一侧，弯曲的木柄朝外",
+    "en": "an open red umbrella resting to one side with its curved wooden handle facing out",
+    "tags": "雨具 街头 红伞 umbrella",
+    "cue": "red umbrella nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT026",
+    "kind": "prop",
+    "name": "牛皮纸玫瑰",
+    "group": "生活静物",
+    "zh": "一束红玫瑰斜放在侧边矮台上，牛皮纸包着花茎，露出几片绿叶",
+    "en": "a bouquet of red roses in kraft paper resting diagonally on a low side table",
+    "tags": "花束 鲜花 玫瑰 roses",
+    "cue": "paper wrapped roses",
+    "hideClose": true
+  },
+  {
+    "code": "XT027",
+    "kind": "prop",
+    "name": "银黑胶片单反",
+    "group": "摄影与声音",
+    "zh": "一台银黑色胶片单反搁在窄台边，黑色定焦镜头朝向外侧",
+    "en": "a silver and black 35mm film camera on a ledge with the lens facing outward",
+    "tags": "胶片 相机 摄影 camera",
+    "cue": "silver film camera nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT028",
+    "kind": "prop",
+    "name": "薄荷绿拍立得",
+    "group": "摄影与声音",
+    "zh": "薄荷绿色方形即时成像相机放在一旁，圆形黑镜头微微突出",
+    "en": "a mint green instant camera with a protruding round black lens resting nearby",
+    "tags": "拍立得 相机 复古 instant",
+    "cue": "mint instant camera nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT029",
+    "kind": "prop",
+    "name": "黑色头戴耳机",
+    "group": "摄影与声音",
+    "zh": "一副黑色包耳耳机搭在侧边小架上，宽头梁连接两只软垫耳罩",
+    "en": "black over ear headphones with padded cups draped over a small stand nearby",
+    "tags": "音乐 耳麦 录音 headphones",
+    "cue": "black headphones nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT030",
+    "kind": "prop",
+    "name": "黑网舞台麦",
+    "group": "摄影与声音",
+    "zh": "一支黑色舞台麦克风固定在侧面的细支架上，圆形金属网罩朝上",
+    "en": "a black stage microphone clipped to a slender side stand with its mesh grille facing up",
+    "tags": "演唱 话筒 舞台 microphone",
+    "cue": "stage microphone on stand",
+    "hideClose": true
+  },
+  {
+    "code": "XT031",
+    "kind": "prop",
+    "name": "银铬录音麦",
+    "group": "摄影与声音",
+    "zh": "一支银铬色复古录音麦立在旁边的桌架上，圆筒机身嵌在弧形支座里",
+    "en": "a vintage chrome studio microphone in a curved desktop mount beside the subject",
+    "tags": "录音 电容麦 播客 studio",
+    "cue": "silver studio microphone",
+    "hideClose": true
+  },
+  {
+    "code": "XT032",
+    "kind": "prop",
+    "name": "黑框网球拍",
+    "group": "运动与出行",
+    "zh": "一支黑框网球拍倚在低矮的球拍架旁，浅黄拍线织成密格",
+    "en": "a black tennis racket with pale yellow strings resting against a low equipment stand",
+    "tags": "网球 球拍 运动 tennis",
+    "cue": "black tennis racket nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT033",
+    "kind": "prop",
+    "name": "原木双翘板",
+    "group": "运动与出行",
+    "zh": "一块黑色砂面的原木滑板平放在一旁，浅色轮子和木纹边缘露在下方",
+    "en": "a skateboard parked to one side with black grip tape, a natural wood edge and white wheels",
+    "tags": "街头 滑板 休闲 skateboard",
+    "cue": "wood skateboard nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT034",
+    "kind": "prop",
+    "name": "薄荷绿冲浪板",
+    "group": "运动与出行",
+    "zh": "一块薄荷绿长冲浪板竖在背景侧边的板架上，中央细线贯穿板面",
+    "en": "a mint green longboard surfboard with a central stripe standing in a side rack",
+    "tags": "海滩 冲浪 度假 surfboard",
+    "cue": "mint surfboard nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT035",
+    "kind": "prop",
+    "name": "粉轮复古旱冰鞋",
+    "group": "运动与出行",
+    "zh": "一只白色高帮旱冰鞋作为静物摆在侧台上，鞋底装着两排淡粉色轮子",
+    "en": "a single white high top roller skate with pink quad wheels displayed on a side plinth",
+    "tags": "轮滑 旱冰 运动 skate",
+    "cue": "pink roller skates nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XT036",
+    "kind": "prop",
+    "name": "薄荷绿城市单车",
+    "group": "运动与出行",
+    "zh": "一辆薄荷绿色自行车停在侧后方，棕色车座下是低跨车架和细轮胎",
+    "en": "a parked mint green city bicycle with a low step frame, brown saddle and slim tires",
+    "tags": "街头 单车 骑行 bicycle",
+    "cue": "mint bicycle nearby",
+    "hideClose": true
+  },
+  {
+    "code": "XF001",
+    "kind": "furniture",
+    "name": "橡木竖背餐椅",
+    "group": "单椅与坐凳",
+    "zh": "一把浅橡木餐椅放在一侧，细长的竖条椅背微微内弯",
+    "en": "a pale oak dining chair with a gently curved spindle back to one side",
+    "tags": "木椅 餐厅 北欧 oak",
+    "cue": "oak chair",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF002",
+    "kind": "furniture",
+    "name": "黑网办公转椅",
+    "group": "单椅与坐凳",
+    "zh": "黑色网背办公椅停在一旁，扶手下方是五脚滚轮底座",
+    "en": "a black mesh office chair with armrests and a five spoke caster base nearby",
+    "tags": "办公 转椅 工位 office",
+    "cue": "black office chair",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF003",
+    "kind": "furniture",
+    "name": "芥黄扶手椅",
+    "group": "单椅与坐凳",
+    "zh": "芥末黄色布艺扶手椅斜放在侧后方，厚坐垫下露出细木腿",
+    "en": "a mustard upholstered armchair on tapered wooden legs angled in the background",
+    "tags": "客厅 沙发椅 复古 armchair",
+    "cue": "yellow armchair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF004",
+    "kind": "furniture",
+    "name": "原色藤编椅",
+    "group": "单椅与坐凳",
+    "zh": "一张原色藤椅斜向中央摆放，弧形编织椅背环着白色坐垫",
+    "en": "a natural rattan chair angled inward with a rounded woven back and white cushion",
+    "tags": "藤椅 阳台 度假 rattan",
+    "cue": "rattan chair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF005",
+    "kind": "furniture",
+    "name": "枫木摇椅",
+    "group": "单椅与坐凳",
+    "zh": "一把枫木摇椅放在一侧，细长竖背与弧形摇杆露出木纹",
+    "en": "a maple rocking chair with a tall spindle back and curved wooden runners beside the subject",
+    "tags": "摇椅 木椅 居家 rocking",
+    "cue": "maple rocking chair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF006",
+    "kind": "furniture",
+    "name": "黑脚高圆凳",
+    "group": "单椅与坐凳",
+    "zh": "一只原木圆面高脚凳置于侧边，黑色细腿间连着圆形脚踏",
+    "en": "a tall oak bar stool with slim black legs and a circular footrest to one side",
+    "tags": "吧台 高脚凳 工业风 stool",
+    "cue": "tall round stool",
+    "provides": [
+      "seat",
+      "stool"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF007",
+    "kind": "furniture",
+    "name": "浅松木方凳",
+    "group": "单椅与坐凳",
+    "zh": "一张浅色松木小方凳靠近画面边缘，四条直腿间连着横撑",
+    "en": "a small square pine stool with straight legs and cross rails near the edge",
+    "tags": "木凳 方凳 原木 pine",
+    "cue": "pine stool",
+    "provides": [
+      "seat",
+      "stool"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF008",
+    "kind": "furniture",
+    "name": "浅灰三人沙发",
+    "group": "沙发与卧具",
+    "zh": "一张浅灰布艺三人沙发横置于背景，厚实靠垫与短黑脚形成对比",
+    "en": "a long pale gray fabric sofa with three deep cushions and short black feet behind the subject",
+    "tags": "客厅 长沙发 居家 sofa",
+    "cue": "pale grey sofa",
+    "provides": [
+      "seat",
+      "sofa"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF009",
+    "kind": "furniture",
+    "name": "藕粉贵妃榻",
+    "group": "沙发与卧具",
+    "zh": "藕粉色丝绒贵妃榻从背景一侧延伸开来，单边卷靠背下是金色细腿",
+    "en": "a dusty pink velvet chaise with a rolled back at one end and slender gold legs behind",
+    "tags": "丝绒 躺椅 复古 chaise",
+    "cue": "pink chaise lounge",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF010",
+    "kind": "furniture",
+    "name": "奶油绒豆袋",
+    "group": "沙发与卧具",
+    "zh": "奶油色羊羔绒豆袋椅落在一侧，柔软外套沿中央凹陷堆出褶皱",
+    "en": "a cream fleece beanbag chair with soft folds around a deep seat to one side",
+    "tags": "懒人椅 绒面 居家 beanbag",
+    "cue": "cream beanbag",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF011",
+    "kind": "furniture",
+    "name": "藤编吊篮椅",
+    "group": "沙发与卧具",
+    "zh": "原色藤编吊篮悬在弧形黑色支架上，水滴形外壳离地一小段",
+    "en": "a suspended teardrop rattan chair hanging just above the ground from a black curved frame",
+    "tags": "吊椅 藤编 阳台 hanging",
+    "cue": "hanging rattan chair",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF012",
+    "kind": "furniture",
+    "name": "浅灰软包床",
+    "group": "沙发与卧具",
+    "zh": "浅灰双人床靠后摆放，竖向软包床头前叠着两只白枕，床单平整",
+    "en": "a double bed in the background with a pale gray fluted headboard and crisp white bedding",
+    "tags": "卧室 床头 寝具 bed",
+    "cue": "grey bed",
+    "provides": [
+      "bed"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF013",
+    "kind": "furniture",
+    "name": "铁艺公园长椅",
+    "group": "户外家具",
+    "zh": "背景一侧摆着木条长椅，墨绿色铸铁扶手向内卷起",
+    "en": "a park bench with wooden slats and curled dark green cast iron arms to one side",
+    "tags": "公园 长椅 户外 bench",
+    "cue": "iron park bench",
+    "provides": [
+      "seat",
+      "bench"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF014",
+    "kind": "furniture",
+    "name": "白木高背庭院椅",
+    "group": "户外家具",
+    "zh": "一把白色庭院椅略朝内摆放，宽扶手托着扇形斜靠背",
+    "en": "a white Adirondack chair angled inward with broad arms and a fan shaped sloping back",
+    "tags": "庭院 度假 户外 Adirondack",
+    "cue": "white patio chair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF015",
+    "kind": "furniture",
+    "name": "条板柚木躺椅",
+    "group": "户外家具",
+    "zh": "一张长柚木躺椅斜放在侧后方，条板靠背抬起，木纹自然",
+    "en": "a slatted teak sun lounger with a raised backrest set diagonally behind",
+    "tags": "泳池 户外 躺椅 teak",
+    "cue": "teak deck chair",
+    "hideClose": true
+  },
+  {
+    "code": "XF016",
+    "kind": "furniture",
+    "name": "雪松秋千椅",
+    "group": "户外家具",
+    "zh": "一张木条秋千椅由两侧细链悬在雪松木架下，椅面保持水平",
+    "en": "a slatted swing bench suspended level by chains beneath a cedar frame",
+    "tags": "庭院 秋千 木架 swing",
+    "cue": "wood swing seat",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF017",
+    "kind": "furniture",
+    "name": "大理石小圆桌",
+    "group": "桌台与梳妆",
+    "zh": "白色大理石小圆桌立在近旁，浅灰石纹下接一根黑色铸铁桌脚",
+    "en": "a small round white marble table with subtle gray veins on a black iron pedestal nearby",
+    "tags": "咖啡 圆桌 石面 marble",
+    "cue": "white marble table",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF018",
+    "kind": "furniture",
+    "name": "长橡木餐桌",
+    "group": "桌台与梳妆",
+    "zh": "一张长方橡木桌放在背景一侧，平直桌沿和四条方腿露出浅木纹",
+    "en": "a rectangular oak dining table with a straight edge and square legs along one side",
+    "tags": "餐厅 桌面 实木 table",
+    "cue": "oak dining table",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF020",
+    "kind": "furniture",
+    "name": "三屉橡木书桌",
+    "group": "桌台与梳妆",
+    "zh": "带三只侧抽屉的橡木书桌靠后摆放，桌面留出整片浅木纹",
+    "en": "an oak writing desk with three side drawers and a clear wood grain top behind the subject",
+    "tags": "书房 办公 书桌 desk",
+    "cue": "wooden writing desk",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF021",
+    "kind": "furniture",
+    "name": "白框梳妆台",
+    "group": "桌台与梳妆",
+    "zh": "背景一侧摆着白漆梳妆台，长方形立镜嵌在窄白框中",
+    "en": "a white dressing table with an upright rectangular mirror in a slim white frame to one side",
+    "tags": "梳妆 化妆 镜子 vanity",
+    "cue": "white vanity mirror",
+    "provides": [
+      "table",
+      "vanity",
+      "mirror"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF022",
+    "kind": "furniture",
+    "name": "深木吧台",
+    "group": "桌台与梳妆",
+    "zh": "一段深木色吧台沿背景展开，浅橡木台面微微挑出，底部配金属脚踏",
+    "en": "a dark wood bar counter behind with an overhanging oak top and a metal foot rail",
+    "tags": "咖啡馆 酒吧 高台 counter",
+    "cue": "wooden bar",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF024",
+    "kind": "furniture",
+    "name": "明式圈椅",
+    "group": "东方家具",
+    "zh": "一把黄花梨色圈椅放在侧边，弧形椅圈顺势延伸为两边扶手",
+    "en": "a honey toned Ming horseshoe chair with a curved back flowing into the arms to one side",
+    "tags": "中式 古典 圈椅 Ming",
+    "cue": "curved rosewood chair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF025",
+    "kind": "furniture",
+    "name": "南官帽椅",
+    "group": "东方家具",
+    "zh": "深色南官帽椅立在一旁，背板高而窄，椅搭脑两端收在立柱内",
+    "en": "a dark Chinese scholar chair with a tall narrow back panel and flush top rail nearby",
+    "tags": "明式 木椅 书房 scholar",
+    "cue": "high back chair",
+    "provides": [
+      "seat"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF026",
+    "kind": "furniture",
+    "name": "青瓷鼓墩",
+    "group": "东方家具",
+    "zh": "一只淡青色瓷鼓墩放在近旁，鼓身上下绕着两道凸起的乳钉纹",
+    "en": "a pale celadon drum stool with raised stud bands around the top and base nearby",
+    "tags": "瓷凳 中式 鼓墩 celadon",
+    "cue": "ceramic drum stool",
+    "provides": [
+      "seat",
+      "stool"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF027",
+    "kind": "furniture",
+    "name": "红木太师椅",
+    "group": "东方家具",
+    "zh": "红木色太师椅摆在背景一侧，高靠背和方正扶手保留深红木纹",
+    "en": "a formal Chinese armchair in reddish hardwood with a high paneled back and square arms behind",
+    "tags": "中式 高背 古典 hardwood",
+    "cue": "rosewood armchair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF028",
+    "kind": "furniture",
+    "name": "老榆木长凳",
+    "group": "东方家具",
+    "zh": "一条旧榆木长凳横放在一旁，窄厚凳面下是外撇木腿和横撑",
+    "en": "a weathered elm bench with a thick plank seat and splayed legs to one side",
+    "tags": "木凳 长凳 乡村 elm",
+    "cue": "elm bench",
+    "provides": [
+      "seat",
+      "bench"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF029",
+    "kind": "furniture",
+    "name": "红木罗汉床",
+    "group": "东方家具",
+    "zh": "一张深红木罗汉床置于背景，三面围板环着浅席，中央搁着矮几",
+    "en": "a Chinese redwood daybed with three paneled sides, a woven mat and a low central table behind",
+    "tags": "中式 木榻 古典 daybed",
+    "cue": "carved daybed",
+    "hideClose": true
+  },
+  {
+    "code": "XF030",
+    "kind": "furniture",
+    "name": "雕角八仙桌",
+    "group": "东方家具",
+    "zh": "深红色八仙方桌靠后摆放，桌面四角下各有一道卷曲雕饰",
+    "en": "a square Chinese hardwood table with carved corner brackets at the back of the scene",
+    "tags": "中式 古风 方桌 carved",
+    "cue": "square mahogany table",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF032",
+    "kind": "furniture",
+    "name": "茶褐矮圆桌",
+    "group": "东方家具",
+    "zh": "深茶色矮圆桌放在一侧，桌沿下斜露出靛蓝色方坐垫",
+    "en": "a low round brown lacquer table with a square indigo floor cushion partly underneath",
+    "tags": "日式 和室 坐垫 chabudai",
+    "cue": "low round table",
+    "provides": [
+      "table"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF033",
+    "kind": "furniture",
+    "name": "灰白法式扶手椅",
+    "group": "复古家具",
+    "zh": "一把灰白布面法式扶手椅略朝内转，弧形椅框衔接细弯椅腿",
+    "en": "a French armchair angled inward with ivory upholstery, a curved frame and cabriole legs",
+    "tags": "法式 欧式 古典 Louis",
+    "cue": "grey French armchair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF034",
+    "kind": "furniture",
+    "name": "墨绿拉扣高背椅",
+    "group": "复古家具",
+    "zh": "一侧摆着墨绿丝绒高背椅，椅背拉扣排成菱格，边缘露出深色木框",
+    "en": "a tall emerald velvet chair with diamond tufting and a dark carved frame to one side",
+    "tags": "维多利亚 英伦 丝绒 velvet",
+    "cue": "green velvet armchair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF035",
+    "kind": "furniture",
+    "name": "干邑皮革俱乐部椅",
+    "group": "复古家具",
+    "zh": "一把干邑棕皮椅放在背景一角，圆弧靠背与扶手连成一体",
+    "en": "a cognac leather club chair with a continuous curved back and arms in a rear corner",
+    "tags": "皮椅 复古 装饰艺术 leather",
+    "cue": "brown leather chair",
+    "provides": [
+      "seat",
+      "armchair"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XF036",
+    "kind": "furniture",
+    "name": "原木折梯凳",
+    "group": "摄影棚置景",
+    "zh": "一架浅木折梯在侧边稳稳展开，窄踏板之间以交叉木条支撑",
+    "en": "a pale wooden stepladder opened to one side with narrow treads and crossed braces",
+    "tags": "木梯 影棚 工具 ladder",
+    "cue": "wooden step ladder",
+    "hideClose": true
+  },
+  {
+    "code": "XF037",
+    "kind": "furniture",
+    "name": "全高苹果箱",
+    "group": "摄影棚置景",
+    "zh": "一只约二十厘米高的原色摄影苹果箱平放在侧边，短面开着圆角提手孔",
+    "en": "a full height birch plywood studio apple box with rounded hand holes resting flat nearby",
+    "tags": "摄影 垫箱 全高 applebox",
+    "cue": "large wooden box",
+    "hideClose": true
+  },
+  {
+    "code": "XF038",
+    "kind": "furniture",
+    "name": "半高苹果箱",
+    "group": "摄影棚置景",
+    "zh": "一只约十厘米高的浅木摄影苹果箱放在一侧，短边有两道横向提手孔",
+    "en": "a half height plywood studio apple box with narrow horizontal slots to one side",
+    "tags": "摄影 垫箱 半高 applebox",
+    "cue": "shallow wooden box",
+    "hideClose": true
+  },
+  {
+    "code": "XF039",
+    "kind": "furniture",
+    "name": "四分之一苹果箱",
+    "group": "摄影棚置景",
+    "zh": "一块约五厘米高的薄型摄影苹果箱平铺在侧边，边缘露出层叠木纹",
+    "en": "a slim quarter height plywood studio apple box with exposed layered edges lying flat nearby",
+    "tags": "摄影 垫箱 薄型 applebox",
+    "cue": "flat wooden box",
+    "hideClose": true
+  },
+  {
+    "code": "XF040",
+    "kind": "furniture",
+    "name": "白色方台",
+    "group": "摄影棚置景",
+    "zh": "一只哑光白色立方台置于侧后方，干净的棱线分出三个平整表面",
+    "en": "a matte white cube plinth with crisp straight edges set to one side",
+    "tags": "影棚 地台 几何 cube",
+    "cue": "white cube pedestal",
+    "hideClose": true
+  },
+  {
+    "code": "XF042",
+    "kind": "furniture",
+    "name": "米白矮墙",
+    "group": "摄影棚置景",
+    "zh": "一段米白色灰泥矮墙横置在背景一侧，顶部与侧边保留细微砂纹",
+    "en": "a low cream plaster wall segment with subtle sandy texture along one side",
+    "tags": "影棚 墙面 灰泥 plaster",
+    "cue": "low cream wall",
+    "hideClose": true
+  },
+  {
+    "code": "XF044",
+    "kind": "furniture",
+    "name": "白色独立门框",
+    "group": "摄影棚置景",
+    "zh": "背景竖着一扇独立白色空门框，两侧以扁平支脚固定",
+    "en": "a freestanding open white door frame on flat support feet in the background",
+    "tags": "影棚 门洞 空框 doorway",
+    "cue": "white door frame",
+    "hideClose": true
+  },
+  {
+    "code": "XF045",
+    "kind": "furniture",
+    "name": "灰绿四格窗框",
+    "group": "摄影棚置景",
+    "zh": "一扇灰绿色独立木窗框立在侧后方，交叉窗棂分出四格通透开口",
+    "en": "a freestanding sage green window frame with four open panes at the back of the set",
+    "tags": "影棚 窗棂 木框 window",
+    "cue": "green window frame",
+    "hideClose": true
+  },
+  {
+    "code": "XF046",
+    "kind": "furniture",
+    "name": "黑色升降圆凳",
+    "group": "摄影棚置景",
+    "zh": "一把黑色软垫圆凳放在一旁，金属升降杆下装着环形脚踏和支脚",
+    "en": "a black padded studio stool with a chrome column and circular footrest to one side",
+    "tags": "影棚 圆凳 升降 stool",
+    "cue": "black padded stool",
+    "provides": [
+      "seat",
+      "stool"
+    ],
+    "hideClose": true
+  },
+  {
+    "code": "XC405",
+    "kind": "accessory",
+    "name": "炭灰软呢帽",
+    "group": "日常帽饰",
+    "zh": "戴炭灰色羊毛软呢帽，帽冠中央压出凹褶，帽根绕一圈黑缎带",
+    "en": "a charcoal felt fedora with a pinched crown and black satin band",
+    "tags": "礼帽 秋冬 复古 fedora",
+    "cue": "charcoal fedora"
+  },
+  {
+    "code": "XC406",
+    "kind": "accessory",
+    "name": "驼色软呢帽",
+    "group": "日常帽饰",
+    "zh": "戴驼色呢毡礼帽，棕色帽带绕过微微上翘的帽檐",
+    "en": "a camel felt fedora with a brown band above a gently turned brim",
+    "tags": "礼帽 秋冬 驼色 fedora",
+    "cue": "tan fedora"
+  },
+  {
+    "code": "XC407",
+    "kind": "accessory",
+    "name": "砖红贝雷帽",
+    "group": "日常帽饰",
+    "zh": "砖红色羊毛贝雷帽稍向一侧倾斜，圆形帽顶自然垂落",
+    "en": "a brick red wool beret tilted softly to one side",
+    "tags": "法式 红色 秋日 beret",
+    "cue": "red beret"
+  },
+  {
+    "code": "XC408",
+    "kind": "accessory",
+    "name": "黑色贝雷帽",
+    "group": "日常帽饰",
+    "zh": "戴黑色羊毛贝雷帽，扁圆帽顶留着一小截绒梗",
+    "en": "a black wool beret with a soft flat crown and a tiny stem",
+    "tags": "法式 极简 黑色 beret",
+    "cue": "black beret"
+  },
+  {
+    "code": "XC410",
+    "kind": "accessory",
+    "name": "黑带宽檐草帽",
+    "group": "日常帽饰",
+    "zh": "戴原色拉菲草宽檐帽，窄黑帽带下的软檐自然起伏",
+    "en": "a wide woven raffia sun hat with a narrow black band and a soft wavy brim",
+    "tags": "草帽 遮阳 海滩 straw",
+    "cue": "wide straw hat"
+  },
+  {
+    "code": "XC411",
+    "kind": "accessory",
+    "name": "卡其渔夫帽",
+    "group": "日常帽饰",
+    "zh": "戴卡其棉斜纹渔夫帽，短檐向下，边缘留着同色压线",
+    "en": "a khaki cotton twill bucket hat with a stitched sloping brim",
+    "tags": "渔夫帽 户外 休闲 bucket",
+    "cue": "khaki bucket hat"
+  },
+  {
+    "code": "XC412",
+    "kind": "accessory",
+    "name": "藏青棒球帽",
+    "group": "日常帽饰",
+    "zh": "戴素面藏青棒球帽，六片拼接的帽冠配弧形帽舌",
+    "en": "a plain navy six panel baseball cap with a curved bill",
+    "tags": "运动 棒球 通勤 cap",
+    "cue": "navy baseball cap"
+  },
+  {
+    "code": "XC413",
+    "kind": "accessory",
+    "name": "芥黄罗纹帽",
+    "group": "日常帽饰",
+    "zh": "戴芥末黄粗针毛线帽，宽翻边上能看见凸起的竖向罗纹",
+    "en": "a mustard rib knit beanie with a chunky folded cuff",
+    "tags": "冬季 毛线 针织 beanie",
+    "cue": "mustard knit cap"
+  },
+  {
+    "code": "XC416",
+    "kind": "accessory",
+    "name": "酒红钟形帽",
+    "group": "日常帽饰",
+    "zh": "戴酒红色钟形毡帽，黑色帽带在一侧收成小结",
+    "en": "a claret felt cloche with a black ribbon gathered into a side knot",
+    "tags": "复古 二十年代 毡帽 cloche",
+    "cue": "burgundy cloche hat"
+  },
+  {
+    "code": "XC418",
+    "kind": "accessory",
+    "name": "浅棕牛仔帽",
+    "group": "日常帽饰",
+    "zh": "戴浅棕色牛仔毡帽，深棕帽带下的宽檐向两侧卷起",
+    "en": "a tan cowboy hat with a dark brown band and raised side brims",
+    "tags": "骑马 西部 牛仔 western",
+    "cue": "tan cowboy hat"
+  },
+  {
+    "code": "XC420",
+    "kind": "accessory",
+    "name": "白色空顶帽",
+    "group": "日常帽饰",
+    "zh": "戴白色运动遮阳帽，宽额带衔接弧形帽舌，头顶敞开",
+    "en": "a white open top sports visor with a padded band and a curved bill",
+    "tags": "运动 网球 遮阳 visor",
+    "cue": "white visor"
+  },
+  {
+    "code": "XC421",
+    "kind": "accessory",
+    "name": "金翠凤冠",
+    "group": "东方发饰",
+    "zh": "戴金翠相间的明式凤冠，两侧垂着细密的珠链",
+    "en": "a Ming bridal phoenix crown with gilded ornament, turquoise accents and side pearl strands",
+    "tags": "明制 婚礼 传统 fengguan",
+    "cue": "gold phoenix crown"
+  },
+  {
+    "code": "XC422",
+    "kind": "accessory",
+    "name": "珊瑚金步摇",
+    "group": "东方发饰",
+    "zh": "发间簪着金色花丝步摇，细小的红珊瑚珠串垂在鬓侧",
+    "en": "a gold filigree hairpin with fine strands of coral red beads at the temple",
+    "tags": "步摇 金簪 珊瑚 hairpin",
+    "cue": "red gold hairpin"
+  },
+  {
+    "code": "XC423",
+    "kind": "accessory",
+    "name": "碧珠银步摇",
+    "group": "东方发饰",
+    "zh": "发侧别着银色镂花步摇，碧绿色珠串末端垂着细小银饰",
+    "en": "a silver floral hairpin with jade green bead strands and tiny silver pendants",
+    "tags": "步摇 银簪 翠珠 hairpin",
+    "cue": "jade silver hairpin"
+  },
+  {
+    "code": "XC428",
+    "kind": "accessory",
+    "name": "唐式金花钗",
+    "group": "东方发饰",
+    "zh": "数支镂金花钗沿发髻两侧对称展开，细小红石嵌在花心",
+    "en": "a fan of matching gilt Tang floral pins with red stones around the hair",
+    "tags": "唐风 古装 花簪 huachai",
+    "cue": "gold floral pin"
+  },
+  {
+    "code": "XC429",
+    "kind": "accessory",
+    "name": "牡丹垂穗旗头",
+    "group": "东方发饰",
+    "zh": "戴横展的黑缎旗头，粉色绢花缀在中央，一缕红穗从侧边垂下",
+    "en": "a broad black satin Manchu headdress with a central pink silk flower and a red side tassel",
+    "tags": "清代 旗头 流苏 qitou",
+    "cue": "flower headdress"
+  },
+  {
+    "code": "XC430",
+    "kind": "accessory",
+    "name": "绛红云纹抹额",
+    "group": "东方发饰",
+    "zh": "额前系一条绛红缎面抹额，细金线沿边绣出云纹",
+    "en": "a crimson satin forehead band embroidered with fine golden clouds",
+    "tags": "绛红 中式 发带 forehead",
+    "cue": "red headband"
+  },
+  {
+    "code": "XC431",
+    "kind": "accessory",
+    "name": "藏青绣银抹额",
+    "group": "东方发饰",
+    "zh": "藏青色缎带横过额前，银色云纹沿着窄边展开",
+    "en": "a dark navy forehead band with delicate silver cloud embroidery",
+    "tags": "藏青 中式 发带 forehead",
+    "cue": "blue embroidered headband"
+  },
+  {
+    "code": "XC432",
+    "kind": "accessory",
+    "name": "烟纱帷帽",
+    "group": "东方发饰",
+    "zh": "戴黑色藤编帷帽，轻薄烟灰色面纱从平檐垂至肩侧",
+    "en": "a black woven Chinese veiled hat with translucent smoke gray gauze falling to the shoulders",
+    "tags": "帷帽 面纱 武侠 weimao",
+    "cue": "veiled hat"
+  },
+  {
+    "code": "XC433",
+    "kind": "accessory",
+    "name": "竹编斗笠",
+    "group": "东方发饰",
+    "zh": "戴浅棕竹篾斗笠，圆锥形宽檐下垂着细系绳",
+    "en": "a broad shallow conical bamboo hat with fine woven strips and a thin chin cord",
+    "tags": "斗笠 竹编 武侠 bamboo",
+    "cue": "bamboo straw hat"
+  },
+  {
+    "code": "XC434",
+    "kind": "accessory",
+    "name": "粉牡丹鬓花",
+    "group": "东方发饰",
+    "zh": "两鬓各簪一朵柔粉绢牡丹，层叠花瓣下露出小片绿叶",
+    "en": "soft pink silk peony hair ornaments with small leaves at both temples",
+    "tags": "牡丹 发花 绢花 peony",
+    "cue": "pink flower in hair"
+  },
+  {
+    "code": "XC437",
+    "kind": "accessory",
+    "name": "红球苏格兰帽",
+    "group": "织物与传统帽饰",
+    "zh": "戴藏青色苏格兰针织扁帽，圆帽顶缀一颗鲜红绒球",
+    "en": "a flat navy Scottish knit bonnet with a red wool pompom",
+    "tags": "苏格兰 针织 绒球 tam",
+    "cue": "red pompom cap"
+  },
+  {
+    "code": "XC439",
+    "kind": "accessory",
+    "name": "彩纹护耳帽",
+    "group": "织物与传统帽饰",
+    "zh": "戴多色提花针织护耳帽，菱形纹样下垂着两条短编绳",
+    "en": "a patterned Andean knit cap with colorful diamonds, earflaps and short braided cords",
+    "tags": "安第斯 民族 毛线 chullo",
+    "cue": "woven earflap hat"
+  },
+  {
+    "code": "XC440",
+    "kind": "accessory",
+    "name": "浅色叶编笠",
+    "group": "织物与传统帽饰",
+    "zh": "戴米白色越南叶编斗笠，尖锥形帽檐下是一条浅蓝系带",
+    "en": "a pale Vietnamese conical leaf hat with a light blue chin strap",
+    "tags": "越南 棕榈叶 斗笠 nonla",
+    "cue": "palm leaf hat"
+  },
+  {
+    "code": "XC443",
+    "kind": "accessory",
+    "name": "棕皮灰绒护耳帽",
+    "group": "织物与传统帽饰",
+    "zh": "戴深棕皮革护耳帽，额前和耳侧包着厚实的灰色仿毛",
+    "en": "a brown leather ushanka with thick gray faux fur trim and earflaps",
+    "tags": "冬季 皮帽 防寒 ushanka",
+    "cue": "brown fur lined cap"
+  },
+  {
+    "code": "XC445",
+    "kind": "accessory",
+    "name": "浅棕皮托特",
+    "group": "日常包袋",
+    "zh": "肩侧搭着浅棕色长提带托特包，宽方包身显出光滑皮纹",
+    "en": "a large tan leather tote with long straps resting against one side",
+    "tags": "通勤 方包 棕色 tote",
+    "cue": "tan tote bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC446",
+    "kind": "accessory",
+    "name": "黑色皮托特",
+    "group": "日常包袋",
+    "zh": "一只素黑皮革托特包挂在肩侧，细长双带与平直袋口相连",
+    "en": "a plain black leather shoulder tote with long twin straps and a straight top edge",
+    "tags": "通勤 黑色 极简 tote",
+    "cue": "black tote bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC447",
+    "kind": "accessory",
+    "name": "橄榄绿小挎包",
+    "group": "日常包袋",
+    "zh": "橄榄绿粒面皮革小挎包斜背在侧腰，翻盖边缘略圆",
+    "en": "a small olive pebbled leather crossbody bag with a rounded flap at the hip",
+    "tags": "斜挎 休闲 绿色 crossbody",
+    "cue": "olive crossbody bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC448",
+    "kind": "accessory",
+    "name": "干邑麂皮月牙包",
+    "group": "日常包袋",
+    "zh": "肩上搭着干邑棕麂皮月牙包，柔软包身顺着身体侧面自然垂落",
+    "en": "a slouchy cognac suede crescent bag hanging along one side from a shoulder strap",
+    "tags": "单肩 麂皮 月牙 hobo",
+    "cue": "brown crescent bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC449",
+    "kind": "accessory",
+    "name": "酒红梯形手袋",
+    "group": "日常包袋",
+    "zh": "一只酒红色硬挺梯形皮包摆在近旁的矮台上，弧形提手竖起",
+    "en": "a structured burgundy leather handbag with an upright curved handle on a low stand nearby",
+    "tags": "手提 酒红 通勤 handbag",
+    "cue": "burgundy handbag",
+    "hideClose": true
+  },
+  {
+    "code": "XC450",
+    "kind": "accessory",
+    "name": "奶油白手袋",
+    "group": "日常包袋",
+    "zh": "奶油白手袋静置在侧台上，弧形短提手两端连着金属扣件",
+    "en": "a cream leather handbag with a short arched handle and metal fittings displayed beside the outfit",
+    "tags": "手提 白色 通勤 handbag",
+    "cue": "cream handbag",
+    "hideClose": true
+  },
+  {
+    "code": "XC451",
+    "kind": "accessory",
+    "name": "祖母绿信封包",
+    "group": "晚宴与绣袋",
+    "zh": "一只祖母绿漆皮信封包平放在窄台一角，三角翻盖映出细亮边",
+    "en": "an emerald patent leather envelope clutch with a triangular flap resting on a narrow ledge",
+    "tags": "礼服 晚宴 手包 clutch",
+    "cue": "green clutch",
+    "hideClose": true
+  },
+  {
+    "code": "XC452",
+    "kind": "accessory",
+    "name": "藏青帆布双肩包",
+    "group": "旅行包袋",
+    "zh": "双肩背着藏青色蜡帆布背包，圆角包顶下缝着独立前袋",
+    "en": "a navy waxed canvas backpack with a rounded top and separate front pocket",
+    "tags": "通勤 双肩 旅行 backpack",
+    "cue": "navy backpack",
+    "hideClose": true
+  },
+  {
+    "code": "XC453",
+    "kind": "accessory",
+    "name": "军绿帆布双肩包",
+    "group": "旅行包袋",
+    "zh": "军绿色蜡帆布背包贴在身后，两条同色肩带贴合肩线",
+    "en": "an olive waxed canvas daypack worn on the back with matching shoulder straps",
+    "tags": "户外 军绿 徒步 backpack",
+    "cue": "green backpack",
+    "hideClose": true
+  },
+  {
+    "code": "XC455",
+    "kind": "accessory",
+    "name": "铁锈红水桶包",
+    "group": "日常包袋",
+    "zh": "铁锈红皮革水桶包挂在身侧，细皮绳收拢圆形袋口",
+    "en": "a rust red leather bucket bag with a gathered drawstring opening at one side",
+    "tags": "水桶包 皮革 抽绳 bucket",
+    "cue": "rust bucket bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC456",
+    "kind": "accessory",
+    "name": "本白帆布袋",
+    "group": "日常包袋",
+    "zh": "肩侧挂着本白色帆布托特袋，平直袋面只留细微的棉布折痕",
+    "en": "a plain ecru canvas shoulder tote with subtle folds in the cotton fabric",
+    "tags": "帆布 手袋 日常 canvas",
+    "cue": "canvas tote",
+    "hideClose": true
+  },
+  {
+    "code": "XC457",
+    "kind": "accessory",
+    "name": "黑尼龙腰包",
+    "group": "旅行包袋",
+    "zh": "黑色尼龙小腰包贴在腰侧，弧形包身上有一条横拉链",
+    "en": "a fitted black nylon belt bag at the hip with a horizontal zipper",
+    "tags": "运动 机能 腰包 utility",
+    "cue": "black belt bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC459",
+    "kind": "accessory",
+    "name": "藏青旅行桶袋",
+    "group": "旅行包袋",
+    "zh": "藏青色长筒旅行袋搁在一旁，棕色皮革提带延伸到包底两端",
+    "en": "a navy canvas duffel with tan leather handles and corner trim resting nearby",
+    "tags": "旅行 行李 帆布 duffel",
+    "cue": "navy duffle",
+    "hideClose": true
+  },
+  {
+    "code": "XC460",
+    "kind": "accessory",
+    "name": "海草编织篮包",
+    "group": "旅行包袋",
+    "zh": "原色海草编织篮包置于身侧，深棕色短皮带固定在宽袋口两端",
+    "en": "a golden straw beach basket with short dark leather handles resting nearby",
+    "tags": "沙滩 度假 编织 basket",
+    "cue": "straw basket bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC461",
+    "kind": "accessory",
+    "name": "金色硬壳晚宴包",
+    "group": "晚宴与绣袋",
+    "zh": "金色圆角硬壳晚宴包挂在肩侧，细链连接顶部的小珠扣",
+    "en": "a rounded brushed gold evening bag on a fine shoulder chain with a small clasp",
+    "tags": "金色 链条 晚宴 minaudiere",
+    "cue": "gold clutch",
+    "hideClose": true
+  },
+  {
+    "code": "XC462",
+    "kind": "accessory",
+    "name": "绛红绣莲荷包",
+    "group": "晚宴与绣袋",
+    "zh": "绛红缎面小荷包悬在腰侧，金粉色莲花刺绣下垂着一缕红穗",
+    "en": "a crimson satin waist pouch with gold and pink lotus embroidery and a hanging red tassel",
+    "tags": "中式 刺绣 流苏 hebao",
+    "cue": "red embroidered pouch",
+    "hideClose": true
+  },
+  {
+    "code": "XC463",
+    "kind": "accessory",
+    "name": "靛蓝花布包袱",
+    "group": "晚宴与绣袋",
+    "zh": "一只靛蓝碎花布包袱放在一旁，方布四角在包顶系成结",
+    "en": "an indigo floral cloth bundle with its corners knotted together on top resting nearby",
+    "tags": "中式 包袱 布艺 bundle",
+    "cue": "indigo cloth bag",
+    "hideClose": true
+  },
+  {
+    "code": "XC464",
+    "kind": "accessory",
+    "name": "栗色翻盖书包",
+    "group": "日常包袋",
+    "zh": "侧腰垂着栗色硬皮挎包，长肩带和两道扣带衬出方正翻盖",
+    "en": "a chestnut leather satchel at the hip with a long strap and twin buckle closures",
+    "tags": "复古 翻盖 书包 satchel",
+    "cue": "brown satchel",
+    "hideClose": true
+  }
+]

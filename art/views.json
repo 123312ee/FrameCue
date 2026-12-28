@@ -1,122 +1,1514 @@
 {
-  "BM00": ["tucking hair behind ear, elbow out","tucking hair back, other hand pocketed","head tilted toward shoulder, looking at camera","standing asymmetrically, tucking hair, other hand pocketed","tucking hair behind ear"],
-  "BM01": ["leaning forward, cradling white mug","sitting with mug in both hands","looking directly into camera","sitting with knees together, cradling white mug","leaning forward slightly"],
-  "BM02": ["holding clear umbrella beside shoulder","standing sideways beneath a clear umbrella","chin raised, looking diagonally upward","standing with ankles crossed beneath clear umbrella","holding umbrella shaft beside shoulder"],
-  "BM03": ["leaning forward, gripping tennis racket","gripping tennis racket with both hands","looking right","bending knees, gripping tennis racket for return","leaning forward"],
-  "BM04": ["cradling upright bouquet with both hands","holding wrapped bouquet, shoulders angled","looking down","standing asymmetrically, holding wrapped bouquet upright","angling one shoulder forward"],
-  "BM05": ["leaning against pillar with arms folded","folding arms against pillar, hips angled","looking back over shoulder toward camera","leaning against pillar, folding arms, crossing ankles","resting shoulder against pillar"],
-  "BM06": ["leaning forward, drawing arms behind torso","leaning forward with hands behind back","head tilted slightly, looking at camera","standing asymmetrically, clasping hands behind back","leaning forward slightly"],
-  "BM07": ["resting palm on waist, elbow out","resting hand on hip, shoulders angled","looking directly into camera","crossing ankles, resting one hand on hip","angling one shoulder forward"],
-  "BM08": ["twisting torso, touching opposite shoulder","turning torso away, touching opposite shoulder","looking back over shoulder toward camera","shifting weight, twisting torso, touching opposite shoulder","touching opposite shoulder"],
-  "BM09": ["extending both arms sideways","stretching both arms outward, palms down","chin raised, looking upward","standing wide, extending arms sideways","opening both shoulders"],
-  "BM10": ["waving with one hand raised","waving while moving forward","looking directly into camera","stepping forward, waving with one hand","waving beside ear"],
-  "BM11": ["leaning forward, raising one hand","jogging with one thigh lifted","looking left","jogging, lifting one knee and one hand","leaning forward"],
-  "BM12": ["stretching sideways with both arms raised","bending sideways with arms overhead","chin raised, looking upward","standing wide, stretching sideways with arms overhead","stretching both arms upward"],
-  "BM13": ["waving with opposite arm extended sideways","balancing, waving with opposite arm extended","head tilted slightly, looking at camera","kicking one heel back, waving one hand","waving beside ear"],
-  "BM14": ["sitting with shoulders angled","sitting sideways, crossing thighs","looking right","sitting with crossed legs, palm on knee","angling one shoulder forward"],
-  "BM15": ["supporting cheek with knuckles","sitting sideways, supporting cheek with knuckles","looking directly into camera","sitting sideways with ankles crossed, supporting cheek","resting knuckles against cheek"],
-  "BM16": ["holding open book in both hands","sitting with blue book open","looking down","sitting with knees together, holding open book","leaning forward slightly"],
-  "BM17": ["offering a white mug toward camera","sitting sideways, extending mug toward camera","looking directly into camera","sitting with ankles crossed, offering coffee","leaning forward"],
-  "BM18": ["holding phone upright, screen inward","holding upright phone, hand on hip","looking down","standing with phone, free hand on waist","angling one shoulder forward"],
-  "BM19": ["swinging free arm while shoulders rotate","carrying leather handbag by short handles","looking left","walking with leather handbag at one side","angling one shoulder forward"],
-  "BM20": ["sitting upright, shoulders level","sitting upright with thighs together","looking directly into camera","sitting upright, palms resting on knees together","keeping shoulders level"],
-  "BM21": ["raising one arm, gripping tennis racket","raising arm overhead for tennis serve","chin lifted, looking upward","standing wide, raising tennis racket to serve","lifting one arm overhead"],
-  "BM22": ["cradling bouquet and tucking hair back","holding bouquet while tucking hair back","head tilted slightly, looking at camera","crossing ankles, holding bouquet, tucking hair back","tucking hair behind ear"],
-  "BM23": ["holding open book, shoulders angled","sitting with book on crossed thighs","looking down","sitting with legs crossed, holding open book","angling one shoulder forward"],
-  "M01": ["drawing elbows slightly backward, shoulders angled","slipping hands into pockets, thumbs out","turning head left","waiting with hands pocketed and ankles crossed","angling one shoulder forward"],
-  "M02": ["pinching thread from opposite shoulder","pinching shoulder thread, other hand pocketed","looking down toward shoulder","standing asymmetrically, picking thread from opposite shoulder","pinching thread from opposite shoulder"],
-  "M03": ["bracing doorway with shoulder and palm","leaning into doorway, other hand behind","looking right through doorway","stepping aside, bracing palm against doorframe","pressing palm against doorframe"],
-  "M04": ["cupping one hand behind ear","cupping ear, hiding other hand behind","head tilted toward hand, looking at camera","shifting weight right, cupping hand behind ear","cupping hand behind ear"],
-  "M05": ["swinging one arm slightly","shifting hips left, one hand pocketed","looking right","shifting weight left, one hand in pocket",""],
-  "M06": ["massaging opposite shoulder against wall","leaning on wall, rubbing opposite shoulder","turning head left","leaning against wall, massaging opposite shoulder","pressing fingers against opposite shoulder"],
-  "M07": ["leaning forward with one arm behind","brushing leaves beside flowerbed","looking down","stepping around flowerbed, brushing leaves with fingertips","leaning forward slightly"],
-  "M08": ["pressing both palms against window","pressing both palms against window glass","looking through glass toward camera","standing with palms pressed against window","pressing palms against glass beside cheeks"],
-  "M09": ["raising one arm to part curtain","parting curtain, other hand on hip","looking upward","parting curtain overhead, one foot forward","raising arm beside curtain"],
-  "M10": ["supporting elbow, holding knuckles beside lips","resting knuckles by lips, supporting elbow","head tilted slightly, looking at camera","supporting elbow, bent knuckles beside lips","holding knuckles beside lips"],
-  "M11": ["extending left arm, right palm at waist","extending left arm, right hand on hip","looking right","crossing feet, extending left arm sideways","rotating shoulders slightly right"],
-  "M12": ["stretching left arm diagonally upward","bending right, reaching diagonally upward","chin raised, looking upward","standing wide, bending right, left arm raised","reaching diagonally upward"],
-  "M13": ["snapping fingers beside ear","snapping fingers, tapping opposite hip","looking toward camera, nodding slightly","lifting right heel, snapping fingers beside ear","snapping fingers beside ear"],
-  "M14": ["extending left arm, opposite forearm folded","sliding left, extending one arm","looking left","sliding left on bent knees, arm extended","extending arm sideways"],
-  "M15": ["crossing forearms, touching opposite shoulders","crossing arms to touch opposite shoulders","nodding slightly downward","standing wide, crossing forearms onto opposite shoulders","resting hands on opposite shoulders"],
-  "M16": ["twisting torso, lifting one arm overhead","turning shoulders, arms at different heights","looking back over shoulder toward camera","pivoting midstep, one arm overhead","raising one arm overhead"],
-  "M17": ["lifting bent arm, wrist beside ear","raising right forearm, left hand on waist","looking left","tapping left heel forward, lifting right forearm","holding bent wrist beside ear"],
-  "M18": ["spreading both arms with palms down","spreading arms, balancing on one side","head tilted left, looking at camera","kicking right heel back, spreading arms wide","opening both shoulders"],
-  "M19": ["twisting shoulders away, one arm behind","twisting torso with hand on hip","looking back over shoulder","crossing one foot forward, twisting shoulders away","rotating shoulders away"],
-  "M20": ["raising separated palms beside ears","lifting thigh, palms apart before clapping","looking straight toward camera","raising right knee, palms apart before clapping","raising open palms beside ears"],
-  "M21": ["pressing arms downward, shoulders open","sitting on bench, bracing hands beside hips","chin slightly raised, looking upward","gripping bench edge seated, knees together","drawing shoulders back"],
-  "M22": ["leaning forward, sweeping hand outward","sitting with crossed thighs, brushing lint aside","looking down","sitting with legs crossed, brushing crumbs away","leaning forward"],
-  "M23": ["twisting shoulders while seated","sitting sideways, turning shoulders back","looking back over shoulder toward camera","sitting sideways, ankles crossed, twisting shoulders","twisting shoulders back"],
-  "M24": ["lifting right arm, extending left arm sideways","sitting upright, stretching arms apart","eyes closed, chin slightly raised","sitting with knees together, right arm overhead","lifting one shoulder gently"],
-  "M25": ["hugging torso, holding opposite shoulder","sitting with arms wrapped around torso","head tilted slightly, looking toward camera","sitting with knees together, hugging torso","holding opposite shoulder"],
-  "M26": ["tapping rhythm with two raised fingers","sitting sideways, tapping two fingers in rhythm","looking right","sitting with ankles crossed, tapping two fingers","tapping fingers beside shoulder"],
-  "M27": ["lifting white mug by its handle","lifting white mug from side table","looking down","sitting with knees together, lifting white mug",""],
-  "M28": ["raising open palm while holding book","sitting upright, hand raised above open book","looking toward camera","sitting with open book, raising one hand","raising palm beside ear"],
-  "M29": ["holding bouquet angled toward left shoulder","sitting with bouquet, patting empty seat","turning head left","sitting cross-legged, holding bouquet, patting bench","holding flowers near shoulder"],
-  "M30": ["holding upright phone, microphone angled inward","leaning forward, holding phone for voice message","looking down","sitting sideways, recording voice message on phone","leaning forward"],
-  "M31": ["raising a white mug in toast","raising white mug, other hand pocketed","looking at camera","standing with one hand pocketed, raising mug",""],
-  "M32": ["balancing white mug on open palm","balancing mug, hand on waist","looking down","standing with mug balanced on open palm",""],
-  "M33": ["parting curtain rightward while holding mug","lifting curtain overhead, holding mug upright","turning head left","parting curtain rightward, holding mug, feet staggered","lifting curtain with raised arm"],
-  "M34": ["reaching toward bookshelf while holding open book","holding book open, reaching toward high shelf","looking upward","standing sideways, reaching toward bookshelf, holding book","stretching one arm upward"],
-  "M35": ["lifting open book into light","raising book with both hands","lifting gaze toward camera","leaning forward, lifting book into light","leaning forward slightly"],
-  "M36": ["pressing curled book page flat","holding book open, flattening curled page","turning head right","standing with crossed ankles, flattening book page",""],
-  "M37": ["aiming upright phone at window display","photographing shop window with upright phone","looking down","leaning forward, photographing display with phone","leaning forward slightly"],
-  "M38": ["waving toward upright phone","holding vertical phone and waving","looking slightly downward","standing, waving at phone held at distance","waving beside ear"],
-  "M39": ["tightening twine around bouquet","pulling bouquet ties together with both hands","looking down","leaning forward, tightening twine around bouquet","leaning forward slightly"],
-  "M40": ["cradling bouquet against forearm","cradling bouquet, other hand on waist","looking into distance at right","standing sideways, cradling bouquet against right forearm","holding flowers near right shoulder"],
-  "M41": ["holding clear umbrella, extending arm sideways","holding clear umbrella with balancing arm extended","looking down","stepping over puddle under clear umbrella","holding umbrella shaft beside shoulder"],
-  "M42": ["catching rain beyond umbrella, palm up","holding umbrella, extending upturned palm outside","looking right toward palm","standing beneath umbrella, palm extended into rain","raising open palm beside umbrella"],
-  "M43": ["twisting shoulders beneath clear umbrella","turning torso away under clear umbrella","looking back over shoulder","standing with torso turned beneath clear umbrella","holding umbrella shaft beside shoulder"],
-  "M44": ["knocking on door at frame left","knocking on door, carrying small handbag","turning head left","standing with crossed ankles, knocking, carrying handbag","knocking on door beside ear"],
-  "M45": ["sitting upright, lowering one arm","lowering handbag beside bench while seated","looking downward","sitting with knees together, lowering handbag",""],
-  "M46": ["leaning forward, extending left arm sideways","holding handbag aside, extending left arm","looking right","sidestepping with handbag, extending left arm sideways","leaning forward slightly"],
-  "M47": ["rotating shoulders, touching opposite collarbone","carrying handbag, touching opposite collarbone","looking back toward camera, nodding slightly","stopping midturn with handbag, touching collarbone","resting fingertips near collarbone"],
-  "M48": ["pressing tennis racket strings with fingertip","pressing racket strings, frame tilted left","looking down","standing sideways, pressing tennis racket strings",""],
-  "M49": ["drawing racket back, twisting shoulders right","returning racket across torso after volley","looking right","stepping forward after volley, drawing racket back","rotating shoulders right"],
-  "M50": ["wiping temple with wrist, holding racket","wiping temple with tennis racket held aside","looking down","standing with racket, wiping temple with wrist","wiping temple with wrist"],
-  "M51": ["forming rectangular frame with fingers","framing face with thumbs and index fingers","looking directly at camera","standing upright, forming rectangular frame with fingers","forming frame with thumbs and fingertips"],
-  "M52": ["cupping palms around mouth to call","leaning forward, calling through cupped hands","looking past camera","leaning forward, calling through cupped palms","cupping both hands around mouth"],
-  "M53": ["sliding two doors apart","pushing sliding doors apart with both hands","looking directly at camera","stepping through doorway, pushing sliding doors apart","leaning through doorway"],
-  "M54": ["covering ears with palms, elbows apart","leaning forward, covering both ears","eyes closed, chin slightly lowered","leaning forward, palms covering ears","covering both ears"],
-  "M55": ["pressing two fingertips against opposite wrist","taking pulse with two fingertips","looking down","standing still, checking pulse at wrist",""],
-  "M56": ["tucking hair, pressing opposite shoulder","smoothing hair while touching opposite shoulder","turning head right","standing sideways, tucking hair, touching opposite shoulder","smoothing hair behind ear"],
-  "M57": ["supporting elbow while touching opposite shoulder","lifting elbow, opposite hand on shoulder","turning head right","standing sideways, supporting elbow, stretching opposite shoulder","touching opposite shoulder"],
-  "M58": ["reaching up wall, bending torso right","stretching sideways against wall","looking left","standing beside wall, bending right, arm raised","reaching up along wall"],
-  "M59": ["raising right arm, left hand near collarbone","raising one arm, palm forward","looking toward camera","standing with right arm raised, palm forward","raising arm beside ear"],
-  "M60": ["folding forearms, tucking hands beneath elbows","leaning forward with forearms crossed","looking down","leaning forward, hands tucked beneath elbows","leaning forward slightly"],
-  "I01": ["looping tie around gathered curtain","standing sideways, tying gathered curtain","looking down","standing sideways, knotting curtain tie at waist",""],
-  "I02": ["lifting billowing curtain on open palm","lifting curtain with outstretched left arm","turning head left","standing with feet staggered, lifting billowing curtain","extending arm beside curtain"],
-  "I03": ["leaning beside window, tucking hair behind ear","resting shoulder on wall, tucking hair","head tilted right, looking toward camera","standing against wall, tucking hair behind ear","tucking hair behind ear"],
-  "I04": ["turning camera focus ring by window","supporting camera lens, turning focus ring","looking down","standing by window, adjusting camera focus",""],
-  "I05": ["holding folding fan open below shoulders","sitting sideways with open folding fan","looking toward the right","sitting with ankles crossed, holding open fan",""],
-  "I06": ["raising palm into window light","stretching right, palm raised toward window light","eyes closed, chin slightly raised","standing beside window, stretching right, palm raised","raising palm above brow"],
-  "I07": ["fastening hair clip above ear in mirror","securing hair clip, free hand behind back","looking slightly right into mirror","standing at mirror, fastening hair clip","fastening hair clip above ear"],
-  "I08": ["holding doorframe at ear height","holding doorframe while carrying handbag","looking back over shoulder toward camera","stepping through doorway with handbag, gripping doorframe","touching doorframe beside ear"],
-  "I09": ["balancing red apple on palm","holding apple by mirror, other hand behind","head tilted slightly, looking toward camera","standing beside mirror, balancing apple on palm",""],
-  "I10": ["smoothing opposite shoulder in mirror","smoothing opposite shoulder before mirror","looking down toward shoulder","standing before mirror, smoothing opposite shoulder","smoothing opposite shoulder"],
-  "I11": ["creasing folded note between fingertips","folding paper note beside doorway","looking down","standing sideways, folding note with both hands",""],
-  "I12": ["leaning against doorframe, touching earlobe","touching earlobe while leaning against doorframe","looking left toward doorway","crossing ankles against doorframe, touching earlobe","touching earlobe beside doorframe"],
-  "I13": ["leaning forward, sweeping one hand outward","smoothing sheet while seated on bed","looking down","sitting on bed edge, smoothing sheet outward","leaning forward"],
-  "I14": ["cradling bouquet against one forearm","sitting on bed corner, cradling bouquet","head tilted slightly, looking toward camera","sitting with ankles crossed, holding bouquet","angling one shoulder forward"],
-  "I15": ["leaning forward, drawing one arm behind","lifting corner of hanging bedspread","looking down","standing beside bed, lifting bedspread corner","leaning forward"],
-  "I16": ["twisting shoulders, brushing hair aside","sitting on bed, brushing hair back","looking back over shoulder","sitting on bed, twisting torso, smoothing hair","brushing hair behind ear"],
-  "I17": ["spreading fingers in window light","sitting upright, hand raised into window light","looking upward","sitting on bed, spreading fingers in light","raising hand beside ear"],
-  "I18": ["patting upright pillow with both hands","adjusting pillow against headboard while seated","turning head right","sitting on bed, patting pillow against headboard",""],
-  "I19": ["leaning into sofa cushion","tracing sofa armrest with fingertips","looking left","sitting with ankles crossed, tracing sofa armrest","resting shoulder against cushion"],
-  "I20": ["holding open folding fan at chest level","sitting with crossed thighs, holding open fan","head tilted slightly, looking toward camera","sitting on sofa, legs crossed, fan open",""],
-  "I21": ["leaning over sofa back, waving","leaning over sofa back, waving","looking toward camera","standing behind sofa, leaning forward and waving","waving beside ear"],
-  "I22": ["leaning against cushion with open book","sitting sideways, holding open book","turning head right","sitting sideways on sofa, holding open book","resting shoulder against cushion"],
-  "I23": ["leaning forward, moving cushion aside","shifting sofa cushion rightward with both hands","looking down","sitting on sofa, moving cushion rightward","leaning forward"],
-  "I24": ["holding camera with lens angled downward","sitting forward, holding camera above lap","looking down","sitting with legs crossed, holding camera","leaning forward"],
-  "I25": ["fastening earring at vanity mirror","sitting at vanity, fastening earring","turning head left toward mirror","sitting at vanity mirror, fastening earring","fastening earring between fingertips"],
-  "I26": ["smelling perfume on wrist, supporting elbow","sitting at vanity, lifting wrist near jaw","eyes closed, chin lowered","sitting at vanity, smelling perfume on wrist","holding wrist near jaw"],
-  "I27": ["pressing cap onto upright lipstick tube","seated at vanity, capping lipstick","looking down","sitting at vanity, pressing cap onto lipstick",""],
-  "I28": ["combing hair beside ear","sitting sideways, combing hair beside ear","looking right toward mirror","sitting on vanity stool, combing hair","combing hair beside ear"],
-  "I29": ["holding short bouquet above vase","sitting at vanity, steadying vase beneath bouquet","looking down","sitting at vanity, lowering bouquet toward vase",""],
-  "I30": ["leaning forward, extending one arm downward","sliding stool beneath vanity","looking down","standing beside vanity, pushing stool underneath","leaning forward"],
-  "I31": ["holding book, reaching for lamp cord","sitting sideways, holding book, reaching toward lamp","looking right","sitting with open book, grasping lamp cord","hooking fingertip around lamp cord"],
-  "I32": ["tightening camera wrist strap","sitting upright, adjusting camera wrist strap","looking down to the right","sitting with knees together, tightening camera strap",""],
-  "I33": ["lifting ribbon bookmark from open book","lifting bookmark from book on lap","looking down","sitting with crossed legs, lifting ribbon bookmark",""],
-  "I34": ["reclining against cushion, holding white mug","sitting back in armchair with white mug","lifting gaze toward camera","reclining in armchair, ankles crossed, holding mug","leaning back against cushion"],
-  "I35": ["unfolding travel map with both hands","unfolding travel map across lap","looking right","sitting upright, spreading travel map across knees",""],
-  "I36": ["casting finger shadows, resting knuckles near jaw","raising hand beside lamp, touching jaw","looking left","standing beside lamp, casting shadows with fingers","raising hand, touching jaw"]
+  "BM00": [
+    "tucking hair behind ear, elbow out",
+    "tucking hair back, other hand pocketed",
+    "head tilted toward shoulder, looking at camera",
+    "standing asymmetrically, tucking hair, other hand pocketed",
+    "tucking hair behind ear"
+  ],
+  "BM01": [
+    "leaning forward, cradling white mug",
+    "sitting with mug in both hands",
+    "looking directly into camera",
+    "sitting with knees together, cradling white mug",
+    "leaning forward slightly"
+  ],
+  "BM02": [
+    "holding clear umbrella beside shoulder",
+    "standing sideways beneath a clear umbrella",
+    "chin raised, looking diagonally upward",
+    "standing with ankles crossed beneath clear umbrella",
+    "holding umbrella shaft beside shoulder"
+  ],
+  "BM03": [
+    "leaning forward, gripping tennis racket",
+    "gripping tennis racket with both hands",
+    "looking right",
+    "bending knees, gripping tennis racket for return",
+    "leaning forward"
+  ],
+  "BM04": [
+    "cradling upright bouquet with both hands",
+    "holding wrapped bouquet, shoulders angled",
+    "looking down",
+    "standing asymmetrically, holding wrapped bouquet upright",
+    "angling one shoulder forward"
+  ],
+  "BM05": [
+    "leaning against pillar with arms folded",
+    "folding arms against pillar, hips angled",
+    "looking back over shoulder toward camera",
+    "leaning against pillar, folding arms, crossing ankles",
+    "resting shoulder against pillar"
+  ],
+  "BM06": [
+    "leaning forward, drawing arms behind torso",
+    "leaning forward with hands behind back",
+    "head tilted slightly, looking at camera",
+    "standing asymmetrically, clasping hands behind back",
+    "leaning forward slightly"
+  ],
+  "BM07": [
+    "resting palm on waist, elbow out",
+    "resting hand on hip, shoulders angled",
+    "looking directly into camera",
+    "crossing ankles, resting one hand on hip",
+    "angling one shoulder forward"
+  ],
+  "BM08": [
+    "twisting torso, touching opposite shoulder",
+    "turning torso away, touching opposite shoulder",
+    "looking back over shoulder toward camera",
+    "shifting weight, twisting torso, touching opposite shoulder",
+    "touching opposite shoulder"
+  ],
+  "BM09": [
+    "extending both arms sideways",
+    "stretching both arms outward, palms down",
+    "chin raised, looking upward",
+    "standing wide, extending arms sideways",
+    "opening both shoulders"
+  ],
+  "BM10": [
+    "waving with one hand raised",
+    "waving while moving forward",
+    "looking directly into camera",
+    "stepping forward, waving with one hand",
+    "waving beside ear"
+  ],
+  "BM11": [
+    "leaning forward, raising one hand",
+    "jogging with one thigh lifted",
+    "looking left",
+    "jogging, lifting one knee and one hand",
+    "leaning forward"
+  ],
+  "BM12": [
+    "stretching sideways with both arms raised",
+    "bending sideways with arms overhead",
+    "chin raised, looking upward",
+    "standing wide, stretching sideways with arms overhead",
+    "stretching both arms upward"
+  ],
+  "BM13": [
+    "waving with opposite arm extended sideways",
+    "balancing, waving with opposite arm extended",
+    "head tilted slightly, looking at camera",
+    "kicking one heel back, waving one hand",
+    "waving beside ear"
+  ],
+  "BM14": [
+    "sitting with shoulders angled",
+    "sitting sideways, crossing thighs",
+    "looking right",
+    "sitting with crossed legs, palm on knee",
+    "angling one shoulder forward"
+  ],
+  "BM15": [
+    "supporting cheek with knuckles",
+    "sitting sideways, supporting cheek with knuckles",
+    "looking directly into camera",
+    "sitting sideways with ankles crossed, supporting cheek",
+    "resting knuckles against cheek"
+  ],
+  "BM16": [
+    "holding open book in both hands",
+    "sitting with blue book open",
+    "looking down",
+    "sitting with knees together, holding open book",
+    "leaning forward slightly"
+  ],
+  "BM17": [
+    "offering a white mug toward camera",
+    "sitting sideways, extending mug toward camera",
+    "looking directly into camera",
+    "sitting with ankles crossed, offering coffee",
+    "leaning forward"
+  ],
+  "BM18": [
+    "holding phone upright, screen inward",
+    "holding upright phone, hand on hip",
+    "looking down",
+    "standing with phone, free hand on waist",
+    "angling one shoulder forward"
+  ],
+  "BM19": [
+    "swinging free arm while shoulders rotate",
+    "carrying leather handbag by short handles",
+    "looking left",
+    "walking with leather handbag at one side",
+    "angling one shoulder forward"
+  ],
+  "BM20": [
+    "sitting upright, shoulders level",
+    "sitting upright with thighs together",
+    "looking directly into camera",
+    "sitting upright, palms resting on knees together",
+    "keeping shoulders level"
+  ],
+  "BM21": [
+    "raising one arm, gripping tennis racket",
+    "raising arm overhead for tennis serve",
+    "chin lifted, looking upward",
+    "standing wide, raising tennis racket to serve",
+    "lifting one arm overhead"
+  ],
+  "BM22": [
+    "cradling bouquet and tucking hair back",
+    "holding bouquet while tucking hair back",
+    "head tilted slightly, looking at camera",
+    "crossing ankles, holding bouquet, tucking hair back",
+    "tucking hair behind ear"
+  ],
+  "BM23": [
+    "holding open book, shoulders angled",
+    "sitting with book on crossed thighs",
+    "looking down",
+    "sitting with legs crossed, holding open book",
+    "angling one shoulder forward"
+  ],
+  "M01": [
+    "drawing elbows slightly backward, shoulders angled",
+    "slipping hands into pockets, thumbs out",
+    "turning head left",
+    "waiting with hands pocketed and ankles crossed",
+    "angling one shoulder forward"
+  ],
+  "M02": [
+    "pinching thread from opposite shoulder",
+    "pinching shoulder thread, other hand pocketed",
+    "looking down toward shoulder",
+    "standing asymmetrically, picking thread from opposite shoulder",
+    "pinching thread from opposite shoulder"
+  ],
+  "M03": [
+    "bracing doorway with shoulder and palm",
+    "leaning into doorway, other hand behind",
+    "looking right through doorway",
+    "stepping aside, bracing palm against doorframe",
+    "pressing palm against doorframe"
+  ],
+  "M04": [
+    "cupping one hand behind ear",
+    "cupping ear, hiding other hand behind",
+    "head tilted toward hand, looking at camera",
+    "shifting weight right, cupping hand behind ear",
+    "cupping hand behind ear"
+  ],
+  "M05": [
+    "swinging one arm slightly",
+    "shifting hips left, one hand pocketed",
+    "looking right",
+    "shifting weight left, one hand in pocket",
+    ""
+  ],
+  "M06": [
+    "massaging opposite shoulder against wall",
+    "leaning on wall, rubbing opposite shoulder",
+    "turning head left",
+    "leaning against wall, massaging opposite shoulder",
+    "pressing fingers against opposite shoulder"
+  ],
+  "M07": [
+    "leaning forward with one arm behind",
+    "brushing leaves beside flowerbed",
+    "looking down",
+    "stepping around flowerbed, brushing leaves with fingertips",
+    "leaning forward slightly"
+  ],
+  "M08": [
+    "pressing both palms against window",
+    "pressing both palms against window glass",
+    "looking through glass toward camera",
+    "standing with palms pressed against window",
+    "pressing palms against glass beside cheeks"
+  ],
+  "M09": [
+    "raising one arm to part curtain",
+    "parting curtain, other hand on hip",
+    "looking upward",
+    "parting curtain overhead, one foot forward",
+    "raising arm beside curtain"
+  ],
+  "M10": [
+    "supporting elbow, holding knuckles beside lips",
+    "resting knuckles by lips, supporting elbow",
+    "head tilted slightly, looking at camera",
+    "supporting elbow, bent knuckles beside lips",
+    "holding knuckles beside lips"
+  ],
+  "M11": [
+    "extending left arm, right palm at waist",
+    "extending left arm, right hand on hip",
+    "looking right",
+    "crossing feet, extending left arm sideways",
+    "rotating shoulders slightly right"
+  ],
+  "M12": [
+    "stretching left arm diagonally upward",
+    "bending right, reaching diagonally upward",
+    "chin raised, looking upward",
+    "standing wide, bending right, left arm raised",
+    "reaching diagonally upward"
+  ],
+  "M13": [
+    "snapping fingers beside ear",
+    "snapping fingers, tapping opposite hip",
+    "looking toward camera, nodding slightly",
+    "lifting right heel, snapping fingers beside ear",
+    "snapping fingers beside ear"
+  ],
+  "M14": [
+    "extending left arm, opposite forearm folded",
+    "sliding left, extending one arm",
+    "looking left",
+    "sliding left on bent knees, arm extended",
+    "extending arm sideways"
+  ],
+  "M15": [
+    "crossing forearms, touching opposite shoulders",
+    "crossing arms to touch opposite shoulders",
+    "nodding slightly downward",
+    "standing wide, crossing forearms onto opposite shoulders",
+    "resting hands on opposite shoulders"
+  ],
+  "M16": [
+    "twisting torso, lifting one arm overhead",
+    "turning shoulders, arms at different heights",
+    "looking back over shoulder toward camera",
+    "pivoting midstep, one arm overhead",
+    "raising one arm overhead"
+  ],
+  "M17": [
+    "lifting bent arm, wrist beside ear",
+    "raising right forearm, left hand on waist",
+    "looking left",
+    "tapping left heel forward, lifting right forearm",
+    "holding bent wrist beside ear"
+  ],
+  "M18": [
+    "spreading both arms with palms down",
+    "spreading arms, balancing on one side",
+    "head tilted left, looking at camera",
+    "kicking right heel back, spreading arms wide",
+    "opening both shoulders"
+  ],
+  "M19": [
+    "twisting shoulders away, one arm behind",
+    "twisting torso with hand on hip",
+    "looking back over shoulder",
+    "crossing one foot forward, twisting shoulders away",
+    "rotating shoulders away"
+  ],
+  "M20": [
+    "raising separated palms beside ears",
+    "lifting thigh, palms apart before clapping",
+    "looking straight toward camera",
+    "raising right knee, palms apart before clapping",
+    "raising open palms beside ears"
+  ],
+  "M21": [
+    "pressing arms downward, shoulders open",
+    "sitting on bench, bracing hands beside hips",
+    "chin slightly raised, looking upward",
+    "gripping bench edge seated, knees together",
+    "drawing shoulders back"
+  ],
+  "M22": [
+    "leaning forward, sweeping hand outward",
+    "sitting with crossed thighs, brushing lint aside",
+    "looking down",
+    "sitting with legs crossed, brushing crumbs away",
+    "leaning forward"
+  ],
+  "M23": [
+    "twisting shoulders while seated",
+    "sitting sideways, turning shoulders back",
+    "looking back over shoulder toward camera",
+    "sitting sideways, ankles crossed, twisting shoulders",
+    "twisting shoulders back"
+  ],
+  "M24": [
+    "lifting right arm, extending left arm sideways",
+    "sitting upright, stretching arms apart",
+    "eyes closed, chin slightly raised",
+    "sitting with knees together, right arm overhead",
+    "lifting one shoulder gently"
+  ],
+  "M25": [
+    "hugging torso, holding opposite shoulder",
+    "sitting with arms wrapped around torso",
+    "head tilted slightly, looking toward camera",
+    "sitting with knees together, hugging torso",
+    "holding opposite shoulder"
+  ],
+  "M26": [
+    "tapping rhythm with two raised fingers",
+    "sitting sideways, tapping two fingers in rhythm",
+    "looking right",
+    "sitting with ankles crossed, tapping two fingers",
+    "tapping fingers beside shoulder"
+  ],
+  "M27": [
+    "lifting white mug by its handle",
+    "lifting white mug from side table",
+    "looking down",
+    "sitting with knees together, lifting white mug",
+    ""
+  ],
+  "M28": [
+    "raising open palm while holding book",
+    "sitting upright, hand raised above open book",
+    "looking toward camera",
+    "sitting with open book, raising one hand",
+    "raising palm beside ear"
+  ],
+  "M29": [
+    "holding bouquet angled toward left shoulder",
+    "sitting with bouquet, patting empty seat",
+    "turning head left",
+    "sitting cross-legged, holding bouquet, patting bench",
+    "holding flowers near shoulder"
+  ],
+  "M30": [
+    "holding upright phone, microphone angled inward",
+    "leaning forward, holding phone for voice message",
+    "looking down",
+    "sitting sideways, recording voice message on phone",
+    "leaning forward"
+  ],
+  "M31": [
+    "raising a white mug in toast",
+    "raising white mug, other hand pocketed",
+    "looking at camera",
+    "standing with one hand pocketed, raising mug",
+    ""
+  ],
+  "M32": [
+    "balancing white mug on open palm",
+    "balancing mug, hand on waist",
+    "looking down",
+    "standing with mug balanced on open palm",
+    ""
+  ],
+  "M33": [
+    "parting curtain rightward while holding mug",
+    "lifting curtain overhead, holding mug upright",
+    "turning head left",
+    "parting curtain rightward, holding mug, feet staggered",
+    "lifting curtain with raised arm"
+  ],
+  "M34": [
+    "reaching toward bookshelf while holding open book",
+    "holding book open, reaching toward high shelf",
+    "looking upward",
+    "standing sideways, reaching toward bookshelf, holding book",
+    "stretching one arm upward"
+  ],
+  "M35": [
+    "lifting open book into light",
+    "raising book with both hands",
+    "lifting gaze toward camera",
+    "leaning forward, lifting book into light",
+    "leaning forward slightly"
+  ],
+  "M36": [
+    "pressing curled book page flat",
+    "holding book open, flattening curled page",
+    "turning head right",
+    "standing with crossed ankles, flattening book page",
+    ""
+  ],
+  "M37": [
+    "aiming upright phone at window display",
+    "photographing shop window with upright phone",
+    "looking down",
+    "leaning forward, photographing display with phone",
+    "leaning forward slightly"
+  ],
+  "M38": [
+    "waving toward upright phone",
+    "holding vertical phone and waving",
+    "looking slightly downward",
+    "standing, waving at phone held at distance",
+    "waving beside ear"
+  ],
+  "M39": [
+    "tightening twine around bouquet",
+    "pulling bouquet ties together with both hands",
+    "looking down",
+    "leaning forward, tightening twine around bouquet",
+    "leaning forward slightly"
+  ],
+  "M40": [
+    "cradling bouquet against forearm",
+    "cradling bouquet, other hand on waist",
+    "looking into distance at right",
+    "standing sideways, cradling bouquet against right forearm",
+    "holding flowers near right shoulder"
+  ],
+  "M41": [
+    "holding clear umbrella, extending arm sideways",
+    "holding clear umbrella with balancing arm extended",
+    "looking down",
+    "stepping over puddle under clear umbrella",
+    "holding umbrella shaft beside shoulder"
+  ],
+  "M42": [
+    "catching rain beyond umbrella, palm up",
+    "holding umbrella, extending upturned palm outside",
+    "looking right toward palm",
+    "standing beneath umbrella, palm extended into rain",
+    "raising open palm beside umbrella"
+  ],
+  "M43": [
+    "twisting shoulders beneath clear umbrella",
+    "turning torso away under clear umbrella",
+    "looking back over shoulder",
+    "standing with torso turned beneath clear umbrella",
+    "holding umbrella shaft beside shoulder"
+  ],
+  "M44": [
+    "knocking on door at frame left",
+    "knocking on door, carrying small handbag",
+    "turning head left",
+    "standing with crossed ankles, knocking, carrying handbag",
+    "knocking on door beside ear"
+  ],
+  "M45": [
+    "sitting upright, lowering one arm",
+    "lowering handbag beside bench while seated",
+    "looking downward",
+    "sitting with knees together, lowering handbag",
+    ""
+  ],
+  "M46": [
+    "leaning forward, extending left arm sideways",
+    "holding handbag aside, extending left arm",
+    "looking right",
+    "sidestepping with handbag, extending left arm sideways",
+    "leaning forward slightly"
+  ],
+  "M47": [
+    "rotating shoulders, touching opposite collarbone",
+    "carrying handbag, touching opposite collarbone",
+    "looking back toward camera, nodding slightly",
+    "stopping midturn with handbag, touching collarbone",
+    "resting fingertips near collarbone"
+  ],
+  "M48": [
+    "pressing tennis racket strings with fingertip",
+    "pressing racket strings, frame tilted left",
+    "looking down",
+    "standing sideways, pressing tennis racket strings",
+    ""
+  ],
+  "M49": [
+    "drawing racket back, twisting shoulders right",
+    "returning racket across torso after volley",
+    "looking right",
+    "stepping forward after volley, drawing racket back",
+    "rotating shoulders right"
+  ],
+  "M50": [
+    "wiping temple with wrist, holding racket",
+    "wiping temple with tennis racket held aside",
+    "looking down",
+    "standing with racket, wiping temple with wrist",
+    "wiping temple with wrist"
+  ],
+  "M51": [
+    "forming rectangular frame with fingers",
+    "framing face with thumbs and index fingers",
+    "looking directly at camera",
+    "standing upright, forming rectangular frame with fingers",
+    "forming frame with thumbs and fingertips"
+  ],
+  "M52": [
+    "cupping palms around mouth to call",
+    "leaning forward, calling through cupped hands",
+    "looking past camera",
+    "leaning forward, calling through cupped palms",
+    "cupping both hands around mouth"
+  ],
+  "M53": [
+    "sliding two doors apart",
+    "pushing sliding doors apart with both hands",
+    "looking directly at camera",
+    "stepping through doorway, pushing sliding doors apart",
+    "leaning through doorway"
+  ],
+  "M54": [
+    "covering ears with palms, elbows apart",
+    "leaning forward, covering both ears",
+    "eyes closed, chin slightly lowered",
+    "leaning forward, palms covering ears",
+    "covering both ears"
+  ],
+  "M55": [
+    "pressing two fingertips against opposite wrist",
+    "taking pulse with two fingertips",
+    "looking down",
+    "standing still, checking pulse at wrist",
+    ""
+  ],
+  "M56": [
+    "tucking hair, pressing opposite shoulder",
+    "smoothing hair while touching opposite shoulder",
+    "turning head right",
+    "standing sideways, tucking hair, touching opposite shoulder",
+    "smoothing hair behind ear"
+  ],
+  "M57": [
+    "supporting elbow while touching opposite shoulder",
+    "lifting elbow, opposite hand on shoulder",
+    "turning head right",
+    "standing sideways, supporting elbow, stretching opposite shoulder",
+    "touching opposite shoulder"
+  ],
+  "M58": [
+    "reaching up wall, bending torso right",
+    "stretching sideways against wall",
+    "looking left",
+    "standing beside wall, bending right, arm raised",
+    "reaching up along wall"
+  ],
+  "M59": [
+    "raising right arm, left hand near collarbone",
+    "raising one arm, palm forward",
+    "looking toward camera",
+    "standing with right arm raised, palm forward",
+    "raising arm beside ear"
+  ],
+  "M60": [
+    "folding forearms, tucking hands beneath elbows",
+    "leaning forward with forearms crossed",
+    "looking down",
+    "leaning forward, hands tucked beneath elbows",
+    "leaning forward slightly"
+  ],
+  "I01": [
+    "looping tie around gathered curtain",
+    "standing sideways, tying gathered curtain",
+    "looking down",
+    "standing sideways, knotting curtain tie at waist",
+    ""
+  ],
+  "I02": [
+    "lifting billowing curtain on open palm",
+    "lifting curtain with outstretched left arm",
+    "turning head left",
+    "standing with feet staggered, lifting billowing curtain",
+    "extending arm beside curtain"
+  ],
+  "I03": [
+    "leaning beside window, tucking hair behind ear",
+    "resting shoulder on wall, tucking hair",
+    "head tilted right, looking toward camera",
+    "standing against wall, tucking hair behind ear",
+    "tucking hair behind ear"
+  ],
+  "I04": [
+    "turning camera focus ring by window",
+    "supporting camera lens, turning focus ring",
+    "looking down",
+    "standing by window, adjusting camera focus",
+    ""
+  ],
+  "I05": [
+    "holding folding fan open below shoulders",
+    "sitting sideways with open folding fan",
+    "looking toward the right",
+    "sitting with ankles crossed, holding open fan",
+    ""
+  ],
+  "I06": [
+    "raising palm into window light",
+    "stretching right, palm raised toward window light",
+    "eyes closed, chin slightly raised",
+    "standing beside window, stretching right, palm raised",
+    "raising palm above brow"
+  ],
+  "I07": [
+    "fastening hair clip above ear in mirror",
+    "securing hair clip, free hand behind back",
+    "looking slightly right into mirror",
+    "standing at mirror, fastening hair clip",
+    "fastening hair clip above ear"
+  ],
+  "I08": [
+    "holding doorframe at ear height",
+    "holding doorframe while carrying handbag",
+    "looking back over shoulder toward camera",
+    "stepping through doorway with handbag, gripping doorframe",
+    "touching doorframe beside ear"
+  ],
+  "I09": [
+    "balancing red apple on palm",
+    "holding apple by mirror, other hand behind",
+    "head tilted slightly, looking toward camera",
+    "standing beside mirror, balancing apple on palm",
+    ""
+  ],
+  "I10": [
+    "smoothing opposite shoulder in mirror",
+    "smoothing opposite shoulder before mirror",
+    "looking down toward shoulder",
+    "standing before mirror, smoothing opposite shoulder",
+    "smoothing opposite shoulder"
+  ],
+  "I11": [
+    "creasing folded note between fingertips",
+    "folding paper note beside doorway",
+    "looking down",
+    "standing sideways, folding note with both hands",
+    ""
+  ],
+  "I12": [
+    "leaning against doorframe, touching earlobe",
+    "touching earlobe while leaning against doorframe",
+    "looking left toward doorway",
+    "crossing ankles against doorframe, touching earlobe",
+    "touching earlobe beside doorframe"
+  ],
+  "I13": [
+    "leaning forward, sweeping one hand outward",
+    "smoothing sheet while seated on bed",
+    "looking down",
+    "sitting on bed edge, smoothing sheet outward",
+    "leaning forward"
+  ],
+  "I14": [
+    "cradling bouquet against one forearm",
+    "sitting on bed corner, cradling bouquet",
+    "head tilted slightly, looking toward camera",
+    "sitting with ankles crossed, holding bouquet",
+    "angling one shoulder forward"
+  ],
+  "I15": [
+    "leaning forward, drawing one arm behind",
+    "lifting corner of hanging bedspread",
+    "looking down",
+    "standing beside bed, lifting bedspread corner",
+    "leaning forward"
+  ],
+  "I16": [
+    "twisting shoulders, brushing hair aside",
+    "sitting on bed, brushing hair back",
+    "looking back over shoulder",
+    "sitting on bed, twisting torso, smoothing hair",
+    "brushing hair behind ear"
+  ],
+  "I17": [
+    "spreading fingers in window light",
+    "sitting upright, hand raised into window light",
+    "looking upward",
+    "sitting on bed, spreading fingers in light",
+    "raising hand beside ear"
+  ],
+  "I18": [
+    "patting upright pillow with both hands",
+    "adjusting pillow against headboard while seated",
+    "turning head right",
+    "sitting on bed, patting pillow against headboard",
+    ""
+  ],
+  "I19": [
+    "leaning into sofa cushion",
+    "tracing sofa armrest with fingertips",
+    "looking left",
+    "sitting with ankles crossed, tracing sofa armrest",
+    "resting shoulder against cushion"
+  ],
+  "I20": [
+    "holding open folding fan at chest level",
+    "sitting with crossed thighs, holding open fan",
+    "head tilted slightly, looking toward camera",
+    "sitting on sofa, legs crossed, fan open",
+    ""
+  ],
+  "I21": [
+    "leaning over sofa back, waving",
+    "leaning over sofa back, waving",
+    "looking toward camera",
+    "standing behind sofa, leaning forward and waving",
+    "waving beside ear"
+  ],
+  "I22": [
+    "leaning against cushion with open book",
+    "sitting sideways, holding open book",
+    "turning head right",
+    "sitting sideways on sofa, holding open book",
+    "resting shoulder against cushion"
+  ],
+  "I23": [
+    "leaning forward, moving cushion aside",
+    "shifting sofa cushion rightward with both hands",
+    "looking down",
+    "sitting on sofa, moving cushion rightward",
+    "leaning forward"
+  ],
+  "I24": [
+    "holding camera with lens angled downward",
+    "sitting forward, holding camera above lap",
+    "looking down",
+    "sitting with legs crossed, holding camera",
+    "leaning forward"
+  ],
+  "I25": [
+    "fastening earring at vanity mirror",
+    "sitting at vanity, fastening earring",
+    "turning head left toward mirror",
+    "sitting at vanity mirror, fastening earring",
+    "fastening earring between fingertips"
+  ],
+  "I26": [
+    "smelling perfume on wrist, supporting elbow",
+    "sitting at vanity, lifting wrist near jaw",
+    "eyes closed, chin lowered",
+    "sitting at vanity, smelling perfume on wrist",
+    "holding wrist near jaw"
+  ],
+  "I27": [
+    "pressing cap onto upright lipstick tube",
+    "seated at vanity, capping lipstick",
+    "looking down",
+    "sitting at vanity, pressing cap onto lipstick",
+    ""
+  ],
+  "I28": [
+    "combing hair beside ear",
+    "sitting sideways, combing hair beside ear",
+    "looking right toward mirror",
+    "sitting on vanity stool, combing hair",
+    "combing hair beside ear"
+  ],
+  "I29": [
+    "holding short bouquet above vase",
+    "sitting at vanity, steadying vase beneath bouquet",
+    "looking down",
+    "sitting at vanity, lowering bouquet toward vase",
+    ""
+  ],
+  "I30": [
+    "leaning forward, extending one arm downward",
+    "sliding stool beneath vanity",
+    "looking down",
+    "standing beside vanity, pushing stool underneath",
+    "leaning forward"
+  ],
+  "I31": [
+    "holding book, reaching for lamp cord",
+    "sitting sideways, holding book, reaching toward lamp",
+    "looking right",
+    "sitting with open book, grasping lamp cord",
+    "hooking fingertip around lamp cord"
+  ],
+  "I32": [
+    "tightening camera wrist strap",
+    "sitting upright, adjusting camera wrist strap",
+    "looking down to the right",
+    "sitting with knees together, tightening camera strap",
+    ""
+  ],
+  "I33": [
+    "lifting ribbon bookmark from open book",
+    "lifting bookmark from book on lap",
+    "looking down",
+    "sitting with crossed legs, lifting ribbon bookmark",
+    ""
+  ],
+  "I34": [
+    "reclining against cushion, holding white mug",
+    "sitting back in armchair with white mug",
+    "lifting gaze toward camera",
+    "reclining in armchair, ankles crossed, holding mug",
+    "leaning back against cushion"
+  ],
+  "I35": [
+    "unfolding travel map with both hands",
+    "unfolding travel map across lap",
+    "looking right",
+    "sitting upright, spreading travel map across knees",
+    ""
+  ],
+  "I36": [
+    "casting finger shadows, resting knuckles near jaw",
+    "raising hand beside lamp, touching jaw",
+    "looking left",
+    "standing beside lamp, casting shadows with fingers",
+    "raising hand, touching jaw"
+  ],
+  "QP001": [
+    "reclining on both hands",
+    "reclining on both hands",
+    "gentle head tilt",
+    "seated, reclining on both hands",
+    "diagonal recline, arms braced behind"
+  ],
+  "QP002": [
+    "upright side sit",
+    "upright side sit",
+    "looking at camera",
+    "upright side sit",
+    "upright seated posture, slight shoulder turn"
+  ],
+  "QP003": [
+    "seated shoulders open",
+    "seated shoulders open",
+    "looking up",
+    "seated legs extended",
+    "seated recline, shoulders drawn back"
+  ],
+  "QP004": [
+    "side saddle sit",
+    "side saddle sit",
+    "looking at camera",
+    "side saddle sit",
+    "upright seated posture, level shoulders"
+  ],
+  "QP005": [
+    "seated hair touch",
+    "seated hair touch",
+    "gentle head tilt",
+    "seated hair touch",
+    "hand at hairline, elbow out"
+  ],
+  "QP006": [
+    "seated hand on waist",
+    "seated hand on waist",
+    "looking left",
+    "seated hand on waist",
+    "one shoulder drawn back, opposite arm out"
+  ],
+  "QP007": [
+    "prone on forearms",
+    "prone on forearms",
+    "looking at camera",
+    "prone on forearms",
+    "prone, upper chest lifted on forearms"
+  ],
+  "QP008": [
+    "seated elbows wide",
+    "seated elbows wide",
+    "looking at camera",
+    "seated elbows wide",
+    "hands behind head, elbows wide, chest lifted"
+  ],
+  "QP009": [
+    "side lean on elbow",
+    "side lean on elbow",
+    "looking right",
+    "seated, side lean on elbow",
+    "side lean, forearm support, sloping shoulders"
+  ],
+  "QP010": [
+    "seated reaching forward",
+    "seated reaching forward",
+    "gaze lowered",
+    "seated reaching forward",
+    "seated forward lean, arms reaching down"
+  ],
+  "QP011": [
+    "long sit hands behind head",
+    "long sit hands behind head",
+    "looking at camera",
+    "long sit hands behind head",
+    "upright seated posture, hands cradling head"
+  ],
+  "QP012": [
+    "seated cheek support",
+    "seated cheek support",
+    "gentle head tilt",
+    "seated cheek support",
+    "hand beside ear, cheek resting on palm"
+  ],
+  "QP013": [
+    "seated V balance",
+    "seated V balance",
+    "looking at camera",
+    "seated V balance",
+    "reclining on arms, lowered shoulders"
+  ],
+  "QP014": [
+    "seated hands touching",
+    "seated hands touching",
+    "gaze lowered",
+    "seated ankle hold",
+    "diagonal forward lean, arms drawn together"
+  ],
+  "QP015": [
+    "asymmetric standing pose",
+    "asymmetric standing pose",
+    "gentle head tilt",
+    "asymmetric standing pose",
+    "uneven shoulders, one arm angled outward"
+  ],
+  "QP016": [
+    "hands on crown",
+    "hands on crown",
+    "looking at camera",
+    "hands on crown",
+    "both hands on crown, elbows out"
+  ],
+  "QP017": [
+    "relaxed arms down",
+    "relaxed arms down",
+    "looking right",
+    "relaxed arms down",
+    "relaxed shoulders, one shoulder forward"
+  ],
+  "QP018": [
+    "hands on hips",
+    "hands on hips",
+    "looking at camera",
+    "hands on hips",
+    "level shoulders, upper arms angled out"
+  ],
+  "QP019": [
+    "palms together overhead",
+    "palms together overhead",
+    "looking up",
+    "palms together overhead",
+    "arms overhead, upper arms beside ears"
+  ],
+  "QP020": [
+    "one hand behind head",
+    "one hand behind head",
+    "gentle head tilt",
+    "one hand behind head",
+    "one hand behind head, elbow out"
+  ],
+  "QP021": [
+    "high wave",
+    "high wave",
+    "looking at camera",
+    "high wave",
+    "one arm raised diagonally"
+  ],
+  "QP022": [
+    "hands behind back",
+    "hands behind back",
+    "looking at camera",
+    "hands behind back",
+    "open shoulders, arms behind back"
+  ],
+  "QP024": [
+    "hand on crown",
+    "hand on crown",
+    "looking at camera",
+    "hand on crown",
+    "hand on crown, tilted shoulders"
+  ],
+  "QP025": [
+    "wide stance",
+    "wide stance",
+    "looking at camera",
+    "wide stance",
+    "frontal torso, arms angled out"
+  ],
+  "QP026": [
+    "single arm raised",
+    "single arm raised",
+    "looking at camera",
+    "single arm raised",
+    "one arm overhead, bent elbow"
+  ],
+  "QP027": [
+    "hands behind neck",
+    "hands behind neck",
+    "gentle head tilt",
+    "hands behind neck",
+    "hands at nape, open elbows"
+  ],
+  "QP029": [
+    "shading the brow",
+    "shading the brow",
+    "looking left",
+    "shading the brow",
+    "hand shading forehead, opposite arm extended"
+  ],
+  "QP030": [
+    "arms in a high V",
+    "arms in a high V",
+    "looking up",
+    "arms in a high V",
+    "raised arms in wide V, lifted chest"
+  ],
+  "QP031": [
+    "upright kneeling",
+    "upright kneeling",
+    "looking at camera",
+    "upright kneeling",
+    "three-quarter torso, lowered shoulders"
+  ],
+  "QP032": [
+    "elbows spread",
+    "elbows spread",
+    "looking at camera",
+    "kneeling, elbows spread",
+    "upright torso, hands behind neck"
+  ],
+  "QP033": [
+    "upright half kneel",
+    "upright half kneel",
+    "looking at camera",
+    "upright half kneel",
+    "upright torso, one shoulder advanced"
+  ],
+  "QP034": [
+    "kneeling back arch",
+    "kneeling back arch",
+    "looking up",
+    "kneeling back arch",
+    "backbend, chest lifted, arms hanging"
+  ],
+  "QP035": [
+    "parallel arms overhead",
+    "parallel arms overhead",
+    "looking at camera",
+    "kneeling, parallel arms overhead",
+    "parallel arms overhead, raised shoulders"
+  ],
+  "QP036": [
+    "hand on hair and hip",
+    "hand on hair and hip",
+    "gentle head tilt",
+    "kneeling, hand on hair and hip",
+    "hand on crown, one elbow raised"
+  ],
+  "QP037": [
+    "leaning half kneel",
+    "leaning half kneel",
+    "looking up",
+    "leaning half kneel",
+    "forward lean, one shoulder lowered"
+  ],
+  "QP039": [
+    "sitting upright",
+    "sitting upright",
+    "gaze lowered",
+    "kneeling, sitting on heels",
+    "upright seated posture, arms close to sides"
+  ],
+  "QP040": [
+    "kneeling side reach",
+    "kneeling side reach",
+    "looking at camera",
+    "kneeling side reach",
+    "diagonal upward reach, one shoulder raised"
+  ],
+  "QP041": [
+    "side folded kneel",
+    "side folded kneel",
+    "looking at camera",
+    "side folded kneel",
+    "slight torso turn, level shoulders"
+  ],
+  "QP042": [
+    "leaning on palms",
+    "leaning on palms",
+    "gaze lowered",
+    "kneeling, hands and knees on mat",
+    "forward lean, weight on straight arms"
+  ],
+  "QP043": [
+    "seated hands behind head",
+    "seated hands behind head",
+    "looking at camera",
+    "seated hands behind head",
+    "straight back, hands behind head, elbows wide"
+  ],
+  "QP044": [
+    "seated arms braced",
+    "seated arms braced",
+    "looking at camera",
+    "bent knees seated",
+    "slight recline, arms braced behind"
+  ],
+  "QP045": [
+    "side sit hand braced",
+    "side sit hand braced",
+    "looking at camera",
+    "side sit hand braced",
+    "seated torso twist, one arm braced behind"
+  ],
+  "QP046": [
+    "seated cheek in hand",
+    "seated cheek in hand",
+    "gentle head tilt",
+    "seated cheek in hand",
+    "side lean, cheek supported by palm"
+  ],
+  "QP047": [
+    "seated diagonal reach",
+    "seated diagonal reach",
+    "looking up",
+    "seated diagonal reach",
+    "one lowered shoulder, opposite arm raised"
+  ],
+  "QP048": [
+    "hand near chin",
+    "hand near chin",
+    "looking at camera",
+    "cross legged sit",
+    "fingertips at chin, relaxed shoulders"
+  ],
+  "QP049": [
+    "lying supine arms overhead",
+    "lying supine arms overhead",
+    "looking up",
+    "lying supine arms overhead",
+    "supine, arms overhead in a wide V"
+  ],
+  "QP050": [
+    "reclining on one elbow",
+    "reclining on one elbow",
+    "gentle head tilt",
+    "reclining, reclining on one elbow",
+    "side lying, propped on forearm"
+  ],
+  "QP051": [
+    "prone hands stacked",
+    "prone hands stacked",
+    "gaze lowered",
+    "prone feet curled up",
+    "prone, hands stacked beside face"
+  ],
+  "QP053": [
+    "side lying",
+    "side lying",
+    "looking at camera",
+    "side lying stacked legs",
+    "side lying, lower shoulder grounded"
+  ],
+  "QP054": [
+    "resting supine",
+    "resting supine",
+    "looking up",
+    "supine legs vertical",
+    "supine, relaxed shoulders, arms at sides"
+  ],
+  "QP055": [
+    "side lying long stretch",
+    "side lying long stretch",
+    "looking at camera",
+    "side lying long stretch",
+    "side lying, lower arm extended overhead"
+  ],
+  "QP056": [
+    "prone resting on arms",
+    "prone resting on arms",
+    "looking right",
+    "prone resting on arms",
+    "prone, cheek on folded forearms"
+  ],
+  "QP058": [
+    "balanced low squat",
+    "balanced low squat",
+    "looking at camera",
+    "balanced low squat",
+    "upright torso, arms spread low"
+  ],
+  "QP059": [
+    "side squat hand down",
+    "side squat hand down",
+    "looking at camera",
+    "side squat hand down",
+    "angled shoulders, one arm braced low"
+  ],
+  "QP060": [
+    "crouching chin in hand",
+    "crouching chin in hand",
+    "looking at camera",
+    "crouching chin in hand",
+    "slight forward lean, cheek in palm"
+  ],
+  "QP061": [
+    "squat hand on head",
+    "squat hand on head",
+    "gentle head tilt",
+    "squat hand on head",
+    "slight turn, hand at crown, elbow out"
+  ],
+  "QP062": [
+    "squat hands grounded",
+    "squat hands grounded",
+    "gaze lowered",
+    "squat hands grounded",
+    "forward lean, parallel arms braced down"
+  ],
+  "QP063": [
+    "twisting crouch",
+    "twisting crouch",
+    "looking right",
+    "twisting crouch",
+    "torso twist, one shoulder drawn back"
+  ],
+  "QP064": [
+    "standing forward lean",
+    "standing forward lean",
+    "gaze lowered",
+    "standing forward lean",
+    "forward bend, flat upper back, arms braced"
+  ],
+  "QP065": [
+    "forward fold reaching",
+    "forward fold reaching",
+    "gaze lowered",
+    "forward fold reaching",
+    "forward fold, relaxed neck, arms down"
+  ],
+  "QP066": [
+    "angled lean hand on hip",
+    "angled lean hand on hip",
+    "looking up",
+    "angled lean hand on hip",
+    "diagonal lean, one arm bent outward"
+  ],
+  "QP067": [
+    "leaning forward",
+    "leaning forward",
+    "looking at camera",
+    "two hands on thighs",
+    "forward tilt, shoulders drawn in"
+  ],
+  "QP068": [
+    "arms hanging forward",
+    "arms hanging forward",
+    "gaze lowered",
+    "arms hanging forward",
+    "deep forward fold, arms hanging freely"
+  ],
+  "QP069": [
+    "balancing angled forward",
+    "balancing angled forward",
+    "gaze lowered",
+    "one leg balance",
+    "nearly horizontal torso, arms hanging down"
+  ],
+  "QP070": [
+    "standing back arc",
+    "standing back arc",
+    "looking up",
+    "standing back arc",
+    "profile, backbend, arms relaxed"
+  ],
+  "QP072": [
+    "overhead backwards reach",
+    "overhead backwards reach",
+    "looking up",
+    "overhead backwards reach",
+    "profile, backbend, arms reaching overhead"
+  ],
+  "QP073": [
+    "level outstretched arms",
+    "level outstretched arms",
+    "looking right",
+    "level outstretched arms",
+    "torso twist, arms at shoulder height"
+  ],
+  "QP074": [
+    "kneeling torso turn",
+    "kneeling torso turn",
+    "looking left",
+    "kneeling torso turn",
+    "shoulders turned, one arm bent outward"
+  ],
+  "QP075": [
+    "seated torso twist",
+    "seated torso twist",
+    "looking right",
+    "seated torso twist",
+    "seated twist, one arm braced behind"
+  ],
+  "QU001": [
+    "two hand heart",
+    "two hand heart",
+    "looking at camera",
+    "two hand heart",
+    "two-hand heart at chest level"
+  ],
+  "QU002": [
+    "overhead heart hands",
+    "overhead heart hands",
+    "looking at camera",
+    "overhead heart hands",
+    "arms curved into overhead heart"
+  ],
+  "QU003": [
+    "finger heart by cheek",
+    "finger heart by cheek",
+    "looking at camera",
+    "finger heart by cheek",
+    "finger heart beside cheek"
+  ],
+  "QU004": [
+    "double peace signs",
+    "double peace signs",
+    "looking at camera",
+    "double peace signs",
+    "double peace signs beside chin, palms out"
+  ],
+  "QU005": [
+    "single peace sign",
+    "single peace sign",
+    "gentle head tilt",
+    "single peace sign",
+    "reverse peace sign beside ear"
+  ],
+  "QU006": [
+    "cheek on fist",
+    "cheek on fist",
+    "gentle head tilt",
+    "cheek on fist",
+    "cheek on loose fist"
+  ],
+  "QU007": [
+    "both index fingers up",
+    "both index fingers up",
+    "looking at camera",
+    "both index fingers up",
+    "index fingers raised beside crown"
+  ],
+  "QU008": [
+    "curled hands by temples",
+    "curled hands by temples",
+    "looking at camera",
+    "curled hands by temples",
+    "paw gesture, curled hands by temples"
+  ],
+  "QU009": [
+    "open palms by head",
+    "open palms by head",
+    "looking at camera",
+    "open palms by head",
+    "open palms beside head, spread fingers"
+  ],
+  "QU010": [
+    "index finger raised",
+    "index finger raised",
+    "looking at camera",
+    "index finger raised",
+    "raised index finger beside cheek"
+  ],
+  "QU011": [
+    "touching temple",
+    "touching temple",
+    "gentle head tilt",
+    "touching temple",
+    "palm at temple, sloping shoulders"
+  ],
+  "QU012": [
+    "open palm reaching forward",
+    "open palm reaching forward",
+    "looking at camera",
+    "open palm reaching forward",
+    "open hand toward camera, palm up"
+  ],
+  "QU013": [
+    "flower pose under chin",
+    "flower pose under chin",
+    "looking at camera",
+    "flower pose under chin",
+    "wrists together, hands framing cheeks"
+  ],
+  "QU014": [
+    "finger touching cheek",
+    "finger touching cheek",
+    "gentle head tilt",
+    "finger touching cheek",
+    "index finger touching cheek"
+  ],
+  "QU015": [
+    "palms together by chin",
+    "palms together by chin",
+    "gaze lowered",
+    "palms together by chin",
+    "palms together, fingertips near lips"
+  ],
+  "QU016": [
+    "prayer hands at chest",
+    "prayer hands at chest",
+    "gentle head tilt",
+    "prayer hands at chest",
+    "palms together at chest, fingers up"
+  ],
+  "QU017": [
+    "self hug arms crossed",
+    "self hug arms crossed",
+    "gaze lowered",
+    "self hug arms crossed",
+    "self hug, hands on opposite arms"
+  ],
+  "QU018": [
+    "hand frame around eyes",
+    "hand frame around eyes",
+    "looking at camera",
+    "hand frame around eyes",
+    "finger frame around eyes"
+  ],
+  "QU019": [
+    "hand behind ear",
+    "hand behind ear",
+    "looking right",
+    "hand behind ear",
+    "hand behind ear, elbow out"
+  ],
+  "QU020": [
+    "both palms on cheeks",
+    "both palms on cheeks",
+    "looking at camera",
+    "both palms on cheeks",
+    "hands cupping cheeks"
+  ],
+  "QU021": [
+    "hand saluting",
+    "hand saluting",
+    "looking at camera",
+    "hand saluting",
+    "salute, fingers together by brow"
+  ],
+  "QU022": [
+    "pointing toward camera",
+    "pointing toward camera",
+    "looking at camera",
+    "pointing toward camera",
+    "pointing at camera, one shoulder forward"
+  ],
+  "QU023": [
+    "one hand shading eyes",
+    "one hand shading eyes",
+    "looking at camera",
+    "one hand shading eyes",
+    "hand shading eyes, opposite arm out"
+  ],
+  "QU024": [
+    "half heart by cheek",
+    "half heart by cheek",
+    "gentle head tilt",
+    "half heart by cheek",
+    "half heart beside cheek, hand on chest"
+  ],
+  "QU025": [
+    "peeking through fingers",
+    "peeking through fingers",
+    "looking at camera",
+    "peeking through fingers",
+    "eyes visible between spread fingers"
+  ],
+  "QU035": [
+    "fingers resting on collarbones",
+    "fingers resting on collarbones",
+    "looking at camera",
+    "fingers resting on collarbones",
+    "fingertips on collarbones"
+  ],
+  "QU040": [
+    "chin propped in palm",
+    "chin propped in palm",
+    "gentle head tilt",
+    "chin propped in palm",
+    "chin in palm, tilted shoulders"
+  ]
 }

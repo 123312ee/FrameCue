@@ -12,6 +12,7 @@ import { type Pack } from './packs.ts'
 import { fields, ratios } from './catalog.ts'
 import { body } from './dialogs.ts'
 import { effectiveFrame } from './drawing.ts'
+import { enrichStage } from './shot-guide.ts'
 import { pinTicket, resumeTicket, forgetTicket } from './pending.ts'
 import { btn, active, glyph, plate, type Workspace } from './studio.ts'
 import {
@@ -255,6 +256,7 @@ export function createCamera({ studio: s, modal, show, close, save, notice, appl
     const before = modal.querySelector('.shot-content')?.scrollTop ?? 0
     const focused = document.activeElement?.getAttribute('data-do')
     show(body(label, view, 'camera-window'))
+    if (!shown) enrichStage(modal, r, false, s.pack)
     const after = modal.querySelector('.shot-content')!
     if (!result) after.scrollTop = before
     if (focused)

@@ -149,7 +149,293 @@
     "T45": "lined orange one-shoulder swim dress with gold ring",
     "T46": "opaque navy rash guard and matching swim shorts",
     "T47": "lined blue floral swimsuit, ivory gauze jacket, white shorts",
-    "T48": "lined purple polka dot halter swim dress"
+    "T48": "lined purple polka dot halter swim dress",
+    "WC003": "ochre wrap robe with broad black edging, woven silk",
+    "WC004": "teal crossover robe with vermilion piping, patterned silk",
+    "WC008": "sky-blue wide sleeves over a pale crossed top, light silk",
+    "WC009": "ivory crossover blouse with rounded full sleeves, subtle brocade",
+    "WC012": "pale celadon blouse with long draped sleeves, lined silk",
+    "WC013": "lilac crossed blouse with a narrow stole, lined silk",
+    "WC018": "gold ceremonial sleeves and green stole over crimson, gold gauze over opaque silk",
+    "WC019": "mist-blue open robe over an ivory crossed collar, blue gauze over opaque silk",
+    "WC020": "ivory straight-front jacket over a pale square neckline, damask silk",
+    "WC021": "pale jade open jacket over cream, fine layered silk",
+    "WC022": "dusty pink wrap blouse with slim sleeves, lustrous silk",
+    "WC023": "slate-blue crossover top with fitted cuffs, fine silk",
+    "WC030": "indigo stand collar jacket with full sleeves, damask brocade",
+    "WC031": "rose stand collar jacket with loop buttons, floral satin",
+    "WC032": "leaf green crossover jacket with gathered cuffs, silk",
+    "WC033": "white wrap jacket with loose sleeves, soft satin",
+    "WC034": "long indigo sleeveless vest over white sleeves, woven cotton silk",
+    "WC035": "violet long vest over peach sleeves, floral satin",
+    "WC042": "pale jade straight collar robe with broad sleeves, floral damask",
+    "WC043": "plum straight-front overrobe with a blush collar, textured damask",
+    "WC044": "lilac court robe with black and gold trim, patterned silk",
+    "WC045": "peach court robe with curved blue edging, silk satin",
+    "WC048": "blush stand collar jacket with embroidered blue cuffs, embroidered silk",
+    "WC049": "lake blue short jacket with flared cuffs, woven silk",
+    "WC050": "indigo high collar qipao with bell sleeves, cotton",
+    "WC051": "cream high collar qipao with flared sleeves, printed cotton",
+    "WC052": "peacock blue qipao with short cap sleeves, silk damask",
+    "WC053": "wine red stand collar qipao with knot buttons, soft satin",
+    "WC058": "red bridal jacket with broad sleeves and gold bands, gold brocade",
+    "WC059": "teal ceremonial gown with gold-edged sleeves, embroidered brocade",
+    "WC061": "vermilion kimono with long chrysanthemum sleeves, gold woven silk",
+    "WC062": "teal kimono with long crane-patterned sleeves, embroidered satin",
+    "WC063": "navy summer kimono with pale morning glories, printed cotton",
+    "WC064": "white summer kimono with blue waves and red fish, printed cotton",
+    "WC069": "golden yellow short jacket with white crossover trim, silk satin",
+    "WC070": "blush short jacket with a white collar and ribbon, smooth satin",
+    "WC073": "white fitted ao dai with a stand collar, opaque silk, trousers",
+    "WC074": "scarlet ao dai with gold motifs on fitted sleeves, figured brocade, trousers",
+    "WC075": "leaf green round collar top with gold bands, gleaming brocade",
+    "WC076": "ivory kebaya with floral edges over a solid camisole, lined embroidered gauze",
+    "WC079": "gold blouse with a magenta sari over one shoulder, woven silk",
+    "WC080": "orange blouse with a peacock green shoulder drape, soft silk",
+    "WC081": "turmeric tunic with a pale pink scarf, embroidered cotton, trousers",
+    "WC082": "indigo tunic with small white motifs and an embroidered neck, printed cotton, trousers",
+    "WC085": "navy top with dense red geometric sleeve embroidery, embroidered cotton",
+    "WC086": "navy cropped jacket with green geometric bands, woven cotton",
+    "WC089": "sky blue high collar robe with knot closures, medallion brocade",
+    "WC090": "madder red stand collar robe with dark piping, patterned silk",
+    "WC091": "black gold edged vest over multicolor sleeves, ikat silk",
+    "WC092": "plum cropped vest over blue violet patterned sleeves, ikat silk",
+    "WC093": "blush fitted top with long sleeves and a slim round neck, soft brocade",
+    "WC096": "green square neck bodice over white puff sleeves, crisp cotton",
+    "WC097": "navy square neck bodice over a gathered white blouse, woven cotton",
+    "WC100": "red polka dot dance dress with black shawl and ruffled sleeves, flowing crepe",
+    "WC101": "black fitted dance dress with a red shawl and flared sleeves, soft crepe",
+    "WC104": "royal blue tunic with gold bands and a cream shawl, fine wool",
+    "WC106": "white blouse with multicolor floral neckline embroidery, embroidered cotton",
+    "WC107": "black jacket and a cape with bright woven stripes, striped wool",
+    "WC111": "emerald kaftan with flared cuffs and gold edging, fine velvet",
+    "WC112": "plum kaftan with silver bands and wide sleeves, soft velvet",
+    "WC115": "blue trucker jacket over a white crew tee, washed denim, jeans",
+    "WC116": "sage shirt dress with short sleeves, textured linen",
+    "WC119": "loose ivory crew tee with dropped sleeves, soft cotton, shorts",
+    "WC120": "black cropped bomber over white, satin finish nylon, trousers",
+    "WC121": "loose white cotton tee, moss green long cargo skirt",
+    "WC124": "navy coach jacket over cream, smooth nylon, trousers",
+    "WC125": "stone trench over an ivory collar, cotton twill",
+    "WC126": "mist blue short sleeve collared blouse, soft silk, a navy flared midi skirt",
+    "WC129": "oversized grey blazer over a white tee, light wool, trousers",
+    "WC130": "taupe relaxed crew top with elbow sleeves, draped knit, trousers",
+    "WC131": "black sleeveless high neck dress, dense stretch knit",
+    "WC134": "boxy white shirt with a small collar, crisp poplin, trousers",
+    "WC135": "celadon cropped jacket with frog closures, subtle jacquard, black pleated wrap skirt",
+    "WC136": "indigo short sleeve qipao with knot buttons, linen blend",
+    "WC139": "beige open jacket with dark ties over black, natural linen, trousers",
+    "WC140": "mustard cardigan over a white collar, soft knit, a sweeping navy maxi skirt",
+    "WC141": "oat short sleeve dress with a button placket, natural linen",
+    "WC144": "white blue striped open collar shirt, light cotton, trousers",
+    "WC145": "yellow knit cardigan with champagne satin skirt",
+    "WC146": "oatmeal wrap coat over a white high neck, brushed wool",
+    "WC149": "brown check overshirt over white, brushed cotton, jeans",
+    "WC150": "navy floral dress with square neck and puff sleeves, soft cotton",
+    "WC154": "white collared shirt with rolled sleeves, slub linen, trousers",
+    "WC155": "blue western shirt with pointed shoulder yokes, washed denim, jeans",
+    "WC156": "red check shirt dress with short turned cuffs, woven cotton",
+    "WC159": "cream bowling shirt with teal vertical bands, fine twill, trousers",
+    "WC160": "pale denim cropped jacket, matching slit skirt",
+    "WC161": "metallic silver cropped puffer with a high collar, glossy nylon, trousers",
+    "WC164": "white fitted ringer tee with navy bands, stretch cotton, jeans",
+    "WC165": "pale pink square neck dress with rose print puff sleeves, lined floral cotton",
+    "WC166": "lilac mohair cardigan with cream satin skirt",
+    "WC169": "cream boxy collared jacket over white, teddy fleece, trousers",
+    "WC170": "moss green smock dress with an embroidered yoke, natural linen",
+    "WC171": "rust chunky knit cardigan and olive tiered skirt",
+    "WC174": "cream bib overalls over navy striped sleeves, sturdy canvas, trousers",
+    "WC175": "black high collar shell with zipped chest pocket, matte nylon, trousers",
+    "WC176": "olive utility vest, black tee and dark cargo skirt",
+    "WC179": "slate blue quarter zip shell with chest pouch, windproof nylon, shorts",
+    "WC180": "ivory quarter zip pullover with forest green pocket, soft fleece, trousers",
+    "WC184": "teal quilted vest over grey long sleeves, padded shell, trousers",
+    "WC185": "green sweater vest, blue shirt and charcoal trousers",
+    "WC186": "brown tweed blazer, ivory turtleneck, caramel corduroy skirt",
+    "WC189": "cream cricket pullover with striped V neck and white collar, cable knit, trousers",
+    "WC190": "terracotta spaghetti strap dress with square neckline, lined cotton",
+    "WC191": "sky blue collared shirt with rolled sleeves, soft linen, trousers",
+    "WC194": "red high neck pullover with a white snowflake yoke, thick wool, trousers",
+    "WC199": "fitted black blazer over a waistcoat and white shirt, worsted wool, trousers",
+    "WC200": "ivory notched blazer layered over a matching waistcoat, fine wool, trousers",
+    "WC201": "fitted navy blazer, ivory shell and pencil skirt",
+    "WC207": "black mermaid gown with draped V neckline and broad straps, glossy satin",
+    "WC208": "emerald sleeveless gown with a V neck and ruched waist, silk satin",
+    "WC209": "dusty blue V neck gown, tulle over opaque lining",
+    "WC210": "burgundy strapless gown with a pleated bodice, heavy satin",
+    "WC211": "scarlet fitted gown with a folded off shoulder band, stretch crepe",
+    "WC212": "black sleeveless cocktail dress with a wide curved neckline, crisp taffeta",
+    "WC213": "sapphire sleeveless cocktail dress with a bateau neckline, duchess satin",
+    "WC214": "ivory long sleeve bridal gown with a wide neckline, lined floral lace",
+    "WC215": "white fitted bridal gown with an off shoulder band, opaque satin and tulle",
+    "WC216": "ivory satin bridal cowl neckline with broad straps, column skirt",
+    "WC217": "white satin sweetheart bodice with wide straps, full bridal skirt",
+    "WC218": "ink-blue jacquard qipao collar and silver knot buttons, slit skirt",
+    "WC221": "red silk xiuhe jacket with gold floral embroidery, pleated skirt",
+    "WC222": "red silk qun kwa with gold phoenix embroidery, long skirt",
+    "WC223": "black matte academic yoke with pointed sleeves, ankle length robe",
+    "WC224": "black doctoral velvet bands on bell sleeves, long academic gown",
+    "WC225": "sage jersey yoga tank with wide straps, sage leggings",
+    "WC226": "plum jersey yoga tank with wide straps, charcoal leggings",
+    "WC228": "black matte ballet leotard with round neckline, tied wrap skirt",
+    "WC229": "navy matte ballet leotard with round neckline, tied wrap skirt",
+    "WC235": "white knit tennis top with polo collar, pleated skort",
+    "WC236": "lavender knit tennis top with polo collar, pleated skort",
+    "WC237": "coral perforated running tank with racerback straps, navy split shorts",
+    "WC239": "cobalt stretch cycling jersey with white stripe, black bib shorts",
+    "WC240": "mustard stretch cycling jersey with charcoal stripe, charcoal bib shorts",
+    "WC241": "red quilted ski jacket with high collar, black flared trousers",
+    "WC242": "ice-blue quilted ski jacket with high collar, navy flared trousers",
+    "WC243": "loose olive twill hooded snowboard anorak, sand cargo trousers",
+    "WC244": "loose lilac twill hooded snowboard anorak, black cargo trousers",
+    "WC247": "black neoprene surf suit with teal shoulders, fitted long legs",
+    "WC248": "black neoprene surf suit with silver shoulders, fitted long legs",
+    "WC250": "white padded fencing jacket with offset fastening, cuffed white breeches",
+    "WC252": "black silk-blend wushu jacket with red cuffs, sash and trousers",
+    "WC253": "navy wool riding jacket with white collar, white breeches",
+    "WC255": "white cotton medical coat over blue shirt, slim navy trousers",
+    "WC256": "white cotton medical coat over gray shirt, slim charcoal trousers",
+    "WC257": "sky-blue cotton-blend scrubs with V-neck and pocket, drawstring trousers",
+    "WC258": "green cotton-blend scrubs with V-neck and pocket, drawstring trousers",
+    "WC259": "white cotton-blend nurse tunic with blue piping, straight trousers",
+    "WC260": "pink cotton-blend nurse tunic with white piping, straight trousers",
+    "WC261": "white cotton double-breasted chef jacket with turned cuffs, white apron",
+    "WC262": "black cotton double-breasted chef jacket with turned cuffs, charcoal apron",
+    "WC263": "blue canvas barista bib over white shirt, black trousers",
+    "WC264": "tan canvas barista bib over black shirt, khaki trousers",
+    "WC267": "navy flight jacket with red silk scarf, knee-length skirt",
+    "WC268": "teal flight jacket with gold silk scarf, knee-length skirt",
+    "WC269": "navy twill pilot jacket with gold buttons, straight trousers",
+    "WC270": "black twill pilot jacket with silver buttons, straight trousers",
+    "WC271": "tan canvas turnout coat with red suspenders, reflective trousers",
+    "WC272": "black canvas turnout coat with red suspenders, reflective trousers",
+    "WC275": "plaid flannel garden shirt with rolled sleeves, brown pocket apron",
+    "WC276": "blue chambray garden shirt with rolled sleeves, olive pocket apron",
+    "WC277": "cream canvas painter bib over gray tee, wide overalls",
+    "WC278": "blue canvas painter bib over white tee, wide overalls",
+    "WC279": "white cotton-blend lab coat with snap fasteners, gray trousers",
+    "WC280": "white rigid space suit with orange armbands, articulated legs",
+    "WC281": "black bodice under white cotton pinafore, long gathered skirt",
+    "WC282": "lilac bodice under white cotton pinafore, long gathered skirt",
+    "WC285": "saffron linen Greek chiton with buttoned shoulders, red cord belt",
+    "WC287": "green wool medieval cotehardie with pewter buttons, flared long skirt",
+    "WC289": "crimson velvet Tudor bodice with gold neckline, conical skirt",
+    "WC291": "amber satin Baroque bodice with balloon sleeves, gathered full skirt",
+    "WC293": "blue silk rococo bodice with pink bows, wide pannier skirt",
+    "WC295": "green wool Regency Spencer with fitted sleeves, white empire gown",
+    "WC297": "teal wool Victorian bodice with high collar, gold-edged bustle skirt",
+    "WC299": "mauve wool Edwardian jacket with gigot sleeves, long trumpet skirt",
+    "WC301": "black lined chiffon flapper top with silver beading, fringed skirt",
+    "WC303": "rose satin cowl bodice with flutter sleeves, bias-cut fishtail skirt",
+    "WC305": "burgundy crepe dotted bodice with short sleeves, pleated tea skirt",
+    "WC307": "red cotton daisy bodice with cap sleeves, full circle skirt",
+    "WC309": "tangerine wool mod top with round neck, cream-banded shift",
+    "WC311": "gold satin disco jumpsuit with bell sleeves, wide flared legs",
+    "WC313": "blue wool power blazer with square shoulders, pencil skirt",
+    "WC314": "red plaid flannel over charcoal crewneck tee, ripped blue trousers",
+    "WC317": "crimson cloth-covered knight vest with brass rivets, brown trousers",
+    "WC318": "forest-green cloth-covered knight vest with brass rivets, black trousers",
+    "WC319": "moss-green wool ranger cape over tan jerkin, brown trousers",
+    "WC320": "slate wool ranger cape over brown jerkin, charcoal trousers",
+    "WC323": "sage silk elven bodice with silver vines, layered leaf skirt",
+    "WC324": "violet silk elven bodice with gold vines, layered leaf skirt",
+    "WC329": "oxblood wool captain coat over black vest, gold sash, trousers",
+    "WC330": "navy wool captain coat over rust vest, crimson sash, trousers",
+    "WC331": "black nylon cyberpunk jacket with yellow piping, black cargo trousers",
+    "WC332": "gunmetal nylon cyberpunk jacket with cyan piping, charcoal cargo trousers",
+    "WC333": "burgundy wool explorer jacket with ivory ruffles, draped high-low skirt",
+    "WC335": "faded khaki canvas duster with rust scarf, patched cargo trousers",
+    "WC336": "faded olive canvas duster with gray scarf, patched cargo trousers",
+    "WC337": "graphite stretch starship suit with white shoulders, striped long legs",
+    "WC338": "teal stretch starship suit with gray shoulders, striped long legs",
+    "WC339": "navy padded pilot suit with orange harness, white shin guards",
+    "WC340": "charcoal padded pilot suit with yellow harness, olive shin guards",
+    "WC341": "ice-blue lined organza xianxia robe with silver edging, long pleated skirt",
+    "WC342": "rose lined organza xianxia robe with gold edging, long pleated skirt",
+    "WC347": "black wool witch dress with purple capelet, oatmeal pocket apron",
+    "WC348": "forest-green wool witch dress with brown capelet, rose pocket apron",
+    "WC349": "black velvet Gothic gown with fan collar, red underskirt",
+    "WC353": "white silk celestial gown with gold shoulders, pleated long train",
+    "WC355": "red satin festival jacket with gold fastenings, black midi skirt",
+    "WC356": "crimson satin festival jacket with black fastenings, charcoal midi skirt",
+    "WC359": "red velvet Christmas dress with white trim, green bow sash",
+    "WC360": "pine-green velvet Christmas dress with white trim, gold bow sash",
+    "WC361": "red wool Christmas pullover with white snowflakes, brown trousers",
+    "WC362": "black cotton Halloween dress with orange collar, flared skirt",
+    "WC363": "black cotton jumpsuit with white skeleton graphic, printed long legs",
+    "WC364": "midnight-blue taffeta ball gown with silver scrollwork, full gathered skirt",
+    "WC365": "burgundy taffeta ball gown with gold scrollwork, full gathered skirt",
+    "WC367": "colorful satin harlequin tunic with pleated ruff, matching trousers",
+    "WC368": "rose crepe bridesmaid bodice with ruched V-neck, flowing long skirt",
+    "WC369": "sage crepe bridesmaid bodice with ruched V-neck, flowing long skirt",
+    "WC373": "champagne sequined party dress with long sleeves, short straight skirt",
+    "WC374": "black sequined party dress with long sleeves, short straight skirt",
+    "WC375": "rose satin pajama shirt with white piping, straight trousers",
+    "WC376": "emerald satin pajama shirt with black piping, straight trousers",
+    "WC379": "red-black flannel checked pajama shirt with pocket, matching trousers",
+    "WC380": "green-navy flannel checked pajama shirt with pocket, matching trousers",
+    "WC381": "gray fleece lounge sweatshirt with dropped shoulders, matching joggers",
+    "WC382": "sage fleece lounge sweatshirt with dropped shoulders, matching joggers",
+    "WC383": "oatmeal rib-knit cardigan over scoop-neck top, matching wide trousers",
+    "WC384": "mocha rib-knit cardigan over scoop-neck top, matching wide trousers",
+    "WC386": "white terry bathrobe with broad shawl collar, matching tied belt",
+    "WC387": "navy terry bathrobe with broad shawl collar, matching tied belt",
+    "WC388": "burgundy satin dressing gown with black trim, tied wrap belt",
+    "WC389": "plain black matte swimsuit with broad straps, moderate leg openings",
+    "WC390": "ruched red matte swimsuit with broad straps, moderate leg openings",
+    "WC391": "white-edged cobalt matte swimsuit with broad straps, moderate leg openings",
+    "WC392": "black neoprene surf suit with teal shoulders, knee-length legs",
+    "WC393": "navy neoprene surf suit with orange shoulders, knee-length legs",
+    "WC397": "white stretch rash guard with navy sleeves, navy board shorts",
+    "WC398": "teal stretch rash guard with charcoal sleeves, charcoal board shorts",
+    "N01": "plum satin V-neck trumpet gown with gold fan applique",
+    "N02": "chartreuse crepe V-neck gown with slender straps and trailing sash",
+    "N03": "ivory tuxedo gown with black satin lapels and box pleats",
+    "N04": "peacock blue crepe halter dress with twisted cords and asymmetric skirt",
+    "N05": "vermilion lined crepe gown with split cape and silver clasp",
+    "N06": "honey gold brocade party dress with scalloped crystal fringe",
+    "N07": "cobalt satin column gown with jeweled collar and angular V",
+    "N08": "emerald crepe wrap jumpsuit with gold clasp and flared legs",
+    "N09": "apricot satin strap dress with off shoulder flounces and diagonal ruffle",
+    "N10": "blue sateen sundress with ivory back bow and full skirt",
+    "N11": "mauve satin pencil dress with sculpted single shoulder petals",
+    "N12": "lemon sateen mini dress with split straps and twin black bows",
+    "N13": "hazelnut gingham cotton dress with puff sleeves and banded hem",
+    "N14": "mist blue satin slip dress with draped silver shoulder chains",
+    "N15": "espresso velvet gown with crossed straps and trailing cream bow",
+    "N16": "cherry dotted cotton halter dress with cream bow and circle skirt",
+    "N17": "violet lined dress with floral lace sleeves and bell cuffs",
+    "N18": "mint lined dress with organza petal sleeves and scalloped edge",
+    "N19": "indigo lined gown with crystal straps and starry tulle drape",
+    "N20": "coral lined midi dress with double chiffon flounces and gold belt",
+    "N21": "ivory lined bridal gown with lace bolero and tiered fishtail",
+    "N22": "lilac lined shift dress with star buttons and organza bell sleeves",
+    "N23": "berry lined dress with pointed sleeves and floral lace peplum",
+    "N24": "teal lined jumpsuit with embroidered moons and wide mesh sleeves",
+    "N25": "black ribbed halter with white piping and lime hot pants",
+    "N26": "amber jersey one shoulder top and navy pleated skort",
+    "N27": "ivory cotton vest with plum buttons and pink plaid mini skirt",
+    "N28": "turquoise cotton wrap top with silver buckle and rust cargo shorts",
+    "N29": "graphite knit top with shoulder openings and ivory pleated mini skirt",
+    "N30": "saffron sateen peplum top with purple sailor shorts and gold buttons",
+    "N31": "strawberry ribbed zip vest and cream mini skirt with red piping",
+    "N32": "periwinkle floral cotton scarf top and layered midnight blue shorts",
+    "N33": "olive camisole with lined lace trim and sage striped pants",
+    "N34": "tea rose dotted silk pajama shirt with dark berry shorts",
+    "N35": "ivory silk robe with leaf embroidery over a sage dress",
+    "N36": "mauve knit lounge top with sleeve bows and scalloped shorts",
+    "N37": "apricot satin slip dress with floral straps and curved empire band",
+    "N38": "frost blue knit cardigan with ivory camisole and navy pants",
+    "N39": "two tone rose crepe halter gown with angled panel and knot",
+    "N40": "turquoise striped cotton romper with piped flutter sleeves and drawstring",
+    "N41": "cobalt opaque one shoulder swimsuit with white waves and gold ring",
+    "N42": "cocoa opaque swim top with scallops and mint high rise briefs",
+    "N43": "coral opaque surf suit with short sleeves and white side stripes",
+    "N44": "jade opaque halter swim dress with ivory chevrons and wrap skirt",
+    "N45": "plum opaque one piece swimsuit with lilac bow and square back",
+    "N46": "sky blue opaque racer top with geometric black swim shorts",
+    "N47": "vermilion opaque halter swimsuit with yellow hibiscus chiffon sarong",
+    "N48": "black opaque V-neck swimsuit with twisted ivory trim and gold belt"
   },
   "face": {
     "BF0": "petite oval face, bright eyes",
@@ -249,7 +535,71 @@
     "SC37": "sunbeams through misty firs",
     "SC38": "cabin beneath snowy peaks",
     "SC39": "rain-wet curved wooden footbridge",
-    "SC40": "leafless branches in night fog"
+    "SC40": "leafless branches in night fog",
+    "SE001": "living room with sheer curtains, gray sofa and round oak table",
+    "SE002": "living room with gray sofa, round table and fabric floor lamp",
+    "SE003": "Chinese sitting room with wooden daybed, ivory cushions and lattice window",
+    "SE004": "cream bedroom with linen curtains, bedside lamps and pale wood floor",
+    "SE005": "tatami room with paper sliding doors, wooden beams and ceramic vase",
+    "SE006": "white kitchen with oak shelves and a quartz peninsula counter",
+    "SE007": "city balcony lined with potted plants, folding chairs and glass railing",
+    "SE008": "cafe with bentwood chairs, small window tables and trailing green vines",
+    "SE010": "modern open office with wooden desks, black chairs and city windows",
+    "SE011": "library with arched windows, long wooden tables and green reading lamps",
+    "SE012": "white gallery with muted abstract paintings and a long backless bench",
+    "SE013": "modern gym with treadmills, dumbbells, workout bench and black rubber floor",
+    "SE014": "dance studio with full length mirrors, ballet barre and maple floor",
+    "SE015": "walnut hotel lobby with cream armchairs and a brass ring chandelier",
+    "SE017": "wide city crosswalk between rows of trees and pale apartment buildings",
+    "SE018": "city crossing with traffic signals reflected in rain soaked asphalt",
+    "SE019": "narrow brick alley with iron fire escapes and wet cobbled pavement",
+    "SE020": "narrow shopping lane with neon rings, shop windows and festoon lights",
+    "SE021": "Hong Kong tenement lane with projecting red and white light boxes",
+    "SE022": "Shanghai brick lane with stone doorways, hanging laundry and potted flowers",
+    "SE023": "stepped hillside lane with plaster walls, bicycles and terracotta flower pots",
+    "SE024": "winding park path with slatted benches beneath broad leafy trees",
+    "SE025": "wooden rooftop deck with tall grasses, low sofa and string lights",
+    "SE026": "outdoor basketball court with painted green surface, white lines and hoop",
+    "SE027": "stone riverside promenade with black iron railings, benches and vintage lamps",
+    "SE028": "glass bus shelter with metal bench beside a rain slick street",
+    "SE029": "forest trail bordered by dense green ferns and mature broadleaf trees",
+    "SE030": "quiet woodland path through dense bamboo with fallen leaves underfoot",
+    "SE031": "gravel path beneath flowering cherry branches between soft grassy banks",
+    "SE032": "grassy mountain ridge above low clouds with distant jagged peaks",
+    "SE033": "open snowfield bordered by frosted pines and snow covered rocks",
+    "SE034": "grassy footpath between green rice terraces above a wooded valley",
+    "SE035": "straight grass path between wide fields of tall yellow sunflowers",
+    "SE036": "sweeping desert dunes with curved ridges and finely rippled sand",
+    "SE037": "slate ledge beside a green pool and a narrow forest waterfall",
+    "SE038": "weathered wooden jetty with a canoe on a turquoise alpine lake",
+    "SE039": "grassy coastal headland with wooden fence above a turquoise bay",
+    "SE040": "grassy cliff terrace with seaside shrubs and a wooden fence",
+    "SE041": "white sand cove with leaning palms beside clear tropical water",
+    "SE042": "wooden boardwalk across a clear lagoon between thatched island bungalows",
+    "SE044": "wooden viewing deck with rope swing overlooking a forested tropical valley",
+    "SE045": "whitewashed seaside lane with blue doors and trailing pink bougainvillea",
+    "SE047": "gravel road lined with tall cypresses between fields of wheat",
+    "SE048": "Chinese courtyard with vermilion doors, gray brick and carved railings",
+    "SE049": "Jiangnan canal lane with white walls, tiled roofs and moored boat",
+    "SE050": "Chinese garden corridor with lattice windows beside a lotus pond",
+    "SE051": "traditional Japanese street with wooden houses and indigo shop curtains",
+    "SE052": "traditional Chinese teahouse with exposed beams, wooden tables and low stools",
+    "SE053": "Ming study with round lattice window, writing table and blue books",
+    "SE054": "cobblestone village lane between timber framed houses with a wooden cart",
+    "SE055": "Baroque ballroom with gilded mirrors, crimson curtains and star patterned parquet",
+    "SE056": "Art Deco hotel lobby with brass trim and black chevron tiles",
+    "SE057": "cyberpunk alley with exposed pipes, rising steam and luminous wall panels",
+    "SE058": "hexagonal starship corridor with metal grating, handrails and a pressure door",
+    "SE059": "rustic fantasy tavern with stone fireplace, wooden benches and hanging herbs",
+    "SE060": "wildflower meadow with stone arch and floating islands above clouds",
+    "SE061": "stone terrace with carved railings and pavilion above cloud wrapped peaks",
+    "SE062": "timber inn courtyard with stone well and clay jars among bamboo",
+    "SE063": "plain white studio cyclorama curving into a clean matte floor",
+    "SE064": "neutral gray photography studio with a smooth seamless paper backdrop",
+    "SE065": "deep black studio backdrop blending into a plain charcoal floor",
+    "SE066": "hand painted studio canvas in mottled olive gray and warm umber",
+    "SE067": "cream studio corner with pale wooden floor and sheer white curtains",
+    "SE068": "seamless gray studio with satin floor and neutral central area"
   },
   "pose": {
     "BM00": [
@@ -731,6 +1081,390 @@
     "I36": [
       "casting finger shadows on wall, touching jaw",
       "raising hand, touching jaw"
+    ],
+    "QP001": [
+      "seated, reclining on both hands, gentle head tilt",
+      "diagonal recline, arms braced behind"
+    ],
+    "QP002": [
+      "upright side sit, looking at camera",
+      "upright seated posture, slight shoulder turn"
+    ],
+    "QP003": [
+      "seated legs extended, looking up",
+      "seated recline, shoulders drawn back"
+    ],
+    "QP004": [
+      "side saddle sit, looking at camera",
+      "upright seated posture, level shoulders"
+    ],
+    "QP005": [
+      "seated hair touch, gentle head tilt",
+      "hand at hairline, elbow out"
+    ],
+    "QP006": [
+      "seated hand on waist, looking left",
+      "one shoulder drawn back, opposite arm out"
+    ],
+    "QP007": [
+      "prone on forearms, looking at camera",
+      "prone, upper chest lifted on forearms"
+    ],
+    "QP008": [
+      "seated elbows wide, looking at camera",
+      "hands behind head, elbows wide, chest lifted"
+    ],
+    "QP009": [
+      "seated, side lean on elbow, looking right",
+      "side lean, forearm support, sloping shoulders"
+    ],
+    "QP010": [
+      "seated reaching forward, gaze lowered",
+      "seated forward lean, arms reaching down"
+    ],
+    "QP011": [
+      "long sit hands behind head, looking at camera",
+      "upright seated posture, hands cradling head"
+    ],
+    "QP012": [
+      "seated cheek support, gentle head tilt",
+      "hand beside ear, cheek resting on palm"
+    ],
+    "QP013": [
+      "seated V balance, looking at camera",
+      "reclining on arms, lowered shoulders"
+    ],
+    "QP014": [
+      "seated ankle hold, gaze lowered",
+      "diagonal forward lean, arms drawn together"
+    ],
+    "QP015": [
+      "asymmetric standing pose, gentle head tilt",
+      "uneven shoulders, one arm angled outward"
+    ],
+    "QP016": [
+      "hands on crown, looking at camera",
+      "both hands on crown, elbows out"
+    ],
+    "QP017": [
+      "relaxed arms down, looking right",
+      "relaxed shoulders, one shoulder forward"
+    ],
+    "QP018": [
+      "hands on hips, looking at camera",
+      "level shoulders, upper arms angled out"
+    ],
+    "QP019": [
+      "palms together overhead, looking up",
+      "arms overhead, upper arms beside ears"
+    ],
+    "QP020": [
+      "one hand behind head, gentle head tilt",
+      "one hand behind head, elbow out"
+    ],
+    "QP021": [
+      "high wave, looking at camera",
+      "one arm raised diagonally"
+    ],
+    "QP022": [
+      "hands behind back, looking at camera",
+      "open shoulders, arms behind back"
+    ],
+    "QP024": [
+      "hand on crown, looking at camera",
+      "hand on crown, tilted shoulders"
+    ],
+    "QP025": [
+      "wide stance, looking at camera",
+      "frontal torso, arms angled out"
+    ],
+    "QP026": [
+      "single arm raised, looking at camera",
+      "one arm overhead, bent elbow"
+    ],
+    "QP027": [
+      "hands behind neck, gentle head tilt",
+      "hands at nape, open elbows"
+    ],
+    "QP029": [
+      "shading the brow, looking left",
+      "hand shading forehead, opposite arm extended"
+    ],
+    "QP030": [
+      "arms in a high V, looking up",
+      "raised arms in wide V, lifted chest"
+    ],
+    "QP031": [
+      "upright kneeling, looking at camera",
+      "three-quarter torso, lowered shoulders"
+    ],
+    "QP032": [
+      "kneeling, elbows spread, looking at camera",
+      "upright torso, hands behind neck"
+    ],
+    "QP033": [
+      "upright half kneel, looking at camera",
+      "upright torso, one shoulder advanced"
+    ],
+    "QP034": [
+      "kneeling back arch, looking up",
+      "backbend, chest lifted, arms hanging"
+    ],
+    "QP035": [
+      "kneeling, parallel arms overhead, looking at camera",
+      "parallel arms overhead, raised shoulders"
+    ],
+    "QP036": [
+      "kneeling, hand on hair and hip, gentle head tilt",
+      "hand on crown, one elbow raised"
+    ],
+    "QP037": [
+      "leaning half kneel, looking up",
+      "forward lean, one shoulder lowered"
+    ],
+    "QP039": [
+      "kneeling, sitting on heels, gaze lowered",
+      "upright seated posture, arms close to sides"
+    ],
+    "QP040": [
+      "kneeling side reach, looking at camera",
+      "diagonal upward reach, one shoulder raised"
+    ],
+    "QP041": [
+      "side folded kneel, looking at camera",
+      "slight torso turn, level shoulders"
+    ],
+    "QP042": [
+      "kneeling, hands and knees on mat, gaze lowered",
+      "forward lean, weight on straight arms"
+    ],
+    "QP043": [
+      "seated hands behind head, looking at camera",
+      "straight back, hands behind head, elbows wide"
+    ],
+    "QP044": [
+      "bent knees seated, looking at camera",
+      "slight recline, arms braced behind"
+    ],
+    "QP045": [
+      "side sit hand braced, looking at camera",
+      "seated torso twist, one arm braced behind"
+    ],
+    "QP046": [
+      "seated cheek in hand, gentle head tilt",
+      "side lean, cheek supported by palm"
+    ],
+    "QP047": [
+      "seated diagonal reach, looking up",
+      "one lowered shoulder, opposite arm raised"
+    ],
+    "QP048": [
+      "cross legged sit, looking at camera",
+      "fingertips at chin, relaxed shoulders"
+    ],
+    "QP049": [
+      "lying supine arms overhead, looking up",
+      "supine, arms overhead in a wide V"
+    ],
+    "QP050": [
+      "reclining, reclining on one elbow, gentle head tilt",
+      "side lying, propped on forearm"
+    ],
+    "QP051": [
+      "prone feet curled up, gaze lowered",
+      "prone, hands stacked beside face"
+    ],
+    "QP053": [
+      "side lying stacked legs, looking at camera",
+      "side lying, lower shoulder grounded"
+    ],
+    "QP054": [
+      "supine legs vertical, looking up",
+      "supine, relaxed shoulders, arms at sides"
+    ],
+    "QP055": [
+      "side lying long stretch, looking at camera",
+      "side lying, lower arm extended overhead"
+    ],
+    "QP056": [
+      "prone resting on arms, looking right",
+      "prone, cheek on folded forearms"
+    ],
+    "QP058": [
+      "balanced low squat, looking at camera",
+      "upright torso, arms spread low"
+    ],
+    "QP059": [
+      "side squat hand down, looking at camera",
+      "angled shoulders, one arm braced low"
+    ],
+    "QP060": [
+      "crouching chin in hand, looking at camera",
+      "slight forward lean, cheek in palm"
+    ],
+    "QP061": [
+      "squat hand on head, gentle head tilt",
+      "slight turn, hand at crown, elbow out"
+    ],
+    "QP062": [
+      "squat hands grounded, gaze lowered",
+      "forward lean, parallel arms braced down"
+    ],
+    "QP063": [
+      "twisting crouch, looking right",
+      "torso twist, one shoulder drawn back"
+    ],
+    "QP064": [
+      "standing forward lean, gaze lowered",
+      "forward bend, flat upper back, arms braced"
+    ],
+    "QP065": [
+      "forward fold reaching, gaze lowered",
+      "forward fold, relaxed neck, arms down"
+    ],
+    "QP066": [
+      "angled lean hand on hip, looking up",
+      "diagonal lean, one arm bent outward"
+    ],
+    "QP067": [
+      "two hands on thighs, looking at camera",
+      "forward tilt, shoulders drawn in"
+    ],
+    "QP068": [
+      "arms hanging forward, gaze lowered",
+      "deep forward fold, arms hanging freely"
+    ],
+    "QP069": [
+      "one leg balance, gaze lowered",
+      "nearly horizontal torso, arms hanging down"
+    ],
+    "QP070": [
+      "standing back arc, looking up",
+      "profile, backbend, arms relaxed"
+    ],
+    "QP072": [
+      "overhead backwards reach, looking up",
+      "profile, backbend, arms reaching overhead"
+    ],
+    "QP073": [
+      "level outstretched arms, looking right",
+      "torso twist, arms at shoulder height"
+    ],
+    "QP074": [
+      "kneeling torso turn, looking left",
+      "shoulders turned, one arm bent outward"
+    ],
+    "QP075": [
+      "seated torso twist, looking right",
+      "seated twist, one arm braced behind"
+    ],
+    "QU001": [
+      "two hand heart, looking at camera",
+      "two-hand heart at chest level"
+    ],
+    "QU002": [
+      "overhead heart hands, looking at camera",
+      "arms curved into overhead heart"
+    ],
+    "QU003": [
+      "finger heart by cheek, looking at camera",
+      "finger heart beside cheek"
+    ],
+    "QU004": [
+      "double peace signs, looking at camera",
+      "double peace signs beside chin, palms out"
+    ],
+    "QU005": [
+      "single peace sign, gentle head tilt",
+      "reverse peace sign beside ear"
+    ],
+    "QU006": [
+      "cheek on fist, gentle head tilt",
+      "cheek on loose fist"
+    ],
+    "QU007": [
+      "both index fingers up, looking at camera",
+      "index fingers raised beside crown"
+    ],
+    "QU008": [
+      "curled hands by temples, looking at camera",
+      "paw gesture, curled hands by temples"
+    ],
+    "QU009": [
+      "open palms by head, looking at camera",
+      "open palms beside head, spread fingers"
+    ],
+    "QU010": [
+      "index finger raised, looking at camera",
+      "raised index finger beside cheek"
+    ],
+    "QU011": [
+      "touching temple, gentle head tilt",
+      "palm at temple, sloping shoulders"
+    ],
+    "QU012": [
+      "open palm reaching forward, looking at camera",
+      "open hand toward camera, palm up"
+    ],
+    "QU013": [
+      "flower pose under chin, looking at camera",
+      "wrists together, hands framing cheeks"
+    ],
+    "QU014": [
+      "finger touching cheek, gentle head tilt",
+      "index finger touching cheek"
+    ],
+    "QU015": [
+      "palms together by chin, gaze lowered",
+      "palms together, fingertips near lips"
+    ],
+    "QU016": [
+      "prayer hands at chest, gentle head tilt",
+      "palms together at chest, fingers up"
+    ],
+    "QU017": [
+      "self hug arms crossed, gaze lowered",
+      "self hug, hands on opposite arms"
+    ],
+    "QU018": [
+      "hand frame around eyes, looking at camera",
+      "finger frame around eyes"
+    ],
+    "QU019": [
+      "hand behind ear, looking right",
+      "hand behind ear, elbow out"
+    ],
+    "QU020": [
+      "both palms on cheeks, looking at camera",
+      "hands cupping cheeks"
+    ],
+    "QU021": [
+      "hand saluting, looking at camera",
+      "salute, fingers together by brow"
+    ],
+    "QU022": [
+      "pointing toward camera, looking at camera",
+      "pointing at camera, one shoulder forward"
+    ],
+    "QU023": [
+      "one hand shading eyes, looking at camera",
+      "hand shading eyes, opposite arm out"
+    ],
+    "QU024": [
+      "half heart by cheek, gentle head tilt",
+      "half heart beside cheek, hand on chest"
+    ],
+    "QU025": [
+      "peeking through fingers, looking at camera",
+      "eyes visible between spread fingers"
+    ],
+    "QU035": [
+      "fingers resting on collarbones, looking at camera",
+      "fingertips on collarbones"
+    ],
+    "QU040": [
+      "chin propped in palm, gentle head tilt",
+      "chin in palm, tilted shoulders"
     ]
   }
 }

@@ -1,3 +1,4 @@
+import manifest from '../art/studio.json' with { type: 'json' }
 import { fields, type Part, type Parts } from './catalog.ts'
 import { keywords } from './tags.ts'
 import type { Language, Recipe } from './engine.ts'
@@ -136,6 +137,17 @@ export function swatch(p: Parts, color: string, key: string) {
 }
 
 type Card = NonNullable<Recipe['custom']['outfit']>
+// Only the original collection carries this unlisted footwear detail.
+// Do not assign it to imported outfits that happen to share a code.
+const robes = new Map(
+  manifest.entries.filter((x) => x.kind === 'outfit' && x.group === '历代汉服').map((x) => [x.code, x]),
+)
+export function clothFlats(r: Recipe) {
+  const c = r.custom.outfit
+  if (!c || r.parts.shoes) return false
+  const src = robes.get(c.code)
+  return !!src && src.zh === c.zh && src.en === c.en
+}
 const cleanEnd = (s: string) => s.trim().replace(/[。.,，]+$/, '')
 
 // Only old descriptions and crop-specific fields need a fallback. Never edit
@@ -339,6 +351,8 @@ export function outfitText(r: Recipe, lang: Language, base: string) {
     parts.push(select('hosiery', p.hosiery))
   if (full) {
     if (p.shoes) parts.push(select('shoes', p.shoes))
+    else if (clothFlats(r))
+      parts.push(zh ? '玄色圆头布履，鞋口一圈细滚边' : 'round-toe black cloth flats with narrow piping')
     else if (!c && p.outfit === 3) parts.push(zh ? '白色网球鞋' : 'white court shoes')
   }
   return parts.join(zh ? '，' : ', ')

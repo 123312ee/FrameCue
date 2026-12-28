@@ -34,9 +34,9 @@ const dir = (file) => new URL('../assets/' + file, import.meta.url)
 test('every public tile resolves to a bundled file with bilingual text and a valid cell', () => {
   assert.deepEqual(
     ['face', 'hair', 'outfit', 'pose', 'scene'].map((k) => cards(k).length),
-    [18, 18, 150, 120, 58],
+    [18, 18, 436, 216, 122],
   )
-  assert.equal(pack.looks.length, 174)
+  assert.equal(pack.looks.length, 460)
   const refs = manifest.entries
   assert.equal(new Set(refs.map((x) => x.code)).size, refs.length)
   for (const [i, c] of refs.entries()) {
@@ -97,7 +97,9 @@ test('search separates garment attributes from group names and distinguishes dee
   assert.ok(outfits('私房').length >= 30)
   assert.deepEqual(
     outfits('新款'),
-    Array.from({ length: 48 }, (_, i) => 'T' + String(i + 1).padStart(2, '0')),
+    ['T', 'N'].flatMap((prefix) =>
+      Array.from({ length: 48 }, (_, i) => prefix + String(i + 1).padStart(2, '0')),
+    ),
   )
   assert.ok(outfits('新款 紧身').length >= 20)
   assert.ok(outfits('新款 露背').includes('T09'))
@@ -131,12 +133,18 @@ test('no support-dependent action is stranded, including mirror and sofa actions
       .filter((s) => supports(get(key).data, s.data))
       .map((s) => s.data.code)
       .sort()
-  assert.deepEqual(compatibleCodes('I21'), ['R04', 'R10'])
-  assert.deepEqual(compatibleCodes('I10'), ['R02', 'R08'])
+  assert.deepEqual(compatibleCodes('I21'), ['R04', 'R10', 'SE001', 'SE002', 'SE003', 'SE025'])
+  assert.deepEqual(compatibleCodes('I10'), ['R02', 'R08', 'SE014', 'SE055'])
   const sofa = look('I21')
   const scenes = batch(sofa, pack, new Set(), '173821', 'scene')
-  assert.equal(scenes.total, 1)
-  assert.equal(scenes.list[0].custom.scene.code, 'R10')
+  assert.equal(scenes.total, 5)
+  assert.deepEqual(scenes.list.map((r) => r.custom.scene.code).sort(), [
+    'R10',
+    'SE001',
+    'SE002',
+    'SE003',
+    'SE025',
+  ])
   assert.equal(batch(look('M48'), pack, new Set(), 'lawn', 'scene').total, 0)
   const mismatch = selectEntry(sofa, get('SC01'))
   assert.ok(reviewNotes(mismatch).some((message) => message.includes('沙发')))
@@ -176,7 +184,7 @@ test('when a crop would hide a wrist it is flagged before pose export', () => {
 
 test('the numbered book is searchable by title, code and visible action', () => {
   const book = catalog().recipeBook
-  assert.equal(book.length, 174)
+  assert.equal(book.length, 460)
   for (let i = 0; i < 6; i++) assert.deepEqual(book[i].recipe, fromPreset(i))
   assert.equal(findRecipes(book, 'V12 I01').length, 1)
   assert.equal(findRecipes(book, 'V12 花纹蕾丝').length, 1)
@@ -186,7 +194,7 @@ test('the numbered book is searchable by title, code and visible action', () => 
   const snapshot = structuredClone(book[0])
   const addon = readManifest({ ...manifest, recipeBook: { format: 'framecue/1', items: [snapshot] } })
   assert.equal(catalog(addon).recipeBook.length, 1)
-  assert.equal(catalog().recipeBook.length, 174)
+  assert.equal(catalog().recipeBook.length, 460)
   assert.deepEqual(catalog().recipeBook[0], snapshot)
   assert.throws(() => readManifest({ ...manifest, recipeBook: { format: 'framecue/1', items: [{}] } }))
 })

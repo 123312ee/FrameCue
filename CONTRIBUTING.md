@@ -48,6 +48,11 @@ npm run pack:folder -- FrameCue-folder.zip
 .venv/bin/python tests/plan-browser.py --offline FrameCue.html
 .venv/bin/python tests/plan-browser.py --firefox
 .venv/bin/python tests/plan-browser.py --webkit
+.venv/bin/python tests/styling-browser.py
+.venv/bin/python tests/styling-browser.py --offline FrameCue.html --webkit
+.venv/bin/python tests/pose3d-browser.py --root dist
+.venv/bin/python tests/production-browser.py
+.venv/bin/python tests/production-browser.py --offline FrameCue.html --firefox
 ```
 
 已有本机 Chromium 时可加 `--chromium /path/to/chromium`。测试使用全新临时上下文，验证移动端、锁定、比较、复制、方案往返、骨架导出及静物和人体识别。`--screenshots .test/screens` 会保存界面截图。`--skip-models` 仅用于快速检查 UI。请不要对有私人图卡的站点运行公开截图流程。
@@ -81,7 +86,7 @@ python3 tests/scan-replace.py
 
 使用 Python 3.12 运行 `python -BS tests/renderer_test.py`。它只依赖标准库，验证生成参数、景别取舍、服装朝向、固定词表、安装文件清单和训练图集。`tests/camera-browser.py` 在纯静态服务上模拟传输，验证取消、后台绘制、同种子复用、未通过检查时的界面、延迟加载的图卡顺序和本地备注保护。该测试使用项目插画作为传输样本，不评判出图质量。
 
-安装好模型后，`.venv/bin/python tests/renderer-clips.py` 会使用真实 CLIP 分词器检查公开搭配册。174 组方案分别覆盖原配、近景、视线调整、全身曲线与换料 5 种输入，核对 870 条提示词的长度、衣物词位置、画外信息与人物保留情况。该命令不执行扩散推理。
+安装好模型后，`.venv/bin/python tests/renderer-clips.py` 会使用真实 CLIP 分词器检查公开搭配册。460 组方案分别覆盖原配、近景、视线调整、全身曲线与换料 5 种输入，核对 2,300 条提示词的长度、衣物词位置、画外信息与人物保留情况。该命令不执行扩散推理。
 
 真实试拍需先按 [生图指南](docs/renderer.md) 安装模型，另开终端执行以下命令。请用只含公开图卡的本机服务。单次请求会消耗推理资源，脚本不会在检查未通过时自动重试。示例目录需要尚不存在。
 
@@ -104,6 +109,10 @@ python3 tests/scan-replace.py
 | `src/wardrobe.ts`、`src/garment.ts` | 按裁切和角度编排服装、生成织物色样与轮廓 |
 | [art/](art/README.md) | 公开图卡、服装原稿、动作插图生成工具 |
 | `src/drawing.ts` 和 `src/skeleton.ts` | 插画几何、关节顺序、导出坐标 |
+| `src/pose3d-rig.ts`、`src/pose3d-scene.ts`、`src/pose3d-render.ts` | 关节、服装与道具建模、投影和深度 |
+| `src/production.ts`、`src/production-assets.ts`、`src/shot-guide.ts` | 桌面出图面板、参考图、姿势与深度、整包导出 |
+| `src/orbit-shot.ts`、`src/direction.ts`、`src/fabric-guide.ts` | 机位取景、动作及织物描述 |
+| `src/stylist.ts`、`src/stylist-fit.ts` | 搭配筛选、兼容条件、偏好排序 |
 | `src/vision.ts` | 加载本地模型，按需执行推理，空闲后释放 |
 | `src/observations.ts` 和 `src/interpret.ts` | 可见性、方向、颜色、候选物品、姿势映射 |
 | `src/app.ts`、`src/studio.ts`、`src/dialogs.ts`、`src/scan.ts` | 页面状态、交互与视图 |

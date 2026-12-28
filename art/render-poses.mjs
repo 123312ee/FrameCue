@@ -10,7 +10,9 @@ import { drawing } from '../src/drawing.ts'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const pack = readManifest(JSON.parse(await readFile(join(here, 'studio.json'), 'utf8')))
-const cards = pack.entries.filter((x) => x.kind === 'pose')
+const cards = pack.entries.filter((x) => x.kind === 'pose' && x.visual.url.endsWith('/gestures.png'))
+if (cards.length !== 120 || cards.some((x, i) => x.visual.index !== i))
+  throw Error('Unexpected pose atlas order')
 const { rows, cols } = cards[0].visual
 const w = 240,
   h = 320

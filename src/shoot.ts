@@ -1,8 +1,11 @@
+import { stillInFrame } from './pose3d-still-view.ts'
+import { activeAccents } from './accents.ts'
 import profile from '../art/camera.json' with { type: 'json' }
 import { type Recipe, type Extend, matchingPose, type TrialSettings } from './engine.ts'
-import { effectiveFrame, studioJoints } from './drawing.ts'
+import { sampleOrbit } from './sample-view.ts'
+import { effectiveFrame, framedJoints, eyesOutOfView } from './drawing.ts'
 import { catalog } from './library.ts'
-import { type Pack } from './packs.ts'
+import { identifyExample, type Pack } from './packs.ts'
 
 export const capabilities = new Set(
   (typeof document === 'undefined'
@@ -51,6 +54,10 @@ const names = { face: '脸型', hair: '发型', outfit: '服装', pose: '动作'
 export function shotView(r: Recipe) {
   const motion = r.custom.pose
   if (motion?.view === 'back') return 'back'
+  // A hand or closed eyelids hide a gaze but leave the face in view. A
+  // cropped-out face needs a different instruction even with pose control off.
+  if (eyesOutOfView(r))
+    return r.parts.angle === 3 || /^Q[PU]\d{3}$/.test(motion?.code || '') ? 'obscured' : 'hidden'
   return !motion?.headEdited && ['closed', 'occluded'].includes(motion?.view || '') ? 'hidden' : 'front'
 }
 export function requestFor(
@@ -63,6 +70,7 @@ export function requestFor(
   const fields = Object.keys(profile.ranges) as (keyof typeof profile.ranges)[]
   const parts = Object.fromEntries(fields.map((k) => [k, r.parts[k]]))
   parts.frame = effectiveFrame(r)
+  const accents = activeAccents(r, parts.frame, stillInFrame(r))
   const pick = (kind: Extend) => {
     const current = r.custom[kind]
     if (current) {
@@ -97,17 +105,40 @@ export function requestFor(
     pose: pick('pose'),
     scene: pick('scene'),
   }
+  // Preserve existing samples as the figure and crop algorithms evolve.
+  // Only exact source settings can reuse the recorded pose.
+  function recorded(pack?: Pack) {
+    const ex = identifyExample(r, pack)
+    const old = ex?.shot
+    if (
+      old?.pose &&
+      old.seed === settings.seed &&
+      old.pass === settings.pass &&
+      old.adapt === settings.adapt &&
+      ex?.shotJoints &&
+      !missed.length &&
+      !r.edit &&
+      !r.note
+    )
+      return structuredClone(ex.shotJoints)
+    return undefined
+  }
+  const featured = sampleOrbit(r, trusted || catalog())
+  if (featured) parts.angle = 0
   const joints = settings.pose
-    ? studioJoints(r).map(({ x, y, v }) =>
+    ? (recorded(catalog()) ??
+      recorded(trusted) ??
+      (featured?.points ?? framedJoints(r)).map(({ x, y, v }) =>
         v >= 0.55 && x >= 0 && x <= 1 && y >= 0 && y <= 1
           ? [Math.round(x * 10000), Math.round(y * 10000)]
           : null,
-      )
+      ))
     : null
   return {
     missed,
     data: {
       cards,
+      ...(accents ? { accents } : {}),
       parts,
       ratio: r.ratio,
       pass: settings.pass,

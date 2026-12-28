@@ -85,3 +85,161 @@ test('imported samples precede built-ins and accept only known shot parameters',
   delete data.examples[0].shot
   assert.equal(readManifest(data).examples[0].shot, undefined)
 })
+
+test('archived COCO settings apply to the matching trial only and survive recipe changes safely', () => {
+  const [s] = catalog().examples
+  const req = (settings, r = s.recipe) => requestFor(r, settings).data.joints
+  const initial = structuredClone(s.shotJoints)
+  assert.deepEqual(req(s.shot), initial)
+  assert.equal(req({ ...s.shot, pose: false }), null)
+  const retaken = req({ ...s.shot, seed: s.shot.seed + 1 })
+  assert.notDeepEqual(retaken, initial)
+  assert.deepEqual(req(s.shot, { ...s.recipe, note: 'new' }), retaken)
+  const copy = req(s.shot)
+  copy[0] = null
+  assert.deepEqual(req(s.shot), initial)
+  const data = {
+    format: 'framecue-pack/1',
+    entries: [
+      { kind: 'outfit', code: 'OTHER', name: '针织衫', zh: '红色针织衫', base: 0, file: 'knit.png' },
+    ],
+    examples: [
+      { title: '试拍', file: 'look.png', recipe: fromPreset(2), shot: s.shot, shotJoints: initial },
+    ],
+  }
+  assert.deepEqual(readManifest(data).examples[0].shotJoints, initial)
+  for (const points of [
+    [null],
+    Array(18).fill([0, 10001]),
+    Array(18).fill([-1, 0]),
+    Array(18).fill(['4', 3]),
+  ]) {
+    data.examples[0].shotJoints = points
+    assert.throws(() => readManifest(data))
+  }
+})
+
+test('the park image is the unchanged output paired to the exact public production prompt', async () => {
+  const { direction } = await import('../src/direction.ts')
+  const page = catalog().recipeBook[424].recipe
+  const sample = identifyExample(page, catalog())
+  assert.equal(sample.recipe.basedOn, 425)
+  assert.equal(sample.shot, undefined)
+  assert.equal(
+    digest(readFileSync(sample.photo.url)),
+    '674c5200907ddc8278875f58450f1f81294d892da4b96553f093916c5dbf237b',
+  )
+  assert.equal(
+    digest(direction(page).positive),
+    '89dccd16a4abad2633424602f4d5e25fc2764158d31392e30fae14cb98eed44c',
+  )
+})
+
+test('the ball gown links to the selected camera and actual output, never to a different crop', async () => {
+  const { direction } = await import('../src/direction.ts')
+  const { sampleView, sampleOrbit, matchesLens } = await import('../src/sample-view.ts')
+  const { cameraGuide } = await import('../src/shot-guide.ts')
+  const pack = catalog()
+  const r = structuredClone(pack.recipeBook[412].recipe)
+  const photo = identifyExample(r, pack)
+  assert.equal(photo.recipe.basedOn, 413)
+  assert.equal(photo.shot, undefined)
+  assert.equal(
+    digest(readFileSync(photo.photo.url)),
+    '91fe2e2ffe9627fe39d8beca7090b96ece63094f0b90dd746be236b4fdfcfba6',
+  )
+  const orbit = sampleOrbit(r, pack)
+  assert.equal(orbit.settings.view.yaw, -38)
+  assert.equal(orbit.lift, 5)
+  assert.equal(orbit.ratio, '3:4')
+  assert.deepEqual(orbit.guide.doc, cameraGuide(r, 1800, pack).doc)
+  assert.equal(
+    digest(direction(r, 'zh', true, orbit).positive),
+    'a68ed0bd0921d9f468e193aa6fd3edeb4eea856826318e74a4896670eca3e118',
+  )
+  assert.ok(matchesLens(r, pack, orbit))
+  assert.ok(!matchesLens(r, pack))
+  for (const delta of [
+    { yaw: 0 },
+    { pitch: 6 },
+    { zoom: 2 },
+    { panX: -0.1 },
+    { panY: 0.05 },
+    { upper: true },
+  ]) {
+    const settings = sampleView(r, pack)
+    Object.assign(settings.view, delta)
+    assert.ok(!matchesLens(r, pack, { ...orbit, settings }))
+  }
+  assert.ok(!matchesLens(r, pack, { ...orbit, settings: { ...orbit.settings, follow: false } }))
+  for (const altered of [
+    { ...r, ratio: 1 },
+    { ...r, note: 'new' },
+    { ...r, edit: { lang: 'en', positive: 'try again' } },
+    { ...pack.recipeBook[424].recipe, basedOn: 413 },
+  ]) {
+    assert.equal(sampleView(altered, pack), undefined)
+    assert.ok(!matchesLens(altered, pack, orbit))
+  }
+  assert.equal(sampleView(r, undefined), undefined)
+  assert.ok(matchesLens(pack.recipeBook[424].recipe, pack))
+})
+
+test('the two original shoot archives stay independent of live geometry and user packs', async () => {
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const pack = catalog()
+  const cases = [
+    [
+      413,
+      'ffcef9abb7eba5e5b74b7b17eb9811c315a77b42a4b4e37ec53d7435e9f28205',
+      '858172ba57aaf4bb1d4ac5cec8f4fa2f45593a193db544df7a3ee3447ad741a2',
+    ],
+    [
+      425,
+      '87b8f3f536f55e9968f0b909966d37fb009201756a7f827456e21c91bf5dc18b',
+      '89dccd16a4abad2633424602f4d5e25fc2764158d31392e30fae14cb98eed44c',
+    ],
+  ]
+  for (const [id, checksum, prompt] of cases) {
+    const r = pack.recipeBook[id - 1].recipe
+    const proof = identifyExample(r, pack)
+    assert.equal(proof.publicInput, id)
+    const bytes = readFileSync('assets/guide-' + id + '.zip')
+    assert.equal(digest(bytes), checksum)
+    const files = unzipSync(bytes)
+    assert.equal(Object.keys(files).length, 9)
+    assert.equal(digest(files['prompt.txt']), prompt)
+    const meta = JSON.parse(strFromU8(files['shot.json']))
+    assert.equal(meta.language, 'zh')
+    assert.equal(meta.aspectRatio, '3:4')
+    assert.equal(meta.manual, false)
+    assert.deepEqual(meta.unavailable, [])
+    for (const image of ['01-reference.png', '02-pose.png', '03-depth.png', 'preview/composition.png'])
+      assert.equal(Buffer.from(files[image]).readUInt32BE(0), 0x89504e47)
+    const file = {
+      format: 'framecue-pack/1',
+      entries: [
+        {
+          kind: 'outfit',
+          code: 'EXAMPLE',
+          name: '黑色外套',
+          zh: '黑色长外套',
+          base: 0,
+          file: 'coat.png',
+        },
+      ],
+      examples: [
+        {
+          file: 'demo.png',
+          title: '试拍',
+          recipe: fromPreset(0),
+          publicInput: id,
+          lens: { yaw: 60, pitch: 15 },
+        },
+      ],
+    }
+    const imported = readManifest(file).examples[0]
+    assert.equal(imported.publicInput, undefined)
+    assert.equal(imported.lens, undefined)
+  }
+})

@@ -1,3 +1,6 @@
+import { stillInFrame } from './pose3d-still-view.ts'
+import { lineMotionId, frameAllowed } from './shisei.ts'
+import { readAccents, sameAccents, accentText, accentKinds, selected, type Accents } from './accents.ts'
 import {
   actionParts,
   fields,
@@ -20,8 +23,8 @@ import {
 } from './plan-options.ts'
 import { keywords, poseTags, cameraTags } from './tags.ts'
 import { outfitText, cropRank, isDetail } from './wardrobe.ts'
-import { studioJoints, effectiveFrame, buildPhrase } from './drawing.ts'
-import { warning, type Context } from './support.ts'
+import { studioJoints, effectiveFrame, buildPhrase, eyesOutOfView } from './drawing.ts'
+import { warning, need, type Context } from './support.ts'
 import manifest from '../art/studio.json' with { type: 'json' }
 import cropTable from '../art/motion-crops.json' with { type: 'json' }
 export const extensionKeys = ['face', 'hair', 'outfit', 'pose', 'scene'] as const
@@ -91,8 +94,10 @@ export type Recipe = {
   note: string
   custom: Partial<Record<Extend, Custom>>
   propName?: string
+  accents?: Accents
   /** Optional source number from the lookbook. Never a generator parameter. */
   basedOn?: number
+  builtInBook?: true
   edit?: { lang: Language; positive: string; negative: string }
 }
 export type Lock = Part | 'ratio'
@@ -255,9 +260,14 @@ export function readRecipe(obj: unknown): Recipe {
     r.parts[part] = n
   }
   r.ratio = obj.ratio
-  if (bounded(obj.basedOn, 501) && obj.basedOn > 0) r.basedOn = obj.basedOn
+  if (bounded(obj.basedOn, 501) && obj.basedOn > 0) {
+    r.basedOn = obj.basedOn
+    if (obj.builtInBook === true) r.builtInBook = true
+  }
   r.subject = clean(obj.subject, 90)
   r.note = clean(obj.note, 600)
+  const accents = readAccents(obj.accents)
+  if (accents) r.accents = accents
   if (r.parts.prop && clean(obj.propName)) r.propName = clean(obj.propName, 90)
   if (obj.edit != null) {
     const e = obj.edit
@@ -353,7 +363,7 @@ export function exportSaved(items: Saved[]) {
   return JSON.stringify({ format: 'framecue/1', items }, null, 2)
 }
 export function matchingPreset(r: Recipe) {
-  if (Object.keys(r.custom).length || r.subject || r.propName) return -1
+  if (Object.keys(r.custom).length || r.subject || r.propName || r.accents) return -1
   return presets.findIndex((_, i) => {
     const p = fromPreset(i).parts
     return keys.every((k) => r.parts[k] === p[k])
@@ -368,7 +378,9 @@ export function option(r: Recipe, k: Part) {
 export function titleFor(r: Recipe) {
   const i = matchingPreset(r)
   const label = i < 0 ? [option(r, 'scene').name, option(r, 'outfit').name].join(' · ') : presets[i].name
-  return r.basedOn ? `#${String(r.basedOn).padStart(3, '0')} · ${label}` : label
+  return r.basedOn
+    ? `${r.builtInBook ? '内置 ' : ''}#${String(r.basedOn).padStart(3, '0')} · ${label}`
+    : label
 }
 export function change(r: Recipe, values: Partial<Parts>, locks: Set<Lock> = new Set()) {
   const n = structuredClone(r)
@@ -468,7 +480,18 @@ export function problems(r: Recipe): Fix[] {
   const needShoes = p.shoes || [8, 9, 10].includes(p.hosiery)
   const requiresFull = motion ? motion.shot === 1 : [2, 3, 4, 8, 9].includes(p.legs) || p.prop === 14
   const needKnee = !motion && (arms.includes(11) || p.legs === 7 || [7, 11, 15].includes(p.prop))
-  if (motion?.fixedShot && motion.shot !== undefined) {
+  if (motion && lineMotionId(motion)) {
+    const changes: Partial<Parts> = {}
+    if (!frameAllowed(motion, p.frame)) changes.frame = motion.shot
+    const crop = effectiveFrame(r)
+    if (crop !== 1 && p.shoes) changes.shoes = 0
+    if (crop !== 1 && p.hosiery && (crop !== 2 || p.hosiery >= 8)) changes.hosiery = 0
+    if (Object.keys(changes).length) {
+      if (changes.frame !== undefined)
+        add('这张手势卡最多支持半身', '下半身没有参考。改用半身或近景，去掉画外鞋袜。', changes)
+      else add('鞋袜不在取景内', '保留当前取景，移除画面外的鞋袜细节。', changes)
+    }
+  } else if (motion?.fixedShot && motion.shot !== undefined) {
     const changes: Partial<Parts> = {}
     if (p.frame !== motion.shot) changes.frame = motion.shot
     if (motion.shot !== 1 && p.shoes) changes.shoes = 0
@@ -504,7 +527,17 @@ export function problems(r: Recipe): Fix[] {
   }
   if (motion?.fixedAngle && motion.angle !== undefined && motion.angle !== p.angle)
     add('机位与动作不一致', '按图卡建议的机位保留视线和支撑关系。', { angle: motion.angle })
-  else if (p.angle === 3 && !seat && p.frame === 1 && motion?.angle !== 3)
+  else if (motion?.view === 'front' && p.frame === 3 && eyesOutOfView(r)) {
+    const angle = [0, 1, 2, 3].find(
+      (i) => i !== p.angle && !eyesOutOfView({ ...r, parts: { ...p, angle: i } }),
+    )
+    if (angle !== undefined)
+      add(
+        '近景看不到双眼',
+        '当前角度遮住了脸。若想拍到眼神，可以改用' + fields.angle[angle].name + '。',
+        { angle },
+      )
+  } else if (p.angle === 3 && !seat && p.frame === 1 && motion?.angle !== 3)
     add('俯拍可能遮挡下肢', '垂直机位下站立的人物会遮住腿部，改用微俯拍。', { angle: 1 })
   if (p.hosiery >= 8 && p.hosiery <= 10 && p.shoes === 8)
     add('长靴遮住袜口', '换成低口鞋，保留袜口细节。', { shoes: 6 })
@@ -514,16 +547,16 @@ export function problems(r: Recipe): Fix[] {
       ...(p.left === 11 ? { left: 0 } : {}),
       ...(p.right === 11 ? { right: 0 } : {}),
     })
-  if (p.scene === 2 && p.light !== 2 && !r.custom.scene)
+  if (!selected(r, 'light') && p.scene === 2 && p.light !== 2 && !r.custom.scene)
     add('统一夜景光线', '当前场景是雨夜，建议用蓝调夜灯保留街面的反光。', { light: 2 })
-  else if (!r.custom.scene && p.light === 2 && p.scene !== 2)
+  else if (!selected(r, 'light') && !r.custom.scene && p.light === 2 && p.scene !== 2)
     add('核对光源', '所选场景是日间，建议采用场景自带的照明。', { light: p.scene })
 
   return out
 }
 
 /** Informational only. Never rewrite a free-text instruction from a pattern match. */
-export function reviewNotes(r: Recipe) {
+export function reviewNotes(r: Recipe, still = stillInFrame(r), frame = effectiveFrame(r)) {
   const notes: string[] = []
   const support = warning(r)
   if (support) notes.push(support)
@@ -559,6 +592,11 @@ export function reviewNotes(r: Recipe) {
     !['平视', '俯拍', '仰拍', '俯拍'][p.angle].split('|').some((term) => t.includes(term))
   )
     notes.push('补充描述里的机位与画面设置可能不同。')
+  const stillCard = selected(r, 'prop')
+  if (stillCard && !still)
+    notes.push(`「${stillCard.name}」在取景外，自动提示词和选款板已略过。拉远镜头或调整角度可重新纳入。`)
+  if (r.accents && frame === 3 && accentKinds.some((k) => k !== 'prop' && selected(r, k)?.hideClose))
+    notes.push('近景已略过画外的配饰或布景。切回较宽景别可以恢复。')
   if (r.edit) notes.push('手改稿按原文保存。检查针对参数组合，未改写你的文字。')
   return notes
 }
@@ -634,6 +672,7 @@ export function diff(a: Recipe, b: Recipe) {
   if (a.ratio !== b.ratio) out.push('画幅')
   if (a.subject !== b.subject) out.push('主体')
   if (a.note !== b.note) out.push('补充描述')
+  if (!sameAccents(a, b)) out.push('配饰与布景')
   return out
 }
 
@@ -702,9 +741,35 @@ function cropFor(c: Custom): CropRow | undefined {
   return source && motionIdentity.every((k) => source[k] === c[k]) ? authoredCrops[c.code] : undefined
 }
 
+// Retain an explicit head edit as a rotation when the projection hides
+// both eyes. Asking for eye contact would turn the face back to the camera.
+function headRotation(index: number, zh: boolean) {
+  return (
+    zh
+      ? [
+          '头部保持自然朝向',
+          '头略偏向一肩',
+          '头转向画面右侧',
+          '下巴微收',
+          '下巴微抬',
+          '头部转向肩后',
+          '头转向画面左侧',
+        ]
+      : [
+          'natural head position',
+          'head tilted to one shoulder',
+          'head turned toward frame right',
+          'chin lowered',
+          'chin raised',
+          'head turned over one shoulder',
+          'head turned toward frame left',
+        ]
+  )[index]
+}
+
 /** Each fragment describes the visible gesture, without head direction. A
  * wider view may reuse a tighter fragment, never the other way around. */
-function croppedAction(c: Custom, p: Parts, lang: Language, head: string) {
+function croppedAction(c: Custom, p: Parts, lang: Language, head: string, hideGaze = false) {
   if (p.frame === 1 || p.frame === 3) return
   const row = cropFor(c)
   if (!row || cropRank[p.frame] > cropRank[row.lastFrame ?? 2]) return
@@ -715,6 +780,7 @@ function croppedAction(c: Custom, p: Parts, lang: Language, head: string) {
     row[`waist${suffix}`]
   if (!gesture) return
   if (c.view === 'back') return [gesture]
+  if (hideGaze) return [gesture, c.headEdited ? headRotation(p.head, lang === 'zh') : '']
   if (c.headEdited) return [gesture, head]
   if (lang === 'sd') {
     const gaze = row.gazeKeywords || ''
@@ -737,7 +803,7 @@ function croppedAction(c: Custom, p: Parts, lang: Language, head: string) {
   return [sentences(zh, gesture, eyes)]
 }
 
-export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
+export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Prompt {
   // A wider crop cannot uncover a figure behind furniture. Describe only the
   // visible part while leaving the requested parameters and any locks intact.
   const motion = r.custom.pose
@@ -771,18 +837,46 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
     return { name, text: text + (tags || !text ? '' : zh ? '。' : '.') }
   }
   const subject = r.subject.trim() || (zh ? defaultSubject : defaultEn)
+  const hiddenEyes = eyesOutOfView(r)
   const hiddenMood =
-    back || (!custom?.headEdited && (custom?.view === 'closed' || custom?.view === 'occluded'))
-  const facial = back ? '' : txt('face')
+    hiddenEyes ||
+    back ||
+    (!custom?.headEdited && (custom?.view === 'closed' || custom?.view === 'occluded'))
+  const mood = hiddenMood ? '' : txt('mood')
+  let facial = back || hiddenEyes ? '' : txt('face')
+  if (!custom?.headEdited && custom?.view === 'closed') {
+    // Keep face shape and brows while the authored gesture closes the eyes.
+    facial = facial
+      .replace(/，(?:瞳色温暖|眼神柔和)$/, '')
+      .replace(/(?:黑亮|清亮)杏眼/g, '杏眼')
+      .replace(/ and (?:warm brown|gentle) eyes$/i, '')
+      .replace(/\b(?:bright|clear) (almond )?eyes\b/gi, (_, shape) => (shape || '') + 'eyes')
+  }
+  if (mood.includes('眼尾微弯')) facial = facial.replace('，眼尾微弯，', '，')
   const body = buildPhrase(p.build, p.frame, back, lang)
-  const person = section('人物', subject, facial, txt('hair'), hiddenMood ? '' : txt('mood'), body)
-  const wardrobe = section('服饰', outfitText(r, lang, txt('outfit')))
-  const movement = [txt('head'), txt('torso')]
+  const person = section('人物', subject, facial, txt('hair'), mood, body)
+  const wardrobe = section('服饰', outfitText(r, lang, txt('outfit')), accentText(r, 'accessory', lang))
+  const movement = [hiddenEyes ? headRotation(p.head, zh) : txt('head'), txt('torso')]
   const kneeInFrame = p.frame === 1 || p.frame === 2
   const arm = (side: 'left' | 'right') => {
     const h = p[side],
       dir = side === 'left' ? '画面左侧' : '画面右侧',
       prefix = zh ? dir : `on the ${side} of the image, `
+    if (kneeInFrame && p.legs === 7 && !p.prop && p.left === 11 && p.right === 0) {
+      if (side === 'left')
+        return (
+          prefix +
+          (zh
+            ? '的手掌轻搭上方的膝盖，指尖自然垂下'
+            : 'the palm rests on the upper knee, fingers relaxed')
+        )
+      return (
+        prefix +
+        (zh
+          ? '的手掌轻撑在身旁的长椅座面上'
+          : 'the other palm supports the body on the bench beside the hip')
+      )
+    }
     if (h === 11 && !kneeInFrame)
       return prefix + (zh ? '前臂向前自然放低' : 'forearm relaxed forward and down')
     if (h === 6 && p.prop) {
@@ -922,13 +1016,13 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
     else if (p.frame === 2 && [5, 6, 7].includes(p.legs))
       movement.push(
         zh
-          ? ['坐在椅面上，双膝并拢', '侧坐在椅边，两膝并向同一侧', '坐在长椅上，一条腿搭在另一侧膝上'][
+          ? ['坐在椅面上，双膝并拢', '侧坐在椅边，两膝并向同一侧', '坐在长椅上，人物左膝叠在右膝上'][
               p.legs - 5
             ]
           : [
               'seated with knees together',
               'on a seat, knees angled to one side',
-              'seated with one leg crossing the other knee',
+              'seated with her left knee crossed over her right',
             ][p.legs - 5],
       )
     else if ([5, 6, 7].includes(p.legs))
@@ -937,9 +1031,9 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
     if ([1, 4, 12, 13].includes(p.left)) movement.push(arm('left'))
     if ([1, 4, 12, 13].includes(p.right)) movement.push(arm('right'))
   }
-  let actionWords = tags ? [poseTags(p, r.propName)] : movement
+  let actionWords = tags ? [poseTags(p, r.propName, hiddenEyes)] : movement
   if (custom) {
-    const cropped = croppedAction(custom, p, lang, txt('head'))
+    const cropped = croppedAction(custom, p, lang, txt('head'), hiddenEyes)
     const detail = p.frame === 3 && custom.shot !== 3 && !back
     const closed = custom.view === 'closed' && !custom.headEdited
     const gaze = zh ? custom.gazeZh : custom.gazeEn
@@ -956,10 +1050,16 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
         : !custom.headEdited && !tags && gaze
           ? gaze
           : txt('head')
-      actionWords =
-        !custom.headEdited && gaze && !tags
+      actionWords = hiddenEyes
+        ? [hand || (zh ? '保留肩颈姿态' : 'natural shoulder line')]
+        : !custom.headEdited && gaze && !tags
           ? [sentences(zh, hand || txt('torso'), eyes)]
           : [hand || txt('torso'), eyes]
+    } else if (hiddenEyes && !back) {
+      actionWords = [
+        tags ? custom.bodyKeywords || poseTags(p, r.propName, true) : gesture || txt('torso'),
+        custom.headEdited ? headRotation(p.head, zh) : '',
+      ]
     } else if (tags && custom.headEdited) {
       // Never substitute long-form body prose for a short tag list.
       actionWords = custom.bodyKeywords ? [custom.bodyKeywords, txt('head')] : [poseTags(p, r.propName)]
@@ -975,7 +1075,8 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
   }
   const action = section('动作', ...actionWords)
   const env = r.custom.scene
-  const natural = env?.ambient !== undefined && env.ambient === p.light
+  const lighting = accentText(r, 'light', lang)
+  const natural = !lighting && env?.ambient !== undefined && env.ambient === p.light
   const place =
     env && !natural && env.placeZh ? (!zh && env.placeEn ? env.placeEn : env.placeZh) : txt('scene')
   const cast = natural
@@ -985,7 +1086,14 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
         ? '左侧窗光柔和，远处自然压暗'
         : 'soft window light from the left, gently shaded background'
       : txt('light')
-  const scene = section('环境', place, cast)
+  const set = r.accents?.furniture ? accentText(r, 'furniture', lang, need(r)?.requires) : ''
+  const scene = section(
+    '环境',
+    place,
+    set,
+    accentText(r, 'prop', lang, undefined, still ?? stillInFrame(r)),
+    lighting || cast,
+  )
   const shoot =
     custom?.shot === p.frame && (custom.angle === undefined || custom.angle === p.angle)
       ? zh
@@ -993,11 +1101,19 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
         : custom.shotEn
       : ''
   const framing =
-    back && p.frame === 3
+    hiddenEyes && p.frame === 3
       ? zh
-        ? '取背面近景，焦点留在发梢和肩线'
-        : 'a tight rear view focusing on hair and shoulders'
-      : txt('frame')
+        ? '近景保留头部轮廓和肩线'
+        : 'close-up of the head contour and shoulders'
+      : back && p.frame === 3
+        ? zh
+          ? '取背面近景，焦点留在发梢和肩线'
+          : 'a tight rear view focusing on hair and shoulders'
+        : p.frame === 1 && (!p.shoes || custom?.requires?.includes('floor'))
+          ? zh
+            ? '从头到脚完整入镜，四周为手脚和动作留出余量'
+            : 'full figure in frame with room around the hands and feet'
+          : txt('frame')
   const margins =
     !custom && p.frame !== 3
       ? p.prop === 2
@@ -1019,13 +1135,23 @@ export function prompt(r: Recipe, lang: Language = 'zh'): Prompt {
   const composition = zh
     ? ratio + ' 画幅，单幅画面，背景简洁，无文字或界面元素'
     : ratio + ' aspect ratio, single composition, uncluttered background, no text or UI'
-  const generalShot = [txt('style'), txt('angle'), framing, margins]
+  const conceal =
+    hiddenEyes && p.frame !== 3 && !back
+      ? zh
+        ? '保持原有头部朝向，脸部自然被遮挡'
+        : 'keep the original head direction, face naturally obscured'
+      : ''
+  const generalShot = [txt('style'), txt('angle'), framing, margins, conceal]
     .filter(Boolean)
     .join(zh ? '，' : ', ')
   const camera = tags
-    ? section('镜头', cameraTags(p, r.ratio), action.text.includes('mirror-only') ? '' : mirror)
+    ? section(
+        '镜头',
+        cameraTags(p, r.ratio, hiddenEyes || back),
+        action.text.includes('mirror-only') ? '' : mirror,
+      )
     : shoot
-      ? section('镜头', sentences(zh, txt('style'), shoot, composition))
+      ? section('镜头', sentences(zh, txt('style'), shoot, conceal, composition))
       : mirror
         ? section('镜头', sentences(zh, generalShot, mirror, composition))
         : section('镜头', generalShot, composition)
