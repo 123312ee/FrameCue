@@ -13,6 +13,7 @@ FrameCue 镜语　离线版
 5. 点「编辑」自己写词后，选择「另存手改稿」。关闭前建议在「我的方案」导出备份。
 
 想试新功能
+· 打开「上手指南 → 同一搭配，两种出图结果」，点「看本地试拍」比较两张花店样片。
 · 在「搭配册」搜 425 或 413，点「查看搭配 → 成片对照」，放大对比手部、衣料和脚步。
 · 在「3D」里转动、缩放，点「按此视角出图」。在「出图准备」切换动作、面料和镜头，分别复制文字。
 · 点「下载出图包」，解压后按「先读我.txt」把文字和支持的图片带到生图工具。拖入成图可在本地对照。
@@ -34,6 +35,7 @@ English
 Extract the ZIP and open FrameCue.html in a current desktop browser. No setup or key is required.
 Click 搭配册 (Lookbook), type #007 and choose 采用 (Use). Click 动作 (Pose) to try another pose.
 Choose English, then 复制英文 (Copy English). Click 保存方案 (Save) and name your work.
+Compare two outputs with the same flower shop preset under 上手指南 → 同一搭配，两种出图结果 → 看本地试拍.
 For a side-by-side trial, open 搭配册, type 425 and select 查看搭配 then 成片对照.
 Choose 出图准备 then 下载出图包 for a prompt, reference sheet, pose and depth map.
 To back up saved recipes, use 我的方案 (My recipes) and 导出全部 (Export all).

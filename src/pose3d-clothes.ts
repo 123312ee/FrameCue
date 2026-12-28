@@ -1,3 +1,4 @@
+import { pearlTrim, floralTrim } from './pose3d-clothes-trim.ts'
 import { crossedCollar } from './pose3d-clothes-quju.ts'
 // Derive cuts from the authored material and garment descriptions. No
 // external images or imported code paths are sampled by the 3D renderer.
@@ -6,7 +7,7 @@ import { outfits } from './catalog.ts'
 import { hosieryColor } from './finishing.ts'
 import { clothFlats, fabricRule } from './wardrobe.ts'
 import { type Sculpt, colorOf, dim, tau, type Ring } from './pose3d-mesh.ts'
-import { clamp, local, type Rig, type V } from './pose3d-rig.ts'
+import { clamp, local, poseRig, splitDrape, type Rig, type V } from './pose3d-rig.ts'
 import { weaveTypes as w } from './pose3d-clothes-texture.ts'
 
 const gold = 0xe0ac5d
@@ -64,6 +65,12 @@ export function wardrobe(recipe: Recipe, skin: number) {
   const swim = /泳衣|泳装|防晒泳|连体泳|冲浪|连体衣|芭蕾练功服/.test(text)
   const off = /露肩|一字肩|滑肩|双肩下/.test(upper)
   const one = /斜肩|单肩(?!包)|单袖/.test(upper)
+  const petalSleeve = /花瓣(?:式|短|形)?袖/.test(text) && c?.sleeve === 'short'
+  const petalHem = /裙(?:边|摆|下摆)[^，。]{0,12}(?:花瓣|扇贝)|花瓣(?:下摆|裙边)|扇贝(?:下摆|裙边)/.test(
+    text,
+  )
+  const pearlNeck = /(?:弧领|圆领|领口|领边)[^，。]{0,8}(?:珍珠|珠饰|珠边)|后领延续珠边/.test(text)
+  const applique = /乳白花枝.*肩.*腰间/.test(text)
   const puff = /泡泡?袖|蓬松小袖|灯笼袖|羊腿袖|蓬起的露肩袖/.test(text)
   const strapless = /抹胸|无肩带|平口礼|无肩带平口/.test(text)
   const halter = c?.neck === 'halter' || /挂脖|系颈/.test(text)
@@ -142,16 +149,18 @@ export function wardrobe(recipe: Recipe, skin: number) {
   )
   const finish = [w.plain, w.veil, w.chiffon, w.lace, w.organza, w.mesh][choice.fabric]
   const all = choice.active && !choice.panel
-  const upperTexture = all ? finish : upperBase
+  const upperTexture = all ? finish : applique ? w.plain : upperBase
   const sleeveTexture =
     choice.active && (all || choice.panel === 1 || choice.panel === 5)
       ? finish
-      : vest
-        ? w.plain
-        : /袖.{0,5}(蕾丝|薄纱|纱袖)|蕾丝袖|花边袖/.test(text)
-          ? w.lace
-          : upperTexture
-  const skirtTexture = all ? finish : lowerBase
+      : petalSleeve
+        ? w.organza
+        : vest
+          ? w.plain
+          : /袖.{0,5}(蕾丝|薄纱|纱袖)|蕾丝袖|花边袖/.test(text)
+            ? w.lace
+            : upperTexture
+  const skirtTexture = all ? finish : applique && petalHem ? w.plain : lowerBase
   const legTexture = [w.plain, w.sheen, w.rib, w.plain, w.sheen, w.dots, w.lace, w.sheen][hosiery] || 0
   const widePants = /阔腿|宽裤|宽腿|裤腿宽|宽直筒|宽松长裤/.test(text)
   const skinny = /紧身|烟管|修腿|打底裤|瑜伽裤/.test(text)
@@ -194,6 +203,10 @@ export function wardrobe(recipe: Recipe, skin: number) {
     one,
     strapless,
     puff,
+    petalSleeve,
+    petalHem,
+    pearlNeck,
+    applique,
     straps,
     halter,
     deep,
@@ -234,6 +247,11 @@ export function wardrobe(recipe: Recipe, skin: number) {
   }
 }
 export type Clothes = ReturnType<typeof wardrobe>
+
+export function drapeWarning(recipe: Recipe, rig?: Rig) {
+  if (!wardrobe(recipe, 0).skirted || !splitDrape(rig || poseRig(recipe))) return ''
+  return '双腿分开幅度较大，人台把裙料分片显示。请按穿搭原图核对裙摆和褶线。'
+}
 
 // The collar seam is an actual closed curve. Cloth and visible shoulders
 // meet along it, so a neckline never drifts when the actor is turned.
@@ -291,6 +309,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     const z = Math.cos(t),
       x = Math.sin(t),
       u = Math.abs(x)
+    if (c.pearlNeck) return Math.min(48.88, z < 0 ? 47.13 + u * u * 2.9 : 43.6 + u * u * 8.17)
     if (c.quju) return z < 0 ? 51.23 : Math.min(51.23, 44.7 + u * 11.5)
     if (c.stand) return 50.98
     if (c.vest) return z < 0 ? 48.2 : Math.min(49, 32 + 30 * u)
@@ -373,7 +392,13 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   }
   if (c.quju) crossedCollar(m, r, c, surface, width)
   if (!m.envelope && !c.stand && !c.quju)
-    piping(neckline, 0.36, c.lapel || c.open ? dim(c.top, 0.92) : c.trim)
+    piping(
+      neckline,
+      c.pearlNeck ? 0.23 : 0.36,
+      c.pearlNeck || c.lapel || c.open ? dim(c.top, 0.92) : c.trim,
+    )
+  if (!m.envelope && c.pearlNeck) pearlTrim(m, r, surface, neckline)
+  if (!m.envelope && c.applique) floralTrim(m, r, surface)
   if (c.stand) {
     m.loft(
       root,

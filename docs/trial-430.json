@@ -1,0 +1,130 @@
+{
+  "job": {
+    "cards": {
+      "face": "BF2",
+      "hair": "H07",
+      "outfit": "N18",
+      "pose": "BM22",
+      "scene": "BS4"
+    },
+    "parts": {
+      "build": 0,
+      "mood": 0,
+      "light": 4,
+      "style": 0,
+      "frame": 1,
+      "angle": 1,
+      "head": 1,
+      "torso": 1,
+      "left": 6,
+      "right": 1,
+      "legs": 1,
+      "prop": 4,
+      "hosiery": 2,
+      "shoes": 3,
+      "fabric": 0,
+      "cover": 0,
+      "panel": 0
+    },
+    "ratio": 0,
+    "pass": "quick",
+    "seed": 28471,
+    "view": "front",
+    "headEdit": false,
+    "adapt": true,
+    "joints": [
+      [
+        4475,
+        1468
+      ],
+      [
+        4550,
+        2168
+      ],
+      [
+        3425,
+        2389
+      ],
+      [
+        3136,
+        3894
+      ],
+      [
+        4286,
+        3896
+      ],
+      [
+        5653,
+        2145
+      ],
+      [
+        6842,
+        2147
+      ],
+      [
+        5263,
+        1648
+      ],
+      [
+        4182,
+        4574
+      ],
+      [
+        4339,
+        6640
+      ],
+      [
+        4526,
+        8284
+      ],
+      [
+        5256,
+        4574
+      ],
+      [
+        4785,
+        6764
+      ],
+      [
+        4040,
+        8514
+      ],
+      [
+        4282,
+        1284
+      ],
+      [
+        4736,
+        1350
+      ],
+      [
+        3955,
+        1219
+      ],
+      [
+        5035,
+        1375
+      ]
+    ]
+  },
+  "ms": 123555,
+  "plan": {
+    "text": "phone photo, full body, adult East Asian woman aged 22, long face, defined jawline, black pixie cut, side bangs, gentle smile, balanced proportions, wearing mint lined dress with organza petal sleeves and scalloped edge, cream tights, ballet flats, crossing ankles, holding bouquet, tucking hair back, head tilted slightly, looking at camera, street corner flower stall, soft daylight, slightly elevated camera",
+    "segments": [
+      "phone photo, full body, adult East Asian woman aged 22, long face, defined jawline, black pixie cut, side bangs, gentle smile, balanced proportions, wearing mint lined dress with organza petal sleeves and scalloped edge, crossing ankles, holding bouquet, tucking hair back, head tilted slightly, looking at camera",
+      "phone photo, full body, adult East Asian woman aged 22, wearing mint lined dress with organza petal sleeves and scalloped edge, cream tights, ballet flats, crossing ankles, holding bouquet, tucking hair back, street corner flower stall, soft daylight, slightly elevated camera"
+    ],
+    "lengths": [
+      67,
+      56
+    ],
+    "negative": "nudity, exposed breasts, exposed genitals, see through bodice, underwear, sexual content, child, teenager, distorted face, extra limbs, poor hands, extra fingers, text, watermark, cartoon, illustration",
+    "tokens": 123,
+    "omitted": [],
+    "width": 384,
+    "height": 512,
+    "steps": 4,
+    "portrait": "phone photo, headshot of a 22 year old adult East Asian woman, long face, defined jawline, black pixie cut, side bangs, gentle smile, head tilted slightly, looking at camera, natural skin texture, sharply focused eyes, soft daylight",
+    "portraitSteps": 3
+  }
+}

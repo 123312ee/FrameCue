@@ -185,7 +185,7 @@ test('the ball gown links to the selected camera and actual output, never to a d
   assert.ok(matchesLens(pack.recipeBook[424].recipe, pack))
 })
 
-test('the two original shoot archives stay independent of live geometry and user packs', async () => {
+test('the original shoot archives stay independent of live geometry and user packs', async () => {
   const { unzipSync, strFromU8 } = await import('fflate')
   const pack = catalog()
   const cases = [
@@ -193,6 +193,11 @@ test('the two original shoot archives stay independent of live geometry and user
       413,
       'ffcef9abb7eba5e5b74b7b17eb9811c315a77b42a4b4e37ec53d7435e9f28205',
       '858172ba57aaf4bb1d4ac5cec8f4fa2f45593a193db544df7a3ee3447ad741a2',
+    ],
+    [
+      430,
+      '7e36de57c69450bfde1824f5dbacc4ac4112b23c19f2757ecc57562fc1668030',
+      '9d077af6552afbaaaf90fedc0442be9c469f6fcb8130b93b4f33318a5f45649a',
     ],
     [
       425,
@@ -242,4 +247,34 @@ test('the two original shoot archives stay independent of live geometry and user
     assert.equal(imported.publicInput, undefined)
     assert.equal(imported.lens, undefined)
   }
+})
+
+test('the flower shop view keeps external and local inputs and the two original outputs distinct', () => {
+  const book = catalog()
+  const item = book.recipeBook[429]
+  const ex = identifyExample(item.recipe, book)
+  assert.equal(ex.publicInput, 430)
+  assert.equal(ex.shot, undefined)
+  assert.equal(
+    digest(readFileSync(ex.photo.url)),
+    '73293cd506ad34ff49698906077f0bcb0c37281e074b61687300c65c09d35333',
+  )
+  assert.equal(
+    digest(readFileSync('assets/trial-flowers.png')),
+    '0d7eef54d8b749f07c62842f0e5e6cc7de0febb23a8fdaed62b2547b2c767ad9',
+  )
+  const saved = readFileSync('docs/trial-430.json')
+  assert.equal(digest(saved), '4d51d7b83104cc80a2cff5481b931bf0ef4cae174b069fc69edb710936ded8e4')
+  const { job, plan } = JSON.parse(saved)
+  const { data, missed } = requestFor(item.recipe, {
+    pass: 'quick',
+    seed: 28471,
+    pose: true,
+    adapt: true,
+  })
+  assert.deepEqual(missed, [])
+  assert.deepEqual(data, job)
+  assert.deepEqual(plan.omitted, [])
+  assert.match(plan.text, /ballet flats.*holding bouquet/)
+  assert.deepEqual([plan.width, plan.height], [384, 512])
 })

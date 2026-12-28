@@ -185,3 +185,28 @@ test('hat brims and crowns fit the full-body lens, including vertical and high s
       }
   }
 })
+
+test('separate sleeves, appliqué and lining survive a prompt handoff without leaking into a replacement material', () => {
+  const r = page(430)
+  const native = direction(r)
+  assert.equal(native.material.label, '欧根纱 · 蕾丝')
+  assert.match(native.positive, /欧根纱袖片.*蕾丝部分.*两片错开.*细包边.*弧形领口/)
+  assert.match(direction(r, 'en').material.text, /Organza sleeves.*Lace.*Small pearls/)
+  assert.equal(drapeNotes(page(434)).label, '欧根纱 · 绉面')
+  assert.equal(drapeNotes(page(433)).label, '蕾丝 · 轻纱 · 绸缎')
+  assert.equal(drapeNotes(page(445)).label, '蕾丝 · 绸缎 · 棉布')
+  assert.doesNotMatch(drapeNotes(change(r, { fabric: 2 })).text, /珍珠|花瓣|欧根纱|蕾丝/)
+  assert.doesNotMatch(drapeNotes(change(r, { frame: 3 })).text, /裙摆|膝|腿|脚/)
+})
+
+test('tell the user when a separated drape is only a preview convention', async () => {
+  const { shotChecks } = await import('../src/direction.ts')
+  const { pose3dPanel } = await import('../src/pose3d.ts')
+  const s = page(253)
+  assert.match(shotChecks(s).join(''), /分片显示/)
+  assert.match(pose3dPanel(s), /分片显示/)
+  assert.doesNotMatch(direction(s).positive, /分片显示/)
+  assert.doesNotMatch(shotChecks(page(430)).join(''), /分片显示/)
+  const tight = change(s, { frame: 3 })
+  assert.doesNotMatch(shotChecks(tight).join(''), /分片显示/)
+})

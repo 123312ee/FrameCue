@@ -9,7 +9,7 @@ import { productionImages, productionZip, toPNG, type Files } from './production
 import { type Language, type Recipe } from './engine.ts'
 import { sampleOrbit } from './sample-view.ts'
 import type { Orbit } from './orbit-shot.ts'
-import { comparisonPanel, inspectPair } from './compare-detail.ts'
+import { comparisonPanel, inspectPair, type Compared } from './compare-detail.ts'
 import { unsafeText } from './plan-options.ts'
 
 type Host = {
@@ -119,7 +119,7 @@ export function createProduction(h: Host) {
     let files: Files | undefined,
       tab: Tab = 'composition'
     let rendered = false,
-      imported = false,
+      imported: Compared = false,
       reading = false
     function enable() {
       control('zip').disabled = busy || (refs && !files?.sheet)
@@ -231,8 +231,23 @@ export function createProduction(h: Host) {
             : hints[tab]
       }
       const caption = $('.prod-caption')
-      if (tab === 'compare' && !zoom) caption.textContent += ' 放大可对照局部。'
       const id = files?.publicInput
+      if (tab === 'compare' && imported === 'trial' && !zoom)
+        caption.textContent = '右图为本地试拍，花束缺失，鞋型改变。试拍只读选款参数。'
+      else if (tab === 'compare' && !zoom && !imported && id !== 430)
+        caption.textContent += ' 放大可对照局部。'
+      if (!zoom && id === 430 && !imported && (tab === 'sample' || tab === 'compare')) {
+        caption.textContent =
+          tab === 'sample'
+            ? 'ChatGPT 成片。可切换到同一搭配的本地试拍。'
+            : '右图为 ChatGPT 成片。放大看花束和纱袖。'
+        caption.insertAdjacentHTML('beforeend', btn('produce/trial', '看本地试拍', '', 'prod-original'))
+      }
+      if (!zoom && imported && tab === 'compare' && files?.sample)
+        caption.insertAdjacentHTML(
+          'beforeend',
+          btn('produce/revert', '恢复参考对照', '', 'prod-original'),
+        )
       if (id && !zoom && (tab === 'sample' || (tab === 'compare' && !imported))) {
         const a = document.createElement('a')
         a.href = asset('assets/guide-' + id + '.zip')
@@ -297,6 +312,17 @@ export function createProduction(h: Host) {
       if (!rendered && selectedPart !== 'all') segmentRefs()
       rendered = true
     }
+    // A comparison changes only the right image. It must never replace
+    // the user's sample, recipe, references, or exportable controls.
+    function pair(image: HTMLCanvasElement, source: Compared) {
+      if (!current() || !files) return
+      files.compare = comparisonPanel(files.composition, image, source)
+      importedImage = source ? image : undefined
+      imported = source
+      tabsReady(files, 'compare')
+      control('upload').lastChild!.textContent = source === true ? '更换成图' : '对照我的成图'
+      control(zoom ? 'zoom' : 'view/compare').focus({ preventScroll: true })
+    }
     const picker = $<HTMLInputElement>('.prod-file')
     async function importFile(file?: File) {
       if (!current() || !file || reading) return
@@ -319,12 +345,7 @@ export function createProduction(h: Host) {
           aspect: input.width / input.height,
         })
         if (!current()) return
-        files.compare = comparisonPanel(files.composition, actual, true)
-        importedImage = actual
-        imported = true
-        tabsReady(files, 'compare')
-        control('upload').lastChild!.textContent = '更换成图'
-        control(zoom ? 'zoom' : 'view/compare').focus({ preventScroll: true })
+        pair(actual, true)
       } catch (e) {
         if (current()) h.notify((e as Error).message)
       } finally {
@@ -367,6 +388,30 @@ export function createProduction(h: Host) {
       if (!current()) return
       if (cmd === 'back' && back) {
         back()
+        return
+      }
+      if (cmd === 'revert' && files?.sample && !reading) {
+        pair(files.sample, false)
+        return
+      }
+      if (cmd === 'trial' && files?.publicInput === 430 && !reading && !imported) {
+        reading = true
+        enable()
+        try {
+          const trial = await cardCanvas({
+            url: asset('assets/trial-flowers.png'),
+            cols: 1,
+            rows: 1,
+            index: 0,
+            aspect: 3 / 4,
+          })
+          if (current() && (tab === 'sample' || tab === 'compare') && !zoom) pair(trial, 'trial')
+        } catch {
+          if (current()) h.notify('试拍图未能载入，参考成片仍可查看。')
+        } finally {
+          reading = false
+          if (current()) enable()
+        }
         return
       }
       if (cmd === 'upload') {
@@ -428,7 +473,9 @@ export function createProduction(h: Host) {
         if (cmd === 'picture' && files?.[tab]) {
           const selected = tab
           const crop = art.querySelector<HTMLCanvasElement>('canvas.is-cropped')
-          const suffix = crop ? '-detail' : ''
+          const suffix =
+            (selected === 'compare' && imported === 'trial' ? '-trial-28471' : '') +
+            (crop ? '-detail' : '')
           const b = await toPNG(crop ?? files[tab]!)
           if (current()) saveData(b, 'image/png', 'FrameCue-' + names[selected] + suffix + '.png')
         } else if (cmd === 'zip') {

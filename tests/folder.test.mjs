@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { packFolder, prepareGroups } from '../tools/folder.mjs'
+import { unzipSync } from 'fflate'
+import { folderZip, packFolder, prepareGroups } from '../tools/folder.mjs'
 import { notices } from '../tools/notices.mjs'
 
 test('offline resources round-trip as inert strings and cannot inject an album caption', async () => {
@@ -64,4 +65,15 @@ test('offline distributions share license text without executable closing tags',
   assert.match(markup, /CC0 1\.0/)
   assert.equal(markup.match(/<\/script>/g)?.length, 1)
   assert.ok(markup.endsWith('</script>'))
+})
+
+test('the offline ZIP stores complete byte arrays without losing names, CRCs or empty files', () => {
+  const input = {
+    'FrameCue-Quick/先读我.txt': Buffer.from('本地相册'),
+    'FrameCue-Quick/FrameCue.html': new Uint8Array(),
+    'FrameCue-Quick/FrameCue-data/part-1.js': Buffer.from('0123456789abc'.repeat(23000)),
+  }
+  const out = unzipSync(folderZip(input))
+  assert.deepEqual(Object.keys(out), Object.keys(input))
+  for (const key of Object.keys(input)) assert.deepEqual(Buffer.from(out[key]), Buffer.from(input[key]))
 })

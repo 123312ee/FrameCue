@@ -202,7 +202,7 @@ const surfaces: readonly Surface[] = [
     'Uneven slub fibres and natural compression creases with soft diffuse reflection',
   ],
   [
-    /纯棉|棉质|棉布|棉纱|厚棉|绣棉|洗棉|丝棉|棉织|棉纤|薄棉|cotton/i,
+    /纯棉|棉质|棉布|密织棉|棉纱|厚棉|绣棉|洗棉|丝棉|棉织|棉纤|薄棉|cotton/i,
     '棉布',
     '柔和的哑光纤维，接缝与受力点周围保留细小压褶',
     'Cotton',
@@ -301,8 +301,44 @@ export function drapeNotes(r: Recipe, en = false) {
       s[1],
     ),
   )
-  const cues = !rule.active && base && trim ? [base, trim] : mixed ? explicit.slice(0, 2) : undefined
-  const notes = cues ? cues.map(separately) : [found[en ? 4 : 2]]
+  // Attribute sheer sleeves to their own panels. A lined bodice with
+  // lace appliqué should never read as a whole dress in organza or net.
+  const sleeve =
+    !rule.active && /欧根纱[^，。]{0,9}袖|袖[^，。]{0,9}(?:欧根纱|网纱|薄纱|雪纺)/.test(text)
+      ? explicit.find((s) => s[1] === '欧根纱' || s[1] === '轻纱')
+      : undefined
+  const groundFabric = sleeve && (base || explicit.find((s) => s[1] === '蕾丝'))
+  const paired = sleeve && groundFabric && sleeve !== groundFabric
+  // Keep a named foundation, overlay and separate lower piece in
+  // garment order. A lace cape, for instance, is not a lace skirt.
+  const overlays =
+    !rule.active && base && /蕾丝/.test(text) && /贴在|短披|叠在|内裙|内层|覆盖在/.test(text)
+      ? explicit.filter((s) => ['蕾丝', '轻纱', '棉布', base[1]].includes(s[1])).slice(0, 3)
+      : []
+  const cues = paired
+    ? [sleeve, groundFabric]
+    : overlays.length > 1
+      ? overlays
+      : !rule.active && base && trim
+        ? [base, trim]
+        : mixed
+          ? explicit.slice(0, 2)
+          : undefined
+  const notes = paired
+    ? [
+        en ? sleeve[3] + ' sleeves — ' + sleeve[4] : sleeve[1] + '袖片，' + sleeve[2],
+        separately(groundFabric),
+      ]
+    : cues
+      ? cues.map(separately)
+      : [found[en ? 4 : 2]]
+  if (!rule.active && /花瓣短袖/.test(text) && /领.*小珍珠/.test(text)) {
+    notes.push(
+      en
+        ? 'Two petal-shaped sleeve layers overlap, with a fine bound edge on each. Small pearls follow the curve of the neckline'
+        : '花瓣袖上下两片错开，每片都有一圈细包边。小珍珠顺着弧形领口排列',
+    )
+  }
   if (
     !rule.active &&
     /鱼尾/.test(text) &&

@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { readFile, readdir, realpath, writeFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { strToU8, zipSync } from 'fflate'
+import { strToU8, Zip, ZipPassThrough } from 'fflate'
+import { deflateRawSync } from 'node:zlib'
 import { extractPack, readManifest } from '../src/packs.ts'
 import { imageFiles } from './collection-files.mjs'
 import { openFolder } from './folder-boot.mjs'
@@ -33,7 +34,7 @@ export async function* resources(pack) {
   for (const folder of ['vision', 'assets']) {
     const names = await readdir(resolve(root, 'dist', folder))
     for (const name of names.sort()) {
-      const proof = folder === 'assets' && (name === 'guide-413.zip' || name === 'guide-425.zip')
+      const proof = folder === 'assets' && /^guide-(413|425|430)\.zip$/.test(name)
       if (!proof && !/^[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g|wasm|js|task|tflite)$/.test(name))
         throw Error('Invalid distribution file')
       const path = folder + '/' + name
@@ -77,6 +78,35 @@ export async function prepareGroups(resources, emit, maxBytes = 12 * 1024 * 1024
   flush()
   if (groups.length === 0) throw Error('Missing offline assets')
   return groups
+}
+
+// Each entry is already present as a single byte array. Native DEFLATE
+// compresses the Base64 model files more tightly than the JS-only encoder.
+// fflate still handles CRCs, the UTF-8 index and ZIP descriptors.
+class Resource extends ZipPassThrough {
+  compression = 8
+  process(bytes, final) {
+    if (!final) throw Error('Expected a complete offline file')
+    this.ondata(null, deflateRawSync(bytes), true)
+  }
+}
+
+export function folderZip(files) {
+  const output = []
+  let complete = false
+  const archive = new Zip((error, chunk, final) => {
+    if (error) throw error
+    output.push(chunk)
+    if (final) complete = true
+  })
+  for (const [name, contents] of Object.entries(files)) {
+    const entry = new Resource(name)
+    archive.add(entry)
+    entry.push(contents, true)
+  }
+  archive.end()
+  if (!complete) throw Error('Could not complete the offline folder')
+  return Buffer.concat(output)
 }
 
 export async function packFolder(output, pack) {
@@ -143,7 +173,7 @@ Unzip the whole folder. Open ${name} in a desktop browser and keep FrameCue-data
 Before moving or updating the workbench, export your saved recipes and save images separately.
 `,
   )
-  const zip = zipSync(assets, { level: 5 })
+  const zip = folderZip(assets)
   await writeFile(output, zip, { flag: 'wx', mode: 0o600 })
   return groups.length
 }

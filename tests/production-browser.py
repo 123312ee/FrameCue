@@ -329,6 +329,39 @@ def exercise(browser, url, args):
     expect(dialog.locator('[data-do="produce/view/compare"]')).to_have_count(0)
     expect(dialog.locator('[data-do="produce/view/sample"]')).to_have_count(0)
     expect(dialog.locator('.prod-original')).to_have_count(0)
+    # A successful external handoff and a less faithful local trial. Switching
+    # the result must not change the source recipe, controls or output prompt.
+    reset()
+    # Escape goes back to the orbit editor. An open editor deliberately
+    # ignores hash changes so a link cannot throw away the unsaved camera.
+    expect(dialog.locator('.pose-panel')).to_be_visible()
+    click('close')
+    expect(dialog).to_have_count(0)
+    click('help')
+    click('guide-proof/430')
+    expect(button("produce/trial")).to_be_visible(timeout=30000)
+    expect(dialog.locator(".prod-fabric")).to_contain_text("欧根纱 · 蕾丝")
+    flower_prompt = dialog.locator(".prod-positive").inner_text()
+    expect(dialog.locator("a.prod-original")).to_have_attribute("download", "FrameCue-430.zip")
+    shot("flower-desk", ".prod-panel")
+    click("produce/zoom")
+    shot("flower-comparison", ".prod-art canvas")
+    click("produce/zoom")
+    click("produce/trial")
+    expect(button("produce/revert")).to_be_visible()
+    expect(dialog.locator(".prod-caption")).to_contain_text("花束缺失")
+    expect(dialog.locator("a.prod-original")).to_have_count(0)
+    assert dialog.locator(".prod-positive").inner_text()==flower_prompt
+    shot("flower-trial", ".prod-panel")
+    click("produce/zoom")
+    shot("flower-local", ".prod-art canvas")
+    controls.locator('[data-focus="cloth"]').click()
+    expect(button("produce/picture")).to_contain_text("下载局部")
+    click("produce/zoom")
+    click("produce/revert")
+    expect(button("produce/trial")).to_be_visible()
+    expect(dialog.locator("a.prod-original")).to_have_count(1)
+    assert dialog.locator(".prod-positive").inner_text()==flower_prompt
     assert all(x.startswith(url) for x in requests)
     if args.offline:
         assert all(x.split("#")[0]==url for x in requests),requests[:5]

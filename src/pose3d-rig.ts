@@ -1017,6 +1017,18 @@ export function poseRig(recipe: Recipe) {
 }
 export type Rig = ReturnType<typeof poseRig>
 
+export function splitDrape(r: Rig) {
+  const [left, right] = r.legs.map((l) => unit(sub(l.knee, l.hip)))
+  // Raised or divergent thighs need two drape panels. A single plane here
+  // would cut through both knees or bridge the whole space between them.
+  return (
+    dot(left, right) < 0.47 ||
+    r.mode === 'lunge' ||
+    r.plan?.base === 'ankle-sit' ||
+    r.plan?.base === 'balance'
+  )
+}
+
 // A floor pose often needs a few extra degrees to make its hand contacts
 // readable. Preserve the order of the four camera stops for those poses too.
 export const highPitch = (level: number) => Math.max(21, level + 15)

@@ -171,34 +171,40 @@ function vase(m: Sculpt, o: V, basis: Axes) {
   m.path(ellipse(at(0, -10, 0), mul(basis[0], 3.52), mul(basis[2], 3.52)), 0.36, ivory)
 }
 
-function paper(m: Sculpt, o: V, basis: Axes, supported: boolean) {
+function paper(m: Sculpt, o: V, basis: Axes, supported: boolean, compact: boolean) {
   const at = local(o, basis)
   // Fold the lining and kraft paper independently near the upper edge.
   // The lining starts inside the cone, above the hand.
-  const widths = [supported ? 2.16 : 2.68, 1.36, 5.62, 12.51]
-  const heights = [supported ? -2.46 : -4.92, 0, 6.6, 14.03]
+  const widths = [supported ? 2.16 : 2.68, 1.36, 5.62, compact ? 12.34 : 12.51]
+  const heights = [supported ? -2.46 : -4.92, 0, 6.6]
   const fold = (a: number) => 0.9 + 0.067 * Math.cos(4 * a) + 0.037 * Math.sin(7 * a)
+  // The shorter cone has a shallow, asymmetric lip. The tissue follows
+  // this edge so that it peeks out without crossing the outer sheet.
+  const lip = (a: number) =>
+    compact
+      ? 12.45 - 0.95 * Math.cos(2 * (a + 0.17)) + 0.36 * Math.sin(a + 0.35)
+      : 14.03 + (1 - Math.abs(Math.sin((a - 0.56) * 1.5))) * 5.48 - 2.3
+  const lining = (a: number) =>
+    compact ? lip(a) + 1.05 + 0.42 * Math.sin(2 * a - 0.1) : 16.93 - 2.52 * Math.abs(Math.cos(a * 2))
+  const paperEdge = compact ? 0xf4cb9a : 0xe9b17b
   m.rings(
     4,
     24,
     (i, a) => {
-      const radius = widths[i] * fold(a)
-      const y = heights[i]
-      const peak = (1 - Math.abs(Math.sin((a - 0.56) * 1.5))) * 5.48 - 2.3
-      return at(
-        radius * Math.sin(a),
-        y + (i === 3 ? peak : i === 0 ? 0.55 * Math.sin(a) : 0),
-        radius * Math.cos(a),
-      )
+      const radius = widths[i] * (compact && i === 3 ? 0.91 + 0.017 * Math.cos(3 * a) : fold(a))
+      const y = i === 3 ? lip(a) : heights[i] + (i === 0 ? 0.55 * Math.sin(a) : 0)
+      return at(radius * Math.sin(a), y, radius * Math.cos(a))
     },
-    (i, t) => (i === 3 ? 0xe9b17b : Math.cos(t * 4) > 0 ? 0xbe8857 : 0xd29f6b),
+    (i, t) => (i === 3 ? paperEdge : Math.cos(t * 4) > 0 ? 0xbe8857 : 0xd29f6b),
   )
+  const liningWidth = compact ? 11.11 : 10.67
+  const liningBase = compact ? 6.95 : 8.29
   m.rings(
     2,
     24,
     (i, a) => {
-      const radius = (i ? 10.67 : 4.5) * fold(a)
-      const y = i ? 16.93 - 2.52 * Math.abs(Math.cos(a * 2)) : 8.29
+      const radius = (i ? liningWidth : 4.5) * (compact ? 0.91 + 0.02 * Math.sin(4 * a) : fold(a))
+      const y = i ? lining(a) : liningBase
       return at(radius * Math.sin(a), y, radius * Math.cos(a))
     },
     0xffe8c2,
@@ -246,21 +252,27 @@ export function heldBouquet(m: Sculpt, r: Rig) {
   const knot = axis(-r.sign * (forVase ? 1 : 1.36), 0, forVase ? 1.38 : 1.71)
   const basis = axes(r.yaw, -2, forVase ? 0 : r.sign * (supported ? 5 : 9))
   const at = local(knot, basis)
+  // A one-handed bouquet held across the chest can hide the neckline.
+  // Shorten only the part above the grip. Keep side carries, the vase,
+  // and arrangements supported from below at their original scale.
+  const oneHand = !supported && r.arms.filter((a) => a.hand === 6).length === 1
+  const compact = oneHand && !forVase && Math.abs(knot[0] - r.collar[0]) < r.fit.shoulders
   if (forVase) vase(m, r.anchor, base)
-  else paper(m, knot, basis, supported)
+  else paper(m, knot, basis, supported, compact)
   // The single-handed seated pose rests the stem ends just above the raised knee.
   const knee = r.legs[1].knee
   const onLap = r.mode === 'seat' && !supported && knee[1] > r.legs[0].knee[1] + 4
   const thigh = onLap ? mix(r.legs[1].hip, knee, 0.817) : undefined
   const size = forVase ? 0.73 : 1
-  const tipHeight = forVase ? 12 : 19
+  const tipHeight = forVase ? 12 : compact ? 14.55 : 19
+  const ring = (compact ? 6.15 : 6.73) * size
+  const rise = compact ? 0.43 : 0
   const colors = [0, 1, 2, 1, 0, 1, 2]
   for (let i = 0; i < 7; i++) {
     const a = (i * tau) / 6 - 0.47
     const x = i < 6 ? Math.sin(a) : 0,
       z = i < 6 ? Math.cos(a) : 0
-    const ring = 6.73 * size
-    const p = at(ring * x, tipHeight + (i < 6 ? 0.62 * Math.sin(5 * a) : 3.29) * size, ring * z)
+    const p = at(ring * x, tipHeight + (i < 6 ? rise + 0.62 * Math.sin(5 * a) : 3.29) * size, ring * z)
     const stemEnd = forVase
       ? axis(x * 0.89, -7.35, z * 0.89)
       : thigh
@@ -273,7 +285,7 @@ export function heldBouquet(m: Sculpt, r: Rig) {
       i % 2 ? 0x54723f : 0x78914f,
       5,
     )
-    const normal = apply(basis, i < 6 ? [x, 0.64, z] : [-0.17, 0.85, 0.68])
+    const normal = apply(basis, i < 6 ? [x, compact ? 0.86 : 0.64, z] : [-0.17, 0.85, 0.68])
     blossom(m, p, normal, size * (i < 6 ? 4.13 : 4.65), i * 0.75, colors[i])
     if (i < 6) {
       const leafAngle = a + Math.PI / 6

@@ -40,7 +40,8 @@ export function detailTargets(doc: Skeleton) {
   })
 }
 
-function draw(target: Picture, stage: Picture, actual: Picture, local: boolean, focus = full) {
+export type Compared = boolean | 'trial'
+function draw(target: Picture, stage: Picture, actual: Picture, local: Compared, focus = full) {
   const ctx = target.getContext('2d')!
   const w = (target.width - 64) / 2,
     h = target.height - 96
@@ -50,7 +51,13 @@ function draw(target: Picture, stage: Picture, actual: Picture, local: boolean, 
   const { scale, x, y } = focus
   for (const [i, image] of [stage, actual].entries()) {
     const left = 24 + i * (w + 16)
-    const label = !i ? '组合预览' : local ? '我的成图' : '参考成片'
+    const label = !i
+      ? '组合预览'
+      : local === 'trial'
+        ? '内置试拍 · 28471'
+        : local
+          ? '我的成图'
+          : '参考成片'
     ctx.fillStyle = '#292e34'
     ctx.font = '600 28px Arial, sans-serif'
     ctx.fillText(label + (scale === 1 ? '' : ' · 局部 ' + scale + '×'), left, 47)
@@ -73,7 +80,7 @@ function draw(target: Picture, stage: Picture, actual: Picture, local: boolean, 
     )
   }
 }
-export function comparisonPanel(stage: Picture, actual: Picture, local = false) {
+export function comparisonPanel(stage: Picture, actual: Picture, local: Compared = false) {
   const factor = Math.min(1, 1220 / stage.width)
   const { c } = canvasFor(
     Math.round(stage.width * factor) * 2 + 64,
@@ -88,7 +95,7 @@ export function inspectPair(
   originalCanvas: Picture,
   stage: Picture,
   actual: Picture,
-  local: boolean,
+  local: Compared,
   doc: Skeleton,
   button: HTMLButtonElement,
 ) {

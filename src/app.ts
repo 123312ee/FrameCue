@@ -450,6 +450,34 @@ function followPreview() {
 }
 window.addEventListener('scroll', followPreview, { passive: true })
 const shotSelection = '.shots [aria-pressed="true"]'
+const arrowInset = 34
+// Paginate by the first tile hidden by the arrow, including a partially
+// clipped tile. A fixed pixel step can leave another page just 2px wide.
+function pageSamples(row: HTMLElement, direction: number) {
+  const right = direction > 0
+  const bounds = row.getBoundingClientRect()
+  const tiles = [...row.querySelectorAll<HTMLElement>('.shot')]
+  if (!right) tiles.reverse()
+  const edge = right ? bounds.right - arrowInset : bounds.left + arrowInset
+  const tile = tiles
+    .find((el) => {
+      const b = el.getBoundingClientRect()
+      return right ? b.right > edge : b.left < edge
+    })
+    ?.getBoundingClientRect()
+  const target = right ? row.scrollWidth - row.clientWidth : 0
+  if (!tile) {
+    row.scrollLeft = target
+    return
+  }
+  const step = right ? tile.left - bounds.left - arrowInset : tile.right - bounds.right + arrowInset
+  const next = row.scrollLeft + step
+  // Snap through a sub-thumbnail remainder. The 34px gutter leaves
+  // the incoming tile clear of the 30px arrow at either edge.
+  if ((target - next) * direction <= arrowInset - 30) row.scrollLeft = target
+  else row.scrollLeft = step * direction > 0 ? next : row.scrollLeft + direction * tile.width
+}
+
 let stripObserver: ResizeObserver | undefined
 function mountSamples(scroll: number, previous?: string) {
   stripObserver?.disconnect()
@@ -467,7 +495,7 @@ function mountSamples(scroll: number, previous?: string) {
   function reveal(tile: HTMLElement) {
     const bounds = row!.getBoundingClientRect()
     const rect = tile.getBoundingClientRect()
-    const pad = 34
+    const pad = arrowInset
     if (rect.left < bounds.left + pad) row!.scrollLeft += rect.left - bounds.left - pad
     else if (rect.right > bounds.right - pad) row!.scrollLeft += rect.right - bounds.right + pad
   }
@@ -1139,7 +1167,7 @@ async function dispatch(todo: string) {
       break
     case 'more-shots': {
       const row = root.querySelector<HTMLElement>('.shots')
-      if (row) row.scrollLeft += i * Math.max(50, row.clientWidth - 90)
+      if (row) pageSamples(row, i)
       break
     }
     case 'preset': {
@@ -1414,10 +1442,11 @@ async function dispatch(todo: string) {
       break
     case 'guide-proof': {
       inStudioBook = true
-      const item = catalog().recipeBook![412]
-      bookQuery = '413'
+      const index = arg === '430' ? 429 : 412
+      const item = catalog().recipeBook![index]
+      bookQuery = String(index + 1)
       bookScroll = bookPosition = 0
-      prepareBook(item, 412)
+      prepareBook(item, index)
       break
     }
     case 'quick-book':

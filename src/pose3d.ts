@@ -2,6 +2,7 @@ import { safe, saveData, svgIcon as icon } from './assets.ts'
 import { angles, poses, fields, ratios } from './catalog.ts'
 import { matchingPose, option, type Recipe } from './engine.ts'
 import { clamp, highPitch, initialOrbit } from './pose3d-rig.ts'
+import { drapeWarning } from './pose3d-clothes.ts'
 import { camera, cameraJoints, painter } from './pose3d-render.ts'
 import { poseDocument, renderSkeleton } from './skeleton.ts'
 import { poseScene } from './pose3d-scene.ts'
@@ -34,11 +35,13 @@ export function pose3dPanel(recipe: Recipe, preview = false) {
   const pose = recipe.custom.pose
   const title = pose?.name || poses[matchingPose(recipe)]?.name || '自由组合'
   const line = linePoseId(recipe)
-  const note = line?.startsWith('U')
-    ? '半身手势卡，下半身为示意。'
-    : pose && !line
-      ? '动作、支点和道具为示意。'
-      : '服装与手势为示意。'
+  const note =
+    drapeWarning(recipe) ||
+    (line?.startsWith('U')
+      ? '半身手势卡，下半身为示意。'
+      : pose && !line
+        ? '动作、支点和道具为示意。'
+        : '服装与手势为示意。')
   const detail = [fields.build[recipe.parts.build].name, option(recipe, 'outfit').name]
   if (recipe.parts.prop) detail.push(fields.prop[recipe.parts.prop].name)
   return `<section class="popup pose-panel" aria-labelledby="pose-title">

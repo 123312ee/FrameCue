@@ -14,6 +14,7 @@ import {
   sub,
   unit,
   Z,
+  splitDrape,
   type Arm,
   type Rig,
   type V,
@@ -22,6 +23,7 @@ import { Sculpt, dim, type Ring } from './pose3d-mesh.ts'
 
 import { skin, neck, portrait } from './pose3d-portrait.ts'
 
+import { petalSleeve } from './pose3d-clothes-petal-sleeve.ts'
 import { shoes } from './pose3d-clothes-shoes.ts'
 import { skirt, skirtExtent } from './pose3d-clothes-skirt.ts'
 import { bodice, wardrobe, type Clothes } from './pose3d-clothes.ts'
@@ -195,10 +197,13 @@ function arms(m: Sculpt, r: Rig, c: Clothes) {
     const draped = long && c.bell
     const balloon = long && c.puff
     const { elbow, wrist } = a
+    const petal = c.petalSleeve && !long && !bare
     const fitted = (c.qipao || /短袖贴肩|贴肩短袖|紧身小袖/.test(c.text)) && !bare && !long && !c.puff
     const shoulder =
-      fitted || c.quju ? add(a.shoulder, apply(r.body, [-a.side * 1.43, -1.12, -0.24])) : a.shoulder
-    const w = f * (bare || fitted ? 1 : 1.12),
+      fitted || c.quju || petal
+        ? add(a.shoulder, apply(r.body, [-a.side * 1.43, -1.12, -0.24]))
+        : a.shoulder
+    const w = f * (bare || fitted || petal ? 1 : 1.12),
       l = f * (long ? 1.13 : 1)
     m.weave(long ? c.sleeveTexture : 0, 28, () =>
       m.chain(
@@ -274,7 +279,8 @@ function arms(m: Sculpt, r: Rig, c: Clothes) {
         c.quju ? 20 : 16,
       ),
     )
-    if (!long && !bare) {
+    if (petal) petalSleeve(m, r, a, shoulder, c)
+    else if (!long && !bare) {
       const cut = c.off ? 0.23 : -0.18
       const profile: Ring[] = fitted
         ? [
@@ -449,14 +455,7 @@ function legs(m: Sculpt, r: Rig, c: Clothes, recipe: Recipe) {
   const wide = r.fit.girth
   const skirted = c.skirted
   const cloth = c.lower
-  const [left, right] = r.legs.map((l) => unit(sub(l.knee, l.hip)))
-  // Raised or divergent thighs need two drape panels. A single plane here
-  // would cut through both knees or bridge the whole space between them.
-  const divide =
-    dot(left, right) < 0.47 ||
-    r.mode === 'lunge' ||
-    r.plan?.base === 'ankle-sit' ||
-    r.plan?.base === 'balance'
+  const divide = splitDrape(r)
   for (const leg of r.legs) {
     const { hip, knee, ankle } = leg
     const f = wide * (pant ? 1.09 : 1)

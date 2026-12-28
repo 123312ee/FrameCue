@@ -1,9 +1,11 @@
 import { test } from 'node:test'
+import { fields } from '../src/catalog.ts'
 import assert from 'node:assert/strict'
 import { catalog } from '../src/library.ts'
 import { heldBouquet, heldCup } from '../src/pose3d-held.ts'
 import { Sculpt, tau } from '../src/pose3d-mesh.ts'
-import { add, len, mul, poseRig, sub } from '../src/pose3d-rig.ts'
+import { add, fittedRig, len, mul, poseRig, sub } from '../src/pose3d-rig.ts'
+import { poseScene } from '../src/pose3d-scene.ts'
 
 const recipes = catalog().recipeBook.filter(({ recipe }) => [1, 4].includes(recipe.parts.prop))
 const points = (mesh) => Array.from(mesh.rgb, (_, i) => mesh.xyz.subarray(3 * i, 3 * i + 3))
@@ -71,7 +73,7 @@ test('the wrapped and vase arrangements retain identifiable petal outlines and e
       super.rings(rows, n, sample, paint)
     }
   }
-  for (const code of ['I29', 'M39', 'M40']) {
+  for (const code of ['I29', 'M39', 'M40', 'M29']) {
     const { recipe, title } = recipes.find(({ recipe }) => recipe.custom.pose?.code === code)
     const rig = poseRig(recipe)
     const sculpt = new Outlines()
@@ -84,5 +86,28 @@ test('the wrapped and vase arrangements retain identifiable petal outlines and e
     } else if (code === 'M39') {
       assert.ok(Math.min(...ys) > -5.5 && Math.min(...ys) < -3.5, title)
     } else assert.ok(Math.min(...ys) < -8, title)
+  }
+})
+
+test('a single arm across the chest leaves the pearl neckline visible and the stem ends below the fist', () => {
+  const source = recipes.find(({ recipe }) => recipe.custom.outfit?.code === 'N18').recipe
+  for (const build of fields.build.keys()) {
+    const recipe = { ...source, parts: { ...source.parts, build } }
+    const { rig, mesh } = poseScene(recipe)
+    const { project, h } = fittedRig(recipe, rig)
+    const pearls = []
+    for (let i = 0; i < mesh.rgb.length; i++) {
+      if (mesh.rgb[i] === 0xfff6e7) pearls.push(project(mesh.xyz.subarray(3 * i, 3 * i + 3))[1])
+    }
+    assert.ok(pearls.length, 'the test outfit must include its pearl trim')
+    const sculpt = new Sculpt()
+    heldBouquet(sculpt, rig)
+    const vs = points(sculpt.finish())
+    const top = Math.min(...vs.map((p) => project(p)[1]))
+    const gap = (top - Math.max(...pearls)) / h
+    assert.ok(gap > 0.003 && gap < 0.03, 'neckline clearance at build ' + build)
+    const grip = rig.arms.find((a) => a.hand === 6)
+    const tail = grip.palm[1] - Math.min(...vs.map((p) => p[1]))
+    assert.ok(tail > 9.5 && tail < 11, 'exposed stems at build ' + build)
   }
 })

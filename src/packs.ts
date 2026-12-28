@@ -40,7 +40,7 @@ export type Entry = {
 export type Comparison = { photo: Visual; extension: string; task: ImageTask }
 export type Example = Saved & {
   photo: Visual
-  publicInput?: 413 | 425
+  publicInput?: 413 | 425 | 430
   comparison?: Comparison
   shotJoints?: (number[] | null)[]
   /** A curated camera for a public reference. Never imported from a pack. */

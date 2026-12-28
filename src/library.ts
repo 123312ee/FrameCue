@@ -93,6 +93,7 @@ export function catalog(addon?: Pack): Pack {
     // without local seeds. One also demonstrates a specific 3D camera.
     for (const [n, title, file, lens] of [
       [425, '榛子格裙 · 公园晨光', 'guide-park.png', undefined],
+      [430, '薄荷花瓣裙 · 街角花店', 'guide-430.png', undefined],
       [413, '金扇鱼尾裙 · 水晶舞厅', 'guide-413.png', { yaw: -38, pitch: 5 }],
     ] as const) {
       core.examples.push({

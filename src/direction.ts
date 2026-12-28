@@ -13,6 +13,7 @@ import {
 import { poses, ratios, fields } from './catalog.ts'
 import { activeAccents, visible } from './accents.ts'
 import { effectiveFrame, eyesOutOfView } from './drawing.ts'
+import { drapeWarning } from './pose3d-clothes.ts'
 import { drapeNotes } from './fabric-guide.ts'
 import { fabricRule } from './wardrobe.ts'
 import { orbitFrame, orbitPrompt, type Orbit } from './orbit-shot.ts'
@@ -29,6 +30,10 @@ export function shotChecks(r: Recipe, orbit?: Orbit) {
     ...problems(r).map((f) => f.body),
     ...reviewNotes(r, stillInFrame(r, orbit), orbit?.frame),
   ]
+  if ([1, 2, 4].includes(orbit?.frame ?? effectiveFrame(r))) {
+    const note = drapeWarning(r, orbit?.guide.rig)
+    if (note) tips.push(note)
+  }
   if (fabricRule(r.parts).active)
     tips.push('穿搭原图保留原款剪裁。面料小样只示意织物纹理，换料和内衬位置以文字为准。')
   if (!orbit && r.custom.pose?.view !== 'back' && eyesOutOfView(r) && r.parts.frame !== 3)

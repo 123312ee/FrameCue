@@ -23,6 +23,7 @@ const round = (q: number, k = 0.86) => Math.sign(q) * Math.abs(q) ** k
 function spread(c: Clothes, f: number) {
   const g = clamp(f, 0, 1.9)
   if (c.coat) return Math.min(2.84, g * 2.67)
+  if (c.petalHem) return Math.min(7, g * 8.1)
   if (c.line) return Math.max(0, g - 1.01) ** 1.55 * 24
   if (c.fitted) return Math.max(0, g - 0.4) * 1.2
   if (c.full) return Math.min(19.6, g * 15)
@@ -33,6 +34,7 @@ function bias(f: number) {
   return 1.31 * q - 0.12 * Math.sin(4.3 * q)
 }
 function fold(c: Clothes, f: number, t: number) {
+  if (c.petalHem) return 0
   const amount = clamp((f + 0.24) * 1.1, 0, 1.2)
   const n = c.pleats ? 18 : c.fitted ? 9 : 16
   const strength = c.coat
@@ -238,6 +240,46 @@ export function skirtExtent(r: Rig, c: Clothes) {
     return Math.min(0.814, c.hem)
   return c.hem
 }
+
+// Six arcs on each face of the flat pattern. The angle remap keeps the
+// two outside petals legible where the front rolls around the hip.
+const petals = 12
+function scalloped(r: Rig, raw: Station, end: number): Station {
+  const seat = r.mode === 'seat'
+  const ease = (v: number) => {
+    const x = clamp(v, 0, 1)
+    return x * x * (3 - 2 * x)
+  }
+  return (f, t) => {
+    const angle = t - 0.236 * Math.sin(2 * t) + 0.012 * Math.sin(4 * t)
+    const phase = (t * petals) / tau
+    const u = 2 * (phase - Math.floor(phase)) - 1
+    // A shallow elliptical cap with a cusp at each cut.
+    const lobe = (Math.sqrt(1 - (1 - 0.36 ** 2) * u * u) - 0.36) / 0.64
+    const edge = ease((f / end - 0.54) / 0.46)
+    const h = f + edge * (seat ? 0.107 : 0.092) * (lobe - 0.51)
+    const here = raw(h, angle)
+    const outward = unit(sub(here, raw(h, angle + Math.PI)))
+    // Ease the turn between the tilted bodice and the leg axis. Do not
+    // average across a seated knee or move the waistband away from its seam.
+    const d = seat ? 0 : clamp(Math.min(h + 0.36, 0.6 - h), 0, 0.22)
+    const cloth = d ? mix(here, mix(raw(h - d, angle), raw(h + d, angle)), 0.46) : here
+    const pleat = -0.435 * Math.cos(t * petals) + 0.26 * Math.cos(6 * t)
+    const flare = ease((f + 0.32) / 0.56)
+    const lift = ease((f + 0.24) / (end + 0.24)) * pleat
+    const point = add(cloth, mul(outward, (seat ? 0.89 : 1.07) * flare + lift))
+    if (seat) {
+      point[1] += (0.79 * flare - edge * 1.53 * (lobe - 0.53)) * Math.max(0, Math.cos(angle))
+      // Hold a short return above the seat until the entire fold clears
+      // its front edge. A triangle can span both sides of the corner.
+      const clearance = r.seat + 0.62 - Math.max(0, point[2] - 19.8) * 1.07
+      point[1] = Math.max(point[1], clearance)
+    }
+    point[1] = Math.max(point[1], 0.24)
+    return point
+  }
+}
+
 export function skirt(m: Sculpt, r: Rig, look: Clothes) {
   const c = look.coat
     ? {
@@ -260,14 +302,23 @@ export function skirt(m: Sculpt, r: Rig, look: Clothes) {
   const raw = isSeat ? seated(r, c) : hanging(r, c, biasCut)
   // A straight tailored skirt spans knee bends softly. Average neighbouring
   // sections over the hip and knee, retaining the exact waist and hem.
-  const station: Station =
-    c.qipao && r.mode === 'stand'
+  const station: Station = c.petalHem
+    ? scalloped(r, raw, end)
+    : c.qipao && r.mode === 'stand'
       ? (f, t, lift) => {
           const h = Math.max(0, Math.min(0.127, c.hem - f, f + 0.36))
           return mix(raw(f, t, lift), mix(raw(f - h, t, lift), raw(f + h, t, lift)), 0.57)
         }
       : raw
-  const n = m.envelope ? 16 : c.pleats ? 72 : (c.qipao && !creases) || biasCut ? 56 : 48
+  const n = c.petalHem
+    ? petals * (m.envelope ? 4 : 12)
+    : m.envelope
+      ? 16
+      : c.pleats
+        ? 72
+        : (c.qipao && !creases) || biasCut
+          ? 56
+          : 48
   // Spend extra rings only on the two areas compressed at hip and knee.
   // Each ring follows the arc of a wrinkle, so it remains smooth in profile.
   const steps = [
@@ -303,14 +354,14 @@ export function skirt(m: Sculpt, r: Rig, look: Clothes) {
       loops + 7,
       n,
       (i, t) => draped(height(i), t),
-      (i) => (i === 0 ? dim(c.lower, 0.82) : c.lower),
+      (i) => (i === 0 && !c.petalHem ? dim(c.lower, 0.82) : c.lower),
     ),
   )
   if (m.envelope) return
   if (!isSeat && c.skirted && end <= 1) {
     // A recessed matching lining follows the same seam, independently of
     // the camera. Open skirt angles always have an opaque interior.
-    const inside = (i: number, t: number) => station(end * (0.966 - 0.114 * i), t)
+    const inside = (i: number, t: number) => station(end * ((c.petalHem ? 1 : 0.966) - 0.114 * i), t)
     m.weave(c.skirtTexture, 80, () =>
       m.rings(
         5,
@@ -319,6 +370,26 @@ export function skirt(m: Sculpt, r: Rig, look: Clothes) {
         dim(c.lower, 0.75),
       ),
     )
+  }
+  if (c.petalHem) {
+    const applied = c.choice.active && c.choice.panel === 4
+    const edge = (t: number, inset = 0) => {
+      const p = station(end - inset, t)
+      if (!applied) return p
+      const v = unit(sub(p, station(end - inset, t + Math.PI)))
+      const rim = add(p, mul(v, 0.24))
+      rim[1] = Math.max(0.24, rim[1])
+      return rim
+    }
+    if (applied)
+      m.weave(c.finish, 118, () => m.rings(5, n, (i, t) => edge(t, i * 0.046), dim(c.lower, 1.12)))
+    m.path(
+      Array.from({ length: n + 1 }, (_, j) => edge((tau * j) / n)),
+      0.206,
+      dim(c.lower, 1.21),
+      6,
+    )
+    return
   }
   if (c.choice.active && c.choice.panel === 4) {
     m.weave(c.finish, c.full ? 132 : 107, () =>

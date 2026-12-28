@@ -4,6 +4,8 @@
 
 **想先看成图？** 打开「上手指南 → 预览和成图能对上吗？」。也可在内置搭配册搜 `425`，点「查看搭配 → 成片对照」，放大后选手部，比较落在座面上和膝盖上的两只手。再试 `413`，看金线和裙摆。点击「下载实测原包」能拿到当时的原始输入。详见[两次出图实测](production.md)。
 
+在「上手指南」点「同一搭配，两种出图结果」。看清手里的花束，再点「看本地试拍」。两次都保留了交叉步，本地试拍漏掉了花束。点「恢复参考对照」切换回来。
+
 想先转一转人台，可以搜 `425`，打开「查看搭配 → 3D 预览」。返回后点「采用搭配 → 搭配板」，对照服装、长椅、礼帽和光线。也可以读[从一张图卡开始的图解](styling.md)。
 
 电脑上建议完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。

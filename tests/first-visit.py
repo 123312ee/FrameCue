@@ -58,7 +58,7 @@ def mobile(browser, url):
 
     # The trial strip can be wider than the viewport. Preserve the selected
     # thumbnail and the scroll position through a change of preview mode.
-    expect(page.locator('.shots .shot')).to_have_count(11)
+    expect(page.locator('.shots .shot')).to_have_count(12)
     tap('查看更多样片')
     row = page.locator('.shots')
     expect(action(page, '查看前面的样片')).to_be_visible()
@@ -71,6 +71,29 @@ def mobile(browser, url):
     tap('查看前面的样片')
     expect(action(page, '查看更多样片')).to_be_visible()
     assert row.evaluate('el => el.scrollLeft') == 0
+    # Traverse from both ends. No thumbnail may be skipped or only
+    # visible behind an arrow, even when three pages are needed.
+    for width in (320, 390, 1024, 1366):
+        page.set_viewport_size({"width": width, "height": 844})
+        for forward in (True, False):
+            button = action(page, '查看更多样片' if forward else '查看前面的样片')
+            seen = set()
+            for _ in range(5):
+                row.evaluate("r => r.dispatchEvent(new Event('scroll'))")
+                seen.update(row.evaluate('''r => {
+                    const b=r.getBoundingClientRect()
+                    const lo=b.left+(r.scrollLeft>0 ? 23 : 0)
+                    const hi=b.right-(r.scrollLeft+r.clientWidth<r.scrollWidth ? 23 : 0)
+                    return Array.from(r.children).flatMap((tile,i) => {
+                        const p=tile.getBoundingClientRect()
+                        return p.left>=lo-.5 && p.right<=hi+.5 ? [i] : []
+                    })
+                }'''))
+                if not button.is_visible():
+                    break
+                button.tap()
+            assert len(seen)==12 and not button.is_visible(), (width, forward, seen)
+    page.set_viewport_size({"width":390, "height":844})
     tap('上手指南')
     expect(page.get_by_text('先试一套搭配', exact=True)).to_be_visible()
     tap('关闭弹窗')
@@ -118,14 +141,15 @@ def mobile(browser, url):
     assert page.evaluate('window.copied') == original
     expect(action(page, '解锁发型，用于随机和智能搭配')).to_be_visible()
     tap('搭配册')
-    tap('有样片 · 9')
+    tap('有样片 · 10')
     expect(page.locator('.mix-item')).to_have_count(6)
     expect(page.locator('.mix-item .plate.photo')).to_have_count(6)
     page.locator('[data-do="book-page/1"]').click()
-    expect(page.locator('.mix-item .plate.photo')).to_have_count(3)
+    expect(page.locator('.mix-item .plate.photo')).to_have_count(4)
     expect(page.locator('.mix-item').nth(0)).to_contain_text('松石双排扣西装')
     expect(page.locator('.mix-item').nth(1)).to_contain_text('乌梅金扇鱼尾裙')
     expect(page.locator('.mix-item').nth(2)).to_contain_text('榛子格露肩裙')
+    expect(page.locator('.mix-item').nth(3)).to_contain_text('薄荷花瓣袖短裙')
     page.get_by_label('搜索搭配册').fill('＃００７')
     expect(page.locator('.mix-item')).to_have_count(1)
     tap('关闭弹窗')
