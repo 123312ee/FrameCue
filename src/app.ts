@@ -1,3 +1,5 @@
+import { startAppearance, revealPassage, surface } from './appearance.ts'
+import { openToolSearch } from './tool-search.ts'
 import { openComfy, type ComfyOptions } from './comfy.ts'
 import { withPlaces } from './places.ts'
 import { withCast } from './cast.ts'
@@ -1128,6 +1130,9 @@ async function dispatch(todo: string) {
         await dispatch(arg)
       }
       break
+    case 'find-tool':
+      if (surface() === 'glass' && page === 'studio') openToolSearch((cmd) => void dispatch(cmd))
+      break
     case 'preferences':
       openSettings()
       break
@@ -1306,6 +1311,7 @@ async function dispatch(todo: string) {
       if (modal.open) close()
       s.section = i
       render(true)
+      revealPassage(root, i)
       if (window.matchMedia('(max-width:760px)').matches)
         root.querySelector('.library')?.scrollIntoView({ block: 'start', behavior: 'instant' })
       root.querySelector<HTMLElement>('.parts-nav [aria-pressed=true]')?.focus({ preventScroll: true })
@@ -2087,6 +2093,18 @@ document.addEventListener('keydown', (e) => {
     (e.target as Element).matches('input, textarea, select, [contenteditable]')
   )
     return
+  if (
+    surface() === 'glass' &&
+    !e.isComposing &&
+    (e.metaKey || e.ctrlKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    e.key.toLowerCase() === 'k'
+  ) {
+    e.preventDefault()
+    void dispatch('find-tool')
+    return
+  }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
     e.preventDefault()
     void dispatch('save')
@@ -2261,6 +2279,7 @@ function loadCollection(retry = false) {
     })
     .finally(() => interaction.abort())
 }
+startAppearance(root, () => configureDesk())
 configureDesk()
 if (resume) {
   const { item, section, flat } = resume

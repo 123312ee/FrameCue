@@ -1,3 +1,4 @@
+import { defaultLayout, surface, switchSurface, syncChrome } from './appearance.ts'
 import { safe as esc, svgIcon as icon, saveData } from './assets.ts'
 import {
   type Recipe,
@@ -469,20 +470,23 @@ const prefs = 'framecue-desk-preferences-2'
 const cleanWidth = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(23, Math.min(34, Math.round(v))) : 28
 export function configureDesk(value?: { left: number; right: number; theme: string }) {
-  let config = { left: 28, right: 28, theme: 'light' }
+  const layout = defaultLayout(surface())
+  const key = surface() === 'glass' ? prefs + '-glass' : prefs
+  let config = { ...layout, theme: 'light' }
   try {
-    const v = value || JSON.parse(localStorage.getItem(prefs) || '{}')
+    const v = value || JSON.parse(localStorage.getItem(key) || '{}')
     config = {
-      left: cleanWidth(v.left),
-      right: cleanWidth(v.right),
+      left: cleanWidth(v.left ?? layout.left),
+      right: cleanWidth(v.right ?? layout.right),
       theme: v.theme === 'dark' ? 'dark' : 'light',
     }
-    if (value) localStorage.setItem(prefs, JSON.stringify(config))
+    if (value) localStorage.setItem(key, JSON.stringify(config))
   } catch {
     /* tab-only settings */
   }
   const host = document.documentElement
   host.dataset.theme = config.theme
+  syncChrome(config.theme)
   host.style.setProperty('--fc-left', config.left + 'fr')
   host.style.setProperty('--fc-right', config.right + 'fr')
   host.style.setProperty('--fc-mid', 100 - config.left - config.right + 'fr')
@@ -494,6 +498,7 @@ export function openSettings() {
     'fc-settings',
     '工作台设置与本机检查',
     `<div class="fc-settings-content">
+ <div class="fc-srow"><strong>界面风格</strong><div class="fc-tabs surface-choices">${make('classic', '经典')}${make('glass', '清透')}</div></div>
  <div class="fc-srow"><strong>工作台外观</strong><div class="fc-tabs">${make('light', '浅色')}${make('dark', '深色')}</div></div>
  <p>桌面宽度达到 1200 像素时可调整三栏比例。预览会自动使用中间的空间。</p>
  <label>素材面板<input type="range" min="23" max="34" aria-label="素材面板宽度" data-size="left"><output></output></label>
@@ -501,7 +506,7 @@ export function openSettings() {
  <div class="fc-srow"><strong>本机模型</strong>${make('test', '重新检测', 'refresh-ccw')}</div>
  <div class="fc-diagnosis" role="status"></div>
  <p>在 Windows 完整版用 Full.cmd 启动。ComfyUI 使用本机显卡，提示词和读图默认使用 CPU。模型路径和端口由启动配置管理。</p>
- <h3>键盘与存储</h3><p>Ctrl + S 保存　　Ctrl + Z 撤销　　Ctrl + Y 重做　　Ctrl + Enter 打开提示词工坊</p>
+ <h3>键盘与存储</h3><p>Ctrl + S 保存　　Ctrl + Z 撤销　　Ctrl + Y 重做　　Ctrl + Enter 打开提示词工坊<span class="surface-extra">　Ctrl + K 查找工具</span></p>
  <p>在浏览器本地暂存最近一次修改的搭配。将「我的方案」导出为 JSON 可迁移到其他设备。参考图只在本次编辑中保留。</p>
  <div class="fc-actions">${make('reset', '恢复布局', 'rotate-ccw')}${make('done', '完成', 'check', 'primary')}</div>
  </div>`,
@@ -514,7 +519,12 @@ export function openSettings() {
     })
     win
       .querySelectorAll<HTMLButtonElement>('.fc-tabs button')
-      .forEach((el) => el.setAttribute('aria-pressed', String(prefs.theme === el.dataset.fc)))
+      .forEach((el) =>
+        el.setAttribute(
+          'aria-pressed',
+          String((el.closest('.surface-choices') ? surface() : prefs.theme) === el.dataset.fc),
+        ),
+      )
   }
   let seq = 0
   const check = async () => {
@@ -585,7 +595,11 @@ export function openSettings() {
   }
   win.onclick = (e) => {
     const [code] = trigger(e)
-    if (code === 'reset') prefs = { left: 28, right: 28, theme: 'light' }
+    if (code === 'classic' || code === 'glass') {
+      switchSurface(code)
+      prefs = configureDesk()
+    }
+    if (code === 'reset') prefs = { ...defaultLayout(surface()), theme: 'light' }
     if (code === 'dark' || code === 'light') prefs.theme = code
     if (code === 'test') void check()
     if (code === 'done') win.close()

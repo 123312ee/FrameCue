@@ -79,9 +79,13 @@ import {
   Eye,
   Box,
   ThumbsDown,
+  ArrowLeftRight,
+  GalleryHorizontal,
   SlidersHorizontal,
 } from 'lucide'
 const icons = {
+  ArrowLeftRight,
+  GalleryHorizontal,
   UserRound,
   Shirt,
   PersonStanding,

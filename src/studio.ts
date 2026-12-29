@@ -1,3 +1,5 @@
+import { searchButton } from './tool-search.ts'
+import { surfaceToggle, stripToggle, passageToggle } from './appearance.ts'
 import { accentNames, accents, selected, type AccentKind } from './accents.ts'
 import { views, linePoseId } from './shisei.ts'
 import { type StyleKind, chosenStyle, styleCards, styleSections } from './styling.ts'
@@ -80,7 +82,7 @@ export function header(page: string, count: number) {
   return `<header><div class="topline">
  <div class="brand">${logo}<strong>FrameCue</strong><span class="fc-v2">2.0</span></div>
  <nav aria-label="主导航">${btn('page/studio', '创作台', 'panels-top-left', 'top-tab', active(page === 'studio'))}${btn('quick-book', '搭配册', 'book-open', 'top-tab', 'title="按编号查整套搭配" aria-haspopup="dialog"')}${btn('extras/all', '素材库', 'images', 'top-tab')}${btn('page/scan', '图像解析', 'scan-line', 'top-tab', active(page === 'scan'))}${btn('plan/open', '千问生图', 'sparkles', 'top-tab plan-tab', 'aria-haspopup="dialog"')}</nav>
- <div class="tools">${btn('preferences', '', 'sliders-horizontal', 'icon fc-setup', 'title="工作台设置与本机检查" aria-label="工作台设置"')}${btn('help', '<span>上手指南</span>', 'circle-help', 'guide-btn', 'title="上手指南" aria-label="上手指南" aria-haspopup="dialog"')}${btn('library', `<span>我的方案</span>${count ? `<b>${count}</b>` : ''}`, 'folder-heart', 'my-work', 'aria-label="我的方案" aria-haspopup="dialog"')}${page === 'studio' ? btn('save', '<span>保存<span class="long-label">方案</span></span>', 'bookmark-plus', 'dark save', 'aria-label="保存方案"') : ''}</div>
+ <div class="tools">${page === 'studio' ? searchButton() : ''}${surfaceToggle()}${btn('preferences', '', 'sliders-horizontal', 'icon fc-setup', 'title="工作台设置与本机检查" aria-label="工作台设置"')}${btn('help', '<span>上手指南</span>', 'circle-help', 'guide-btn', 'title="上手指南" aria-label="上手指南" aria-haspopup="dialog"')}${btn('library', `<span>我的方案</span>${count ? `<b>${count}</b>` : ''}`, 'folder-heart', 'my-work', 'aria-label="我的方案" aria-haspopup="dialog"')}${page === 'studio' ? btn('save', '<span>保存<span class="long-label">方案</span></span>', 'bookmark-plus', 'dark save', 'aria-label="保存方案"') : ''}</div>
  </div></header>`
 }
 export function lock(s: Workspace, k: Lock) {
@@ -411,7 +413,7 @@ export function stage(s: Workspace) {
  <div class="seg view-mode">${btn('mode/sample', hasSample ? '样片' : '无样片', '', hasSample ? '' : 'missing-sample', active(!im.diagram && !boardMode) + (hasSample ? '' : ' title="当前搭配暂无样片，可查看构图或搭配板"'))}${btn('mode/diagram', '构图', '', '', active(im.diagram))}${btn('mode/board', '搭配板', '', '', active(boardMode))}${btn('pose3d', '3D', 'box', 'open-3d', 'aria-label="3D 动作预览" title="旋转查看 3D 动作" aria-haspopup="dialog"')}</div>
  <div class="stage-icons">${boardMode ? glyph('selection', '查看图卡详情', 'images') : glyph('grid', '三分构图线', 'grid-3x3', s.showGrid ? 'accent' : '')}${glyph('full', '放大预览', 'maximize-2')}</div>
  </div>
- <div class="stage-main"><div class="view-mat">
+ <div class="stage-main"><div class="view-mat" style="--preview-ratio:(${ratios[r.ratio].replace(':', '/')})">
  ${im.markup}
  ${
    im.diagram
@@ -424,8 +426,8 @@ export function stage(s: Workspace) {
  ${boardMode ? '' : `<span class="photo-caption" title="${modeinfo}">${icon(im.diagram ? 'pencil-ruler' : 'image', 13)}${tag}</span>`}
  </div></div>
  <div class="variants">
- <div class="variant-label"><span title="${esc(origin + title)}">${esc(origin + title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small></div></div>
- <div class="sample-strip" role="group" aria-label="搭配样片">
+ <div class="variant-label"><span title="${esc(origin + title)}">${esc(origin + title)}</span><div class="selection-link">${example?.comparison ? btn('plan/example', '对照成图', 'columns-2', 'link small') : ''}${btn('selection', '查看图卡', 'images', 'link small')}<small title="${modeinfo}">${boardMode ? '原图卡 · 选款参考' : im.diagram ? '示意图 · 非成片' : im.general ? '样片仅作对照' : 'AI 样片'}</small>${stripToggle()}</div></div>
+ <div id="fc-samples" class="sample-strip" role="group" aria-label="搭配样片">
  ${btn('more-shots/-1', '', 'chevron-left', 'shot-arrow prev', 'aria-label="查看前面的样片" disabled')}
  <div class="shots ${s.pack?.examples.length ? 'many' : ''}">${(s.pack?.examples || [])
    .map((a, n) =>
@@ -483,10 +485,13 @@ export function inspector(s: Workspace, compact = false) {
  <div class="text-body scrolling">
  <div class="paragraphs">${p.blocks
    .filter((v) => v.name !== '补充')
-   .map(
-     (v, i) =>
-       `<div class="passage"><button class="tone t${i}" data-do="${v.name === '手改稿' ? 'expand-prompt' : 'goto/' + i}" title="修改${v.name}">${v.name}</button><div>${esc(v.text)}</div></div>`,
-   )
+   .map((v, i) => {
+     const edit = v.name === '手改稿'
+     const id = (compact ? 'fc-mobile-copy-' : 'fc-copy-') + i
+     const label = esc(v.name)
+     const symbol = edit ? 'file-pen-line' : groups[i]?.icon || 'file-pen-line'
+     return `<div class="passage${i === s.section ? ' is-current' : ''}"><button class="tone t${i}" data-do="${edit ? 'expand-prompt' : 'goto/' + i}" title="修改${label}"><span class="surface-extra">${icon(symbol, 16)}</span>${label}</button>${passageToggle(edit ? 'edit' : String(i), v.name, id)}<div id="${id}">${esc(v.text)}</div></div>`
+   })
    .join('')}</div>
  ${p.extraLanguage ? '<p class="detail muted">自定义内容保留原文，可在完整提示词中编辑。</p>' : ''}
  ${r.edit && r.edit.lang === s.lang ? btn('revert-edits', '返回参数生成稿', 'rotate-ccw', 'link small') : ''}

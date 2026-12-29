@@ -49,6 +49,7 @@ const css = (
       'src/comfy.css',
       'src/closet.css',
       'src/desk.css',
+      'src/appearance.css',
     ].map((n) => readFile(n, 'utf8')),
   )
 ).join('\n')

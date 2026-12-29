@@ -292,6 +292,9 @@ async function main() {
         '.cmd。',
     )
   }
+  const glass = process.argv.includes('--glass')
+  if (glass && !['html', 'css', 'js'].every((ext) => existsSync(resolve(service, 'dist/glass.' + ext))))
+    throw Error('清透版文件不完整。请将试用包全部解压到含 Full.cmd 的文件夹。')
   if (!(await free(appPort)))
     throw Error('工作台端口 ' + appPort + ' 已占用。请先在原窗口按 Ctrl+C 退出。')
   const args = ['--host', '127.0.0.1', '--port', String(appPort), '--comfy-port', String(paintPort)]
@@ -337,7 +340,7 @@ async function main() {
         log(e.message, '\n保留创作台与可用的文字功能。')
       }
   }
-  const dest = home + (mode === 'compare' ? 'rain/index.html' : '')
+  const dest = home + (mode === 'compare' ? 'rain/index.html' : glass ? 'glass.html?ui=glass' : '')
   process.chdir(service)
   process.argv = [process.execPath, resolve(service, 'tools/serve.mjs'), ...args]
   await import('./service/tools/serve.mjs')

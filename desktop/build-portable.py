@@ -8,7 +8,8 @@ import json
 import os
 from pathlib import Path
 from shutil import copyfile, copytree
-from zipfile import ZipFile
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "node-v22.24.0-win-x64"
@@ -129,10 +130,67 @@ def assemble(src, dest):
                 str(count) + ' > "' + name + '-result.json" && type "' + name + '-result.json"', True)
 
 
+def appearance_zip(destination, collection=False):
+    """Side-by-side trial for a 2.0 folder. Never copy user data into a ZIP."""
+    dist = ROOT / "dist"
+    html = (dist / "index.html").read_text("utf8")
+    if html != (ROOT / "src/index.html").read_text("utf8"):
+        raise ValueError("Use a clean build from npm run build")
+    if "framecue-surface-v1" not in (dist / "app.js").read_text("utf8"):
+        raise ValueError("Rebuild the appearance branch first")
+    head = '<meta name="framecue-surface" content="glass">'
+    if collection:
+        # Only an opt-in signal. The existing local server provides the files.
+        head += '<meta name="framecue-collection" content="enabled">'
+    html = html.replace("</head>", head + "</head>")
+    html = html.replace("./app.js", "./glass.js").replace("./app.css", "./glass.css")
+    readme = """FrameCue 2.0 · 清透界面试用包
+
+1. 先关闭旧工作台。如果命令行窗口还在运行，在原窗口按 Ctrl+C 结束服务。
+2. 把本压缩包全部内容解压到已经装好的 FrameCue 文件夹中。
+   完成后 Glass.cmd 和 Full.cmd 应在同一层，service 文件夹可合并。
+   这些文件都用新名字。第一次安装不需要覆盖任何原文件。
+3. 双击 Glass.cmd 启用完整版。只试界面用 Glass-Start.cmd。
+   显存紧张时用 Glass-Low-VRAM.cmd。每次只运行一个入口。
+4. 如果浏览器没有自动打开，请在服务启动后访问
+   http://127.0.0.1:17382/glass.html?ui=glass
+
+工具栏里的切换按钮可以对照经典界面。小屏请打开工作台设置。
+Ctrl+K 查找工具。退出文本输入框再按快捷键。
+清透版和旧版共用同一浏览器的方案存储，修改方案前可保存副本。
+试用包不含额外模型或素材，沿用 2.0 的配置和授权说明。
+要用回原来的程序，在启动窗口按 Ctrl+C 后运行原来的 Full.cmd。
+卸载时只删除本包的文件，保留原来的 service 文件夹及其余内容。
+"""
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for name, key in [("Glass", "Full"), ("Glass-Start", "Start"), ("Glass-Low-VRAM", "Low-VRAM")]:
+            command(folder, name, '"launch-glass.mjs" ' + COMMANDS[key] + " --glass")
+        with ZipFile(destination, "x", ZIP_DEFLATED, compresslevel=9) as out:
+            for cmd in sorted(folder.glob("Glass*.cmd")):
+                out.write(cmd, cmd.name)
+            out.writestr("Glass-Readme.txt", readme.replace("\n", "\r\n").encode("utf-8-sig"))
+            out.write(ROOT / "desktop/launch.mjs", "launch-glass.mjs")
+            out.writestr("service/dist/glass.html", html)
+            for ext in ("css", "js"):
+                out.write(dist / ("app." + ext), "service/dist/glass." + ext)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dependencies", type=Path)
+    parser.add_argument("--appearance-only", action="store_true",
+                        help="Build a side-by-side ZIP for an existing 2.0 installation")
+    parser.add_argument("--collection", action="store_true",
+                        help="Read the collection already installed in the target app")
+    parser.add_argument("dependencies", type=Path, nargs="?")
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
-    assemble(args.dependencies.resolve(), args.destination.resolve())
+    if args.appearance_only:
+        if args.dependencies:
+            parser.error("Use --appearance-only with only the output ZIP path")
+        appearance_zip(args.destination.resolve(), args.collection)
+    else:
+        if not args.dependencies or args.collection:
+            parser.error("Specify dependencies and destination for a full build")
+        assemble(args.dependencies.resolve(), args.destination.resolve())

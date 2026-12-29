@@ -1,5 +1,7 @@
 # FrameCue 镜语
 
+本分支提供可切换的[清透工作台试用版](docs/appearance.md)，包括浅色与深色外观、可收起的样片栏和 `Ctrl + K` 工具搜索。原有 2.0 下载包保持不变。
+
 **写下画面，试穿、摆姿势，再把构图和提示词一起交给绘图模型。** 例如“咖啡厅，白色衬衫、浅蓝色牛仔裤，双手捧杯，手机半身照，窗边光，3:4”。你可以只换一只手的动作或一件衣服，也能锁住搭配，单独调整相机。
 
 [获取 2.0](https://github.com/123312ee/FrameCue/releases/latest) · [Windows 安装](docs/windows.md) · [提示词工坊](docs/workshop.md) · [本机 ComfyUI](docs/comfy.md) · [从源码运行](#从源码运行) · [English](#english)

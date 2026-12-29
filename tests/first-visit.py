@@ -44,6 +44,14 @@ def fit(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert page.evaluate("""() => [...document.querySelectorAll('.topline button')].every(el=>{
       const r=el.getBoundingClientRect()
+      // The optional style shortcut lives in Settings on compact layouts.
+      // Keep checking every original toolbar action at every width.
+      if (el.dataset.do === 'find-tool' &&
+          (innerWidth <= 1150 || document.documentElement.dataset.surface !== 'glass'))
+        return !el.getClientRects().length
+      if (el.hasAttribute('data-surface-toggle') &&
+          (innerWidth <= 1150 || document.documentElement.dataset.surfaceTrial !== 'true'))
+        return !el.getClientRects().length
       return r.left>=-0.5 && r.right<=innerWidth+.5 && r.width>=25
         && el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1
     })"""), 'Toolbar text must fit at this width'
