@@ -29,6 +29,16 @@
 - 选择了 SDXL、FLUX 等文字模板不代表已安装相应模型。需要自己的权重和兼容的工作流。默认关闭第三方节点。
 - 启动时先看 `Verify.cmd` 检出的显卡、显存、驱动和组件。保持 `Full.cmd` 窗口打开，双击 `Test-GPU.cmd` 请求一次真实出图。首次成功后再试 `Test-GPU-20.cmd` 连续 20 张。脚本在根目录写出同名 `-result.json` 并占用 GPU 和磁盘。请勿在工作期间重复运行。
 
+## 读懂本机报告
+
+把 [报告阅读器](device-check.html) 通过 GitHub 的 Download raw file 按钮保存为 HTML。双击打开，选择运行结束后的 `Test-GPU-result.json` 或 `Test-GPU-20-result.json`。也可以把文件拖入页面。阅读器只在浏览器内解析，断网也可以使用。内置的 20 张示例来自开发环境的 Linux CPU 实测。
+
+- **首张耗时**可能包含加载模型的时间。连续耗时取第二张开始的中位数。
+- **最低可用显存**来自引擎的间隔采样，可能错过瞬时峰值。单击柱形切换记录，按左右方向键逐张检查。
+- **检查未完成**时先看启动窗口。只运行 `Start.cmd` 时没有本地引擎。出现 `WinError 126`、`shm.dll` 或 `VCRUNTIME140_THREADS.dll` 加载错误时，可先安装或修复[微软官方 Visual C++ x64 运行库](https://aka.ms/vc14/vc_redist.x64.exe)，按提示重启系统，更新 NVIDIA 驱动，再试 `Full.cmd`。请勿从不明网站下载单个 DLL。
+
+每次执行同一个测试会重写同名 JSON。若要比较两种显存模式，先将第一次的报告改名保留，再切换入口。
+
 更多操作见[工坊](workshop.md)与[ComfyUI 使用说明](comfy.md)。[选型与运行成本](architecture.md)列出了本机模式的取舍。
 
 ## 从源码生成公开便携包

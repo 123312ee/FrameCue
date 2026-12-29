@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>本机出图报告 · FrameCue 镜语</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f5f2;
+        --ink: #242422;
+        --sub: #696b65;
+        --line: #e2e2da;
+        --fire: #df440e;
+        --accent: #b73a0c;
+        --soft: #fff0e6;
+        --ok: #096b56;
+        --cool: #e5f6ec;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.65 system-ui,
+          'Microsoft Yahei',
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1176px, 100%);
+        margin: auto;
+        padding: 22px clamp(16px, 3vw, 40px) 36px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3.2vw, 43px);
+        letter-spacing: -0.04em;
+        line-height: 1.21;
+        margin-bottom: 12px;
+      }
+      h2 {
+        font-size: 20px;
+        line-height: 1.45;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
+      }
+      p {
+        color: var(--sub);
+      }
+      small,
+      footer {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        line-height: 1.35;
+        min-height: 40px;
+        padding: 9px 16px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 10px;
+        color: var(--ink);
+        transition: background-color 0.16s;
+      }
+      button:hover {
+        background: #f3f2ed;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #ec6730;
+        outline-offset: 4px;
+      }
+      button.primary {
+        background: #202220;
+        border-color: #202220;
+        color: white;
+      }
+      button.primary:hover {
+        background: #454642;
+      }
+      button.hot {
+        background: #cb3c09;
+        color: white;
+        border-color: #cb3c09;
+      }
+      button.hot:hover {
+        background: #a63208;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .top,
+      .row,
+      .actions,
+      .brand,
+      .tabs,
+      .tag,
+      .data-head,
+      .tooltip {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .top,
+      .row,
+      .data-head {
+        justify-content: space-between;
+      }
+      .top {
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+      .brand span {
+        font: 600 13px/1.2 system-ui;
+        color: var(--sub);
+        padding-left: 12px;
+        border-left: 1px solid #cccdc7;
+        letter-spacing: 0;
+      }
+      .privacy {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .privacy:before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        background: var(--ok);
+        border-radius: 50%;
+      }
+      .box {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: clamp(17px, 2.3vw, 28px);
+        min-width: 0;
+        margin-top: 16px;
+      }
+      .welcome {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(20px, 4vw, 50px);
+        padding: clamp(20px, 4vw, 45px);
+        align-items: center;
+      }
+      .drop {
+        background: #faf9f6;
+        border: 1.5px dashed #c9c7bd;
+        border-radius: 16px;
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 32px 14px;
+      }
+      .drop strong {
+        font-size: 19px;
+      }
+      .drop svg {
+        display: block;
+        color: var(--fire);
+      }
+      .drop small {
+        max-width: 100%;
+      }
+      .eyebrow {
+        display: block;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.065em;
+        margin-bottom: 13px;
+      }
+      .intro {
+        font-size: 16px;
+        max-width: 30em;
+      }
+      .sample-link {
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        color: var(--accent);
+        margin-top: 12px;
+        text-align: left;
+      }
+      .sample-link:hover {
+        background: none;
+        text-decoration: underline;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .steps .box {
+        margin-top: 0;
+      }
+      .steps b {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        line-height: 26px;
+        border-radius: 50%;
+        background: var(--soft);
+        color: var(--accent);
+        margin-right: 8px;
+      }
+      code {
+        font:
+          13px/1.5 Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+        background: #f0f0ed;
+        color: #353634;
+        border-radius: 4px;
+        padding: 2px 4px;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .notice {
+        border: 1px solid #eed2bd;
+        background: #ffefe1;
+        color: #83370c;
+        padding: 12px 16px;
+        border-radius: 11px;
+        margin-bottom: 16px;
+        overflow-wrap: anywhere;
+      }
+      body.dragging:after {
+        content: '松开以读取一份 JSON 检测报告';
+        position: fixed;
+        inset: 14px;
+        background: #fff9eff5;
+        color: var(--accent);
+        border: 2px dashed var(--fire);
+        border-radius: 16px;
+        font-size: 20px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .tag {
+        background: var(--soft);
+        color: var(--accent);
+        padding: 5px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 8px;
+      }
+      .tag.pass {
+        background: var(--cool);
+        color: var(--ok);
+      }
+      .tag.sample {
+        background: #e3edf7;
+        color: #254f75;
+      }
+      #device {
+        margin: 12px 0 4px;
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 710;
+        line-height: 1.22;
+        overflow-wrap: anywhere;
+      }
+      #meta,
+      #filename,
+      #fault {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      #filename {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .metrics section {
+        padding: 18px 20px;
+        margin: 0;
+      }
+      .metrics h3 {
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--sub);
+      }
+      .metrics strong {
+        display: block;
+        font-size: clamp(22px, 2.3vw, 33px);
+        font-weight: 710;
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+        margin: 9px 0;
+      }
+      .metrics small {
+        display: block;
+      }
+      .tabs {
+        background: #f2f2ee;
+        border-radius: 10px;
+        padding: 4px;
+        gap: 2px;
+      }
+      .tabs button {
+        font-size: 13px;
+        background: transparent;
+        color: var(--sub);
+        min-height: 30px;
+        border: none;
+        border-radius: 7px;
+        padding: 6px 12px;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 3px #20291c18;
+      }
+      .overflow {
+        overflow: auto;
+      }
+      .tooltip {
+        border-radius: 10px;
+        background: var(--paper);
+        padding: 12px 16px;
+        gap: 8px 22px;
+        font-size: 14px;
+      }
+      .tooltip strong {
+        color: var(--accent);
+      }
+      #columns {
+        height: 214px;
+        display: flex;
+        justify-content: flex-start;
+        gap: 6px;
+        min-width: var(--need);
+        align-items: stretch;
+        margin: 10px 3px 10px;
+        position: relative;
+      }
+      #columns:before {
+        content: '';
+        position: absolute;
+        inset: 2px 0 30px;
+        pointer-events: none;
+        background: linear-gradient(#eeefe9 1px, transparent 1px) 0 0/100% 25%;
+        border-bottom: 1px solid #d5d6ce;
+      }
+      #columns button {
+        flex: 1;
+        max-width: 126px;
+        min-width: 0;
+        padding: 0 0 3px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        font-size: 12px;
+        color: var(--sub);
+        font-weight: 550;
+      }
+      #columns button:focus-visible {
+        outline-offset: -2px;
+      }
+      #columns i {
+        display: block;
+        width: 78%;
+        max-width: 68px;
+        background: #ddded7;
+        border-radius: 5px 5px 1px 1px;
+      }
+      #columns button:hover i {
+        background: #afb2a7;
+      }
+      #columns button[aria-pressed='true'] i {
+        background: var(--fire);
+      }
+      #columns button[aria-pressed='true'] {
+        color: var(--accent);
+      }
+      #columns em {
+        position: absolute;
+        bottom: calc(31px + var(--h));
+        font-size: 11px;
+        font-style: normal;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      #unit {
+        font-size: 13px;
+      }
+      .advice h2 {
+        margin-bottom: 6px;
+      }
+      .advice p {
+        overflow-wrap: anywhere;
+      }
+      #fault {
+        background: #f8f6f2;
+        padding: 11px 14px;
+        margin-top: 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #773d23;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 660;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        white-space: nowrap;
+        font-size: 14px;
+        margin: 10px 0;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 9px 14px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 600;
+        color: var(--sub);
+      }
+      @media (max-width: 840px) {
+        .welcome {
+          grid-template-columns: 1fr;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .intro {
+          max-width: none;
+        }
+        .drop {
+          padding: 20px 12px;
+        }
+        .brand {
+          font-size: 20px;
+        }
+      }
+      @media (max-width: 500px) {
+        .top {
+          margin-bottom: 16px;
+        }
+        .welcome {
+          padding: 20px;
+          gap: 16px;
+        }
+        .metrics {
+          gap: 8px;
+        }
+        .metrics section {
+          padding: 13px 12px;
+        }
+        .metrics strong {
+          font-size: 21px;
+        }
+        .metrics small {
+          font-size: 12px;
+        }
+        .actions {
+          gap: 6px;
+        }
+        .actions button {
+          padding-inline: 11px;
+          font-size: 14px;
+        }
+        .tabs button {
+          padding-inline: 8px;
+        }
+        .tooltip {
+          gap: 8px 14px;
+        }
+        .steps {
+          gap: 10px;
+        }
+        .data-head h2 {
+          font-size: 18px;
+        }
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #000;
+          font-size: 12px;
+        }
+        main {
+          width: 100%;
+          padding: 0;
+        }
+        .top {
+          margin-bottom: 8px;
+        }
+        .box {
+          padding: 12px;
+          break-inside: avoid;
+        }
+        .metrics {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .metrics section {
+          padding: 10px;
+        }
+        .metrics strong {
+          font-size: 21px;
+        }
+        .actions,
+        .privacy,
+        .tabs,
+        .sample-link,
+        .notice {
+          display: none !important;
+        }
+        #columns {
+          min-width: 0;
+          height: 214px;
+        }
+        .overflow {
+          overflow: visible;
+        }
+        #columns button {
+          font-size: 10px;
+        }
+        #columns em {
+          font-size: 8px;
+        }
+        .tooltip {
+          padding: 8px;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+        td,
+        th {
+          font-size: 11px;
+          padding: 5px;
+        }
+        .data-head {
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div class="brand">
+          <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="0" y="0" width="36" height="36" fill="#f35320" rx="10" />
+            <path
+              d="M7 14V8h6M23 8h6v6M7 22v6h6M23 28h6v-6M18 12l6 6-6 6-6-6Z"
+              stroke="white"
+              stroke-width="2.2"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          FrameCue <span>本机出图报告</span>
+        </div>
+        <div class="privacy">文件只在当前浏览器读取</div>
+      </header>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+      <p class="notice" role="alert" id="error" hidden></p>
+      <div id="start">
+        <section class="welcome box">
+          <div>
+            <span class="eyebrow">FrameCue 2.0　/　本地检测</span>
+            <h1>看看每张图要等多久</h1>
+            <p class="intro">
+              打开显卡检测生成的
+              JSON，对比首张耗时、连续出图速度和显存余量。测试没跑完时，也能查看已完成的记录和排查建议。
+            </p>
+            <button type="button" class="sample-link" id="sample">
+              用 20 张 Linux CPU 实测记录试读 ↗
+            </button>
+          </div>
+          <div class="drop">
+            <svg width="59" height="59" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" fill="#fff0e6" rx="17" />
+              <g
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 13h17l9 10v28H20ZM36 14v11h10M27 28h3m-3 7h12m-12 7h8" />
+              </g>
+            </svg>
+            <strong>拖入一份检测报告</strong>
+            <small>Test-GPU-result.json 或<br />Test-GPU-20-result.json</small>
+            <button type="button" class="hot" data-pick>选择 JSON 文件</button>
+          </div>
+        </section>
+        <div class="steps">
+          <section class="box">
+            <h3><b>1</b>启动完整版</h3>
+            <p>在安装目录双击 <code>Full.cmd</code>。保持启动窗口打开，等工作台出现。</p>
+          </section>
+          <section class="box">
+            <h3><b>2</b>先跑一张</h3>
+            <p>双击 <code>Test-GPU.cmd</code>，等检测结束。程序会实际生成一张 480 × 640 的图片。</p>
+          </section>
+          <section class="box">
+            <h3><b>3</b>读取结果</h3>
+            <p>
+              打开同目录的报告。首张成功后，可再运行 <code>Test-GPU-20.cmd</code>，比较连续出图的表现。
+            </p>
+          </section>
+        </div>
+      </div>
+      <div id="detail" hidden>
+        <div class="row">
+          <div class="actions"><span id="state" class="tag"></span><span id="filename"></span></div>
+          <div class="actions">
+            <button id="back">返回</button><button id="print">打印</button
+            ><button data-pick class="primary">换一份报告</button>
+          </div>
+        </div>
+        <h1 id="device" tabindex="-1"></h1>
+        <p id="meta"></p>
+        <div id="metrics" class="metrics"></div>
+        <section class="advice box">
+          <h2 id="advice-title"></h2>
+          <p id="advice"></p>
+          <p id="fault" hidden></p>
+        </section>
+        <section id="timeline" class="box">
+          <div class="data-head">
+            <div>
+              <h2>逐张记录</h2>
+              <p id="unit"></p>
+            </div>
+            <div class="tabs" id="tabs" aria-label="图表指标">
+              <button id="time" aria-pressed="true">耗时</button
+              ><button id="memory" aria-pressed="false">可用显存</button>
+            </div>
+          </div>
+          <div class="overflow">
+            <div id="columns" role="group" aria-label="选择出图序号查看详情"></div>
+          </div>
+          <div id="row" class="tooltip" aria-live="polite"></div>
+        </section>
+        <details class="box" id="numbers">
+          <summary>查看所有记录</summary>
+          <div class="overflow">
+            <table>
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>用时</th>
+                  <th>最低可用显存</th>
+                  <th>出图后可用显存</th>
+                  <th>种子</th>
+                  <th>图片大小</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <small
+            >显存来自绘图引擎的间隔采样。采样可能错过瞬时峰值。单次测试不能证明长时间运行一定稳定。</small
+          >
+        </details>
+      </div>
+      <footer>
+        <span>FrameCue 镜语　·　离线报告阅读器</span><span>读报告不会启动模型或生成图片</span>
+      </footer>
+      <noscript>请使用允许本地 JavaScript 的浏览器打开。</noscript>
+    </main>
+    <script>
+      'use strict'
+      const el = (id) => document.getElementById(id)
+      const put = (id, text) => {
+        el(id).textContent = text
+      }
+      const add = (parent, tag, txt) => {
+        const x = document.createElement(tag)
+        x.textContent = txt
+        parent.append(x)
+        return x
+      }
+      const num = (n, max = 1e9) => Number.isSafeInteger(n) && n >= 0 && n <= max
+      const safe = (s, len = 180) =>
+        typeof s === 'string'
+          ? s
+              .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ')
+              .trim()
+              .slice(0, len)
+          : ''
+      const seconds = (v) =>
+        v >= 1000000 ? (v / 60000).toFixed(1) + ' 分' : (v / 1000).toFixed(2) + ' 秒'
+      const amount = (n) =>
+        num(n) ? (n >= 1024 ? +(n / 1024).toFixed(2) + ' GiB' : n + ' MiB') : '无采样'
+      const median = (a) => {
+        const b = [...a].sort((x, y) => x - y)
+        return Math.round((b[Math.floor((b.length - 1) / 2)] + b[Math.floor(b.length / 2)]) / 2)
+      }
+      const showError = (msg) => {
+        put('error', msg)
+        el('error').hidden = !msg
+      }
+      const format = 'framecue-device-check/1'
+      let data = null,
+        selected = 0,
+        stamp = 0
+      function valid(r) {
+        if (
+          !r ||
+          r.format !== format ||
+          !Array.isArray(r.runs) ||
+          typeof r.ok !== 'boolean' ||
+          !num(r.requested, 20) ||
+          r.requested === 0 ||
+          r.runs.length > r.requested ||
+          (r.ok && r.runs.length !== r.requested)
+        )
+          return false
+        return r.runs.every(
+          (x, i) =>
+            x &&
+            x.index === i + 1 &&
+            num(x.durationMs, 86400000) &&
+            ['minSampledGpuFreeMiB', 'gpuFreeMiB', 'bytes', 'seed'].every(
+              (k) => x[k] == null || num(x[k], Number.MAX_SAFE_INTEGER),
+            ),
+        )
+      }
+      // Raw milliseconds from 20 sequential CPU runs, 480 x 640, 6 steps.
+      // This run used BF16, classic cache, three alternating prompts and no ControlNet.
+      const reference = [
+        108614, 110837, 128995, 138889, 128225, 108042, 110778, 107977, 112021, 109086, 113936, 143283,
+        126048, 113996, 111438, 112478, 108350, 118810, 153438, 118804,
+      ]
+      function example() {
+        const runs = reference.map((durationMs, i) => ({ durationMs, index: i + 1, seed: 942101 + i }))
+        view(
+          {
+            format,
+            requested: 20,
+            ok: true,
+            runs,
+            engine: { device: 'Linux CPU 开发环境', deviceType: 'cpu', comfy: '0.50.0' },
+            preset: { width: 480, height: 640, steps: 6 },
+          },
+          'FrameCue 2.0 开发测试',
+          true,
+        )
+      }
+      function advice(r, sample, low) {
+        const error = safe(r.error, 640),
+          status = r.ok ? '通过' : '未完成'
+        let title = '这次检测' + status,
+          body = ''
+        if (sample) {
+          title = '这是开发环境的 CPU 记录'
+          body =
+            '共享 4 核 CPU，使用 BF16、经典缓存和三组轮换提示词，未启用动作控制。请用自己的检测报告查看显卡表现。'
+        } else if (!r.ok) {
+          if (/out of memory|allocate memory|显存不足|内存不足|分配内存/i.test(error)) {
+            title = '先降低显存占用'
+            body =
+              '在启动窗口按 Ctrl+C 退出。关闭其他占用显存的程序，运行 Low-VRAM.cmd，再用 Test-GPU.cmd 测一张。'
+          } else if (/无法连接本机 FrameCue|工作台端口|工作台本机/.test(error)) {
+            title = '先启动工作台'
+            body =
+              '双击 Full.cmd，保持命令行窗口打开。等本机工作台出现，再从同一个文件夹运行 Test-GPU.cmd。'
+          } else if (/三件套|模型[文件权重]|VAE|checkpoint|LCM/i.test(error)) {
+            title = '核对模型文件'
+            body =
+              '运行 Verify.cmd 查看缺失的组件。在线安装包可使用 Download-Models.cmd 补齐。重启 Full.cmd 后再试一张。'
+          } else if (/CUDA|NVIDIA|驱动/i.test(error)) {
+            title = '检查显卡和驱动'
+            body =
+              '运行 Verify.cmd 核对 NVIDIA 驱动，确认本机绘图服务使用 CUDA。更新驱动并重启 Full.cmd 后再试。'
+          } else if (/ComfyUI|生图服务|绘图服务|连接|启动|引擎/i.test(error)) {
+            title = '检查本机绘图服务'
+            body =
+              '先看 Full.cmd 窗口。首次解压需要几分钟。若服务已退出，运行 Verify.cmd 并检查 NVIDIA 驱动。若窗口出现 WinError 126 或 DLL 加载失败，请安装或修复微软最新的 Visual C++ x64 运行库。Start.cmd 只打开工作台。'
+          } else {
+            title = '检测中途停止'
+            body = '先看启动窗口和下面的错误记录。解决后先运行单张检测，确认成功再连续运行。'
+          }
+        } else if (r.engine?.deviceType !== 'cuda') {
+          title = '这份报告没有 CUDA 设备信息'
+          body = '可参考逐张时间。要测显卡性能，请运行 Full.cmd 并在控制台确认 NVIDIA 设备名称。'
+        } else if (low !== null && low < 512) {
+          title = '采样时可用显存曾低于 512 MiB'
+          body =
+            '这次检测已完成。换大尺寸或加动作控制时可能需要更多显存。可关闭其他图形应用，或改用 Low-VRAM.cmd 对照一次。'
+        } else if (r.runs.length === 1) {
+          title = '单张生成通过'
+          body =
+            '第一张可能包含加载模型的时间。需要了解连续速度时，保持工作台运行，双击 Test-GPU-20.cmd，再打开它生成的 JSON。'
+        } else {
+          title = '连续生成已完成'
+          body =
+            '用第二张起的中位数估计同一参数下的等待时间。提高分辨率、开启姿势控制或更换模型后需要重新测量。'
+        }
+        put('advice-title', title)
+        put('advice', body + (r.unloadNote ? '　' + safe(r.unloadNote, 130) : ''))
+        put('fault', error)
+        el('fault').hidden = !error
+      }
+      function values(x) {
+        return [
+          '第 ' + x.index + ' 张',
+          seconds(x.durationMs),
+          amount(x.minSampledGpuFreeMiB),
+          amount(x.gpuFreeMiB),
+          x.seed ?? '—',
+          num(x.bytes) ? Math.round(x.bytes / 1024) + ' KiB' : '—',
+        ]
+      }
+      function select(i) {
+        selected = i
+        const x = data.runs[i],
+          row = el('row')
+        row.replaceChildren()
+        for (const [j, b] of Array.from(el('columns').children).entries())
+          b.setAttribute('aria-pressed', String(j === i))
+        add(row, 'strong', '第 ' + x.index + ' 张')
+        add(row, 'span', '出图用时 ' + seconds(x.durationMs))
+        if (num(x.minSampledGpuFreeMiB))
+          add(row, 'span', '最低可用显存 ' + amount(x.minSampledGpuFreeMiB))
+        if (num(x.seed, Number.MAX_SAFE_INTEGER)) add(row, 'span', '种子 ' + x.seed)
+      }
+      function graph(key) {
+        const runs = data.runs
+        const time = key === 'durationMs'
+        const available = runs.some((x) => num(x.minSampledGpuFreeMiB))
+        el('tabs').hidden = !available
+        el('time').setAttribute('aria-pressed', String(time))
+        el('memory').setAttribute('aria-pressed', String(!time))
+        put(
+          'unit',
+          time ? '单位为秒。点选柱形可查看该张详情。' : '每张生成期间采样到的最低可用显存，单位为 MiB。',
+        )
+        const max = Math.max(1, ...runs.map((x) => x[key] ?? 0))
+        const parent = el('columns')
+        parent.replaceChildren()
+        parent.style.setProperty('--need', Math.max(180, runs.length * (time ? 46 : 50)) + 'px')
+        runs.forEach((x, i) => {
+          const n = x[key],
+            ok = num(n),
+            label = ok ? (time ? (n / 1000).toFixed(n < 100000 ? 2 : 1) : String(n)) : '—'
+          const b = add(parent, 'button', '')
+          b.setAttribute(
+            'aria-label',
+            '第 ' +
+              x.index +
+              ' 张，' +
+              (ok ? (time ? '用时 ' + label + ' 秒' : '最低可用显存 ' + label + ' MiB') : '无采样'),
+          )
+          b.title = b.getAttribute('aria-label')
+          const h = (ok ? Math.max(3, (151 * n) / max) : 0) + 'px'
+          b.style.setProperty('--h', h)
+          add(b, 'i', '').style.height = h
+          add(b, 'em', label)
+          add(b, 'span', String(x.index).padStart(2, '0'))
+          b.onclick = () => select(i)
+          b.onkeydown = (e) => {
+            const j = i + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)
+            if (j === i || !parent.children[j]) return
+            e.preventDefault()
+            select(j)
+            parent.children[j].focus()
+          }
+        })
+        select(selected)
+      }
+      function view(r, name, sample = false) {
+        data = r
+        selected = 0
+        stamp++
+        showError('')
+        const rows = r.runs,
+          engine = r.engine || {},
+          preset = r.preset || {},
+          n = rows.length
+        const samples = rows.map((x) => x.minSampledGpuFreeMiB).filter((x) => num(x))
+        const low = samples.length ? Math.min(...samples) : null
+        el('start').hidden = true
+        el('detail').hidden = false
+        put('filename', safe(name, 92))
+        put('state', sample ? '示例 · CPU 实测' : r.ok ? '检测通过' : '检测未完成')
+        el('state').className = 'tag ' + (sample ? 'sample' : r.ok ? 'pass' : '')
+        put('device', safe(engine.device) || '本机出图检测')
+        const parts = []
+        if (num(engine.gpuMiB)) parts.push('显存 ' + amount(engine.gpuMiB))
+        if (num(engine.ramMiB)) parts.push('内存 ' + amount(engine.ramMiB))
+        if (safe(engine.comfy)) parts.push('ComfyUI ' + safe(engine.comfy))
+        if (num(preset.width) && num(preset.height)) parts.push(preset.width + ' × ' + preset.height)
+        if (num(preset.steps)) parts.push(preset.steps + ' 步')
+        put('meta', parts.join('　·　') || '设备信息未返回')
+        const metrics = el('metrics')
+        metrics.replaceChildren()
+        function card(a, b, c) {
+          const box = add(metrics, 'section', '')
+          box.className = 'box'
+          add(box, 'h3', a)
+          add(box, 'strong', b)
+          add(box, 'small', c)
+        }
+        card('已完成', n + ' / ' + r.requested + ' 张', r.ok ? '图片校验通过' : '只统计已完成的图片')
+        card('首张耗时', n ? seconds(rows[0].durationMs) : '—', '可能含模型加载')
+        card(
+          '连续耗时',
+          n > 1 ? seconds(median(rows.slice(1).map((x) => x.durationMs))) : '—',
+          n > 1 ? '从第二张起取中位数' : '至少需要两张',
+        )
+        card(
+          '最低可用显存',
+          low === null ? '—' : amount(low),
+          low === null ? '未获得显存采样' : '采样最低值',
+        )
+        advice(r, sample, low)
+        el('timeline').hidden = el('numbers').hidden = !n
+        el('numbers').open = false
+        el('rows').replaceChildren()
+        for (const x of rows) {
+          const tr = add(el('rows'), 'tr', '')
+          for (const v of values(x)) add(tr, 'td', v)
+        }
+        if (n) graph('durationMs')
+        el('device').focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+      }
+
+      async function read(files) {
+        if (!files?.length) return
+        const id = ++stamp
+        showError('')
+        const file = files[0]
+        if (files.length !== 1 || !file.size || file.size > 1048576 || !/\.json$/i.test(file.name)) {
+          showError('请选择一份已完成写入的 JSON 检测报告，文件大小不超过 1 MiB。')
+          return
+        }
+        try {
+          const r = JSON.parse((await file.text()).replace(/^\uFEFF/, ''))
+          if (stamp !== id) return
+          if (!valid(r)) throw Error()
+          view(r, file.name)
+        } catch {
+          if (stamp === id)
+            showError(
+              '无法读取这份文件。请等待检测脚本运行结束，选择 Test-GPU-result.json 或 Test-GPU-20-result.json。',
+            )
+        }
+      }
+      el('sample').onclick = example
+      el('time').onclick = () => graph('durationMs')
+      el('memory').onclick = () => graph('minSampledGpuFreeMiB')
+      el('print').onclick = () => window.print()
+      el('back').onclick = () => {
+        stamp++
+        data = null
+        showError('')
+        el('detail').hidden = true
+        el('start').hidden = false
+        for (const k of [
+          'device',
+          'filename',
+          'meta',
+          'metrics',
+          'columns',
+          'row',
+          'advice',
+          'advice-title',
+          'fault',
+          'rows',
+        ])
+          el(k).replaceChildren()
+        el('sample').focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+      }
+      for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => el('file').click()
+      el('file').onchange = (e) => {
+        read(Array.from(e.target.files))
+        e.target.value = ''
+      }
+      window.ondragover = (e) => {
+        e.preventDefault()
+        if (e.dataTransfer?.types.includes('Files')) document.body.classList.add('dragging')
+      }
+      window.ondragleave = (e) => {
+        if (!e.relatedTarget) document.body.classList.remove('dragging')
+      }
+      window.ondrop = (e) => {
+        e.preventDefault()
+        document.body.classList.remove('dragging')
+        read(e.dataTransfer?.files)
+      }
+    </script>
+  </body>
+</html>
