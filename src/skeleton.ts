@@ -58,7 +58,7 @@ export function studioPose(r: Recipe) {
   return poseDocument(studioJoints(r), a * z, b * z)
 }
 export type PoseDocument = ReturnType<typeof poseDocument>
-const edges = [
+export const edges = [
   [1, 2],
   [1, 5],
   [2, 3],
@@ -77,7 +77,7 @@ const edges = [
   [0, 15],
   [15, 17],
 ]
-const palette = [
+export const palette = [
   '#ff0000',
   '#ff5500',
   '#ffaa00',

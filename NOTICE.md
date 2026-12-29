@@ -4,6 +4,8 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 
 ## Artwork and references
 
+- Real photographs and their associated layers under assets/portraits/ are individually licensed. For per-file authors, sources, Creative Commons terms and modifications, see [the portrait credits](assets/portraits/ATTRIBUTION.md) and index.jsonl. These terms also apply to distributed cutouts, skeletons, landmark data and action descriptions. The photographs are ordinary editorial pose references. They convey no endorsement or grant of personality rights.
+
 - FrameCue 2.1 adds original wardrobe drawings, pose and hand parameter tables, and model thumbnails rendered with the FrameCue mesh renderer. The source is in art/ and src/. Private collections are separate from the source distribution.
 
 - clothes.png, coast.png, faces.png, heads.png, interiors.png, scenes.png and stories.png are original AI-generated examples of fictitious people, objects or settings, offered under the project license to the extent applicable.

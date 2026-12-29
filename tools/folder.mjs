@@ -1,7 +1,7 @@
 // Build an offline folder from the same trusted distribution as FrameCue.html.
 // Albums are data only. Never concatenate an imported JSON or filename into executable code.
 import { createHash } from 'node:crypto'
-import { readFile, readdir, realpath, writeFile } from 'node:fs/promises'
+import { lstat, readFile, readdir, realpath, writeFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { strToU8, Zip, ZipPassThrough } from 'fflate'
@@ -34,6 +34,14 @@ export async function* resources(pack) {
   for (const folder of ['vision', 'assets']) {
     const names = await readdir(resolve(root, 'dist', folder))
     for (const name of names.sort()) {
+      // The full-resolution album is an optional local folder, separate from
+      // the in-memory artwork bundle. Keep rejecting any other unknown entry.
+      if (
+        folder === 'assets' &&
+        name === 'portraits' &&
+        (await lstat(resolve(root, 'dist', folder, name))).isDirectory()
+      )
+        continue
       const proof = folder === 'assets' && /^guide-(413|425|430)\.zip$/.test(name)
       if (!proof && !/^[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g|wasm|js|task|tflite)$/.test(name))
         throw Error('Invalid distribution file')

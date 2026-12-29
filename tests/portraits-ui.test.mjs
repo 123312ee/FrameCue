@@ -1,0 +1,141 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { fromPreset } from '../src/engine.ts'
+import { readGesture } from '../src/rig-import.ts'
+import { studioPose } from '../src/skeleton.ts'
+import {
+  portraitAnchor,
+  portraitGesture,
+  portraitIndex,
+  portraitSeries,
+  searchPortraits,
+} from '../src/portraits.ts'
+
+// These are in-memory test fixtures. No external images or private albums are required.
+function fixture(asset_id = 'T01', frame_index = 1, series_id = 'TEST-A') {
+  const root = series_id + '/' + asset_id + '/'
+  return {
+    status: 'accepted',
+    asset_id,
+    frame_index,
+    series_id,
+    title: '侧坐扶帽',
+    theme: 'B',
+    theme_zh: '泳装与度假',
+    clothing: '连体泳装',
+    scene: '池边',
+    action: '侧坐',
+    details: ['扶帽'],
+    tags: ['栏杆'],
+    view: '侧面',
+    framing: '全身',
+    occlusion: '无遮挡',
+    source: {
+      author: 'Fixture',
+      page: 'https://example.org/photo',
+      license: 'TEST',
+      license_url: 'https://example.org/license',
+    },
+    width: 960,
+    height: 1280,
+    files: {
+      original: root + 'original.jpg',
+      cutout: root + 'cutout.png',
+      skeleton: root + 'skeleton.png',
+      action: root + 'action_zh.txt',
+      keypoints: root + 'keypoints.json',
+    },
+  }
+}
+test('photograph search intersects Chinese punctuation, action details and camera tags', () => {
+  const all = [
+    fixture(),
+    { ...fixture('T02', 2), view: '正面' },
+    { ...fixture('T03', 3), clothing: '长裙' },
+  ]
+  for (const q of ['泳装＋侧坐＋扶帽＋侧面', '池边 扶帽，侧面、栏杆', 'ｔ０１']) {
+    const rows = searchPortraits(all, q)
+    assert.equal(rows[0].asset_id, 'T01')
+  }
+  assert.equal(searchPortraits(all, '侧面 + 扶帽').length, 2)
+  assert.equal(searchPortraits(all, '扶帽 全身 俯视').length, 0)
+  assert.equal(searchPortraits(all, 't02').length, 1)
+})
+test('portrait deep links only accept an ID, with no file path or origin', () => {
+  assert.equal(portraitAnchor('#portraits'), '')
+  assert.equal(portraitAnchor('#portraits=T-004'), 'T-004')
+  assert.equal(portraitAnchor('#portraits=' + encodeURIComponent('练习_02')), '练习_02')
+  for (const hash of [
+    '#portraits=',
+    'URLs',
+    '#portraits=%zz',
+    '#portraits=..%2Fsecret',
+    '#portraits=//host/image.jpg',
+    '#portraits=blob:abc',
+    '#portraits=a%5Cb',
+  ])
+    assert.equal(portraitAnchor(hash), undefined)
+})
+test('a series keeps distinct frames, exact series IDs and order without inventing frame numbers', () => {
+  const all = [fixture('T02', 2), fixture('T01', 1), fixture('T011', 3, 'TEST-A1')]
+  const ids = (rows) => rows.map((r) => r.asset_id)
+  assert.deepEqual(ids(portraitSeries(all, 'TEST-A')), ['T01', 'T02'])
+  assert.deepEqual(ids(all), ['T02', 'T01', 'T011'])
+  all.push(fixture('T03', null))
+  assert.deepEqual(ids(portraitSeries(all, 'TEST-A')), ['T02', 'T01', 'T03'])
+})
+test('only approved records with five same-asset paths are admitted, and bad lines are isolated', () => {
+  const valid = fixture()
+  const pending = { ...fixture('X1'), status: 'review' }
+  const line = JSON.stringify(valid)
+  const { rows, invalid } = portraitIndex(
+    '\uFEFF' + line + '\r\n' + JSON.stringify(pending) + '\n!\n' + line,
+  )
+  assert.deepEqual(rows, [valid])
+  assert.equal(invalid, 2)
+  const folder = new Map(Object.values(valid.files).map((name) => [name, { size: 1 }]))
+  assert.deepEqual(portraitIndex(line, folder).rows, [valid])
+  folder.delete(valid.files.action)
+  assert.deepEqual(portraitIndex(line, folder).rows, [])
+  for (const path of [
+    'TEST-A/T02/original.jpg',
+    '//example.org/original.jpg',
+    '../original.jpg',
+    'TEST-A/T01/%2e%2e/original.jpg',
+    'TEST-A/T01/original.svg',
+  ]) {
+    const bad = { ...valid, files: { ...valid.files, original: path } }
+    assert.equal(portraitIndex(JSON.stringify(bad)).rows.length, 0)
+  }
+})
+test('nullable keypoints are adapted only in the editor copy, which imports as a single OpenPose subject', () => {
+  const recipe = fromPreset(0)
+  const openpose = studioPose(recipe)
+  const row = { ...fixture(), width: openpose.canvas_width, height: openpose.canvas_height }
+  const input = { openpose, asset_id: row.asset_id }
+  openpose.people[0].pose_keypoints_2d.splice(-3, 3, null, null, null)
+  openpose.people[0].hand_right_keypoints_2d = Array(63).fill(null)
+  const before = JSON.stringify(input)
+  const adapted = portraitGesture(input, row)
+  assert.deepEqual(adapted.people[0].pose_keypoints_2d.slice(-3), [0, 0, 0])
+  assert.deepEqual(adapted.people[0].hand_right_keypoints_2d, Array(63).fill(0))
+  assert.equal(readGesture(recipe, adapted).estimated, true)
+  assert.equal(JSON.stringify(input), before)
+  assert.equal(portraitGesture(adapted), adapted)
+  assert.throws(() => portraitGesture(input, { ...row, asset_id: 'other' }))
+  assert.throws(() => portraitGesture(input, { ...row, height: row.height + 1 }))
+  const hashed = { ...row, sha256: 'a'.repeat(64) }
+  assert.throws(() => portraitGesture(input, hashed))
+  assert.throws(() => portraitGesture({ ...input, original_sha256: 'b'.repeat(64) }, hashed))
+  assert.deepEqual(portraitGesture({ ...input, original_sha256: hashed.sha256 }, hashed), adapted)
+  assert.throws(() => portraitGesture(adapted, row))
+  for (const bad of [
+    [],
+    openpose.people.concat(openpose.people),
+    [{ pose_keypoints_2d: [] }],
+    [{ pose_keypoints_2d: Array(54).fill('1') }],
+    [{ pose_keypoints_2d: Array(54).fill(Infinity) }],
+  ]) {
+    assert.throws(() => portraitGesture({ ...input, openpose: { ...openpose, people: bad } }, row))
+  }
+})

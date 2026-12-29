@@ -1,3 +1,4 @@
+import { openPortraits, portraitGesture, portraitAnchor } from './portraits.ts'
 import { openGallery } from './template-view.ts'
 import { casts, castFor, isStudy } from './phone.ts'
 import { drawModel, loadPictures, modelAt, photoKey, photoThumb } from './model-photo.ts'
@@ -125,6 +126,7 @@ function head() {
     brand +
     'FrameCue</div><div class="paths">' +
     btn('templates', night ? '私房模板' : '模板', 'Sparkles', 'library-link') +
+    (night ? btn('portraits', '真人动作参考', 'Camera', 'quiet') : '') +
     btn('saved', '我的方案', 'FolderOpen', 'quiet') +
     btn('book', night ? '私房搭配' : '搭配册', 'BookOpen', 'quiet') +
     btn('import', '导入', 'Upload', 'quiet') +
@@ -641,6 +643,7 @@ function browse(which = '') {
 }
 function linkedLook() {
   if (dialog().open) return
+  if (portraitAnchor(location.hash) !== undefined) return run(app.night ? 'portraits' : 'gate:portraits')
   const id = location.hash.match(/^#template=([ND]\d{4})$/)?.[1]
   if (id || location.hash === '#private-templates' || location.hash === '#templates') {
     const night = id ? id.startsWith('N') : location.hash === '#private-templates'
@@ -934,15 +937,33 @@ async function act(input: string): Promise<void> {
         )
       } catch {}
       return
+    case 'portraits':
+      if (!night) return run('gate:portraits')
+      return openPortraits((pose) => {
+        if (app.locks.has('pose')) throw Error('请先解锁动作')
+        const { recipe } = readGesture(app.r, pose)
+        return () => {
+          mode = 'bones'
+          originalFrame = undefined
+          scenic = false
+          use(recipe, true)
+          modal.close()
+          toast('已拟合可见四肢，仅导入姿态')
+        }
+      })
     case 'templates':
       return browse(arg)
     case 'gate':
       if (night) return switchWorkspace(false)
       return panel(
         '成人专区',
-        '<div class="age">18+</div><h3>私房时装与姿态</h3>' +
+        '<div class="age">18+</div><h3>' +
+          (arg === 'portraits' ? '真人动作参考' : '私房时装与姿态') +
+          '</h3>' +
           plain(
-            '包含内衣、丝袜、项链和私房摄影动作。使用 22 岁成年模特。日常搭配会保留，退出后可继续编辑。',
+            arg === 'portraits'
+              ? '实拍照片仅供研究动作、机位和构图。导入仅使用关节位置，不会带入原片或人物信息。'
+              : '包含内衣、丝袜、项链和私房摄影动作。虚构角色默认为 22 岁。日常搭配会保留，退出后可继续编辑。',
           ) +
           plain('本区独立收藏，只有主动保存的方案会留在本机。请确认已年满 18 周岁。'),
         btn('close', '取消') +
@@ -951,6 +972,7 @@ async function act(input: string): Promise<void> {
       )
     case 'enter':
       switchWorkspace(true)
+      if (arg === 'portraits') return run('portraits')
       if (arg) browse(arg === 'templates' ? '' : arg)
       return
     case 'close':
@@ -1510,7 +1532,7 @@ function pickFile(kind: string) {
       }
       const doc = JSON.parse(new TextDecoder().decode(data))
       if (kind === 'gesture') {
-        const result = readGesture(app.r, doc)
+        const result = readGesture(app.r, portraitGesture(doc))
         const part = app.s.target
         use(borrow(app.r, result.recipe, part), part === 'all')
         dialog().close()

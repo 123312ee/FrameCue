@@ -1,0 +1,85 @@
+# 真人动作参考
+
+## 看照片和导入姿态
+
+在本地工作台的地址后加上 `#portraits=FC00E79E4D0DA24686`，确认年龄后即可查看平台侧坐的实拍示例。也可从成人专区打开「真人动作参考」。
+
+- 搜索框按全部条件匹配，支持空格、中文逗号、顿号和加号。试试 `泳装＋侧坐＋支撑＋全身` 或 `全身＋交叉滑行`。
+- 原片按拍摄文件方向显示。抠图可以换底色。叠加视图将骨架和原片置于同一画布。检查透视时优先看腕、肘、髋、膝和脚踝。
+- 照片旁可复制中文动作说明、下载各文件、查看作者和许可。双手交叠、脚踝挡住或裁出画面时，请结合文字与原片核对。
+- 导入只拟合编辑器支持的可见关节。单目照片无法完整记录纵深、背面和遮挡处。关键点过少的近景保留原图与动作说明，界面会提示只能参考。
+- 本机文件夹模式在当前窗口读取文件。若使用离线单文件或离线文件夹版，先解压素材包，再选择包含 `index.jsonl` 的整个目录。浏览器不会自动读取硬盘。原片和个人资料库不会由此功能上传。
+- 网页版用 `npm ci`、`npm run build`、`npm start` 启动。默认只随站点分发索引中通过验收的五件套和署名。单文件版不嵌入高分辨率摄影原片，仍可用本机目录。
+
+## 目录和署名
+
+每行 JSON 对应一张原片，所有路径相对于 `assets/portraits/`。同组不同姿势、相机位置或表情有独立的 `asset_id`。按已知帧序浏览，未知时保留 `null`。时间、文件名和来源页保留在 `source` 下。连拍的差异说明指向来源组中的前一张，前一张可能因技术原因没有分发。
+
+| 相对目录 | 用途 |
+| --- | --- |
+| `index.jsonl` | 每张的身份、来源、拍摄日期依据、拍摄年龄依据、许可、搜索标签、尺寸、各文件长度与 SHA-256 |
+| `ATTRIBUTION.md` | 分发时需一并携带的摄影署名、原作和许可链接、衍生变更说明 |
+| `<series_id>/<asset_id>/original.jpg` | 来源发布的 JPEG 字节。也可保留受支持的其他原始扩展名。供稿文件名另存于索引 |
+| `cutout.png` | 同目录、同一画布、RGBA 透明人物层。完全透明处清零，其他像素保留原片解码后的 sRGB |
+| `action_zh.txt` | 中文逐帧动作、人物自身左右、画面方向、视线、支点和遮挡说明 |
+| `skeleton.png` | 直接从最终关键点绘制的透明骨架 |
+| `keypoints.json` | 可见性、坐标、检测模型与版本、连接顺序、调色板与兼容姿态数据 |
+| `candidates.csv` | 本地候选来源页及待查问题。构建、离线分发与 Git 均排除此文件 |
+
+[摄影授权与改动记录](../assets/portraits/ATTRIBUTION.md)独立于 FrameCue 代码许可。Creative Commons 摄影许可涉及作品版权。使用者还须考虑肖像、隐私、活动规则、商标和当地法律。不得暗示被摄者代言、同意再创作或参与本项目。未经进一步确认的照片不能随包发布。
+
+## 核验一个现成素材包
+
+维护工具与浏览器运行依赖分开安装。使用 Node.js 22.14 以上版本。在仓库根目录运行以下命令。
+
+```sh
+npm ci
+npm ci --prefix tools/portraits
+npm run verify:portraits
+node --experimental-strip-types tools/portraits/verify.mjs /path/to/portraits
+node tools/portraits/layers.mjs assets/portraits/AS20130315Y/FC00E79E4D0DA24686/keypoints.json redrawn.png
+```
+
+验证器逐张读取文件并核对五个摘要、源文件 SHA-1、方向、内容、透明度、可见像素和原片的 RGB 一致性、坐标范围与换算、骨架重绘结果。程序无法判断授权是否完整，也不能判断一缕头发该不该保留。请逐张在黑、白、棋盘格和叠加视图里核对，再作接纳决定。
+
+## 坐标和检测
+
+画布宽高取 EXIF 正常显示后的整数尺寸。坐标原点在左上角，向右为正 x，向下为正 y。归一化按 `x_px / width` 与 `y_px / height` 计算。左右以人物自身为准。储存尺寸、原始方向与变换名称可用于排查旋转问题。原片保留所有原始字节。
+
+- `body` 是项目 COCO-18 顺序。颈点只在双肩可见时取中点并标为 `derived`。连接边和颜色取自 `src/skeleton.ts`。
+- `mediapipe_33` 使用 MediaPipe 的 33 点顺序，`hands.left.points` 与 `hands.right.points` 各有 21 个位置。可见点的 `from` 表示测量模型、输入顺时针四分之一圈数与实际输出点号。补测时检查同一原片的哈希和画布。选择 RTMW 补测的条目另带 `wholebody`、面部及足部细点，保留真实 SimCC 峰值。
+- `state` 可取 `visible`、`derived`、`occluded`、`out_of_frame`、`not_detected`。缺失点和遮挡点的坐标为 `null`，图上不强连。单点可靠度未由模型输出时，`confidence` 为 `null`。MediaPipe 的可见度、手别分值和 RTMW 响应峰分开记录。
+- `openpose` 的三元组是供绘图和导入使用的兼容投影。缺失点保留空值，第三栏在没有可见度时只给可见点绘制权重。分析时应使用具名点。当前站点的导入适配器只在接口边界按项目既有规则转换。
+
+## 维护新批次
+
+临时工作目录和私人来源应放在仓库之外。输入 JSON 为逐图对象数组，最少先给每张本机原片的 `local_id`、`path`、`sha1` 与 `sha256`。先核验实际年龄依据、原片、单人构图、服饰遮盖、摄影许可和活动方附加条款。授权有疑问时，仅保留公开来源页和需要确认的问题。
+
+测量复用项目的 MediaPipe 模型。执行 `npm run setup`，另备 Python、Pillow、Playwright 与 Chromium。用 `CHROME` 指向本机 Chromium 程序。预处理模型单独准备，工具在运行前核对模型文件摘要。模型权重不进入本仓库。
+
+| 可选本机模型 | 原模型或公开发布页 |
+| --- | --- |
+| IS-Net 通用分割 | [rembg 发行文件](https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx) |
+| MODNet 人像 | [Xenova/modnet 的 onnx/model.onnx](https://huggingface.co/Xenova/modnet/blob/main/onnx/model.onnx) |
+| BiRefNet 轻量版 | [rembg 发行文件](https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx) |
+| RTMW 全身补测 | [OpenMMLab 发布包](https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip) 中的 `end2end.onnx` |
+
+```sh
+python tools/portraits/measure.py sources.json work/model --turns 0,1,3
+node tools/portraits/matte.mjs sources.json work/segments isnet-general-use.onnx isnet
+node tools/portraits/matte.mjs sources.json work/segments modnet.onnx modnet
+node tools/portraits/wholebody.mjs sources.json work/rtmw end2end.onnx
+node --experimental-strip-types tools/portraits/proof.mjs sources.json work "*" layers
+```
+
+复核文件 `work/marks.json` 按 `local_id` 组织。每条绑定原片 `sha256`，可指定 `turn`、`hide`、`outside`、`reject`、`hands`、`whole`、`note` 和 `mask`。遮罩模型通过 `mask.model` 选取，手动修边的 `mask.patches` 必须附 `mask.sha256`。多边形仅在原画布改变 Alpha。任何更改之后都要重新核图。
+
+审核清单在输入记录上补齐 `filename`、`page`、`url`、`author`、`license`、`license_url`、`taken`、`taken_source`、`age`、`age_sources`、`series`、`frame_index`、`width`、`height`、`theme`、`scene`、`clothing`、`action`、`description`、`details`、`view`、`framing`、`occlusion` 和 `tags`。年龄范围和可用版权来源限定在本批审核流程中。只在核对完成后逐项记录 `review` 的个人工序，所需字段见 `assemble.mjs` 中的 `checkReview`。
+
+```sh
+node --experimental-strip-types tools/portraits/assemble.mjs reviewed.json work assets/portraits
+node tools/portraits/distribute.mjs assets/portraits
+npm run verify:portraits
+```
+
+每个原片哈希只登记一次。已有记录与新文件不一致时停止该条导入，保留旧文件。同源重跑只补能够按原摘要重建的缺项。文字或文件不同的近似照片不合并。构建脚本检查全部文件路径、大小和 SHA-256，仅复制已验收条目。

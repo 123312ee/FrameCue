@@ -1,5 +1,6 @@
 import { attachReferences } from './reference-book.mjs'
 import { notices } from './notices.mjs'
+import { distribute } from './portraits/distribute.mjs'
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
 import { prepare, models, root } from './prepare.mjs'
@@ -11,7 +12,11 @@ await prepare()
 const dist = 'dist'
 await rm(dist, { recursive: true, force: true })
 await mkdir(join(dist, 'vision'), { recursive: true })
-await cp('assets', 'dist/assets', { recursive: true })
+await cp('assets', 'dist/assets', {
+  recursive: true,
+  filter: (p) => p !== join('assets', 'portraits'),
+})
+await distribute('assets/portraits', 'dist/assets/portraits')
 await cp('licenses', 'dist/licenses', { recursive: true })
 for (const file of ['LICENSE', 'NOTICE.md']) await copyFile(file, join(dist, file))
 const mp = 'node_modules/@mediapipe/tasks-vision/wasm'
@@ -67,7 +72,10 @@ console.log('Built static site in dist/')
 if (process.argv.includes('--standalone')) {
   const assets = []
   for (const folder of ['vision', 'assets']) {
-    for (const name of await readdir(join(dist, folder))) {
+    for (const entry of await readdir(join(dist, folder), { withFileTypes: true })) {
+      // Large optional photographs are loaded with the local folder picker.
+      if (!entry.isFile()) continue
+      const name = entry.name
       const path = folder + '/' + name
       const data = await readFile(join(dist, path))
       assets.push(

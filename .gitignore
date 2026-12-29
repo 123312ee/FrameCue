@@ -50,3 +50,8 @@ FrameCue-Qwen-*.json
 FrameCue-qwen-*.png
 FrameCue-wan*.png
 assets/fig-*.webp
+/tools/portraits/node_modules
+
+# Candidate pages and review notes stay out of the published app.
+/assets/portraits/candidates.csv
+/assets/portraits/.writing

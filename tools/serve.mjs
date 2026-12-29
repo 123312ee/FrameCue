@@ -37,6 +37,7 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.json': 'application/json',
+  '.jsonl': 'application/x-ndjson; charset=utf-8',
   '.zip': 'application/zip',
 }
 async function inside(root, path) {
