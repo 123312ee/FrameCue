@@ -58,6 +58,10 @@ export function changeAccents(r: Recipe, values: Accents) {
   const result = readAccents(values)
   if (result) next.accents = result
   else delete next.accents
+  if (next.accents?.light && next.styling?.light) {
+    delete next.styling.light
+    if (!Object.keys(next.styling).length) delete next.styling
+  }
   if (!sameAccents(r, next)) delete next.edit
   return next
 }

@@ -1,3 +1,17 @@
+import { stylePhrase, releaseStyle, readStyling, type Styling } from './styling.ts'
+import { readAtmosphere, notesFor, cameraStyle, checkSetting, type Atmosphere } from './setting.ts'
+import { applyCloset, readCloset, reconcileCloset, closetText, type Closet } from './closet.ts'
+import {
+  addDetail,
+  applyParagraphs,
+  readScript,
+  readWorkshop,
+  type Workshop,
+  type Script,
+} from './brief.ts'
+import { readPortrait, portraitPart, type Portrait } from './portrait.ts'
+import { readRigEdits, reconcileRig, type RigEdits } from './rig-edits.ts'
+import { editedMotion } from './rig-motion.ts'
 import { readSavedView, type SavedView } from './saved-view.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
 import { lineMotionId, frameAllowed } from './shisei.ts'
@@ -90,6 +104,13 @@ export type Custom = CardContext & {
 }
 export type Recipe = {
   parts: Parts
+  styling?: Styling
+  environment?: Atmosphere
+  closet?: Closet
+  rich?: boolean
+  portrait?: Portrait
+  script?: Script
+  rig?: RigEdits
   ratio: number
   subject: string
   note: string
@@ -99,7 +120,7 @@ export type Recipe = {
   /** Optional source number from the lookbook. Never a generator parameter. */
   basedOn?: number
   builtInBook?: true
-  edit?: { lang: Language; positive: string; negative: string }
+  edit?: { lang: Language; positive: string; negative: string; workshop?: Workshop }
 }
 export type Lock = Part | 'ratio'
 export type Language = 'zh' | 'en' | 'sd'
@@ -145,6 +166,12 @@ const bounded = (n: unknown, max: number): n is number =>
 export const clean = (v: unknown, n = 100) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 export const defaultSubject = '一位 22 岁的亚洲成年女性'
 export const defaultEn = 'one 22-year-old adult Asian woman'
+export function subjectFor(r: Recipe, lang: Language) {
+  const raw = r.subject.trim()
+  if (!raw) return lang === 'zh' ? defaultSubject : defaultEn
+  const known = raw.match(/^一位\s*(2[0-5])\s*岁的亚洲成年女性$/)
+  return lang !== 'zh' && known ? 'one ' + known[1] + '-year-old adult Asian woman' : raw
+}
 export function fromPreset(i: number): Recipe {
   const p = presets[i]
   return {
@@ -262,6 +289,12 @@ export function readRecipe(obj: unknown): Recipe {
     r.parts[part] = n
   }
   r.ratio = obj.ratio
+  if (typeof obj.rich === 'boolean') r.rich = obj.rich
+  if (obj.environment != null) r.environment = readAtmosphere(obj.environment)
+  if (obj.styling != null) r.styling = readStyling(obj.styling)
+  if (obj.script != null) r.script = readScript(obj.script)
+  if (obj.portrait != null) r.portrait = readPortrait(obj.portrait)
+  if (obj.rig != null) r.rig = readRigEdits(obj.rig)
   if (bounded(obj.basedOn, 501) && obj.basedOn > 0) {
     r.basedOn = obj.basedOn
     if (obj.builtInBook === true) r.builtInBook = true
@@ -284,9 +317,11 @@ export function readRecipe(obj: unknown): Recipe {
     )
       throw Error('手改稿格式无效')
     r.edit = { lang: e.lang, positive: e.positive, negative: e.negative }
+    if (e.workshop != null) r.edit.workshop = readWorkshop(e.workshop)
   }
   if (is(obj.custom))
     for (const k of extensionKeys) if (obj.custom[k] != null) r.custom[k] = readCustom(obj.custom[k])
+  if (obj.closet != null) return applyCloset(r, readCloset(obj.closet))
   return r
 }
 export const maxSaved = 500
@@ -369,14 +404,25 @@ export function exportSaved(items: Saved[]) {
   return JSON.stringify({ format: 'framecue/1', items }, null, 2)
 }
 export function matchingPreset(r: Recipe) {
-  if (Object.keys(r.custom).length || r.subject || r.propName || r.accents) return -1
+  if (
+    Object.keys(r.custom).length ||
+    r.subject ||
+    r.propName ||
+    r.accents ||
+    r.rig ||
+    r.portrait ||
+    r.environment
+  )
+    return -1
   return presets.findIndex((_, i) => {
     const p = fromPreset(i).parts
     return keys.every((k) => r.parts[k] === p[k])
   })
 }
 export function matchingPose(r: Recipe) {
-  return r.custom.pose ? -1 : poses.findIndex((p) => actionParts.every((k) => r.parts[k] === p.parts[k]))
+  return r.custom.pose || r.rig
+    ? -1
+    : poses.findIndex((p) => actionParts.every((k) => r.parts[k] === p.parts[k]))
 }
 export function option(r: Recipe, k: Part) {
   return r.custom[k as Extend] || fields[k][r.parts[k]]
@@ -392,18 +438,44 @@ export function change(r: Recipe, values: Partial<Parts>, locks: Set<Lock> = new
   const n = structuredClone(r)
   for (const k of keys) {
     if (locks.has(k) || values[k] === undefined) continue
+    if (k === 'build' && n.styling?.build && n.portrait) {
+      for (const prop of ['shoulder', 'waist', 'legs', 'height'] as const) delete n.portrait[prop]
+      if (!Object.keys(n.portrait).length) delete n.portrait
+    }
+    if (k === 'build' || k === 'mood' || k === 'style' || k === 'light' || k === 'angle')
+      releaseStyle(n, k === 'angle' ? 'camera' : k)
+    if (n.portrait && (k === 'hair' || k === 'face')) {
+      // Replacing a card resets only the traits it owns. Skin, makeup and
+      // proportions belong to the character and survive a change of card.
+      const owned =
+        k === 'hair'
+          ? (['tint', 'bangs'] as const)
+          : (['shape', 'eye', 'brow', 'iris', 'nose', 'lips', 'lip'] as const)
+      for (const attr of owned) if (attr !== 'lip' || !n.styling?.makeup) delete n.portrait[attr]
+      if (!Object.keys(n.portrait).length) delete n.portrait
+    }
     n.parts[k] = values[k]!
     delete n.custom[k as Extend]
     if (k === 'prop') delete n.propName
+    if (k === 'scene' && n.environment?.location) delete n.environment.location
+    if (k === 'light' && n.environment?.source != null) delete n.environment.source
+    if (n.environment && !Object.keys(n.environment).length) delete n.environment
     if (k === 'head' && n.custom.pose?.bodyZh) n.custom.pose.headEdited = true
     else if ((actionParts as readonly string[]).includes(k)) delete n.custom.pose
   }
+  if (r.rig)
+    reconcileRig(
+      r,
+      n,
+      actionParts.filter((k) => values[k] !== undefined && !locks.has(k)),
+    )
   if (r.edit && diff(r, n).length) delete n.edit
-  return n
+  return reconcileCloset(r, n)
 }
 export function applyPose(r: Recipe, i: number, locks = new Set<Lock>()) {
   const p = poses[i]
   const c = change(r, p.parts, locks)
+  if (!actionParts.some((k) => locks.has(k))) delete c.rig
   if (!locks.has('frame')) {
     if ([2, 3, 4, 8, 9].includes(c.parts.legs) || [10].includes(c.parts.left) || c.parts.right === 10)
       c.parts.frame = 1
@@ -553,9 +625,23 @@ export function problems(r: Recipe): Fix[] {
       ...(p.left === 11 ? { left: 0 } : {}),
       ...(p.right === 11 ? { right: 0 } : {}),
     })
-  if (!selected(r, 'light') && p.scene === 2 && p.light !== 2 && !r.custom.scene)
+  if (
+    !selected(r, 'light') &&
+    !r.styling?.light &&
+    r.environment?.source == null &&
+    p.scene === 2 &&
+    p.light !== 2 &&
+    !r.custom.scene
+  )
     add('统一夜景光线', '当前场景是雨夜，建议用蓝调夜灯保留街面的反光。', { light: 2 })
-  else if (!selected(r, 'light') && !r.custom.scene && p.light === 2 && p.scene !== 2)
+  else if (
+    !selected(r, 'light') &&
+    !r.styling?.light &&
+    r.environment?.source == null &&
+    !r.custom.scene &&
+    p.light === 2 &&
+    p.scene !== 2
+  )
     add('核对光源', '所选场景是日间，建议采用场景自带的照明。', { light: p.scene })
 
   return out
@@ -564,6 +650,7 @@ export function problems(r: Recipe): Fix[] {
 /** Informational only. Never rewrite a free-text instruction from a pattern match. */
 export function reviewNotes(r: Recipe, still = stillInFrame(r), frame = effectiveFrame(r)) {
   const notes: string[] = []
+  notes.push(...checkSetting(r, option(r, 'scene').zh))
   const support = warning(r)
   if (support) notes.push(support)
   const p = r.parts,
@@ -654,10 +741,11 @@ export function shuffle(r: Recipe, locks: Set<Lock>, rng = Math.random): Recipe 
     values.scene = values.light = rng() > 0.25 ? 1 : 4
   }
   if (locks.has('scene') && !locks.has('light')) values.light = r.custom.scene?.ambient ?? r.parts.scene
-  if (r.custom.pose && actionParts.some((k) => locks.has(k)))
+  if ((r.custom.pose || r.rig) && actionParts.some((k) => locks.has(k)))
     for (const k of actionParts) values[k] = r.parts[k]
   const n = change(r, values, locks)
   if (r.custom.pose && actionParts.some((k) => locks.has(k))) n.custom.pose = { ...r.custom.pose }
+  if (r.rig && actionParts.some((k) => locks.has(k))) n.rig = structuredClone(r.rig)
   if (!locks.has('ratio')) n.ratio = pick(ratios.length)
   if (r.ratio !== n.ratio) delete n.edit
   return fixSome(n, locks)
@@ -682,12 +770,20 @@ export function diff(a: Recipe, b: Recipe) {
   if (
     a.edit?.positive !== b.edit?.positive ||
     a.edit?.negative !== b.edit?.negative ||
-    a.edit?.lang !== b.edit?.lang
+    a.edit?.lang !== b.edit?.lang ||
+    JSON.stringify(a.edit?.workshop) !== JSON.stringify(b.edit?.workshop)
   )
     out.push('手改稿')
   if (a.ratio !== b.ratio) out.push('画幅')
   if (a.subject !== b.subject) out.push('主体')
   if (a.note !== b.note) out.push('补充描述')
+  if (JSON.stringify(a.styling) !== JSON.stringify(b.styling)) out.push('人物与摄影预设')
+  if (JSON.stringify(a.environment) !== JSON.stringify(b.environment)) out.push('环境参数')
+  if (JSON.stringify(a.closet) !== JSON.stringify(b.closet)) out.push('单品搭配')
+  if (JSON.stringify(a.rig) !== JSON.stringify(b.rig)) out.push('关节')
+  if (JSON.stringify(a.portrait) !== JSON.stringify(b.portrait)) out.push('人物细节')
+  if (JSON.stringify(a.script) !== JSON.stringify(b.script)) out.push('分段稿')
+  if (a.rich !== b.rich) out.push('详细程度')
   if (!sameAccents(a, b)) out.push('配饰与布景')
   return out
 }
@@ -863,13 +959,13 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
     if (lang === 'en' && text) text = text[0].toUpperCase() + text.slice(1)
     return { name, text: text + (tags || !text ? '' : zh ? '。' : '.') }
   }
-  const subject = r.subject.trim() || (zh ? defaultSubject : defaultEn)
+  const subject = subjectFor(r, lang)
   const hiddenEyes = eyesOutOfView(r)
   const hiddenMood =
     hiddenEyes ||
     back ||
     (!custom?.headEdited && (custom?.view === 'closed' || custom?.view === 'occluded'))
-  const mood = hiddenMood ? '' : txt('mood')
+  const mood = hiddenMood ? '' : stylePhrase(r, 'mood', lang) || txt('mood')
   let facial = back || hiddenEyes ? '' : txt('face')
   if (!custom?.headEdited && custom?.view === 'closed') {
     // Keep face shape and brows while the authored gesture closes the eyes.
@@ -881,8 +977,24 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   }
   if (mood.includes('眼尾微弯')) facial = facial.replace('，眼尾微弯，', '，')
   const body = buildPhrase(p.build, p.frame, back, lang)
-  const person = section('人物', subject, facial, txt('hair'), mood, body)
-  const wardrobe = section('服饰', outfitText(r, lang, txt('outfit')), accentText(r, 'accessory', lang))
+  const customBody = stylePhrase(r, 'build', lang, p.frame, back)
+  const identity = portraitPart(r, lang, !hiddenEyes && !back, !hiddenMood)
+  const person = section(
+    '人物',
+    subject,
+    identity.featureOverride ? '' : facial,
+    identity.features,
+    identity.withoutColor(txt('hair')),
+    identity.hair,
+    mood,
+    customBody || (identity.bodyOverride ? '' : body),
+    customBody ? '' : identity.proportion,
+  )
+  const wardrobe = section(
+    '服饰',
+    closetText(r, lang) ?? outfitText(r, lang, txt('outfit')),
+    accentText(r, 'accessory', lang),
+  )
   const movement = [hiddenEyes ? headRotation(p.head, zh) : txt('head'), txt('torso')]
   const kneeInFrame = p.frame === 1 || p.frame === 2
   const arm = (side: 'left' | 'right') => {
@@ -1115,10 +1227,17 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   // 'the other arm' to a bare side. Resolve the convention without swapping
   // sides, altering anatomical cues or rewriting a manual prompt.
   if (zh && custom && p.frame === 1) actionWords = actionWords.map(clearScreenSides)
+  if (r.rig) actionWords = [editedMotion(r, lang)]
   const action = section('动作', ...actionWords)
   const env = r.custom.scene
-  const lighting = accentText(r, 'light', lang)
-  const natural = !lighting && env?.ambient !== undefined && env.ambient === p.light
+  const lighting =
+    stylePhrase(r, 'light', lang) || notesFor(r, lang, 'source') || accentText(r, 'light', lang)
+  const natural =
+    !lighting &&
+    !r.environment?.location &&
+    r.environment?.time == null &&
+    env?.ambient !== undefined &&
+    env.ambient === p.light
   const place =
     env && !natural && env.placeZh ? (!zh && env.placeEn ? env.placeEn : env.placeZh) : txt('scene')
   const cast = natural
@@ -1131,13 +1250,18 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   const set = r.accents?.furniture ? accentText(r, 'furniture', lang, need(r)?.requires) : ''
   const scene = section(
     '环境',
-    place,
+    r.environment?.location || place,
+    notesFor(r, lang, 'time', 'weather'),
+    r.environment?.objects || '',
     set,
     accentText(r, 'prop', lang, undefined, still ?? stillInFrame(r)),
     lighting || cast,
+    notesFor(r, lang, 'fill'),
   )
   const shoot =
-    custom?.shot === p.frame && (custom.angle === undefined || custom.angle === p.angle)
+    !r.styling?.camera &&
+    custom?.shot === p.frame &&
+    (custom.angle === undefined || custom.angle === p.angle)
       ? zh
         ? custom.shotZh
         : custom.shotEn
@@ -1185,21 +1309,27 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
         ? '保持原有头部朝向，脸部自然被遮挡'
         : 'keep the original head direction, face naturally obscured'
       : ''
-  const generalShot = [txt('style'), txt('angle'), framing, margins, conceal]
+  const style = cameraStyle(r, txt('style'), lang)
+  const viewpoint = stylePhrase(r, 'camera', lang)
+  const generalShot = [style, viewpoint || txt('angle'), framing, margins, conceal]
     .filter(Boolean)
     .join(zh ? '，' : ', ')
   const camera = tags
     ? section(
         '镜头',
-        cameraTags(p, r.ratio, hiddenEyes || back),
+        cameraTags(p, r.ratio, hiddenEyes || back, stylePhrase(r, 'style', lang), viewpoint),
         action.text.includes('mirror-only') ? '' : mirror,
       )
     : shoot
-      ? section('镜头', sentences(zh, txt('style'), shoot, conceal, composition))
+      ? section('镜头', sentences(zh, style, shoot, conceal, composition))
       : mirror
         ? section('镜头', sentences(zh, generalShot, mirror, composition))
         : section('镜头', generalShot, composition)
+  const lenses = notesFor(r, lang, 'lens', 'lensFocus', 'palette')
+  if (lenses) camera.text += (zh ? '' : tags ? ', ' : ' ') + lenses + (zh ? '。' : tags ? '' : '.')
   const blocks = [person, wardrobe, action, scene, camera]
+  addDetail(blocks, r, lang, hiddenEyes || !!back)
+  applyParagraphs(blocks, r, lang)
   if (r.note.trim()) blocks.push({ name: '补充', text: r.note.trim() })
   const negative = (
     zh

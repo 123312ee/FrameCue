@@ -1,14 +1,27 @@
+import { drawFit, sceneCard, stageArt } from './shot-guide.ts'
+import type { Pack } from './packs.ts'
+import { tabs, handles, rigControls } from './rig-controls.ts'
+import { mountRigEditor } from './rig-editor.ts'
 import { frameSize } from './saved-view.ts'
 import { safe, saveData, svgIcon as icon } from './assets.ts'
 import { angles, poses, fields, ratios } from './catalog.ts'
 import { matchingPose, option, type Recipe } from './engine.ts'
 import { clamp, highPitch, initialOrbit } from './pose3d-rig.ts'
 import { drapeWarning } from './pose3d-clothes.ts'
-import { camera, cameraJoints, painter } from './pose3d-render.ts'
+import {
+  camera,
+  cameraJoints,
+  painter,
+  projectMesh,
+  studioOrbitCamera,
+  type Camera,
+} from './pose3d-render.ts'
+import { dot, sub, type V } from './rig-vectors.ts'
 import { poseDocument, renderSkeleton } from './skeleton.ts'
 import { poseScene } from './pose3d-scene.ts'
 import { linePoseId } from './shisei.ts'
 import { captureOrbit, type Orbit, type ViewSettings } from './orbit-shot.ts'
+import { chosenStyle } from './styling.ts'
 
 const yawStops = [
   [-90, '左侧'],
@@ -32,6 +45,14 @@ function control(name: string, label: string, min: number, max: number) {
     <span data-value="${name}"></span>
   </label>`
 }
+function poseDetail(recipe: Recipe) {
+  const detail = [
+    chosenStyle(recipe, 'build')?.name || fields.build[recipe.parts.build].name,
+    option(recipe, 'outfit').name,
+  ]
+  if (recipe.parts.prop) detail.push(recipe.propName || fields.prop[recipe.parts.prop].name)
+  return detail.join(' · ')
+}
 export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false) {
   const pose = recipe.custom.pose
   const title = pose?.name || poses[matchingPose(recipe)]?.name || '自由组合'
@@ -43,8 +64,6 @@ export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false
       : pose && !line
         ? '动作、支点和道具为示意。'
         : '服装与手势为示意。')
-  const detail = [fields.build[recipe.parts.build].name, option(recipe, 'outfit').name]
-  if (recipe.parts.prop) detail.push(fields.prop[recipe.parts.prop].name)
   return `<section class="popup pose-panel" aria-labelledby="pose-title">
   <div class="pop-head">
     ${preview ? `<button type="button" class="icon preview-return" data-do="pose-return" aria-label="返回上一步">${icon('arrow-left', 20)}</button>` : ''}
@@ -56,14 +75,19 @@ export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false
   <div class="pose-workspace">
     <div class="pose-stage">
       <canvas tabindex="0" autofocus aria-label="三维动作 · ${safe(title)}" aria-describedby="pose-keys">当前浏览器不支持画布。</canvas>
-      <div class="pose-title"><strong>${safe(title)}</strong><span>${safe(detail.join(' · '))}</span></div>
+      <div class="pose-title"><strong>${safe(title)}</strong><span>${safe(poseDetail(recipe))}</span></div>
       <div class="pose-hint" id="pose-keys">拖动旋转 · 双指或滚轮缩放<span> · 方向键转动，按住 Shift 平移，Home 复位</span></div>
       <div class="pose-legend" hidden><b>人物右侧</b><b>人物左侧</b></div>
       <div class="pose-depth-key" hidden>远<span aria-hidden="true"></span>近</div>
+      ${handles}
       <p class="pose-error" role="alert" hidden></p>
     </div>
     <div class="pose-tools">
+      ${tabs}
+      ${rigControls()}
+      <div class="rig-camera">
       <div class="pose-mode">
+        <button type="button" data-orbit="place" aria-pressed="false" hidden title="在当前机位显示并导出场景底图。背景为平面参考，切换深度或骨架可单独查看人物。">${icon('mountain-snow', 16)}场景</button>
         <button type="button" data-orbit="upper" aria-pressed="false" title="聚焦上半身">${icon('user-round', 16)}上身</button>
         <button type="button" data-orbit="move" aria-pressed="false">${icon('expand', 16)}平移</button>
         <button type="button" data-orbit="bones" aria-pressed="false">${icon('person-standing', 17)}骨架</button>
@@ -73,8 +97,8 @@ export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false
         <span>画幅</span>
         <div class="pose-stops">
           ${storedFrame ? '<button type="button" data-orbit="format" value="stored" aria-pressed="false" title="使用保存时的画幅">原画幅</button>' : ''}
-          <button type="button" data-orbit="format" value="viewport" aria-pressed="true">当前视窗</button>
-          <button type="button" data-orbit="format" value="selected" aria-pressed="false" title="预览和导出使用所选画幅">跟随 ${ratios[recipe.ratio]}</button>
+          <button type="button" data-orbit="format" value="selected" aria-pressed="true" title="预览和导出使用创作台所选画幅">跟随 ${ratios[recipe.ratio]}</button>
+          <button type="button" data-orbit="format" value="viewport" aria-pressed="false" title="按当前视窗形状裁切，调整窗口会改变画幅">当前视窗</button>
         </div>
       </div>
       <div>${control('yaw', '环绕', -180, 180)}${group('yaw', yawStops)}</div>
@@ -89,6 +113,7 @@ export function pose3dPanel(recipe: Recipe, preview = false, storedFrame = false
         <button type="button" class="primary" data-orbit="save">${icon('download')}<span>导出当前视角 PNG</span></button>
         ${preview ? `<button type="button" class="plain" data-do="pose-return">返回搭配</button>` : pose?.fixedAngle ? '' : `<button type="button" class="plain" data-apply></button>`}
         <p>${note}${preview ? '旋转和导出不改变创作台。' : pose?.fixedAngle ? '此卡机位已固定。' : '「按此视角出图」保留角度与裁切，不改原方案。'}</p>
+      </div>
       </div>
     </div>
   </div></section>`
@@ -126,8 +151,11 @@ export function mountPose3d(
   modal: HTMLDialogElement,
   recipe: Recipe,
   notify: (s: string) => void,
-  prepare: (o: Orbit) => void,
+  prepare: (o: Orbit, current: Recipe) => void,
   restored?: ViewSettings,
+  applyAction?: (current: Recipe) => void,
+  startEditing = false,
+  pack?: Pack,
 ) {
   const panel = modal.querySelector<HTMLElement>('.pose-panel')!
   const stage = panel.querySelector<HTMLElement>('.pose-stage')!
@@ -140,15 +168,28 @@ export function mountPose3d(
   const apply = panel.querySelector<HTMLButtonElement>('[data-apply]')
   const inputs = Array.from(panel.querySelectorAll<HTMLInputElement>('[data-view]'))
   const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-orbit]'))
-  const { mesh, rig } = poseScene(recipe)
+  let { mesh, rig } = poseScene(recipe)
+  let ready = recipe,
+    draft = false
+  function resolve(live = false) {
+    if (ready === recipe && (!draft || live)) return
+    const scene = poseScene(recipe, live ? 'interaction' : false)
+    mesh = scene.mesh
+    rig = scene.rig
+    paint.setScene(mesh, rig)
+    ready = recipe
+    draft = live
+  }
   const start = initialOrbit(rig, recipe.parts.angle)
   const level = initialOrbit(rig, 0).pitch
   const presetPitch = (b: HTMLButtonElement) => initialOrbit(rig, closestAngle(Number(b.value))).pitch
   for (const b of buttons)
     if (b.dataset.orbit === 'pitch') b.title = b.textContent + ' · ' + presetPitch(b) + '°'
-  const startView = () => camera(start.yaw, start.pitch, rig.id?.startsWith('U'))
+  const startView = () => studioOrbitCamera(mesh, rig, recipe, start.yaw, start.pitch, startEditing)
   let view = restored ? { ...restored.view } : startView()
-  let follow = restored?.follow ?? false
+  // A new camera starts in the requested print frame. Only an explicit
+  // viewport selection or a saved shot can replace it with a window crop.
+  let follow = restored?.follow ?? true
   let fixed = restored?.size
   let box = poseViewport(stage.clientWidth, stage.clientHeight)
   function layout() {
@@ -188,6 +229,76 @@ export function mountPose3d(
     problem()
     return () => cancel.abort()
   }
+  let previousCamera: Camera | undefined
+  function isolate(point?: V) {
+    if (point) {
+      previousCamera ??= { ...view }
+      resolve()
+      const { screenW: w, screenH: h } = box
+      view = { ...view, panX: 0, panY: 0, zoom: 1, upper: dot(sub(point, rig.root), rig.body[1]) > 18 }
+      const [x, y] = projectMesh(mesh, rig, view, w, h).project(point)
+      // Keep the selected joint inside the normal camera's pan limits even
+      // at the heel or at the end of a fully extended arm. Exports keep the
+      // exact crop, including if the user rotates the view in this close-up.
+      const dx = 0.5 - x / w,
+        dy = 0.5 - y / h
+      view.zoom = clamp(0.69 / Math.max(Math.abs(dx), Math.abs(dy), 0.001), 1.15, 3)
+      view.panX = dx * view.zoom
+      view.panY = dy * view.zoom
+    } else {
+      if (previousCamera) view = previousCamera
+      previousCamera = undefined
+    }
+    update()
+  }
+  const editor = mountRigEditor({
+    panel,
+    stage,
+    canvas,
+    signal: cancel.signal,
+    initial: recipe,
+    apply: applyAction,
+    notify,
+    isolate,
+    change: (current, live, switched) => {
+      const changed = recipe !== current
+      if (current.parts.prop !== recipe.parts.prop || current.propName !== recipe.propName)
+        stage.querySelector<HTMLElement>('.pose-title span')!.textContent = poseDetail(current)
+      recipe = current
+      if (switched && editor.editing) move = bones = depth = false
+      if (changed) {
+        const strong = stage.querySelector<HTMLElement>('.pose-title strong')!
+        strong.textContent =
+          (current.rig ? '自定 · ' : '') +
+          (current.custom.pose?.name || poses[matchingPose(current)]?.name || '自由动作')
+        next = 0
+      }
+      if (!editor.editing && !live) {
+        if (preview) cancelAnimationFrame(preview)
+        preview = requestAnimationFrame(minis)
+      }
+      update(live)
+    },
+  })
+  const place = panel.querySelector<HTMLButtonElement>('[data-orbit=place]')!
+  let backdrop: HTMLCanvasElement | undefined
+  let withScene = true
+  // A still uses exactly the light, floor contact and atmosphere of
+  // the composition guide. Dragging needs only a cheap backdrop pass.
+  const composite = (live: boolean) => {
+    const bg = backdrop
+    if (!bg || !withScene || editor.editing || bones || depth) return undefined
+    return (actor: HTMLCanvasElement, projection: ReturnType<typeof projectMesh>) => {
+      if (!live) return stageArt(actor, recipe, bg, { mesh, rig, projection })
+      const a = document.createElement('canvas')
+      a.width = actor.width
+      a.height = actor.height
+      const ctx = a.getContext('2d')!
+      drawFit(ctx, bg, 0, 0, a.width, a.height, true)
+      ctx.drawImage(actor, 0, 0)
+      return a
+    }
+  }
   function render() {
     frame = 0
     if (disposed || broken) return
@@ -196,14 +307,16 @@ export function mountPose3d(
     // Fast drag frames, followed by a clean antialiased still. Bound pixel and
     // depth-buffer allocation even with high-DPI monitors or browser zoom.
     const k = fast
-      ? Math.min(1, 510 / Math.max(w, h))
+      ? Math.min(1, (editor.sensor ? 416 : 510) / Math.max(w, h))
       : Math.min(Math.max(1, window.devicePixelRatio || 1), 1320 / Math.max(w, h))
     const width = Math.max(1, Math.round(k * w)),
       height = Math.max(1, Math.round(k * h))
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
     try {
-      paint(canvas, view, bones, !fast, depth)
+      resolve(fast && editor.editing)
+      paint(canvas, view, bones, !fast, depth, editor.sensor, composite(fast))
+      editor.redraw(mesh, rig, view)
     } catch {
       problem()
     }
@@ -253,7 +366,8 @@ export function mountPose3d(
     stage.classList.toggle('moving', move)
     legend.hidden = !bones
     depthKey.hidden = !depth
-    const label = depth ? '导出深度图 PNG' : '导出当前视角 PNG'
+    place.setAttribute('aria-pressed', String(!!composite(false)))
+    const label = depth ? '导出深度图 PNG' : composite(false) ? '导出带场景的 PNG' : '导出当前视角 PNG'
     if (downloadLabel.textContent !== label) downloadLabel.textContent = label
     hint.hidden =
       depth ||
@@ -264,9 +378,13 @@ export function mountPose3d(
       view.zoom > 1.04 ||
       (canvas.clientHeight < 360 && (view.yaw !== start.yaw || view.pitch !== start.pitch))
     if (apply) {
-      apply.dataset.do = 'pose-angle/' + angle
-      apply.disabled = recipe.parts.angle === angle
-      apply.textContent = (apply.disabled ? '当前机位 · ' : '应用机位 · ') + angles[angle].name
+      const applyBoth = editor.changed && applyAction
+      if (applyBoth) delete apply.dataset.do
+      else apply.dataset.do = 'pose-angle/' + angle
+      apply.disabled = !applyBoth && recipe.parts.angle === angle
+      apply.textContent =
+        (applyBoth ? '应用动作与机位 · ' : apply.disabled ? '当前机位 · ' : '应用机位 · ') +
+        angles[angle].name
     }
     clearTimeout(settle)
     fast = interactive
@@ -274,13 +392,27 @@ export function mountPose3d(
     if (!frame) frame = requestAnimationFrame(render)
   }
 
+  apply?.addEventListener(
+    'click',
+    (e) => {
+      if (editor.changed && applyAction) {
+        e.stopPropagation()
+        const angle = closestAngle(view.pitch, level)
+        applyAction({ ...recipe, parts: { ...recipe.parts, angle } })
+      }
+    },
+    opts,
+  )
   function reset() {
+    previousCamera = undefined
+    editor.resetFocus()
     view = startView()
     move = bones = depth = false
     update()
   }
   function save(kind: 'joints' | 'map' | 'save') {
     try {
+      resolve()
       const { w, h } = box
       const depthShot = depth && kind === 'save'
       let image: HTMLCanvasElement
@@ -288,7 +420,7 @@ export function mountPose3d(
         image = document.createElement('canvas')
         image.width = w
         image.height = h
-        if (!paint(image, view, bones, !depthShot && !bones, depthShot))
+        if (!paint(image, view, bones, !depthShot && !bones, depthShot, undefined, composite(false)))
           return notify('当前深度图中没有人台。请先复位或缩小视图。')
       } else {
         const points = cameraJoints(mesh, rig, view, w, h)
@@ -323,6 +455,7 @@ export function mountPose3d(
       if (!button || button.disabled) return
       switch (button.dataset.orbit) {
         case 'prepare': {
+          resolve()
           const shot = captureOrbit(
             recipe,
             mesh,
@@ -332,7 +465,7 @@ export function mountPose3d(
             box.h,
           )
           if (!shot) return notify('当前视窗里没有可用关节。请缩小画面或复位后再试。')
-          prepare(shot)
+          prepare(shot, recipe)
           return
         }
         case 'reset':
@@ -356,6 +489,10 @@ export function mountPose3d(
           view.upper = !view.upper
           view.zoom = 1
           view.panX = view.panY = 0
+          break
+        case 'place':
+          withScene = depth || bones || !withScene
+          depth = bones = false
           break
         case 'depth':
           depth = !depth
@@ -392,6 +529,7 @@ export function mountPose3d(
   stage.addEventListener(
     'pointerdown',
     (e) => {
+      if (!pointers.size && editor.start(e)) return
       if (e.button !== 0 || pointers.size >= 2) return
       canvas.classList.remove('keyboard')
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -404,6 +542,7 @@ export function mountPose3d(
   stage.addEventListener(
     'pointermove',
     (e) => {
+      if (editor.move(e)) return
       const from = pointers.get(e.pointerId)
       if (!from) return
       const x = e.clientX,
@@ -429,6 +568,7 @@ export function mountPose3d(
     stage.addEventListener(
       event,
       (e) => {
+        if (editor.end(e)) return
         if (pointers.delete(e.pointerId) && !pointers.size) {
           stage.classList.remove('dragging')
           update()
@@ -442,6 +582,7 @@ export function mountPose3d(
     (e) => {
       if (e.ctrlKey || e.metaKey) return
       e.preventDefault()
+      if (editor.sensor) return
       view.zoom *= Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 16 : 1), -140, 140) * 0.0019)
       update(true)
     },
@@ -493,10 +634,11 @@ export function mountPose3d(
   let next = 0,
     preview = 0
   const minis = () => {
-    if (disposed || broken || next >= mini.length) return
+    if (disposed || broken || editor.editing || next >= mini.length) return
     if (!pointers.size && !fast && mini[next].clientWidth) {
       const target = mini[next++]
       try {
+        resolve()
         paint(target, camera(Number(target.parentElement!.getAttribute('value')), 6), false, true)
       } catch {
         return
@@ -511,8 +653,18 @@ export function mountPose3d(
     preview = requestAnimationFrame(minis)
   })
   resize.observe(stage)
+  // Scene images come from the same approved card sources as the board.
+  void sceneCard(recipe, pack)
+    .then((bg) => {
+      if (disposed || broken || !bg) return
+      backdrop = bg
+      place.hidden = false
+      update()
+    })
+    .catch(() => {})
   layout()
   update()
+  if (startEditing) panel.querySelector<HTMLButtonElement>('[data-rig="edit"]')?.click()
   return () => {
     disposed = true
     cancel.abort()

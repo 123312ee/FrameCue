@@ -42,7 +42,7 @@
 
 ## 带走素材
 
-- [2,015 个原始参考视角](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-views.zip)按 564 组归档。解压后用 `index.csv` 查编号，或用 `catalog.json` 读中英文说明和相对路径。多个机位可能对应同一套服装或动作。
-- [主图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-cards.zip)可用作[自建图卡包](packs.md)的参考。使用公开版无需重复导入。
+- [2,015 个原始参考视角](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-views.zip)按 564 组归档。解压后用 `index.csv` 查编号，或用 `catalog.json` 读中英文说明和相对路径。多个机位可能对应同一套服装或动作。
+- [主图卡包](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-cards.zip)可用作[自建图卡包](packs.md)的参考。使用公开版无需重复导入。
 - [预览和实测出图](production.md)说明如何把一组搭配送给外部模型、回看手部和面料、导出原始实测输入。
 - [来源和许可](reference-sources.md)记录筛选时发现的角度错误、删除的图片和原项目版本。

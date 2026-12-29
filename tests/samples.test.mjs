@@ -153,10 +153,10 @@ test('the ball gown links to the selected camera and actual output, never to a d
   assert.equal(orbit.lift, 5)
   assert.equal(orbit.ratio, '3:4')
   assert.deepEqual(orbit.guide.doc, cameraGuide(r, 1800, pack).doc)
-  assert.equal(
-    digest(direction(r, 'zh', true, orbit).positive),
-    'a68ed0bd0921d9f468e193aa6fd3edeb4eea856826318e74a4896670eca3e118',
-  )
+  const brief = direction(r, 'zh', true, orbit).positive
+  assert.match(brief, /上身向人物左侧转约9°/)
+  assert.match(brief, /头部相对肩线向人物左侧转约7°/)
+  assert.equal(digest(brief), 'ef3a37b7ec6305db8100f7dae0c6a43ec9749959851decac9bb7e478a9db96fe')
   assert.ok(matchesLens(r, pack, orbit))
   assert.ok(!matchesLens(r, pack))
   for (const delta of [

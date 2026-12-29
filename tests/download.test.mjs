@@ -15,7 +15,13 @@ test(
     t.after(() => rm(root, { recursive: true, force: true }))
     await mkdir(join(root, 'tools'))
     await mkdir(join(root, 'dist'))
-    for (const name of ['serve.mjs', 'collection-files.mjs'])
+    for (const name of [
+      'serve.mjs',
+      'collection-files.mjs',
+      'writer.mjs',
+      'comfy-server.mjs',
+      'comfy-flow.mjs',
+    ])
       await copyFile(new URL('../tools/' + name, import.meta.url), join(root, 'tools', name))
     const source = Buffer.from('abcdefghijklmnopqrstuvwxyz')
     await writeFile(join(root, 'dist/FrameCue.zip'), source)

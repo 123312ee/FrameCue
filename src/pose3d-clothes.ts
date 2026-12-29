@@ -1,3 +1,4 @@
+import { shirtOpening, turnedCollar } from './pose3d-shirt.ts'
 import { readNeck, slipHeight, scallopTrim } from './pose3d-clothes-neckline.ts'
 import { pearlTrim, floralTrim } from './pose3d-clothes-trim.ts'
 import { crossedCollar } from './pose3d-clothes-quju.ts'
@@ -10,6 +11,9 @@ import { clothFlats, fabricRule } from './wardrobe.ts'
 import { type Sculpt, colorOf, dim, tau, type Ring } from './pose3d-mesh.ts'
 import { clamp, local, poseRig, splitDrape, type Rig, type V } from './pose3d-rig.ts'
 import { weaveTypes as w } from './pose3d-clothes-texture.ts'
+import { layerStack, pieceWeave } from './rig-clothes.ts'
+import { designFor } from './closet.ts'
+import { wearAccessories } from './rig-accessories.ts'
 
 const gold = 0xe0ac5d
 const cream = 0xffefd5
@@ -39,21 +43,37 @@ export function wardrobe(recipe: Recipe, skin: number) {
   const p = recipe.parts
   const { outfit: i, shoes, hosiery } = p
   const c = recipe.custom.outfit
-  const top = colorOf(c?.swatch, [0xf05636, 0x86a28a, 0xb88c60, 0xfffdf6, 0x749cbd, 0x9a263c][i])
+  const pieces = recipe.closet?.pieces
+  const stack = layerStack(recipe)
+  const cut = stack?.upper
+  const neck = cut?.neck
+  const bottom = stack?.lower
+  const color = colorOf(c?.swatch, [0xf05636, 0x86a28a, 0xb88c60, 0xfffdf6, 0x749cbd, 0x9a263c][i])
+  const top =
+    cut?.opacity && stack?.inner
+      ? blend(colorOf(stack.inner.color, color), color, cut.opacity / 100)
+      : color
   const lower = colorOf(
     c?.lower,
     c?.swatch ? top : [0x84a8c3, 0xf1e4d0, 0x403d43, 0xfffdf7, 0x6184a8, 0x9a263c][i],
   )
   const shape = c?.shape || ['pants', 'dress', 'coat', 'dress', 'pants', 'dress'][i]
-  const text = c ? [c.name, c.cutZh || '', c.zh].join(' ') : outfits[i].zh
-  const upper = c?.upperCutZh || c?.cutZh || text
-  const shirt = /翻领|尖领|古巴领|水手领|衬衫|衬衣|海军领/.test(upper)
-  const lapel = /驳领|西装(?!料|短裤|长裤)|风衣|大衣|双排扣|白大褂/.test(upper)
+  const text = stack
+    ? [stack.upperText, stack.lowerText].join(' ')
+    : c
+      ? [c.name, c.cutZh || '', c.zh].join(' ')
+      : outfits[i].zh
+  const upper = stack ? stack.upperText : c?.upperCutZh || c?.cutZh || text
+  const legText = stack?.lowerText ?? text
+  const shirt = neck ? neck === 'collar' : /翻领|尖领|古巴领|水手领|衬衫|衬衣|海军领/.test(upper)
+  const lapel = !neck && /驳领|西装(?!料|短裤|长裤)|风衣|大衣|双排扣|白大褂/.test(upper)
   const vest = /马甲|马夹/.test(text) && /衬衫|衬衣/.test(text)
   const jacket = /短外衫|短披衫|短披肩/.test(text)
   const robe = /交领|斜裁曲裾|褙子|汉服/.test(text)
   const quju = robe && /曲裾/.test(text)
-  const bell = /大袖|宽袖|宽大袖口|宽阔袖|喇叭袖|广袖|袖口敞开/.test(text)
+  const bell = cut?.sleeve
+    ? cut.sleeve === 'bell'
+    : /大袖|宽袖|宽大袖口|宽阔袖|喇叭袖|广袖|袖口敞开/.test(text)
   const window = /肩窗|肩头开窗/.test(text)
   const sleeveColor = vest
     ? /浅蓝衬衫|浅蓝色衬衫/.test(text)
@@ -62,39 +82,49 @@ export function wardrobe(recipe: Recipe, skin: number) {
         ? 0x302c34
         : 0xfff8ea
     : top
-  const qipao = /旗袍|盘扣|中式立领|立领.*斜襟/.test(upper)
+  const qipao = !neck && /旗袍|盘扣|中式立领|立领.*斜襟/.test(upper)
   const swim = /泳衣|泳装|防晒泳|连体泳|冲浪|连体衣|芭蕾练功服/.test(text)
-  const off = /露肩|一字肩|滑肩|双肩下/.test(upper)
-  const one = /斜肩|单肩(?!包)|单袖/.test(upper)
+  const off = neck ? neck === 'off' : /露肩|一字肩|滑肩|双肩下/.test(upper)
+  const one = neck ? neck === 'one' : /斜肩|单肩(?!包)|单袖/.test(upper)
   const petalSleeve = /花瓣(?:式|短|形)?袖/.test(text) && c?.sleeve === 'short'
   const petalHem = /裙(?:边|摆|下摆)[^，。]{0,12}(?:花瓣|扇贝)|花瓣(?:下摆|裙边)|扇贝(?:下摆|裙边)/.test(
     text,
   )
   const pearlNeck = /(?:弧领|圆领|领口|领边)[^，。]{0,8}(?:珍珠|珠饰|珠边)|后领延续珠边/.test(text)
   const applique = /乳白花枝.*肩.*腰间/.test(text)
-  const puff = /泡泡?袖|蓬松小袖|灯笼袖|羊腿袖|蓬起的露肩袖/.test(text)
-  const strapless = /抹胸|无肩带|平口礼|无肩带平口/.test(text)
-  const halter = c?.neck === 'halter' || /挂脖|系颈/.test(text)
-  const straps =
-    !strapless &&
-    !one &&
-    !jacket &&
-    !/贴颈圆领|对襟细带|细带系结/.test(upper) &&
-    /吊带|肩带|细带|双带|带裙|肩绳/.test(upper)
-  const deep = /深\s*v|深开|深领/i.test(upper)
+  const puff = cut?.sleeve
+    ? ['puff', 'lantern'].includes(cut.sleeve)
+    : /泡泡?袖|蓬松小袖|灯笼袖|羊腿袖|蓬起的露肩袖/.test(text)
+  const strapless = !neck && /抹胸|无肩带|平口礼|无肩带平口/.test(upper)
+  const halter = neck ? neck === 'halter' : c?.neck === 'halter' || /挂脖|系颈/.test(upper)
+  const straps = neck
+    ? neck === 'strap'
+    : !strapless &&
+      !one &&
+      !jacket &&
+      !/贴颈圆领|对襟细带|细带系结/.test(upper) &&
+      /吊带|肩带|细带|双带|带裙|肩绳/.test(upper)
+  const deep = neck ? neck === 'deep' : /深\s*v|深开|深领/i.test(upper)
   const frontNeck = readNeck(upper, c?.upperCutEn || c?.cutEn || c?.en || '', top)
-  const vneck =
-    !!frontNeck ||
-    deep ||
-    /交领|交叠领|裹身|斜襟|V领|交叉领|裹式|交叉V/i.test(text) ||
-    c?.neck === 'wrap'
+  const vneck = neck
+    ? neck === 'deep' || neck === 'v'
+    : !!frontNeck ||
+      deep ||
+      /交领|交叠领|裹身|斜襟|V领|交叉领|裹式|交叉V/i.test(stack ? upper : text) ||
+      c?.neck === 'wrap'
   const crossed = /交叉肩带|后背交叉|后背成X|后肩交叉|交叉背带|背带交叉/i.test(text)
   const openBack = /露背|后背开|后腰系|背部开口|敞背/.test(text)
-  const scoop = /弧形领|船领|弧领|垂领|圆领/.test(text)
-  const sweet = /心形领|爱心领|心口/.test(text)
-  const wide = c?.neck === 'wide' || /一字领|方领|大圆领|宽领/.test(text)
-  const open = jacket || /敞穿|夹克.*内搭|开衫.*内搭|开襟.*内搭/.test(text)
-  const stand = qipao || (!shirt && !lapel && (c?.neck === 'stand' || /高领|立领/.test(text)))
+  const scoop = neck ? neck === 'boat' || neck === 'round' : /弧形领|船领|弧领|垂领|圆领/.test(text)
+  const sweet = neck ? neck === 'heart' : /心形领|爱心领|心口/.test(text)
+  const wide = neck
+    ? neck === 'square' || neck === 'boat'
+    : c?.neck === 'wide' || /一字领|方领|大圆领|宽领/.test(text)
+  const open = stack
+    ? stack.gap || (cut?.wear === 'open' && !!stack.inner)
+    : jacket || /敞穿|夹克.*内搭|开衫.*内搭|开襟.*内搭/.test(text)
+  const stand = neck
+    ? neck === 'high'
+    : qipao || (!shirt && !lapel && (c?.neck === 'stand' || /高领|立领/.test(upper)))
   const slipNeck =
     straps &&
     !deep &&
@@ -115,39 +145,64 @@ export function wardrobe(recipe: Recipe, skin: number) {
       : undefined
   const sleeve =
     strapless && !off ? 'bare' : c?.sleeve || ['long', 'long', 'long', 'short', 'long', 'short'][i]
-  const coat = shape === 'coat' || (shape === 'pants' && lapel && !vest && !/连体/.test(upper))
-  const coatDrop = /过膝|长大衣|长衫/.test(text) ? 1.22 : /风衣|长西装|大衣/.test(text) ? 0.68 : 0.22
+  const coat =
+    (shape === 'coat' && (!stack || !!stack.outer)) ||
+    (shape === 'pants' && lapel && !vest && !/连体/.test(upper))
+  const coatDrop = cut?.length
+    ? {
+        crop: 0.16,
+        hip: 0.34,
+        thigh: 0.56,
+        mini: 0.73,
+        knee: 0.96,
+        midi: 1.29,
+        ankle: 1.68,
+        floor: 1.82,
+      }[cut.length]
+    : /过膝|长大衣|长衫/.test(upper)
+      ? 1.22
+      : /风衣|长西装|大衣/.test(upper)
+        ? 0.68
+        : 0.22
   const pants = shape === 'pants' || shape === 'coat'
   const skirted = shape === 'dress' || (shape === 'short' && /网球裙|短裙|裙裤|褶裥裙/.test(text))
   const skirtShort =
-    /短裙|短褶裙|短摆|迷你|短百褶|膝上|短款连衣裙|网球裙|运动裙裤|蓬蓬短|短款半裙|短款吊带/.test(text)
-  const line = /鱼尾/.test(text)
-  const fitted = /包臀|直筒裙|直身|铅笔裙|旗袍|贴胯|贴身|包身|修身|贴着腰胯|鱼尾|筒裙/.test(text)
-  const full = /宽裙摆|伞裙|散开|圆摆|灯笼裙|大摆|蓬蓬|A\s*字|钟形|蓬裙/.test(text) && !fitted
-  const pleats = /百褶|细褶|压褶|褶裥|褶裙|褶摆|压出褶|放射褶/.test(text)
+    /短裙|短褶裙|短摆|迷你|短百褶|膝上|短款连衣裙|网球裙|运动裙裤|蓬蓬短|短款半裙|短款吊带/.test(legText)
+  const line = /鱼尾/.test(legText)
+  const fitted = bottom?.fit
+    ? ['close', 'tailored', 'straight'].includes(bottom.fit)
+    : /包臀|直筒裙|直身|铅笔裙|旗袍|贴胯|贴身|包身|修身|贴着腰胯|鱼尾|筒裙/.test(legText)
+  const full =
+    (/宽裙摆|伞裙|散开|圆摆|灯笼裙|大摆|蓬蓬|A\s*字|钟形|蓬裙/.test(legText) ||
+      bottom?.fit === 'oversized') &&
+    !fitted
+  const pleats = /百褶|细褶|压褶|褶裥|褶裙|褶摆|压出褶|放射褶/.test(legText)
   const long =
-    /及踝|脚踝|到踝|长款|长裙|长礼|长摆|礼服|及地|拖尾|长衫|袍裙|扫地|垂地|地面|脚面|长纱/.test(text)
-  const hem = skirted
-    ? line
-      ? 1.87
-      : skirtShort
-        ? 0.67
-        : /及膝|到膝间|齐膝/.test(text)
-          ? 0.99
-          : /中长裙|小腿|膝下/.test(text)
-            ? 1.46
-            : long
-              ? 1.86
-              : full
-                ? 0.9
-                : 1.19
-    : swim
-      ? 0.22
-      : /百慕大|及膝/.test(text)
-        ? 0.78
-        : /热裤/.test(text)
-          ? 0.27
-          : 0.42
+    /及踝|脚踝|到踝|长款|长裙|长礼|长摆|礼服|及地|拖尾|长衫|袍裙|扫地|垂地|地面|脚面|长纱/.test(legText)
+  const hem =
+    stack?.hem !== undefined
+      ? stack.hem
+      : skirted
+        ? line
+          ? 1.87
+          : skirtShort
+            ? 0.67
+            : /及膝|到膝间|齐膝/.test(text)
+              ? 0.99
+              : /中长裙|小腿|膝下/.test(text)
+                ? 1.46
+                : long
+                  ? 1.86
+                  : full
+                    ? 0.9
+                    : 1.19
+        : swim
+          ? 0.22
+          : /百慕大|及膝/.test(text)
+            ? 0.78
+            : /热裤/.test(text)
+              ? 0.27
+              : 0.42
   const topOnly = /上衣|上装|外套|衬衫|针织衫|夹克|背心|T恤|半裙|开衫|配.*裙|配.*裤/.test(text)
   const garmentText = c?.zh || text
   const choice = fabricRule(p)
@@ -173,7 +228,7 @@ export function wardrobe(recipe: Recipe, skin: number) {
   )
   const finish = [w.plain, w.veil, w.chiffon, w.lace, w.organza, w.mesh][choice.fabric]
   const all = choice.active && !choice.panel
-  const upperTexture = all ? finish : applique ? w.plain : upperBase
+  const upperTexture = all ? finish : (stack?.upperWeave ?? (applique ? w.plain : upperBase))
   const sleeveTexture =
     choice.active && (all || choice.panel === 1 || choice.panel === 5)
       ? finish
@@ -184,11 +239,17 @@ export function wardrobe(recipe: Recipe, skin: number) {
           : /袖.{0,5}(蕾丝|薄纱|纱袖)|蕾丝袖|花边袖/.test(text)
             ? w.lace
             : upperTexture
-  const skirtTexture = all ? finish : applique && petalHem ? w.plain : lowerBase
-  const legTexture = [w.plain, w.sheen, w.rib, w.plain, w.sheen, w.dots, w.lace, w.sheen][hosiery] || 0
-  const widePants = /阔腿|宽裤|宽腿|裤腿宽|宽直筒|宽松长裤/.test(text)
-  const skinny = /紧身|烟管|修腿|打底裤|瑜伽裤/.test(text)
-  const rolled = /挽到小臂|七分袖|卷袖|卷起袖|卷到肘/.test(text)
+  const skirtTexture = all ? finish : (stack?.lowerWeave ?? (applique && petalHem ? w.plain : lowerBase))
+  const legTexture =
+    (hosiery < 8 ? pieceWeave(pieces?.socks) : undefined) ??
+    ([w.plain, w.sheen, w.rib, w.plain, w.sheen, w.dots, w.lace, w.sheen][hosiery] || 0)
+  const widePants = bottom?.fit
+    ? ['oversized', 'relaxed'].includes(bottom.fit)
+    : /阔腿|宽裤|宽腿|裤腿宽|宽直筒|宽松长裤/.test(legText)
+  const skinny = bottom?.fit ? bottom.fit === 'close' : /紧身|烟管|修腿|打底裤|瑜伽裤/.test(legText)
+  const rolled = cut?.sleeve
+    ? ['elbow', 'rolled'].includes(cut.sleeve)
+    : /挽到小臂|七分袖|卷袖|卷起袖|卷到肘/.test(text)
   const belt = /腰带|束腰|腰封|挂扣|窄带收腰|饰带收腰|压腰|宽腰/.test(text)
   const trim = /藏蓝细条滚边/.test(text)
     ? 0x314268
@@ -201,11 +262,17 @@ export function wardrobe(recipe: Recipe, skin: number) {
           : dim(top, 0.66)
   const striped = /两圈|双条|两条.*边|下摆.*饰带|裙摆.*细带|双道/.test(text)
   const boot = shoes === 8 || shoes === 7
-  const leather = [
-    0xfbf5e8, 0xfff9ea, 0x28262d, 0xe3c599, 0x28262d, 0x893745, 0xab674a, 0x38343a, 0x784635, 0xcdb18f,
-    0x393d54, 0xead1b2, 0x90adc5,
-  ][shoes]
-  const stocking = colorOf(hosieryColor(hosiery), skin)
+  const leather = colorOf(
+    pieces?.shoes?.color,
+    [
+      0xfbf5e8, 0xfff9ea, 0x28262d, 0xe3c599, 0x28262d, 0x893745, 0xab674a, 0x38343a, 0x784635, 0xcdb18f,
+      0x393d54, 0xead1b2, 0x90adc5,
+    ][shoes],
+  )
+  const stocking = colorOf(
+    hosiery < 8 ? pieces?.socks?.color : undefined,
+    colorOf(hosieryColor(hosiery), skin),
+  )
   return {
     top,
     lower,
@@ -214,6 +281,14 @@ export function wardrobe(recipe: Recipe, skin: number) {
     sleeve,
     boot,
     leather,
+    sockColor: pieces?.socks?.color,
+    innerColor: stack?.inner?.color,
+    innerWeave: stack?.innerWeave ?? w.plain,
+    fitUpper: cut?.fit,
+    beltPiece: pieces?.belt,
+    neckPiece: pieces?.accessory,
+    beltForm: pieces?.belt && designFor(pieces.belt).form,
+    neckForm: pieces?.accessory && designFor(pieces.accessory).form,
     clothFlats: clothFlats(recipe),
     stocking,
     pants,
@@ -284,7 +359,17 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   const { root, body, fit } = r
   const { waist, hips, chest, shoulders } = fit
   const at = local(root, body)
-  const b = c.coat ? 1.16 : 1
+  const b =
+    (c.coat ? 1.16 : 1) *
+    (c.fitUpper === 'oversized'
+      ? 1.19
+      : c.fitUpper === 'relaxed'
+        ? 1.115
+        : c.fitUpper === 'straight'
+          ? 1.061
+          : c.fitUpper === 'close'
+            ? 0.983
+            : 1)
   const hipsWidth = hips * (c.coat ? 1.1 : 1)
   const radius: Ring[] = [
     [-8.1, 0, 0],
@@ -328,9 +413,41 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     const curve =
       shaping *
       (0.87 * Math.sin(Math.min(Math.abs(x) * 0.23, Math.PI)) ** 2 - 0.48 * Math.exp((-x * x) / 6))
-    return at(x, y, z + f * (d + extra) + Math.max(f, 0) * curve)
+    // Blend the shoulder displacement back into the collar and ribs.
+    // Cloth and visible skin use identical weights, avoiding a detached
+    // sleeve or a floating deltoid as one shoulder moves up and forward.
+    const arm = x < 0 ? r.edits?.rightArm : r.edits?.leftArm
+    const weight =
+      arm || fit.shoulderRise
+        ? clamp((y - 34) / 10, 0, 1) * clamp((Math.abs(x) - 5) / (shoulders - 5), 0, 1)
+        : 0
+    return at(
+      x,
+      y + weight * (fit.shoulderRise + (arm?.lift || 0)),
+      z + f * (d + extra) + Math.max(f, 0) * curve + weight * (arm?.ahead || 0),
+    )
   }
+  const tailored =
+    c.shirt &&
+    !c.lapel &&
+    !c.vest &&
+    !c.open &&
+    !c.openBack &&
+    !c.one &&
+    !c.off &&
+    !c.strapless &&
+    !c.halter &&
+    !c.straps &&
+    !c.deep &&
+    !c.vneck &&
+    !c.stand &&
+    !c.quju &&
+    !c.qipao &&
+    !c.pearlNeck &&
+    !c.slipNeck &&
+    !c.sweet
   const neckline = (t: number) => {
+    if (tailored) return shirtOpening(t)
     const z = Math.cos(t),
       x = Math.sin(t),
       u = Math.abs(x)
@@ -370,7 +487,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
       c.coat ? c.top : c.lower,
     ),
   )
-  const rows = m.envelope ? 9 : c.quju ? 29 : 17
+  const rows = m.envelope ? 9 : c.quju || tailored ? 29 : 17
   m.weave(c.upperTexture, 82, () =>
     m.rings(
       rows,
@@ -403,7 +520,8 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     )
   }
   const trim = c.top === c.lower ? c.trim : dim(c.lower, 0.73)
-  if (!c.qipao && !c.swim && !c.coat && !c.quju) {
+  wearAccessories(m, r, c, surface, waistY)
+  if (!c.beltPiece && !c.qipao && !c.swim && !c.coat && !c.quju) {
     const belt = c.belt || c.shape === 'pants' || c.shape === 'short'
     m.rings(
       4,
@@ -420,8 +538,10 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   if (!m.envelope && !c.stand && !c.quju)
     piping(
       neckline,
-      c.slipNeck ? 0.22 : c.pearlNeck ? 0.23 : 0.36,
-      c.slipNeck?.scallop ?? (c.pearlNeck || c.lapel || c.open ? dim(c.top, 0.92) : c.trim),
+      tailored ? 0.17 : c.slipNeck ? 0.22 : c.pearlNeck ? 0.23 : 0.36,
+      tailored
+        ? dim(c.top, 0.92)
+        : (c.slipNeck?.scallop ?? (c.pearlNeck || c.lapel || c.open ? dim(c.top, 0.92) : c.trim)),
     )
   if (!m.envelope && c.slipNeck?.scallop) scallopTrim(m, surface, neckline, c.slipNeck.scallop)
   if (!m.envelope && c.pearlNeck) pearlTrim(m, r, surface, neckline)
@@ -496,7 +616,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
       }
   }
   if (m.envelope) return
-  if (c.coat && c.belt) {
+  if (c.coat && c.belt && !c.beltPiece) {
     const tint = dim(c.top, 0.83)
     m.rings(
       5,
@@ -632,21 +752,25 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
         m.path(leaf, [0.18, 0.86, 0.07], gold, 6)
       }
     }
+  } else if (tailored) {
+    if (!m.envelope) turnedCollar(m, r, surface, width, waistY, c.top)
   } else if (c.lapel || c.shirt || c.open) {
     const gap = c.open ? 5.2 : c.lapel || c.vest ? 6.1 : 3.8
-    const under = /黑色内搭|黑色高领|深色内搭/.test(c.text) ? 0x262435 : 0xfff6e6
+    const under = colorOf(c.innerColor, /黑色内搭|黑色高领|深色内搭/.test(c.text) ? 0x262435 : 0xfff6e6)
     const bottom = c.open ? waistY : c.lapel || c.vest ? 32.36 : 40
     const h = iToHeight(bottom, c.open ? 45.8 : 48.6)
     if (c.lapel || c.open || c.vest) {
-      m.rings(
-        17,
-        20,
-        (i, t) => {
-          const y = h(i)
-          const span = gap * (c.open ? 1 : Math.min(1, 0.092 + i / 14))
-          return surface(y, (Math.sin(t) * span) / width(y)[0], 0.56 + 0.34 * Math.cos(t))
-        },
-        under,
+      m.weave(c.innerWeave, 24, () =>
+        m.rings(
+          17,
+          20,
+          (i, t) => {
+            const y = h(i)
+            const span = gap * (c.open ? 1 : Math.min(1, 0.092 + i / 14))
+            return surface(y, (Math.sin(t) * span) / width(y)[0], 0.56 + 0.34 * Math.cos(t))
+          },
+          under,
+        ),
       )
     }
     for (const s of sides) {

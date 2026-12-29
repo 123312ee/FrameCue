@@ -30,6 +30,7 @@ export type Entry = {
   group: string
   base: number
   visual: Visual
+  portrait?: import('./portrait.ts').Portrait
   posture?: Partial<Parts>
   builtin?: boolean
   source?: 'import' | 'base' | 'studio'
@@ -333,7 +334,13 @@ export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
     if (n.parts.shoes && !locks.has('frame') && !item.data.fixedShot) n.parts.frame = 1
   } else {
     n = change(r, { [item.kind]: item.base }, locks)
-    if (item.kind === 'scene' && !locks.has('light')) n.parts.light = item.data.ambient ?? item.base
+    if (item.kind === 'scene' && !locks.has('light') && !n.styling?.light)
+      n.parts.light = item.data.ambient ?? item.base
+  }
+  if (item.portrait) {
+    const lip = n.styling?.makeup ? n.portrait?.lip : undefined
+    n.portrait = { ...n.portrait, ...item.portrait }
+    if (lip != null) n.portrait.lip = lip
   }
   if (!item.builtin) n.custom[item.kind] = { ...item.data }
   delete n.edit
@@ -342,6 +349,11 @@ export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
 function sameSelection(r: Recipe, b: Recipe) {
   return (
     sameAccents(r, b) &&
+    JSON.stringify(r.styling) === JSON.stringify(b.styling) &&
+    JSON.stringify(r.environment) === JSON.stringify(b.environment) &&
+    JSON.stringify(r.closet) === JSON.stringify(b.closet) &&
+    JSON.stringify(r.rig) === JSON.stringify(b.rig) &&
+    JSON.stringify(r.portrait) === JSON.stringify(b.portrait) &&
     r.ratio === b.ratio &&
     r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
     r.propName === b.propName &&

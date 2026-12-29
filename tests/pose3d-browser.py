@@ -88,17 +88,33 @@ def check(pw, url):
 
     open_pose()
     fits()
+    ratio_bounds(1350, 1800)
+    # A scenery toggle must not move the camera or contaminate control exports.
+    place = page.locator('[data-orbit="place"]')
+    place.wait_for(state="visible")
+    assert place.get_attribute("aria-pressed") == "true"
+    assert "带场景" in page.locator('[data-orbit="save"]').inner_text()
+    scene_map=download("map")
+    with_scene=download("save")
+    click("place")
+    assert place.get_attribute("aria-pressed") == "false"
+    assert download("map")==scene_map
+    assert download("save")!=with_scene
+    click("place")
+    assert place.get_attribute("aria-pressed")=="true"
+    follow_ratio(False)
     page.wait_for_function("""Array.from(document.querySelectorAll('[data-orbit=yaw] canvas'))
         .every(c=>c.getContext("2d").getImageData(5,5,1,1).data[3]===255)""")
     picture("front")
-    assert value("yaw") == 0 and value("zoom") == 100
+    start_zoom = value("zoom")
+    assert value("yaw")==0 and 55<=start_zoom<=290
     start_pitch = value("pitch")
     stage.press("ArrowRight")
     stage.press("ArrowUp")
     stage.press("+")
-    assert value("yaw") == 10 and value("pitch") == start_pitch + 5 and value("zoom") == 110
+    assert value("yaw") == 10 and value("pitch") == start_pitch + 5 and value("zoom") == start_zoom+10
     stage.press("Home")
-    assert value("yaw") == 0 and value("zoom") == 100
+    assert value("yaw") == 0 and value("zoom") == start_zoom
     bounds = stage.bounding_box()
     x, y = bounds["x"] + bounds["width"] / 2, bounds["y"] + bounds["height"] / 2
 
@@ -152,8 +168,11 @@ def check(pw, url):
     assert download("map") == skeleton
     click("bones")
     assert page.locator('[data-orbit="depth"]').get_attribute("aria-pressed") == "false"
+    upper = page.locator('[data-orbit="upper"]')
+    before = upper.get_attribute("aria-pressed")
+    assert before in ("true","false")
     click("upper")
-    assert page.locator('[data-orbit="upper"]').get_attribute("aria-pressed") == "true"
+    assert upper.get_attribute("aria-pressed") == ("false" if before == "true" else "true")
     page.locator('[data-orbit="pitch"][value="21"]').click()
     command("pose-angle/1")
     assert not stage.count()
@@ -171,7 +190,9 @@ def check(pw, url):
     for ratio, w, h in [(1, 1013, 1800), (4, 1800, 1200)]:
         page.locator("select[data-ratio]").first.select_option(str(ratio))
         open_pose()
-        assert page.locator('[data-orbit=format][value=viewport]').get_attribute("aria-pressed") == "true"
+        assert page.locator('[data-orbit=format][value=selected]').get_attribute("aria-pressed") == "true"
+        ratio_bounds(w, h)
+        follow_ratio(False)
         stage.press("ArrowRight")
         follow_ratio()
         assert value("yaw") == 10
@@ -248,12 +269,13 @@ def check(pw, url):
                       for i, sign in enumerate([-1, 1])] if radius else []
             session.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
 
+        phone_zoom = value("zoom")
         touch("touchStart", 44)
         touch("touchMove", 87)
         touch("touchEnd", 0)
-        assert value("zoom") > 160 and value("yaw") == 0
+        assert value("zoom") > min(299,phone_zoom*1.6) and value("yaw") == 0
         click("reset")
-        assert value("zoom") == 100
+        assert value("zoom") == phone_zoom
         command("close")
 
     browser.close()

@@ -2,8 +2,7 @@ import { stillInFrame } from './pose3d-still-view.ts'
 import {
   type Recipe,
   type Language,
-  defaultSubject,
-  defaultEn,
+  subjectFor,
   prompt,
   option,
   matchingPose,
@@ -19,6 +18,7 @@ import { fabricRule } from './wardrobe.ts'
 import { orbitFrame, orbitPrompt, type Orbit } from './orbit-shot.ts'
 
 export function poseName(r: Recipe) {
+  if (r.rig) return '关节自定 · ' + (r.custom.pose?.name ?? '自由动作')
   return r.custom.pose?.name ?? poses[matchingPose(r)]?.name ?? '自定义动作'
 }
 export function studioFrame(r: Recipe) {
@@ -63,7 +63,7 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
       : en
         ? 'Keep the silhouette dark, with an unlit face. Treat clothing as shape, not surface detail.'
         : '剪影内部保持深暗，脸部不补光，服装以外轮廓为主。'
-    const subject = source.subject.trim() || (lang === 'zh' ? defaultSubject : defaultEn)
+    const subject = subjectFor(source, lang)
     const person = p.blocks.find((b) => b.name === '人物')
     if (person) person.text = subject + (tags ? ', ' : en ? '. ' : '。') + outline
     if (tags)
@@ -97,7 +97,13 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
       ? p.positive
       : p.blocks
           .map((b) =>
-            b.name === '服饰' && !silhouette ? [b.text, material.text].join(en ? ' ' : '') : b.text,
+            b.name === '服饰' &&
+            !silhouette &&
+            !source.rich &&
+            !source.closet &&
+            !source.script?.edits.wardrobe
+              ? [b.text, material.text].join(en ? ' ' : '')
+              : b.text,
           )
           .filter(Boolean)
           .join('\n\n')
@@ -117,7 +123,7 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
     details,
     blocks: p.blocks,
     look: {
-      subject: r.subject.trim() || (lang === 'zh' ? defaultSubject : defaultEn),
+      subject: subjectFor(r, lang),
       frame: orbit?.crop ?? fields.frame[source.parts.frame].name,
       angle: orbit?.lens ?? fields.angle[source.parts.angle].name,
       pose: poseName(r),

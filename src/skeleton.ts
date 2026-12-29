@@ -24,25 +24,30 @@ export function poseDocument(points: Point[], width: number, height: number) {
     height > 4096
   )
     throw Error('无效的姿势画幅')
-  const pose_keypoints_2d = points.flatMap(({ x, y, v }) =>
-    x >= 0 && x <= 1 && y >= 0 && y <= 1 && v >= 0.55
-      ? [
-          Math.round(x * (width - 1) * 100) / 100,
-          Math.round(y * (height - 1) * 100) / 100,
-          Math.round(Math.min(v, 1) * 1000) / 1000,
-        ]
-      : [0, 0, 0],
-  )
+  const triples = (list: Point[]) =>
+    list.flatMap(({ x, y, v }) =>
+      x >= 0 && x <= 1 && y >= 0 && y <= 1 && v >= 0.55
+        ? [
+            Math.round(x * (width - 1) * 100) / 100,
+            Math.round(y * (height - 1) * 100) / 100,
+            Math.round(Math.min(v, 1) * 1000) / 1000,
+          ]
+        : [0, 0, 0],
+    )
+  const hand = (i: number) => {
+    const hand = (points[i] as Point & { hand?: Point[] }).hand
+    return hand?.length === 21 ? triples(hand) : []
+  }
   return {
     version: 1.3,
     canvas_width: width,
     canvas_height: height,
     people: [
       {
-        pose_keypoints_2d,
+        pose_keypoints_2d: triples(points),
         face_keypoints_2d: [],
-        hand_left_keypoints_2d: [],
-        hand_right_keypoints_2d: [],
+        hand_left_keypoints_2d: hand(7),
+        hand_right_keypoints_2d: hand(4),
       },
     ],
   }
@@ -58,8 +63,12 @@ export type PoseDocument = ReturnType<typeof poseDocument>
 export function binaryPose(doc: PoseDocument) {
   const copy = structuredClone(doc)
   for (const person of copy.people) {
-    const v = person.pose_keypoints_2d
-    for (let i = 2; i < v.length; i += 3) v[i] = v[i] >= 0.55 ? 1 : 0
+    for (const v of [
+      person.pose_keypoints_2d,
+      person.hand_left_keypoints_2d,
+      person.hand_right_keypoints_2d,
+    ])
+      for (let i = 2; i < v.length; i += 3) v[i] = v[i] >= 0.55 ? 1 : 0
   }
   return copy
 }
@@ -129,6 +138,24 @@ export function renderSkeleton(doc: PoseDocument) {
     pen.fillStyle = palette[i]
     pen.arc(a[3 * i], a[3 * i + 1], radius, 0, Math.PI * 2)
     pen.fill()
+  }
+  for (const hand of [doc.people[0].hand_left_keypoints_2d, doc.people[0].hand_right_keypoints_2d]) {
+    if (hand?.length !== 63) continue
+    pen.lineWidth = Math.max(1, radius * 0.36)
+    for (let j = 0; j < 20; j++) {
+      const a = j % 4 ? j * 3 : 0,
+        b = (j + 1) * 3
+      if (!hand[a + 2] || !hand[b + 2]) continue
+      pen.strokeStyle = 'hsl(' + 18 * j + ' 100% 50%)'
+      pen.beginPath()
+      pen.moveTo(hand[a], hand[a + 1])
+      pen.lineTo(hand[b], hand[b + 1])
+      pen.stroke()
+      pen.fillStyle = '#0000ff'
+      pen.beginPath()
+      pen.arc(hand[b], hand[b + 1], Math.max(0.75, radius * 0.26), 0, Math.PI * 2)
+      pen.fill()
+    }
   }
   return c
 }

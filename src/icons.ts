@@ -79,6 +79,7 @@ import {
   Eye,
   Box,
   ThumbsDown,
+  SlidersHorizontal,
 } from 'lucide'
 const icons = {
   UserRound,
@@ -160,6 +161,7 @@ const icons = {
   Eye,
   Box,
   ThumbsDown,
+  SlidersHorizontal,
 }
 export function paintIcons() {
   createIcons({ icons, attrs: { 'stroke-width': '1.8' } })

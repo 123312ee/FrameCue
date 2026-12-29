@@ -72,6 +72,8 @@ def exercise(browser, url, args):
     p = fresh(1536, 930, 47)
     first = p.locator(".desk .paragraphs .passage > div").all_text_contents()
     button("pose3d").click()
+    expect(p.locator('[data-orbit=format][value="selected"]')).to_have_attribute("aria-pressed","true")
+    p.locator('[data-orbit=format][value="viewport"]').click()
     p.locator('[data-orbit=yaw][value="45"]').click()
     p.locator('[data-view=pitch]').press("ArrowRight")
     p.locator(".pose-stage canvas").press("Shift+ArrowRight")
@@ -122,7 +124,7 @@ def exercise(browser, url, args):
     restored = read_zip()
     for name in ("prompt.txt", "02-pose.json"):
         assert restored[name] == original[name], name
-    for name in ("02-pose.png", "03-depth.png"):
+    for name in ("02-pose.png", "03-depth.png", "04-mask.png"):
         assert stable_png(restored[name]) == stable_png(original[name]), name
     assert json.loads(restored["shot.json"])["orbit"] == before
     assert restored["shot.json"] == original["shot.json"]
@@ -156,7 +158,7 @@ def exercise(browser, url, args):
     expect(button("produce/view/compare")).to_have_text("同机位对照")
     screenshot("lens-outfits")
     paired = read_zip()
-    assert len(paired) == 9
+    assert len(paired) == 10 and "04-mask.png" in paired
     assert json.loads(paired["shot.json"])["orbit"] == before
     assert paired["prompt.txt"] != original["prompt.txt"]
     assert paired["02-pose.json"] != original["02-pose.json"]

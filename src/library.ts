@@ -306,7 +306,7 @@ export function changesFromBook(r: Recipe, pack?: Pack) {
   if (!r.basedOn) return
   const entries = r.builtInBook ? catalog().recipeBook : pack?.recipeBook
   const original = entries?.find((entry, i) => bookNumber(entry, i) === r.basedOn)
-  return original ? diff(original.recipe, r) : undefined
+  return original ? diff({ ...original.recipe, rich: r.rich }, r) : undefined
 }
 
 export function findBook(items: Saved[], query: string) {

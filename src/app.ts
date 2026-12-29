@@ -1,3 +1,14 @@
+import { openComfy, type ComfyOptions } from './comfy.ts'
+import { withPlaces } from './places.ts'
+import { withCast } from './cast.ts'
+import { openStyleGallery } from './style-gallery.ts'
+import type { StyleKind } from './styling.ts'
+import { openWriter, type WriterAction } from './writer-ui.ts'
+import { importObservedPose } from './rig-import.ts'
+import { lastSession, storeSession } from './resume.ts'
+import { openDetails, openDirector, openSettings, configureDesk, stepSelection } from './desk-tools.ts'
+import { openCloset } from './closet-editor.ts'
+import { applyCloset, randomCloset, isClosetSlot } from './closet.ts'
 import { createAccentPicker } from './accent-picker.ts'
 import { bindReferencePanel } from './reference-panel.ts'
 import { changeAccents } from './accents.ts'
@@ -114,6 +125,7 @@ function bones() {
   return studioPose(s.recipe)
 }
 
+const studioLibrary = (...args: Parameters<typeof catalog>) => withCast(withPlaces(catalog(...args)))
 const root = document.querySelector<HTMLDivElement>('#app')!
 const modal = document.querySelector<HTMLDialogElement>('#modal')!
 const snack = document.querySelector<HTMLElement>('#snack')!
@@ -121,7 +133,7 @@ const snack = document.querySelector<HTMLElement>('#snack')!
 const s: Workspace = {
   recipe: fromPreset(0),
   locks: new Set(),
-  pack: catalog(),
+  pack: studioLibrary(),
   favorites: new Set(hearts.read()),
   section: 0,
   poseFilter: '站姿',
@@ -187,19 +199,48 @@ function restoreCamera(item: Saved, borrow: boolean) {
   void production.fromOrbit(r, shot, back, options)
   resumePreview = () => void production.act('back')
 }
-function poseViewer(r: Recipe, previous?: () => void, settings?: ViewSettings, options?: CameraOptions) {
+function poseViewer(
+  r: Recipe,
+  previous?: () => void,
+  settings?: ViewSettings,
+  options?: CameraOptions,
+  startEditing = false,
+) {
   popup(pose3dPanel(r, !!previous, !!settings?.size))
   resumePreview = previous
   disposePose = mountPose3d(
     modal,
     r,
     notify,
-    (orbit) => {
-      const back = (next = options) => poseViewer(r, previous, orbit.settings, next)
-      void production.fromOrbit(r, orbit, back, options)
+    (orbit, current) => {
+      const back = (next = options) => poseViewer(current, previous, orbit.settings, next)
+      void production.fromOrbit(current, orbit, back, options)
       resumePreview = () => void production.act('back')
     },
     settings ?? sampleView(r, s.pack),
+    (out) => {
+      const changingLook = JSON.stringify(r) !== JSON.stringify(s.recipe)
+      if (changingLook && actionParts.some((k) => s.locks.has(k)))
+        return notify('当前方案含有锁定关节。请在创作台解锁后套用其他动作。')
+      // Taking a pose from another look must not replace the outfit or scene.
+      let result = out
+      if (changingLook) {
+        result = change(s.recipe, Object.fromEntries(actionParts.map((k) => [k, out.parts[k]])))
+        result.rig = out.rig
+        if (out.custom.pose) result.custom.pose = structuredClone(out.custom.pose)
+        if (!s.locks.has('frame')) result.parts.frame = out.parts.frame
+        if (!s.locks.has('angle')) result.parts.angle = out.parts.angle
+        if (out.propName) result.propName = out.propName
+        delete result.edit
+      }
+      close()
+      page = 'studio'
+      s.section = 2
+      assign(result)
+      notify('已采用 3D 动作。可以撤销或保存为方案。')
+    },
+    startEditing,
+    s.pack,
   )
 }
 function releasePose() {
@@ -227,6 +268,7 @@ const picker = createAccentPicker({
   },
 })
 const production = createProduction({
+  generate: (opts) => localStudio(opts.recipe, opts.positive, opts.negative, opts),
   modal,
   state: s,
   open: popup,
@@ -553,7 +595,13 @@ function mountSamples(scroll: number, previous?: string) {
   }
   arrows()
 }
+let remember = false
+const resume = !location.hash ? lastSession() : undefined
 function render(reset = false) {
+  if (page === 'studio' && s.recipe.rich === undefined && !s.source?.plan && !s.recipe.edit)
+    s.recipe = { ...s.recipe, rich: true }
+  if (remember && page === 'studio') storeSession(s)
+  const idea = root.querySelector<HTMLInputElement>('#fc-idea')?.value || ''
   const previous = root.querySelector<HTMLElement>(shotSelection)?.dataset.do
   const stripScroll = root.querySelector('.shots')?.scrollLeft || 0
   const active = document.activeElement
@@ -571,6 +619,8 @@ function render(reset = false) {
     (page === 'studio'
       ? `<main class="desk"><aside class="card library" aria-label="选款">${sidebar(s)}</aside><section class="stage card" aria-label="效果预览">${stage(s)}</section><section class="inspector card" aria-label="提示词">${inspector(s)}</section></main>${mobile(s)}`
       : scanner())
+  const draftIdea = root.querySelector<HTMLInputElement>('#fc-idea')
+  if (draftIdea) draftIdea.value = idea
   mountSamples(stripScroll, previous)
   if (page === 'studio') enrichStage(root, s.recipe, s.flatPreview, s.pack)
   if (page === 'scan') mountScan()
@@ -598,6 +648,7 @@ function currentVersion(): Version {
   return { recipe: structuredClone(s.recipe), language: s.lang, locks: [...s.locks], source: s.source }
 }
 function historyPush() {
+  remember = true
   past.push(currentVersion())
   if (past.length > 60) past.shift()
   future = []
@@ -646,8 +697,7 @@ function set(k: Part, i: number) {
   if (k === 'prop')
     return assign(useProp(s.recipe, i, new Set([...s.locks].filter((v) => v !== 'prop'))))
   const values: Partial<Recipe['parts']> = { [k]: i }
-  if (k === 'face' && !s.locks.has('hair')) values.hair = i
-  if (k === 'scene' && !s.locks.has('light')) values.light = i
+  // Explicit choices are independent. Coordinated suggestions are opt-in.
   const r = change(s.recipe, values)
   if (k === 'light' && r.accents?.light) {
     const accents = { ...r.accents }
@@ -890,7 +940,7 @@ async function importPack(file: File) {
     notify('正在本地读取素材包…')
     const next = readPack(new Uint8Array(await file.arrayBuffer()))
     s.pack?.close()
-    s.pack = catalog(next)
+    s.pack = studioLibrary(next)
     s.packState = undefined
     installCards = undefined
     render()
@@ -998,6 +1048,23 @@ function scanAction(cmd: string, index: number) {
       syncScan(true)
       notify('已按当前标注重新整理')
       break
+    case 'transfer-rig':
+      if (scan.d && scan.report && scan.report.action) {
+        if (actionParts.some((k) => s.locks.has(k)))
+          return notify('已锁定部分动作，请先解锁，或选择保留锁定项的普通套用。')
+        try {
+          const n = importObservedPose(
+            transfer(s.recipe, scan.report, scan.d, aspect(), s.locks),
+            scan.report.poses[scan.d.person],
+            aspect(),
+          )
+          poseViewer(n, undefined, undefined, undefined, true)
+          notify('已按可见关节估计位置。深度和遮挡处请手动复核，确认后再采用。')
+        } catch (e) {
+          notify((e as Error).message, true)
+        }
+      }
+      break
     case 'transfer':
       if (scan.report && scan.d && scan.report.action) {
         const n = transfer(s.recipe, scan.report, scan.d, aspect(), s.locks)
@@ -1011,6 +1078,43 @@ function scanAction(cmd: string, index: number) {
   }
 }
 
+function localStudio(r: Recipe, positive?: string, negative?: string, view?: ComfyOptions) {
+  openComfy({
+    ...view,
+    recipe: structuredClone(r),
+    pack: s.pack,
+    positive: positive ?? r.edit?.positive,
+    negative: negative ?? r.edit?.negative,
+    restore: (recipe) => {
+      if (modal.open) close()
+      page = 'studio'
+      assign(recipe, true, recipe.edit?.lang ?? s.lang)
+    },
+    compare: (image, recipe) => writer('review', image, recipe),
+  })
+}
+function writer(
+  mode: WriterAction = 'detail',
+  image?: HTMLCanvasElement | Blob,
+  r = s.recipe,
+  idea = '',
+) {
+  openWriter({
+    recipe: r,
+    pack: s.pack,
+    lang: s.lang,
+    locks: s.locks,
+    image,
+    mode,
+    idea,
+    apply: (next, lang) => {
+      page = 'studio'
+      assign(next, true, lang)
+      notify('已应用提示词。按 Ctrl+Z 可恢复原稿。')
+    },
+    send: (text, selection) => localStudio(selection, text.positive, text.negative),
+  })
+}
 async function dispatch(todo: string) {
   // A previous selection can obscure the next choice on a small screen.
   if (snack.hasAttribute('data-selection')) snack.hidden = true
@@ -1018,6 +1122,57 @@ async function dispatch(todo: string) {
   const i = Number(arg),
     r = s.recipe
   switch (cmd) {
+    case 'guide-try':
+      if (['compose', 'closet', 'pose3d', 'writer'].includes(arg)) {
+        close()
+        await dispatch(arg)
+      }
+      break
+    case 'preferences':
+      openSettings()
+      break
+    case 'style-gallery':
+      openStyleGallery(s, arg as StyleKind, (out) => assign(out))
+      break
+    case 'portrait':
+    case 'environment':
+      openDetails(s, cmd, (out) => assign(out))
+      break
+    case 'compose':
+      openDirector({
+        s,
+        idea: root.querySelector<HTMLInputElement>('#fc-idea')?.value || '',
+        apply: (next) => assign(next),
+        writer: (input, next) => writer(input.trim() ? 'create' : 'detail', undefined, next, input),
+      })
+      break
+    case 'next-card':
+      assign(stepSelection(s, Number(arg)))
+      break
+    case 'closet':
+      openCloset({
+        recipe: r,
+        pack: s.pack,
+        slot: isClosetSlot(arg) ? arg : undefined,
+        apply: (next) => {
+          s.section = 1
+          assign(next)
+          notify('已采用单品搭配。可撤销或保存。')
+        },
+      })
+      break
+    case 'writer':
+      writer(arg === 'create' ? 'create' : arg === 'caption' ? 'caption' : 'detail')
+      break
+    case 'reference':
+      writer('caption', scan.canvas)
+      break
+    case 'comfy':
+      localStudio(r)
+      break
+    case 'rich':
+      assign({ ...r, rich: arg === 'on', edit: undefined })
+      break
     case 'plan':
       if (arg === 'open' && page === 'scan' && scan.busy)
         return notify('图片正在解析，完成后再打开千问生图。')
@@ -1081,7 +1236,7 @@ async function dispatch(todo: string) {
       resumePreview?.()
       break
     case 'pose3d':
-      poseViewer(r)
+      poseViewer(r, undefined, undefined, undefined, arg === 'edit')
       break
     case 'pose-angle':
       if (Number.isInteger(i) && i >= 0 && i <= 3 && !r.custom.pose?.fixedAngle) {
@@ -1308,6 +1463,13 @@ async function dispatch(todo: string) {
       const pick = () => (s.pack ? shuffleWithCards(base, s.pack, s.locks) : shuffle(base, s.locks))
       let next = pick()
       for (let q = 0; q < 12 && JSON.stringify(next) === JSON.stringify(r); q++) next = pick()
+      if (r.closet && !s.locks.has('outfit')) {
+        const c = structuredClone(r.closet)
+        if (s.locks.has('shoes') && !c.locks.includes('shoes')) c.locks.push('shoes')
+        if (s.locks.has('hosiery') && !c.locks.includes('socks')) c.locks.push('socks')
+        next = randomCloset(applyCloset(next, c))
+        if (next.closet) next.closet.locks = r.closet.locks
+      }
       if (JSON.stringify(next) === JSON.stringify(r))
         return notify('没有找到合适的新搭配。可尝试解锁个别选项。')
       assign(next)
@@ -1659,7 +1821,7 @@ async function dispatch(todo: string) {
     }
     case 'unload':
       s.pack?.close()
-      s.pack = catalog()
+      s.pack = studioLibrary()
       render()
       showLibrary()
       notify('已释放图卡图片，已选文字仍保留')
@@ -1872,6 +2034,7 @@ document.addEventListener('input', (e) => {
       delete s.recipe.edit
       notify('补充描述将按搭配重新生成文字。撤销可恢复手改稿。')
     }
+    if (remember) storeSession(s)
     syncDraftFlag()
     document.querySelectorAll<HTMLTextAreaElement>('[data-note]').forEach((other) => {
       if (el !== other) other.value = el.value
@@ -1913,13 +2076,39 @@ document.addEventListener('compositionend', (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
-  if (modal.open || page !== 'studio' || (e.target as Element).matches('input, textarea, select')) return
+  if ((e.target as Element).id === 'fc-idea' && e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault()
+    void dispatch('compose')
+    return
+  }
+  if (
+    document.querySelector('dialog[open]') ||
+    page !== 'studio' ||
+    (e.target as Element).matches('input, textarea, select, [contenteditable]')
+  )
+    return
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault()
+    void dispatch('save')
+    return
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault()
+    writer()
+    return
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+    e.preventDefault()
+    jumpHistory(false)
+    return
+  }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
     e.preventDefault()
     jumpHistory(!e.shiftKey)
   }
 })
 document.addEventListener('paste', (e) => {
+  if (document.querySelector('dialog:not(#modal)[open]')) return
   if (modal.open && !plan.open()) return
   const img = Array.from(e.clipboardData?.files || []).find((f) => f.type.startsWith('image/'))
   if (img) {
@@ -1940,6 +2129,7 @@ document.addEventListener('dragleave', (e) => {
 document.addEventListener('drop', (e) => {
   e.preventDefault()
   document.body.classList.remove('dragging')
+  if (document.querySelector('dialog:not(#modal)[open]')) return
   const file = e.dataTransfer?.files[0]
   if (!file) return
   if (plan.open()) return void plan.accept(file)
@@ -2022,9 +2212,9 @@ function loadCollection(retry = false) {
         if (s.pack?.addon || installCards !== install) return
         installCards = undefined
         s.packState = undefined
-        s.pack = catalog(preload)
+        s.pack = studioLibrary(preload)
         camera.preload(preload)
-        if (!interacted && s.recipe === before && !past.length && page === 'studio') {
+        if (!resume && !interacted && s.recipe === before && !past.length && page === 'studio') {
           s.pack.defaultLocks.forEach((k) => s.locks.add(k))
           const compare = location.hash === '#compare' && preload.examples.find((ex) => ex.comparison)
           const first = compare || preload.examples[0]
@@ -2071,7 +2261,18 @@ function loadCollection(retry = false) {
     })
     .finally(() => interaction.abort())
 }
-render()
+configureDesk()
+if (resume) {
+  const { item, section, flat } = resume
+  s.section = section
+  s.flatPreview = flat
+  assign(item.recipe, false, savedLanguage(item), item.locks, item)
+  if (item.shot) camera.recall(item.shot)
+  if (item.plan) plan.recall(item, false)
+} else render()
+window.addEventListener('pagehide', () => {
+  if (remember) storeSession(s)
+})
 void recoverSaves()
 if (document.querySelector('meta[name="framecue-collection"]')) loadCollection()
 else showLinkedLook()

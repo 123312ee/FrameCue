@@ -125,7 +125,22 @@ const figures: Figure[] = [
     neck: 2,
   },
 ]
-const figure = (index: number) => figures[index] ?? figures[0]
+function figure(index: number, details?: Recipe['portrait']): Figure {
+  const f = figures[index] ?? figures[0]
+  if (!details) return f
+  const { height: h = -1, legs: l = -1, shoulder: s = -1, waist: w = -1 } = details
+  return {
+    ...f,
+    neck: f.neck + ([1, 0, 4, -1, 1][s] ?? 0),
+    shoulder: f.shoulder * ([1, 0.94, 0.98, 1.06, 0.99][s] ?? 1),
+    waist: f.waist * ([1, 0.93, 1.04, 0.96, 1][w] ?? 1),
+    bust: f.bust * ([1, 1.07, 0.94, 0.98, 1][w] ?? 1),
+    hips: f.hips * ([1.05, 1, 1, 0.99, 0.93][l] ?? 1),
+    calf: f.calf * ([0.95, 0.94, 1.04, 1.03, 1][l] ?? 1),
+    thigh: f.thigh * ([0.94, 0.98, 1.03, 1, 0.95][l] ?? 1),
+    length: Math.min(1.11, f.length * (l === 1 ? 1.035 : 1) * (h < 0 ? 1 : 0.946 + h * 0.014)),
+  }
+}
 
 function tint(color: string, amount: number) {
   const value = parseInt(color.slice(1), 16)
@@ -167,8 +182,8 @@ function legs(id: number, seat: boolean, fit: Figure): Leg[] {
     }
   })
 }
-function posture(p: Parts, contact?: string) {
-  const fit = figure(p.build),
+function posture(p: Parts, contact?: string, traits?: Recipe['portrait']) {
+  const fit = figure(p.build, traits),
     seated = [5, 6, 7].includes(p.legs),
     feet = legs(p.legs, seated, fit)
   const dx = [0, 8, -4, -20, 19, 3][p.torso],
@@ -742,8 +757,8 @@ function compactFoot(pose: number, i: number, ankle: V, cloth: string) {
 
 /** Same stance, fitted dress and scale for every build. The bodice and legs
  * share their measurements with the large preview to make comparison useful. */
-export function buildThumbnail(index: number) {
-  const fit = figure(index),
+export function buildThumbnail(index: number, traits?: Recipe['portrait']) {
+  const fit = figure(index, traits),
     { arm, thigh, calf, shoulder, waist: w, hips: h } = fit
   const { base, transform } = bodiceOutline({ fit, dx: 0, dy: 0, width: shoulder, slope: 0 })
   const skin = '#dba080',
@@ -850,7 +865,7 @@ function geometry(recipe: Recipe, mini = false) {
   const p = recipe.parts
   const frame = effectiveFrame(recipe)
   const pose = recipe.custom.pose
-  const body = posture(p, poseContact(recipe))
+  const body = posture(p, poseContact(recipe), recipe.portrait)
   const { arms, head, seated, fit } = body
   const [rw, rh] = ratios[recipe.ratio].split(':').map(Number)
   const aspect = rw / rh
@@ -919,7 +934,7 @@ export function studioJoints(recipe: Recipe) {
     oy,
     cameraView,
   } = geometry(recipe)
-  const { x, y, sx, sy, noseX, noseY } = faceGeometry(recipe)
+  const { x, y, sx, sy, noseX, noseY, noseHeight } = faceGeometry(recipe)
   const rear = recipe.custom.pose?.view === 'back'
   const order = rear ? [1, 0] : [0, 1]
   const t = (turn * Math.PI) / 180
@@ -928,7 +943,7 @@ export function studioJoints(recipe: Recipe) {
     head[1] + u * sx * Math.sin(t) + v * sy * Math.cos(t),
   ]
   const points = [
-    face(noseX, 12 + noseY),
+    face(noseX, 12 * noseHeight + noseY),
     from(arms[0].shoulder, arms[1].shoulder, 0.5),
     ...order.flatMap((i) => [arms[i].shoulder, arms[i].elbow, arms[i].wrist]),
     ...order.flatMap((i) => [feet[i].hip, feet[i].knee, feet[i].ankle]),
@@ -958,7 +973,8 @@ export function framedJoints(recipe: Recipe) {
 // A standing pose viewed from overhead may show only the crown, while the
 // same lens can show both eyes on a reclining figure. Test the projection.
 export function eyesOutOfView(recipe: Recipe) {
-  if (!linePoseId(recipe) && recipe.parts.angle !== 3 && !recipe.custom.pose?.fixedAngle) return false
+  if (!recipe.rig && !linePoseId(recipe) && recipe.parts.angle !== 3 && !recipe.custom.pose?.fixedAngle)
+    return false
   const joints = framedJoints(recipe)
   return !joints[14].v && !joints[15].v
 }

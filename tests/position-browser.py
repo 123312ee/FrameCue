@@ -246,7 +246,8 @@ def exercise(browser, url, args):
     control("close").click()
     input_after = get_file(cmd("zip"))
     with ZipFile(BytesIO(input_before)) as a, ZipFile(BytesIO(input_after)) as b:
-        assert sorted(a.namelist()) == sorted(b.namelist()) and len(a.namelist()) == 9
+        assert sorted(a.namelist()) == sorted(b.namelist()) and len(a.namelist()) == 10
+        assert a.read("04-mask.png").startswith(b"\x89PNG") and a.read("04-mask.png") == b.read("04-mask.png")
         assert a.read("prompt.txt") == b.read("prompt.txt")
         assert a.read("02-pose.json") == b.read("02-pose.json")
         assert not any("check" in name or "blank" in name for name in b.namelist())

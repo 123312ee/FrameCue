@@ -5,6 +5,8 @@ import { readFile, realpath, stat } from 'node:fs/promises'
 import { pipeline } from 'node:stream/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createWriter } from './writer.mjs'
+import { createComfyBridge } from './comfy-server.mjs'
 import { imageFiles } from './collection-files.mjs'
 
 // The interactive agent runs separately. Keep these out of the web service
@@ -81,6 +83,15 @@ if (extra) {
   console.log('Serving the selected collection. Use only on trusted networks or behind authentication.')
 }
 const model = arg('model', '')
+const writer = createWriter({
+  host,
+  exe: arg('writer', ''),
+  file: arg('writer-model', ''),
+  projector: arg('writer-vision', ''),
+  external: Number(arg('writer-port', '0')),
+  alias: arg('writer-id', ''),
+})
+const comfy = createComfyBridge({ host, port: Number(arg('comfy-port', '8188')) })
 const camera = model
   ? await (
       await import('./render-server.mjs')
@@ -102,6 +113,8 @@ const server = createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer')
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
   res.setHeader('Cache-Control', extra || camera ? 'private, no-store' : 'no-cache')
+  if (req.url.startsWith('/api/writer/')) return await writer.route(req, res)
+  if (req.url.startsWith('/api/comfy/')) return await comfy.route(req, res)
   if (camera && req.url.startsWith('/api/')) {
     try {
       return await camera.route(req, res, new URL(req.url, 'http://localhost').pathname)
@@ -145,9 +158,11 @@ const server = createServer(async (req, res) => {
   }
 })
 server.listen(port, host, () => console.log('FrameCue • http://' + host + ':' + server.address().port))
-if (camera) {
+process.once('exit', writer.close)
+{
   const stop = () => {
-    camera.close()
+    writer.close()
+    camera?.close()
     server.close()
     server.closeAllConnections()
   }

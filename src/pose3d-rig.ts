@@ -1,3 +1,4 @@
+import { fingerPaths } from './rig-hand.ts'
 // Model space is in centimetres. +X is right on the front view, +Y is up,
 // +Z points out of the chest. Left/right controls belong to the original image,
 // so a rear-view card swaps sockets once, never when the camera orbits.
@@ -9,65 +10,36 @@ import { need } from './support.ts'
 import { umbrellaBounds, umbrellaPalm } from './pose3d-umbrella.ts'
 import manifest from '../art/studio.json' with { type: 'json' }
 
-export const cameraDistance = 342
-export type V = [number, number, number]
-export type Axes = [V, V, V]
-export const X: V = [1, 0, 0],
-  Y: V = [0, 1, 0],
-  Z: V = [0, 0, 1]
-export const add = (a: V, b: V): V => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
-export const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-export const mul = (a: V, t: number): V => [a[0] * t, a[1] * t, a[2] * t]
-export const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-export const cross = (a: V, b: V): V => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-]
-export const len = (a: V) => Math.sqrt(dot(a, a))
-export const unit = (a: V) => mul(a, 1 / (len(a) || 1))
-export const mix = (a: V, b: V, t = 0.5) => add(a, mul(sub(b, a), t))
-export const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
-export const rad = (x: number) => (x * Math.PI) / 180
-
-// Right-handed frame. Positive tilt leans forwards. Roll bends to frame right.
-export function axes(yaw = 0, tilt = 0, roll = 0): Axes {
-  const c = Math.cos(rad(yaw)),
-    s = Math.sin(rad(yaw))
-  const x: V = [c, 0, -s],
-    z: V = [s, 0, c]
-  const up = add(mul(Y, Math.cos(rad(tilt))), mul(z, Math.sin(rad(tilt))))
-  const right = sub(mul(x, Math.cos(rad(roll))), mul(up, Math.sin(rad(roll))))
-  const front = cross(x, up)
-  return [right, cross(front, right), front]
-}
-export const apply = ([x, y, z]: Axes, [a, b, c]: V): V => [
-  x[0] * a + y[0] * b + z[0] * c,
-  x[1] * a + y[1] * b + z[1] * c,
-  x[2] * a + y[2] * b + z[2] * c,
-]
-export const local = (o: V, basis: Axes) => (x: number, y: number, z: number) =>
-  add(o, apply(basis, [x, y, z]))
-export function perpendicular(axis: V, hint: V) {
-  const n = sub(hint, mul(axis, dot(axis, hint)))
-  if (len(n) > 1e-6) return unit(n)
-  return unit(cross(axis, Math.abs(axis[1]) > 0.95 ? X : Y))
-}
-
-// Two-link inverse kinematics. Project the pole vector onto the possible joint
-// circle. Unreachable combinations keep the segment lengths and stop short.
-export function bend(a: V, b: V, pole: V, l1: number, l2: number): [V, V] {
-  const v = sub(b, a),
-    d = clamp(len(v), Math.abs(l1 - l2) + 0.001, l1 + l2 - 0.02)
-  const axis = len(v) > 1e-6 ? unit(v) : Y
-  const u = (d * d + l1 * l1 - l2 * l2) / (2 * d)
-  const r = Math.sqrt(Math.max(0, l1 * l1 - u * u))
-  return [add(add(a, mul(axis, u)), mul(perpendicular(axis, pole), r)), add(a, mul(axis, d))]
-}
+import {
+  add,
+  sub,
+  cross,
+  unit,
+  mul,
+  mix,
+  clamp,
+  axes,
+  apply,
+  bend,
+  dot,
+  cameraDistance,
+  perpendicular,
+  rad,
+  Y,
+  Z,
+  local,
+  type V,
+  type Axes,
+} from './rig-vectors.ts'
+import type { Dials, RigEdits } from './rig-edits.ts'
+import { articulate } from './rig-solve.ts'
+import { proportions } from './rig-styling.ts'
+export * from './rig-vectors.ts'
 
 export type Leg = { side: number; hip: V; knee: V; ankle: V; shoe: Axes }
 export type Arm = {
   side: number
+  adjusted?: Dials
   hand: number
   gesture?: Gesture
   shoulder: V
@@ -101,6 +73,8 @@ type Stance =
   | 'squat'
   | 'tall'
 function stance(text: string, tags: string[], seated: boolean): Stance {
+  if (/双膝跪直/.test(text)) return 'tall'
+  if (/蹲下，双腿分开/.test(text)) return 'squat'
   if (/俯卧|趴在|lying (?:prone|face down)/i.test(text)) return 'prone'
   if (/仰卧|平躺|lying (?:supine|on (?:her|the) back)/i.test(text)) return 'supine'
   if (/侧卧|侧躺|lying on (?:her|the) side/i.test(text)) return 'side'
@@ -458,7 +432,7 @@ export function poseContact(recipe: Recipe) {
   return contactPlan(recipe)?.[0]
 }
 
-export function poseRig(recipe: Recipe) {
+function baseRig(recipe: Recipe) {
   const p = recipe.parts,
     pose = recipe.custom.pose
   const interaction = contactPlan(recipe)
@@ -470,8 +444,8 @@ export function poseRig(recipe: Recipe) {
   const mode = plan ? lineStance(plan.base) : stance(text, tags, [5, 6, 7].includes(p.legs))
   const rear = pose?.view === 'back',
     flip = rear ? -1 : 1
-  const [shoulders, chest, waist, hips, girth, length, neck] = fits[p.build] || fits[0]
-  const fit = { shoulders, chest, waist, hips, girth, length, neck }
+  const fit = proportions(fits[p.build] || fits[0], recipe)
+  const { shoulders, waist, hips, length, neck } = fit
   const ground = mode === 'side' && tags.includes('sofa') ? 36 : 0
   const { root, legs } = lowerBody(recipe, mode, ground, hips, length, text, plan)
   const seat = mode === 'seat' ? root[1] - 9 : ground
@@ -589,7 +563,8 @@ export function poseRig(recipe: Recipe) {
     const gesture = plan ? (i ? plan.right : plan.left) : interaction?.[i ? 2 : 1]
     const shoulder = at(
       side * shoulders,
-      gesture === 'support' || (surface && (hands[i] === 8 || hands[i] === 0)) ? 43.7 : 45.2,
+      (gesture === 'support' || (surface && (hands[i] === 8 || hands[i] === 0)) ? 43.7 : 45.2) +
+        fit.shoulderRise,
       0,
     )
     const upper = 27.5 + neck * 0.45,
@@ -1056,7 +1031,14 @@ export function poseRig(recipe: Recipe) {
     yaw,
   }
 }
-export type Rig = ReturnType<typeof poseRig>
+export type Rig = ReturnType<typeof baseRig> & {
+  edits?: RigEdits
+  cautions?: string[]
+}
+export function poseRig(recipe: Recipe): Rig {
+  const base = baseRig(recipe)
+  return recipe.rig ? articulate(base, recipe.rig) : base
+}
 
 export function splitDrape(r: Rig) {
   const [left, right] = r.legs.map((l) => unit(sub(l.knee, l.hip)))
@@ -1083,9 +1065,9 @@ export function initialOrbit(r: Rig, angle: number) {
 // Projection for both the editable studio's SVG and its COCO-18 export. The
 // orbit viewer fits its own full silhouette, with no crop or recipe mutation.
 export function lineView(recipe: Recipe) {
-  if (!linePoseId(recipe)) return
+  if (!recipe.rig && !linePoseId(recipe)) return
   const rig = poseRig(recipe)
-  if (!rig.id || !rig.plan) return
+  if (!recipe.rig && (!rig.id || !rig.plan)) return
   return fittedRig(recipe, rig)
 }
 
@@ -1277,6 +1259,14 @@ export function projectBody(
       (half && [9, 10, 12, 13].includes(i)) ||
       (profile > 0 && [14, 16].includes(i)) ||
       (profile < 0 && [15, 17].includes(i))
+    const digits = i === 4 || i === 7 ? fingerPaths(rig.arms[i === 4 ? 0 : 1]) : undefined
+    if (digits) {
+      const hand = [p, ...digits.flat()].map((point) => {
+        const [u, v] = project(point)
+        return { x: u / w, y: v / h, v: u >= 0 && u <= w && v >= 0 && v <= h ? 1 : 0 }
+      })
+      return { x, y, v: !hidden && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? 1 : 0, hand }
+    }
     return { x, y, v: !hidden && x >= 0 && x <= 1 && y >= 0 && y <= 1 ? 1 : 0 }
   })
 }

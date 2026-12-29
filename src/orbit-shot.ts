@@ -1,16 +1,8 @@
 // The transient camera includes the projected mesh. Only lens data goes into a saved view. Data in
 // projection is exactly the export projection, not a fit of the preview PNG.
-import {
-  type Recipe,
-  type Prompt,
-  type Language,
-  defaultSubject,
-  defaultEn,
-  option,
-  prompt,
-} from './engine.ts'
+import { type Recipe, type Prompt, type Language, subjectFor, option, prompt } from './engine.ts'
 import { type Camera, projectMesh } from './pose3d-render.ts'
-import { type Rig, type V, dot, projectBody } from './pose3d-rig.ts'
+import { type Rig, type V, dot, mix, projectBody } from './pose3d-rig.ts'
 import type { Mesh } from './pose3d-mesh.ts'
 import { poseDocument } from './skeleton.ts'
 import { orbitMotion } from './orbit-motion.ts'
@@ -18,6 +10,9 @@ import { fields, ratios } from './catalog.ts'
 import { frameSize } from './saved-view.ts'
 import { keywords } from './tags.ts'
 import { buildPhrase } from './drawing.ts'
+import { stylePhrase } from './styling.ts'
+import { portraitPart } from './portrait.ts'
+import { notesFor, cameraStyle } from './setting.ts'
 
 export type ViewSettings = {
   view: Camera
@@ -51,7 +46,11 @@ export function captureOrbit(
   const head = inside(rig.head)
   const face = !!(points[14].v || points[15].v)
   const feet = points[10].v && points[13].v
-  const frame = feet ? 1 : points[9].v || points[12].v ? 2 : points[8].v || points[11].v ? 0 : 3
+  // COCO has no thigh midpoint. Test the projected femur itself so that
+  // the medium and mid-thigh crops survive a trip through the 3D camera.
+  const hips = points[8].v || points[11].v
+  const thigh = !half && hips && rig.legs.some((l) => inside(mix(l.hip, l.knee, 0.5)))
+  const frame = feet ? 1 : points[9].v || points[12].v ? 2 : thigh ? 4 : hips ? 0 : 3
   const k = dot(rig.body[2], basis[2])
   const side = dot(rig.body[0], basis[2])
   const rear = k < -0.25
@@ -126,9 +125,11 @@ export function captureOrbit(
         ? 'tightly cropped full figure'
         : frame === 2
           ? 'crop near the knees'
-          : frame === 0
-            ? 'waist-up framing'
-            : 'close framing'
+          : frame === 4
+            ? 'mid-thigh shot'
+            : frame === 0
+              ? 'waist-up framing'
+              : 'close framing'
   const center = (Math.max(0, x0) + Math.min(w, x1)) / (2 * w)
   const occupied = [
     Math.round((100 * (Math.min(w, x1) - Math.max(0, x0))) / w),
@@ -188,9 +189,11 @@ export function orbitFrame(r: Recipe, o: Orbit): Recipe {
 function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
   const zh = lang === 'zh'
   const style = fields.style[r.parts.style]
+  const lenses = notesFor(r, lang, 'lens', 'lensFocus', 'palette')
   if (lang === 'sd')
     return [
-      keywords.style[r.parts.style],
+      cameraStyle(r, keywords.style[r.parts.style], lang),
+      lenses,
       o.labelEn,
       o.pitchEn,
       o.cropEn,
@@ -279,7 +282,8 @@ function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
     : o.ratio + ' aspect ratio, a single image without text, UI or panels'
   return (
     [
-      zh ? style.zh : style.en,
+      cameraStyle(r, zh ? style.zh : style.en, lang),
+      lenses,
       zh ? o.label : o.labelEn,
       near,
       gaze,
@@ -310,23 +314,44 @@ export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, st
     return zh ? item.zh : item.en || item.zh
   }
   const closed = r.custom.pose?.view === 'closed' && !r.custom.pose.headEdited
-  const expression = closed ? (zh ? '双眼轻闭' : 'eyes closed') : term('mood')
+  const expression = closed
+    ? zh
+      ? '双眼轻闭'
+      : 'eyes closed'
+    : stylePhrase(r, 'mood', lang) || term('mood')
+  const identity = portraitPart(src, lang, o.face, !closed)
+  const customBody = stylePhrase(r, 'build', lang, o.frame, o.rear)
   const character =
     [
-      r.subject.trim() || (zh ? defaultSubject : defaultEn),
-      o.face && !closed ? term('face') : '',
-      o.head ? term('hair') : '',
+      subjectFor(r, lang),
+      o.face && !closed && !identity.featureOverride ? term('face') : '',
+      identity.features,
+      o.head ? identity.withoutColor(term('hair')) : '',
+      o.head ? identity.hair : '',
       o.face ? expression : '',
-      buildPhrase(r.parts.build, o.frame, o.rear, lang),
+      customBody || (identity.bodyOverride ? '' : buildPhrase(r.parts.build, o.frame, o.rear, lang)),
+      customBody ? '' : identity.proportion,
     ]
       .filter(Boolean)
       .join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
-  const motion = orbitMotion(r, o.guide.rig, o.points, lang)
+  const motion = orbitMotion(r, o.guide.rig, o.points, lang, o.guide.projection.basis[2])
   const camera = orbitCamera(r, o, lang)
   const blocks = p.blocks.map((b) => ({
     ...b,
     text:
-      b.name === '人物' ? character : b.name === '动作' ? motion : b.name === '镜头' ? camera : b.text,
+      b.name === '人物'
+        ? o.face &&
+          o.head &&
+          o.frame === r.parts.frame &&
+          r.script?.lang === lang &&
+          r.script.edits.person === b.text
+          ? b.text
+          : character
+        : b.name === '动作'
+          ? motion
+          : b.name === '镜头'
+            ? camera
+            : b.text,
   }))
   const negative = o.complete
     ? p.negative

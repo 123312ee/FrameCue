@@ -248,7 +248,7 @@ const fabrics = [
   ['高透欧根纱，折边映出细亮线', 'highly sheer organza with crisp reflective edges'],
   ['全透明细网纱，网眼均匀细密', 'fully transparent fine mesh with an even weave'],
 ]
-function material(p: Parts, lang: Language, back: boolean): string[] {
+export function material(p: Parts, lang: Language, back: boolean): string[] {
   const { active, cover, fabric, panel } = fabricRule(p)
   if (!active) return []
   const near = p.frame === 3,

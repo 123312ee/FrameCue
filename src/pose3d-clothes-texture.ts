@@ -20,10 +20,19 @@ export const weaveTypes = {
   hair: 16,
   patent: 17,
   sheen: 18,
+  linen: 19,
+  moire: 20,
+  cables: 21,
+  stars: 22,
+  chevron: 23,
+  wool: 24,
 } as const
 const w = weaveTypes
 // Approximate repeat width in centimetres on a relaxed panel.
-const period = [1, 4.25, 5, 2.7, 1.6, 5, 8, 1.9, 4.3, 1.9, 21, 8.5, 9, 13, 7, 2.8, 10.5, 1, 21]
+const period = [
+  1, 4.25, 5, 2.7, 1.6, 5, 8, 1.9, 4.3, 1.9, 21, 8.5, 9, 13, 7, 2.8, 10.5, 1, 21, 3.1, 9.2, 4.7, 7.8,
+  2.6, 6.1,
+]
 export function weavePitch(id: number) {
   return period[id] || 1
 }
@@ -108,6 +117,46 @@ function sample(id: number, u: number, v: number): number[] {
     }
     case w.twill:
       return [1 + 0.033 * Math.sin(6 * Math.PI * (u + v)), 0, 0, 0]
+    case w.linen: {
+      const warp = Math.sin(26 * Math.PI * u) + 0.75 * Math.sin(16 * Math.PI * u + 1.38)
+      const weft = Math.cos(20 * Math.PI * v + 0.24) + 0.49 * Math.sin(10 * Math.PI * v)
+      return [1 + 0.043 * warp + 0.046 * weft, 1, 1, 1]
+    }
+    case w.moire: {
+      const wave = 10 * Math.PI * v + 2.1 * Math.sin(2 * Math.PI * u)
+      const ridge = Math.cos(wave) + 0.48 * Math.sin(wave * 2 + Math.cos(6 * Math.PI * u))
+      return [1 + 0.085 * ridge, 2, 2, 2]
+    }
+    case w.cables: {
+      const wave = 2 * Math.PI * v
+      const shift = 0.183 * Math.sin(wave)
+      const near = Math.abs(x + (Math.cos(wave) > 0 ? shift : -shift))
+      const far = Math.abs(x - (Math.cos(wave) > 0 ? shift : -shift))
+      const cable =
+        near < 0.13 ? 0.119 * Math.cos(near * 22) : far < 0.14 ? 0.084 * Math.cos(far * 21) : -0.068
+      return [1 + cable + 0.022 * Math.cos(36 * Math.PI * (x + shift)), 1, 1, 1]
+    }
+    case w.stars: {
+      const star = (x: number, y: number) => {
+        const a = Math.atan2(x, -y)
+        const angle = Math.abs(a - Math.round(a / (0.4 * Math.PI)) * (0.4 * Math.PI))
+        return Math.hypot(x, y) * Math.cos(angle - 0.4 * Math.PI) < 0.064
+      }
+      return star(x, y) || star((0.5 - d) * 1.61, (0.5 - e) * 1.61)
+        ? [0.27, 185, 168, 121]
+        : [1, 0, 0, 0]
+    }
+    case w.chevron:
+      return [1 + 0.075 * Math.sin(10 * Math.PI * (d + v)), 1, 1, 1]
+    case w.wool: {
+      const yarn = Math.sin((u * 287 + v * 479) * Math.PI) * 12903.13
+      return [
+        1 + 0.21 * (yarn - Math.floor(yarn) - 0.5) + 0.035 * Math.sin(12 * Math.PI * (u - v)),
+        2,
+        2,
+        2,
+      ]
+    }
     default:
       return [1, 0, 0, 0]
   }

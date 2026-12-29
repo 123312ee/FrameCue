@@ -1,3 +1,5 @@
+import { fingerPaths } from './rig-hand.ts'
+import { editedFingers } from './rig-edits.ts'
 // A purpose-built fashion maquette. The guide shows the pose, broad silhouette,
 // hair and garment colours. It deliberately uses opaque fabric and simplified
 // tailoring, independently of the wording sent to any image model.
@@ -10,6 +12,7 @@ import {
   dot,
   local,
   mix,
+  mul,
   perpendicular,
   sub,
   unit,
@@ -30,7 +33,7 @@ import { seatedThigh, skirt, skirtExtent } from './pose3d-clothes-skirt.ts'
 import { bodice, wardrobe, type Clothes } from './pose3d-clothes.ts'
 
 function restingHand(r: Rig, a: Arm, c: Clothes): Arm {
-  if (a.gesture) return a
+  if (a.gesture || a.adjusted) return a
   // The rig anchors the wrist. Ease the palm and fingertips over the outer
   // layer so that resting fingers follow the lap or the curve of the hip.
   if (a.hand === 11 && r.mode === 'seat' && c.skirted) {
@@ -48,7 +51,7 @@ function restingHand(r: Rig, a: Arm, c: Clothes): Arm {
   return a
 }
 
-function hand(m: Sculpt, a: Arm) {
+export function hand(m: Sculpt, a: Arm) {
   const { forward, inside, palm } = a
   const g = a.gesture
   const grip = g ? ['fist', 'paw'].includes(g) : a.hand === 6
@@ -69,6 +72,23 @@ function hand(m: Sculpt, a: Arm) {
     skin,
     10,
   )
+  const fingers = fingerPaths(a)
+  if (fingers) {
+    for (const [index, path] of fingers.entries()) {
+      const width = index === 0 ? 1.14 : index === 4 ? 0.78 : 0.91
+      const widths = [index === 0 ? 1.47 : 1.07, 0.886, 0.762, 0.614].map((x) => x * width)
+      m.path(path, widths, skin, m.envelope ? 7 : 11)
+      for (const j of [1, 2, 3]) m.ball(path[j], widths[j], skin, undefined, m.envelope ? 5 : 8)
+      if (!m.envelope && index !== 0) {
+        const end = unit(sub(path[3], path[2]))
+        const back = unit(cross(end, across))
+        const side = unit(cross(end, back))
+        const nail = add(mix(path[2], path[3], 0.72), mul(back, 0.626 * width))
+        m.ball(nail, [0.396 * width, 0.484, 0.082], 0x1e8afa6, [side, end, back], 8)
+      }
+    }
+    return
+  }
   const s = !g && [0, 2, 3, 8, 11].includes(a.hand) ? -a.side : a.side
   if (g === 'heart' || g === 'overheart' || g === 'half') {
     const offset = (amt: V) => add(palm, amt)
@@ -446,7 +466,8 @@ function arms(m: Sculpt, r: Rig, c: Clothes) {
         dim(lower, 0.88),
       )
     m.ball(wrist, 2.37 * l, skin, undefined, 9)
-    if (r.prop === 2 && (a.hand === 6 || a.hand === 14)) umbrellaGrip(m, a, r.anchor, skin)
+    if (r.prop === 2 && !editedFingers(a.adjusted) && (a.hand === 6 || a.hand === 14))
+      umbrellaGrip(m, a, r.anchor, skin)
     else hand(m, restingHand(r, a, c))
   }
 }
@@ -454,7 +475,7 @@ function arms(m: Sculpt, r: Rig, c: Clothes) {
 function legs(m: Sculpt, r: Rig, c: Clothes, recipe: Recipe) {
   const pant = c.pants
   const thigh = pant ? c.lower : c.stocking
-  const wide = r.fit.girth
+  const wide = r.fit.legGirth
   const skirted = c.skirted
   const cloth = c.lower
   const divide = splitDrape(r)
@@ -587,6 +608,24 @@ export function figure(m: Sculpt, r: Rig, recipe: Recipe) {
     })
   }
   arms(m, r, fabric)
+  if (!m.envelope && (fabric.sleeve === 'bare' || fabric.off || fabric.one)) {
+    // Blend skin normals at the deltoid. The shoulder follows its socket,
+    // including a unilateral lift, without moving any projected landmarks.
+    m.soften(skin, (p, n) => {
+      const side = dot(sub(p, r.root), r.body[0]) < 0 ? -1 : 1
+      const delta = sub(p, r.arms[side < 0 ? 0 : 1].shoulder)
+      const d = Math.hypot(...delta)
+      if (d > 8.94) return n
+      const x = dot(delta, r.body[0]) * side,
+        y = dot(delta, r.body[1]),
+        z = dot(delta, r.body[2])
+      const weight = clamp((8.94 - d) / 3.23, 0, 1) * clamp((y + 5.4) / 3, 0, 1)
+      const rounded = unit(
+        apply(r.body, [side * (0.73 + Math.max(-0.39, x * 0.59)), (y + 1.53) * 0.62, z * 0.53]),
+      )
+      return unit(mix(n, rounded, 0.77 * weight))
+    })
+  }
   if (fabric.qipao || fabric.quju) {
     // Fade the fitted sleeve into the shoulder cap without moving the rig.
     m.soften(fabric.top, (point, normal) => {

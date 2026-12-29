@@ -1,11 +1,13 @@
 import { stillLife } from './pose3d-still.ts'
 import type { Recipe } from './engine.ts'
 import { axes, add, local, mul, poseRig, type Rig, type V } from './pose3d-rig.ts'
-import { ellipse, Sculpt, dim } from './pose3d-mesh.ts'
+import { ellipse, Sculpt, dim, colorOf } from './pose3d-mesh.ts'
+import { designFor } from './closet.ts'
 import { heldUmbrella } from './pose3d-umbrella.ts'
 import { visible } from './accents.ts'
 import { figure } from './pose3d-figure.ts'
 import { heldBouquet, heldCup } from './pose3d-held.ts'
+import { toneSkin } from './rig-styling.ts'
 
 const linen = 0xfbf4df,
   ink = 0x333642,
@@ -173,7 +175,21 @@ function heldObject(m: Sculpt, r: Rig) {
 // Only render bags worn on the body here. Handheld props keep their own
 // grip anchor, and tabletop accessories must not appear on a shoulder.
 function carriedBag(m: Sculpt, r: Rig, recipe: Recipe) {
-  const code = visible(recipe, 'accessory')?.code
+  const piece = recipe.closet?.pieces.bag
+  const form = piece && designFor(piece).form
+  const code = piece
+    ? piece.id === 'g08'
+      ? 'XC461'
+      : form === 'tote'
+        ? 'XC445'
+        : form === 'cross'
+          ? 'XC447'
+          : form === 'bucket'
+            ? 'XC455'
+            : form === 'clutch'
+              ? 'XC457'
+              : 'XC448'
+    : visible(recipe, 'accessory')?.code
   if (!code || !['stand', 'seat', 'tall', 'lunge'].includes(r.mode)) return
   const colors: Record<string, number> = {
     XC445: 0xbd8963,
@@ -189,7 +205,7 @@ function carriedBag(m: Sculpt, r: Rig, recipe: Recipe) {
     XC462: 0x952638,
     XC464: 0x834838,
   }
-  const color = colors[code]
+  const color = colorOf(piece?.color, colors[code])
   if (!color) return
   const dark = dim(color, 0.68),
     gold = 0xf2c67e
@@ -411,7 +427,10 @@ function supports(m: Sculpt, r: Rig, recipe: Recipe) {
   if (
     mode === 'stand' &&
     !r.plan &&
-    (tags.includes('wall') || tags.includes('door') || tags.includes('post') || r.body[1][2] < -0.13)
+    (tags.includes('wall') ||
+      tags.includes('door') ||
+      tags.includes('post') ||
+      (!r.edits?.body && r.body[1][2] < -0.13))
   ) {
     const [px, py, pz] = r.arms[0].shoulder
     const leaning =
@@ -467,9 +486,27 @@ function supports(m: Sculpt, r: Rig, recipe: Recipe) {
   }
 }
 
-export function poseScene(recipe: Recipe) {
+// Interactive drags use the lightweight garment envelopes and lower
+// tessellation. Stills, captures and all exports always use the full model.
+class MotionSketch extends Sculpt {
+  override readonly envelope = true
+  override rings(...args: Parameters<Sculpt['rings']>) {
+    const [rows, n, point, paint] = args
+    super.rings(rows, Math.min(n, 12), point, paint)
+  }
+}
+// While a joint is moving, keep the cloth panels and colors but defer
+// high-frequency weave sampling until the settled frame. Gallery tiles
+// still show their patterns, and exported buffers use the full scene.
+class InteractiveSketch extends MotionSketch {
+  override weave(_pattern: number, _width: number, draw: () => void) {
+    draw()
+  }
+}
+export function poseScene(recipe: Recipe, draft: boolean | 'interaction' = false) {
   const rig = poseRig(recipe)
-  const model = new Sculpt()
+  const model =
+    draft === 'interaction' ? new InteractiveSketch() : draft ? new MotionSketch() : new Sculpt()
   figure(model, rig, recipe)
   heldObject(model, rig)
   carriedBag(model, rig, recipe)
@@ -477,6 +514,7 @@ export function poseScene(recipe: Recipe) {
   supports(model, rig, recipe)
   stillLife(model, rig, recipe)
   const mesh = model.finish()
+  toneSkin(mesh, recipe)
   if (rig.prop === 2) mesh.canopy = rig.anchor
   return { rig, mesh }
 }

@@ -1,6 +1,10 @@
 /** Portrait layers for the studio's vector fashion plates. The nose, ears
  * and eye centres are also consumed by the exported COCO-18 control map. */
 import type { Recipe } from './engine.ts'
+import { expressionPose } from './character-sets.ts'
+import { makeupSets } from './makeup.ts'
+const palettes = new Map(makeupSets.map((card) => [card.id, card]))
+const pigments = (recipe: Recipe) => palettes.get(recipe.styling?.makeup || '')
 import { visible } from './accents.ts'
 import { ellipse, g, line, path, sides } from './garment.ts'
 import { headwear, headroom } from './illustration-hats.ts'
@@ -15,6 +19,8 @@ export function faceGeometry(r: Recipe) {
     y,
     noseX: x * 1.38,
     noseY: y * 0.89,
+    noseHeight: [1, 0.98, 1.04, 0.91, 1.01][r.portrait?.nose ?? -1] ?? 1,
+    noseWidth: [1, 0.94, 0.93, 1.05, 0.88][r.portrait?.nose ?? -1] ?? 1,
     sx: [0.877, 0.887, 0.843, 0.916, 0.886, 0.866][p.face] * (/窄|细颌/.test(face) ? 0.974 : 1),
     sy: [0.894, 0.89, 0.923, 0.895, 0.852, 0.9][p.face] * (/长椭圆|长鹅蛋/.test(face) ? 1.027 : 1),
   }
@@ -35,6 +41,23 @@ const tint = (id: string, k: string) => 'url(#' + id + k + ')'
 
 type Pigment = [string, string, string]
 function pigment(recipe: Recipe): Pigment {
+  if (recipe.portrait?.tint != null) {
+    const colors: Pigment[] = [
+      ['#171320', '#24232b', '#665e65'],
+      ['#101421', '#1e2536', '#4b5674'],
+      ['#392222', '#674330', '#ab8056'],
+      ['#321824', '#794134', '#c47b56'],
+      ['#17131a', '#3e2925', '#755551'],
+      ['#6e513a', '#bc976e', '#efd7ab'],
+      ['#745041', '#a58367', '#dcc4a4'],
+      ['#4b2021', '#893527', '#da7140'],
+      ['#392e39', '#796367', '#b59da2'],
+      ['#1f1720', '#54352c', '#996754'],
+      ['#786e6c', '#c3b7ad', '#fff7ea'],
+      ['#6e4153', '#b57085', '#ffb7bd'],
+    ]
+    return colors[recipe.portrait.tint]
+  }
   const name = recipe.custom.hair?.zh || ''
   const black: Pigment = ['#140f1b', '#302632', '#645359']
   if (/乌黑|黑色|黑发/.test(name)) return black
@@ -56,7 +79,14 @@ function pigment(recipe: Recipe): Pigment {
 
 // All IDs and colours originate in this drawing. No imported SVG, masks,
 // foreignObject, filter URLs or document-level styling are needed on export.
-function palette(id: string, [deep, mid, shine]: Pigment) {
+function palette(id: string, [deep, mid, shine]: Pigment, recipe: Recipe) {
+  const blush = pigments(recipe)?.swatch[1]
+  const iris = ['#4a3028', '#82542f', '#984430', '#9e723f', '#71846f', '#cca34b'][
+    recipe.portrait?.iris ?? -1
+  ]
+  const lip = ['#aa5d63', '#cc7461', '#ba4e66', '#ee6863', '#9f4437', '#b83761', '#a54229', '#ce1733'][
+    recipe.portrait?.lip ?? -1
+  ]
   const gradient = (name: string, attrs: string, colors: [number, string, number?][]) => {
     const tag = attrs.startsWith('c') ? 'radialGradient' : 'linearGradient'
     return `<${tag} id="${id}${name}" ${attrs}>${colors.map(([offset, color, opacity = 1]) => `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')}</${tag}>`
@@ -105,8 +135,8 @@ function palette(id: string, [deep, mid, shine]: Pigment) {
       [1, cream, 0],
     ]) +
     gradient('rouge', 'cx=".5" cy=".5" r=".5"', [
-      [0, '#e46f74', 0.55],
-      [0.45, '#f37774', 0.32],
+      [0, blush || '#e46f74', 0.55],
+      [0.45, blush || '#f37774', 0.32],
       [1, '#f77d6b', 0],
     ]) +
     gradient('shade', 'cx=".5" cy=".5" r=".5"', [
@@ -116,13 +146,13 @@ function palette(id: string, [deep, mid, shine]: Pigment) {
     gradient('eye', 'x2="0" y2="1"', [
       [0, '#241613'],
       [0.42, '#301b22'],
-      [0.75, '#6d3f2a'],
-      [1, '#a96746'],
+      [0.75, iris || '#6d3f2a'],
+      [1, iris || '#a96746'],
     ]) +
     gradient('lips', 'x2=".1" y2="1"', [
       [0, '#b34555'],
-      [0.4, '#cd5766'],
-      [0.7, '#fb9692'],
+      [0.4, lip || '#cd5766'],
+      [0.7, lip || '#fb9692'],
       [1, '#db686d'],
     ]) +
     gradient('hair', 'cx=".38" cy=".28" r=".69"', [
@@ -153,16 +183,30 @@ function eye(r: Recipe, id: string, s: number, closed: boolean, deep: string) {
   const p = r.parts
   const { x, y } = faceGeometry(r)
   const f = r.custom.face?.zh || ''
-  const tilted = /挑|上扬/.test(f) || p.face === 5
+  const eyeType = r.portrait?.eye
+  const browType = r.portrait?.brow
+  const tilted = eyeType != null ? [0, 3, 6].includes(eyeType) : /挑|上扬/.test(f) || p.face === 5
   const long = /略长|狭长|长的杏/.test(f) || p.face === 2
   const arch = /弧/.test(f) || p.face === 0
   const droop = p.head === 3
-  const flat = /直眉/.test(f) || p.face === 2
+  const flat = browType != null ? browType === 0 || browType === 5 : /直眉/.test(f) || p.face === 2
   const calm = p.mood === 4 || p.mood === 1
+  const art = pigments(r)
+  const pose = expressionPose(r.styling?.mood)
   const dx = tone(11.5 * s + x)
   const dy = tone(3 + y)
   const iris = tone(s * (p.head === 5 ? -x * 0.18 : x * 0.235))
-  const sy = long ? 0.79 : droop ? 0.8 : calm ? 0.92 : 1
+  const sy =
+    (pose?.[1] ?? 1) *
+    (eyeType != null
+      ? [1.02, 0.78, 1.13, 0.75, 1.08, 0.96, 0.88, 0.73][eyeType]
+      : long
+        ? 0.79
+        : droop
+          ? 0.8
+          : calm
+            ? 0.92
+            : 1)
   const upper = tilted ? -1.75 : calm ? -0.65 : -1.12
   const brow = flat
     ? 'M-7 -7.1Q-6 -9 0 -9.1Q5.5 -9.5 9 -7.2Q5 -8.3 1 -7.7Q-5 -6.7 -7 -7.1'
@@ -172,12 +216,42 @@ function eye(r: Recipe, id: string, s: number, closed: boolean, deep: string) {
     : 'M-6 0C-1 -4.6 4 -3.6 7 -1Q0 -3.6 -6 0Z'
   const crease = droop ? 'M-5 -.9Q1 -4 6 -2.6' : 'M-5 -.8Q-.7 -5.1 5.7 -2.8'
   let layer = ellipse(0, -2, 10, 5.3, tint(id, 'shade'), closed ? 0.66 : 0.88)
+  if (art) {
+    const text = art.name + art.zh
+    const shade = /蓝|青/.test(text)
+      ? '#4e83b5'
+      : /绿|冷杉/.test(text)
+        ? '#39786a'
+        : /紫/.test(text)
+          ? '#815183'
+          : /银灰|银白/.test(text)
+            ? '#8fa2ae'
+            : art.swatch[0]
+    const wing = /眼线|眼尾|猫眼|双翼|上扬|红唇/.test(text)
+    const heavy = /烟熏|浓缩|晕染|午夜|深夜/.test(text)
+    layer += path(
+      'M-6 .1C-2.8 -6 4 -6.5 9 -3.5L6.5 0Q-1 -3 -6 .1Z',
+      shade,
+      'none',
+      0,
+      heavy ? 0.57 : 0.24,
+    )
+    if (wing) layer += path('M3 -2.6Q7.5 -1.7 10 -4Q9 -1.5 6 -.2Z', /白线/.test(text) ? cream : deep)
+    if (/双翼|双线|悬浮/.test(text)) layer += line('M2 -4Q7 -3 10 -5.8', shade, 0.57)
+    if (/银点|珠光|珍珠|碎钻|细闪|星屑|亮片|金箔/.test(text))
+      for (const i of [0, 1, 2]) layer += ellipse(2.5 + i * 1.75, 3.85 - 0.53 * i, 0.53, 0.55, cream)
+    if (/眼角|卧蚕/.test(text)) layer += line('M-6 .7Q-4 3 -1 3', cream, 0.8, 0.86)
+  }
+  const browY = pose ? tone(-5 * (pose[2] + s * (pose[5] ?? 0))) : p.mood === 3 ? 1.5 : arch ? -0.6 : 0
+  const browRot =
+    (browType === 2 ? -9 : browType === 4 ? 7 : 0) +
+    (pose ? tone(-pose[3] * 28) : p.mood === 3 ? -12 : 0)
   layer += g(
-    `translate(0 ${p.mood === 3 ? 1.5 : arch ? -0.6 : 0}) rotate(${p.mood === 3 ? -12 : 0})`,
+    `translate(0 ${browY}) rotate(${browRot} 0 -8)`,
     path(brow, deep, 'none', 0, flat ? 0.8 : 0.75) +
       line('M-6.5 -7.1L-5.7 -8.15M-4.8 -7.4L-3.9 -8.5M-3.1 -7.85L-1 -8.7', deep, 0.28, 0.4),
   )
-  const shut = closed || p.mood === 2
+  const shut = closed || (pose ? sy < 0.25 : p.mood === 2)
   if (shut) {
     layer +=
       shadow('M-6 .4Q1 -6 7 -.3Q1 2 -6 .4', 0.25) +
@@ -226,18 +300,20 @@ function eye(r: Recipe, id: string, s: number, closed: boolean, deep: string) {
     layer += g(`scale(1 ${sy})`, inside)
   }
   return g(
-    `translate(${dx} ${dy}) scale(${s} 1) rotate(${tilted ? -5 : 0})`,
+    `translate(${dx} ${dy}) scale(${s} 1) rotate(${tilted ? -5 : eyeType === 4 ? 7 : 0})`,
     shadow('M-6 -.6Q1 -6 7 -2.1Q4 -4 -6 -.6', 0.21) + g(`scale(${tone(1 - 0.023 * x * s)} 1)`, layer),
   )
 }
 
 function face(r: Recipe, id: string, deep: string) {
   const p = r.parts
-  const { x, y, noseX: nx, noseY: ny } = faceGeometry(r)
+  const { x, y, noseX: nx, noseY: ny, noseWidth, noseHeight } = faceGeometry(r)
   const closed = r.custom.pose?.view === 'closed' && !r.custom.pose.headEdited
   const face = r.custom.face?.zh || ''
   const jaw = [16.5, 14.7, 16.8, 19, 17, 15.3][p.face] - (/V|收尖|瓜子|细窄/.test(face) ? 1.8 : 0)
-  const chin = (/尖/.test(face) ? 3 : 5.3) - (p.face === 1 ? 0.75 : 0)
+  const chin =
+    [4, 3.2, 4.5, 5.6, 4, 6.4, 2.8, 5][r.portrait?.shape ?? -1] ??
+    (/尖/.test(face) ? 3 : 5.3) - (p.face === 1 ? 0.75 : 0)
   const mx = x * 0.8
   const height = 37 + (p.head === 4 ? -2 : 0)
   const outline = `M-27 -12C-28 -27 -19 -36 0 -36S28 -27 27 -12L26.6 6C25.3 18 ${jaw + mx + 3} 24 ${jaw + mx - 3} 29C${x + chin} ${height - 1} ${x + chin * 0.68} ${height} ${x} ${height}C${x - chin * 0.68} ${height} ${x - chin} ${height - 1} ${mx - jaw + 3} 29C${mx - jaw - 3} 24 -25 18 -26.6 6Z`
@@ -266,7 +342,8 @@ function face(r: Recipe, id: string, deep: string) {
   }
   const sign = p.head === 6 ? -1 : 1
   out += g(
-    `translate(${nx} ${ny})`,
+    `translate(${nx} ${ny})` +
+      (noseHeight === 1 && noseWidth === 1 ? '' : ` scale(${noseWidth} ${noseHeight})`),
     shadow('M0 6Q-2 12 -3.5 12Q-.83 15 1 14.53Q-.08 10 0 6', 0.19) +
       g(
         `scale(${sign} 1)`,
@@ -281,11 +358,54 @@ function face(r: Recipe, id: string, deep: string) {
           light('M0 4.2Q.14 7 .69 9.1L1.39 9Q.9 6.41 0 4.2', 0.73),
       ),
   )
+  const art = pigments(r)
+  if (art && /晒斑|雀斑/.test(art.zh + art.name)) {
+    for (const s of sides)
+      for (const [fx, fy] of [
+        [4, 11],
+        [9, 10],
+        [12, 13],
+        [15, 9],
+        [16, 13],
+        [18.5, 11],
+        [7, 14],
+      ])
+        out += ellipse(nx + s * fx, ny + fy, 0.4, 0.46, '#9c543e', 0.5)
+  }
+  const expression = expressionPose(r.styling?.mood)
+  if (expression) {
+    const [smile, , , , open, side = 0, width = 1] = expression
+    const l = tone(20.45 - smile * 2.73 - 3 * side),
+      rt = tone(20.45 - smile * 2.73 + 3 * side),
+      y = tone(20.56 + smile * 0.88)
+    const upper = tone(y - open * 2.2),
+      lower = tone(y + open * 4.5)
+    const lineD = `M-7 ${l}Q0 ${upper} 7 ${rt}`
+    const lx = [1, 1.09, 0.94, 1.08, 1.02, 0.91][r.portrait?.lips ?? -1] ?? 1
+    const ly = [1, 1.05, 0.93, 1.29, 0.74, 1.07][r.portrait?.lips ?? -1] ?? 1
+    out += g(
+      `translate(${x * 1.09} ${ny * 0.67 + 21}) scale(${width * lx} ${ly}) translate(0 -21)`,
+      path(
+        `M-7 ${l}Q-3 ${18.37 - open} -1.7 ${18.73 - open}L0 ${19.17 - open}Q1.6 ${17.98 - open} 3 ${18.98 - open}L7 ${rt}Q0 ${25.94 + open * 3.48} -7 ${l}`,
+        tint(id, 'lips'),
+      ) +
+        (open > 0.04 ? path(lineD + `Q0 ${lower} -7 ${l}`, '#82323c') : '') +
+        (smile > 0.35 && open > 0.17 ? path(lineD + `Q0 ${upper + open * 4} -7 ${l}`, '#fff6e7') : '') +
+        line(lineD, '#7f3045', open > 0.04 ? 0.29 : 0.48, 0.82) +
+        line(
+          `M-2.2 ${22.01 + open * 1.8}q1 .3 2.2 .15`,
+          '#ffe0c9',
+          0.52,
+          /哑光/.test(art?.zh || '') ? 0.28 : 0.84,
+        ),
+    )
+    return out
+  }
   const smile = p.mood === 0 || p.mood === 2
   const k = smile ? 18.8 : 20.6
   const lips = `M-7.1 ${k}Q-4 19.3 -2.2 18.65L0 19.15Q2.63 17.64 4.47 19.32L7 ${k}C3.86 ${p.mood === 2 ? 26.67 : 24.96} -3.21 ${p.mood === 2 ? 26.89 : 24.63} -7.1 ${k}Z`
   out += g(
-    `translate(${x * 1.09} ${ny * 0.67}) scale(1 ${/薄/.test(face) ? 0.93 : 1})`,
+    `translate(${x * 1.09} ${ny * 0.67}) translate(0 21) scale(${[1, 1.09, 0.94, 1.08, 1.02, 0.91][r.portrait?.lips ?? -1] ?? 1} ${[1, 1.05, 0.93, 1.29, 0.74, 1.07][r.portrait?.lips ?? -1] ?? (/薄/.test(face) ? 0.93 : 1)}) translate(0 -21)`,
     path(lips, tint(id, 'lips')) +
       (p.mood === 2
         ? path('M-7 18.82Q0 21 7 18.82Q0 27 -7 18.82', '#8d373f') +
@@ -302,14 +422,25 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
   const style = r.custom.hair?.zh || ''
   const p = r.parts.hair,
     rear = r.custom.pose?.view === 'back'
-  const crop = /精灵/.test(style),
+  const mid =
+    /锁骨|肩头|中发|肩发|中长|肩下短|翻边|微卷斜搭|齐肩|复古翻边/.test(style) &&
+    p === 1 &&
+    !/长卷|背后|披发|长波/.test(style)
+  const curl = /小卷|细密|纵卷|羊毛|木马|绒面|细弯|发尾松卷/.test(style)
+  const crop = /精灵|耳上|露耳|短狼尾|耳侧碎剪/.test(style),
     pearl = /珍珠/.test(style)
-  const braid = /麻花辫/.test(style),
+  const braid = /麻花辫|鱼骨辫|编辫|绳辫|一条长辫|荷兰辫|绳索辫|发辫/.test(style),
     ribbon = /缎带/.test(style)
   const pony = /马尾/.test(style) && /低|一侧/.test(style)
   const blunt = /公主切|修齐/.test(style)
-  const side = /偏分|侧分/.test(style) || (p === 1 && !/中分/.test(style))
-  const fringe = (p === 0 && !pearl) || blunt || pony || ribbon
+  const side =
+    /偏分|侧分|斜搭|一侧|不对称/.test(style) ||
+    r.portrait?.bangs === 3 ||
+    (p === 1 && !/中分/.test(style))
+  const fringe =
+    r.portrait?.bangs != null
+      ? [0, 2, 3, 4].includes(r.portrait.bangs)
+      : (p === 0 && !pearl) || blunt || pony || ribbon
   const loose = p === 1 || p === 2 || (p === 0 && !crop)
   const openShoulder = /细带|吊带|细肩带|露肩袖/.test(r.custom.outfit?.zh || '')
   const long = p === 1 || p === 2
@@ -331,7 +462,13 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
       gleam('M-14 -11Q-10 -6 11 -3Q-2 -7 -4 -13Q-10 -13 -14 -11M-19 -7Q-15 5 8 7Q-10 4 -19 -7', 0.52) +
       stray('M-19 -3Q-3 13 19 5M-14 -14Q-4 -20 9 -17Q21 -14 23 -4M-22 -2Q-29 10 -8 14') +
       sheen('M-15 -12Q-4 -18 9 -14M-14 -5Q-8 1 6 3')
-    back = g(p === 4 ? 'translate(3 -47) rotate(-15)' : 'translate(-13 30) rotate(26)', bun)
+    if (/双小丸子|低双丸子|两个小|两侧各有/.test(style)) {
+      for (const direction of sides)
+        back += g(
+          'translate(' + direction * (p === 4 ? 26 : 25) + ' ' + (p === 4 ? -34 : 28) + ') scale(.74)',
+          bun,
+        )
+    } else back = g(p === 4 ? 'translate(3 -47) rotate(-15)' : 'translate(-13 30) rotate(26)', bun)
   } else if (p === 3 && !pony && !braid) {
     const tail =
       lock(
@@ -345,7 +482,14 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
       ) +
       stray('M19 -45C50 -59 60 -32 56 -14Q50 17 76 48M61 40Q96 94 57 77M44 6Q48 23 57 37') +
       path('M9 -38Q9 -46 19 -50L30 -39L17 -30Z', '#201620')
-    back += g(ribbon ? 'translate(3 4) scale(.82 .7)' : 'translate(-2 -2)', tail)
+    back += g(
+      ribbon
+        ? 'translate(3 4) scale(.82 .7)'
+        : /短马尾/.test(style)
+          ? 'translate(3 -14) scale(.68 .55)'
+          : 'translate(-2 -2)',
+      tail,
+    )
     if (ribbon)
       back +=
         lock('M-26 2C-46 22 -28 44 -43 65Q-11 80 36 60Q29 34 31 -6Z', true) +
@@ -373,6 +517,7 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
             : stray('M33 -4Q50 35 24 41'),
       )
   }
+  if (mid) back = g('translate(0 1) scale(.95 .48)', back)
   back += lock('M-32 -14Q-30 -45 -2 -45Q29 -46 34 -14Q35 24 16 31Q0 40 -17 33Q-36 24 -32 -14', true)
   if (!rear) {
     for (const s of sides)
@@ -439,6 +584,28 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
     } else
       sweep +=
         piece('M0 -23Q30 -17 13 27Q34 -13 0 -23') + sheen('M7 -27Q30 -19 18 21M13 -35Q36 -18 27 13')
+    if (curl) {
+      const wave =
+        lock('M28 2Q40 5 32 15Q26 22 34 26Q28 32 26 23Q20 17 29 12Q34 6 28 2Z') +
+        sheen('M32 4Q40 10 30 16T32 26')
+      for (let i = 0; i < (crop ? 1 : mid || p === 0 ? 2 : 4); i++)
+        sweep += g('translate(' + i * 2 + ' ' + (i * 18 - 4) + ') scale(1 .84)', wave)
+    }
+    if (/水母|短狼尾/.test(style)) sweep += lock('M25 7Q23 30 36 53Q23 40 25 7')
+    if (/羽毛|外翘|向外|鱼尾|翻边/.test(style))
+      sweep += lock('M30 18Q35 42 46 31Q35 49 27 28') + sheen('M32 30Q36 40 42 36')
+    if (/湿/.test(style))
+      sweep += line('M18 -34Q33 -21 26 7T36 43M15 -29Q32 -22 24 3', shine, 0.68, 0.83)
+    if (/半扎|半披|耳上扭结|侧编披发/.test(style))
+      sweep += lock('M5 -36Q26 -13 35 -15Q30 0 5 -36') + sheen('M8 -32Q24 -14 34 -12', 0.7)
+    if (/细辫|麻花辫|小花边辫|侧编披发|双辫/.test(style) && p === 1 && (s < 0 || /双|两/.test(style))) {
+      for (let i = 0; i < 16; i++)
+        sweep += g(
+          'translate(' + (25 + i * 0.7) + ' ' + (-12 + i * 5) + ') scale(' + (i % 2 ? 1 : -1) + ' 1)',
+          lock('M-1 -3Q-4 2 2 4Q3 0 -1 -3') + sheen('M-2 0L1 3'),
+        )
+    }
+    if (mid) sweep = g('translate(0 -18)', g('scale(1 .51)', g('translate(0 38)', sweep)))
     front += g(`scale(${s} 1)`, sweep)
   }
   if (fringe && !rear) {
@@ -447,7 +614,7 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
         lock('M15 -33Q-8 0 -27 1Q-13 -7 -11 -15L-27 -3L-20 -27L9 -39Z') +
         sheen('M11 -34Q-12 -20 -19 -8M4 -35L-22 -17') +
         stray('M15 -34Q6 -13 -19 -4')
-    else if (blunt)
+    else if (blunt || r.portrait?.bangs === 4 || r.portrait?.bangs === 2)
       front +=
         lock(
           'M-24 -20Q-23 -11 -24 -5L-15 -7L-14 -15L-14 -7L-4 -7L-2 -12L-2 -7L13 -7L12 -14L15 -7L25 -6L21 -23Q2 -40 -24 -20',
@@ -490,8 +657,35 @@ function coiffure(r: Recipe, id: string, [deep, , shine]: Pigment, hat: boolean)
         lock('M17 27Q45 19 45 46Q35 83 50 94C57 118 34 125 29 112Q44 119 33 93C23 67 37 57 17 27Z') +
         gleam('M32 33C49 43 27 58 45 101C23 67 46 51 32 33', 0.72) +
         stray('M40 36Q53 48 44 66T47 90Q59 110 45 121')
+    if (/分节|泡泡/.test(style)) tail += line('M28 39L42 36 M31 55L42 55 M30 72L43 73', '#41262e', 2)
+    if (/绳索|绳辫|编绳/.test(style))
+      tail += line('M22 27L38 40L30 49L43 61 M34 26L23 40L38 50L29 59', '#e6c38c', 1.3)
+    if (/丝巾|发扣/.test(style)) tail += line('M23 26L35 27 M23 29L36 30', '#f3ce9b', 2.5)
+    if (/半扎/.test(style)) tail = g('scale(.83 .8)', tail)
     front += g('translate(0 3)', tail)
+    if (/双|两条|两束|两股贴/.test(style)) front += g('translate(0 3) scale(-1 1)', tail)
   }
+  if (/鬓边露耳/.test(style))
+    for (const side of sides)
+      front += g(
+        'scale(' + side + ' 1)',
+        lock('M5 -38Q39 -36 30 1Q27 -21 5 -38') + sheen('M14 -34Q35 -20 31 -8'),
+      )
+  if (/羽毛/.test(style))
+    for (const side of sides)
+      front += g('scale(' + side + ' 1)', lock('M26 3Q26 23 41 12Q36 24 27 19Q33 27 42 21Q32 34 26 24Z'))
+  if (/运动双辫/.test(style))
+    for (const side of sides)
+      front += g(
+        'scale(' + side + ' 1)',
+        line('M5 -44Q25 -39 28 -25T32 -4', shine, 2.8, 0.6) +
+          line('M13 -45L6 -39M21 -41L13 -35M27 -36L21 -31M31 -30L24 -25M34 -24L26 -18', deep, 1.3),
+      )
+  if (/银色|一字夹|边夹/.test(style)) front += line('M21 -12L31 -14 M21 -16L31 -10', '#eadbd0', 1.5)
+  if (/发箍/.test(style)) front += line('M-30 2Q-30 -50 4 -45Q30 -43 32 1', '#1a1520', 3)
+  if (/发簪|银簪|乌木簪/.test(style)) front += line('M22 -41L41 -53 M35 -49L41 -50', '#ba9950', 1.3)
+  if (/蝴蝶结|缎带/.test(style))
+    front += path('M18 -32Q36 -51 30 -27L22 -30L34 -14L27 -15L20 -30Q2 -25 11 -41Z', '#72394a')
   if (pearl) {
     for (let i = 0; i < 5; i++) front += ellipse(23 + i * 2.3, -10 + i * 1.2, 1.82, 1.91, cream)
   }
@@ -504,7 +698,7 @@ export function portrait(r: Recipe, id: string) {
   const hat = headwear(code, id)
   const hair = coiffure(r, id, c, !!hat.defs)
   return {
-    defs: palette(id, c) + hat.defs,
+    defs: palette(id, c, r) + hat.defs,
     back: ellipse(0, -3, 36, 42, tint(id, 'hairback'), 0.92) + hat.back + hair.back,
     front:
       (r.custom.pose?.view === 'back' ? '' : face(r, id, c[0])) +

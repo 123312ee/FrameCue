@@ -3,9 +3,25 @@
 import type { Recipe } from './engine.ts'
 import { selected } from './accents.ts'
 import { local, type Rig, type V } from './pose3d-rig.ts'
-import { Sculpt, dim, tau } from './pose3d-mesh.ts'
+import { Sculpt, dim, tau, colorOf } from './pose3d-mesh.ts'
+import { designFor, type Piece } from './closet.ts'
 
 export function headpiece(r: Recipe) {
+  const piece = r.closet?.pieces.hat
+  if (piece) {
+    const codes = new Map<string, number>([
+      ['sun', 410],
+      ['cap', 412],
+      ['beret', 407],
+      ['bucket', 411],
+      ['band', 431],
+      ['bow', 430],
+      ['beanie', 413],
+      ['pin', 422],
+    ] as const)
+    const form = designFor(piece).form
+    return piece.id === 'h10' ? 405 : (codes.get(form) ?? 412)
+  }
   const e = selected(r, 'accessory')
   const id = e && /^XC4\d\d$/.test(e.code) ? Number(e.code.slice(2)) : 0
   return id >= 405 && id <= 443 ? id : 0
@@ -14,7 +30,8 @@ export function coveredCrown(id: number) {
   return (id >= 405 && id < 420) || [432, 433, 437, 439, 440, 443].includes(id)
 }
 
-export function headwear(m: Sculpt, r: Rig, id: number) {
+export function headwear(m: Sculpt, r: Rig, id: number, piece?: Piece) {
+  const tint = (base: number) => colorOf(piece?.color, base)
   if (id < 405 || id > 443) return
   const { head, face } = r
   const at = local(head, face)
@@ -118,7 +135,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
   }
   if (id === 405 || id === 406 || id === 418) {
     const cowboy = id === 418,
-      fabric = id === 405 ? 0x433f43 : cowboy ? 0xc38f61 : 0xb88154
+      fabric = tint(id === 405 ? 0x433f43 : cowboy ? 0xc38f61 : 0xb88154)
     const ribbon = id === 405 ? 0x201f25 : 0x553221,
       lean = -0.052
     brim(
@@ -159,7 +176,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
     m.ball(buckle, [1.29, 0.84, 0.67], dim(ribbon, 1.33), face, 9)
     gem(at(-7.48, 7.15, 8.29), 0.324, gold)
   } else if (id === 407 || id === 408 || id === 437) {
-    const c = id === 407 ? 0xa3302b : id === 408 ? 0x222328 : 0x232842
+    const c = tint(id === 407 ? 0xa3302b : id === 408 ? 0x222328 : 0x232842)
     const lean = id === 437 ? 0.023 : -0.111
     band(4.91, 9.98, 11.28, 2.16, dim(c, 0.78), lean)
     crown(
@@ -182,7 +199,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
     const straw = id === 410,
       bucket = id === 411,
       veil = id === 432
-    const c = straw ? 0xd4aa72 : bucket ? 0xaca07f : veil ? 0x252430 : 0x852332
+    const c = tint(straw ? 0xd4aa72 : bucket ? 0xaca07f : veil ? 0x252430 : 0x852332)
     brim(
       5.47,
       straw ? 20.4 : veil ? 18.91 : bucket ? 15.7 : 13.53,
@@ -234,7 +251,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
         }
     }
   } else if (id === 412 || id === 420) {
-    const c = id === 412 ? 0x252e49 : 0xf4f0e5
+    const c = tint(id === 412 ? 0x252e49 : 0xf4f0e5)
     if (id === 412) {
       crown(
         [
@@ -280,7 +297,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
       c,
     )
   } else if (id === 413 || id === 439 || id === 443) {
-    const c = id === 413 ? 0xc58729 : id === 439 ? 0x238286 : 0x503a30
+    const c = tint(id === 413 ? 0xc58729 : id === 439 ? 0x238286 : 0x503a30)
     const ys = [3.6, 4.1, 7.64, 11.1, 14.41, 16.47, 17.22, 17.41]
     m.rings(
       ys.length,
@@ -318,7 +335,30 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
         id === 440 ? 0x96afbd : 0x593620,
       )
   } else if (id === 430 || id === 431) {
-    const c = id === 430 ? 0x8b2336 : 0x26385f
+    const c = tint(id === 430 ? 0x8b2336 : 0x26385f)
+    if (piece?.id === 'h06' || piece?.id === 'h05') {
+      const back = piece.id === 'h06'
+      const x = back ? 0 : -8,
+        y = back ? 3 : 9,
+        z = back ? -11 : 6
+      for (const s of sides) {
+        m.ball(at(x + s * 2.13, y, z), [2.93, 2.1, 0.92], c, r.face, 9)
+        if (back)
+          m.path(
+            [
+              at(0, y, z),
+              at(s * 3.6, -2.3, z),
+              at(s * 4.74, -12, z - 1),
+              at(s * 3.4, -19 + s * 2, z - 1),
+            ],
+            [0.76, 1.18, 0.91, 0.2],
+            c,
+            7,
+          )
+      }
+      m.ball(at(x, y, z), 1.37, dim(c, 0.86), r.face, 8)
+      if (back) return
+    }
     band(3.33, 10.38, 11.65, 2.31, c)
     for (let i = -4; i <= 4; i++)
       gem(
@@ -352,7 +392,7 @@ export function headwear(m: Sculpt, r: Rig, id: number) {
         tassel(s * (10.01 + 0.76 * j), 8.24, 2 + j * 0.85, 10.11 - j * 1.37, pearl)
     }
   } else if (id === 422 || id === 423 || id === 428 || id === 434) {
-    const stem = id === 423 ? 0xcbd4d9 : gold
+    const stem = tint(id === 423 ? 0xcbd4d9 : gold)
     for (const s of id === 423 || id === 422 ? [-1] : sides) {
       if (id === 434) {
         bloom(s * 8.64, 3.19, 3.84, 2.65, 0xe99aa5, pearl)

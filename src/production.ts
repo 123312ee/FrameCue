@@ -12,6 +12,8 @@ import { replayOrbit, sampleOrbit } from './sample-view.ts'
 import { orbitFrame, type Orbit } from './orbit-shot.ts'
 import { comparisonPanel, inspectPair, type Compared } from './compare-detail.ts'
 import { unsafeText } from './plan-options.ts'
+import { clipDraft } from './clip.ts'
+import { readParagraphs } from './brief.ts'
 import { openPoseCheck } from './pose-check.ts'
 import type { Point } from './observations.ts'
 
@@ -21,6 +23,7 @@ export type CameraOptions = Pick<Saved, 'language' | 'locks'> & {
 }
 
 type Host = {
+  generate: (opts: import('./comfy.ts').ComfyOptions) => void
   modal: HTMLDialogElement
   state: Workspace
   open: (html: string) => void
@@ -117,7 +120,7 @@ export function createProduction(h: Host) {
           <div class="prod-read" tabindex="0" aria-label="检查指令与面料细节"></div>
           <div class="prod-foot">
             <p class="prod-note"></p>
-            <div>${btn('produce/copy', '复制指令', 'copy', 'plain')}${btn('produce/zip', '下载出图包', 'archive', 'primary', 'disabled')}</div>
+            <div>${btn('produce/copy', '复制指令', 'copy', 'plain')}${btn('produce/zip', '下载出图包', 'archive', 'plain', 'disabled')}${btn('produce/comfy', '本地生图', 'aperture', 'primary', 'disabled title="沿用这个视角、骨架和深度图，打开 ComfyUI"')}</div>
           </div>
         </section>
       </div>
@@ -147,6 +150,7 @@ export function createProduction(h: Host) {
     function enable() {
       saveLabel()
       control('zip').disabled = busy || (refs && !files?.sheet)
+      control('comfy').disabled = busy || !files
       control('picture').disabled = busy || !files
       control('zoom').disabled = !files
       control('upload').disabled = !files || reading
@@ -534,6 +538,26 @@ export function createProduction(h: Host) {
         selectedPart = 'all'
         refs = arg === 'on'
         summary()
+        return
+      }
+      if (cmd === 'comfy' && files) {
+        const sd = direction(r, r.edit?.lang ?? 'sd', false, orbit)
+        const trimmed = clipDraft(readParagraphs(sd.blocks), r.note)
+        const positive = sd.edited
+          ? sd.positive
+          : [trimmed.camera, trimmed.person, trimmed.scene, trimmed.wardrobe, trimmed.pose, r.note]
+              .filter(Boolean)
+              .join(', ')
+        h.generate({
+          recipe: r,
+          pack,
+          positive,
+          negative: sd.negative,
+          guide: orbit?.guide,
+          pose: files.doc,
+          preview: files.composition,
+          depth: files.matte,
+        })
         return
       }
       const dir = direction(r, lang, refs, orbit)

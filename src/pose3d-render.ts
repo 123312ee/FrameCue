@@ -2,6 +2,7 @@
 // surface. No GPU, network, WebGL context or model downloads are required.
 import {
   cameraDistance,
+  fittedRig,
   axes,
   clamp,
   sub,
@@ -12,6 +13,7 @@ import {
   type Rig,
   type Axes,
 } from './pose3d-rig.ts'
+import type { Recipe } from './engine.ts'
 import type { Mesh } from './pose3d-mesh.ts'
 import { clothTile, satinLight } from './pose3d-clothes-texture.ts'
 import { finish } from './pose3d-shading.ts'
@@ -36,6 +38,7 @@ export const camera = (yaw = 0, pitch = 0, upper = false): Camera => ({
   panX: 0,
   panY: 0,
 })
+export type FrozenSensor = { root: V; scale: number; x: number; y: number }
 type Project = (v: V) => V
 type Projection = {
   screen: Float32Array
@@ -47,14 +50,20 @@ type Projection = {
 
 // Project into a sensor plane, then fit the projected silhouette with a small
 // margin. Reciprocal depth is affine inside a triangle, unlike camera-space Z.
-export function projectMesh(mesh: Mesh, r: Rig, view: Camera, w: number, h: number): Projection {
+export function projectMesh(
+  mesh: Mesh,
+  r: Rig,
+  view: Camera,
+  w: number,
+  h: number,
+  frozen?: FrozenSensor,
+): Projection {
   const { xyz, bodyEnd } = mesh,
     screen = new Float32Array(xyz.length)
   const basis = axes(view.yaw, -view.pitch)
   const [u, v, n] = basis
-  const ox = r.root[0],
-    oy = r.root[1],
-    oz = r.root[2]
+  const root = frozen?.root ?? r.root
+  const [ox, oy, oz] = root
   const distance = cameraDistance
   let left = Infinity,
     right = -Infinity,
@@ -78,19 +87,60 @@ export function projectMesh(mesh: Mesh, r: Rig, view: Camera, w: number, h: numb
       top = Math.max(top, b)
     }
   }
-  const scale = Math.min((0.86 * w) / (right - left), (0.855 * h) / (top - bottom)) * view.zoom
-  const x0 = w * (0.5 + view.panX) - (scale * (left + right)) / 2
-  const y0 = h * (0.5 + view.panY) + (scale * (top + bottom)) / 2
+  const scale = frozen
+    ? frozen.scale * h
+    : Math.min((0.86 * w) / (right - left), (0.855 * h) / (top - bottom)) * view.zoom
+  const x0 = frozen ? w * frozen.x : w * (0.5 + view.panX) - (scale * (left + right)) / 2
+  const y0 = frozen ? h * frozen.y : h * (0.5 + view.panY) + (scale * (top + bottom)) / 2
   for (let i = 0; i < screen.length; i += 3) {
     screen[i] = x0 + screen[i] * scale
     screen[i + 1] = y0 - screen[i + 1] * scale
   }
   const project = (p: V): V => {
-    const d = sub(p, r.root)
+    const d = sub(p, root)
     const k = distance / Math.max(1, distance - dot(d, n))
     return [x0 + dot(d, u) * k * scale, y0 - dot(d, v) * k * scale, k]
   }
   return { screen, basis, scale, project, underFloor: oy + distance * n[1] < 0 }
+}
+
+/** Re-express the studio crop as editable orbit controls. Keep the same
+ * projected root and pixel scale, including seated and reclining poses.
+ * A deliberate move to full body must still fit the entire silhouette. */
+export function studioOrbitCamera(
+  mesh: Mesh,
+  rig: Rig,
+  recipe: Recipe,
+  yaw: number,
+  pitch: number,
+  editing = false,
+) {
+  const half = !!rig.id?.startsWith('U')
+  const frame = half && recipe.parts.frame !== 3 ? 0 : recipe.parts.frame
+  const view = camera(yaw, pitch, half)
+  if (editing || frame === 1) return view
+  const lens = fittedRig(recipe, rig)
+  const { w, h } = lens
+  const [x, y] = lens.project(rig.root)
+  const fit = (upper: boolean) => {
+    const origin = camera(yaw, pitch, upper)
+    const ref = projectMesh(mesh, rig, origin, w, h)
+    const zoom = clamp(lens.scale / ref.scale, 0.55, 3)
+    const [cx, cy] = ref.project(rig.root)
+    const panX = (x - w / 2 - zoom * (cx - w / 2)) / w
+    const panY = (y - h / 2 - zoom * (cy - h / 2)) / h
+    const error =
+      Math.max(0, Math.abs(panX) - 0.45, Math.abs(panY) - 0.45) +
+      Math.abs(1 - (zoom * ref.scale) / lens.scale)
+    return {
+      view: { ...origin, panX: clamp(panX, -0.45, 0.45), panY: clamp(panY, -0.45, 0.45), zoom },
+      error,
+    }
+  }
+  const primary = fit(half || frame === 0 || frame === 3)
+  if (primary.error < 1e-6 || half) return primary.view
+  const other = fit(!primary.view.upper)
+  return primary.error <= other.error ? primary.view : other.view
 }
 
 // Apply exactly the same fitted projection, pan and crop as the preview PNG.
@@ -453,12 +503,14 @@ export function painter(mesh: Mesh, r: Rig) {
   if (!ink) throw Error('无法创建三维预览画布。')
   let rgba: ImageData | undefined,
     depth = new Float32Array(0)
-  return (
+  const draw = (
     canvas: HTMLCanvasElement,
     view: Camera,
     showBones: boolean,
     smooth = false,
     showDepth = false,
+    frozen?: FrozenSensor,
+    art?: (actor: HTMLCanvasElement, projection: ReturnType<typeof projectMesh>) => HTMLCanvasElement,
   ) => {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw Error('浏览器没有启用画布。')
@@ -473,9 +525,10 @@ export function painter(mesh: Mesh, r: Rig) {
       rgba = ink.createImageData(w, h)
       depth = new Float32Array(w * h)
     }
-    const pr = projectMesh(mesh, r, view, w, h)
-    const stage = factor === 1 ? pr : projectMesh(mesh, r, view, canvas.width, canvas.height)
-    if (!showDepth) studio(ctx, r, stage)
+    const pr = projectMesh(mesh, r, view, w, h, frozen)
+    const stage = factor === 1 ? pr : projectMesh(mesh, r, view, canvas.width, canvas.height, frozen)
+    const composite = !showDepth && !showBones ? art : undefined
+    if (!showDepth && !composite) studio(ctx, r, stage)
     raster(
       mesh,
       pr,
@@ -494,9 +547,17 @@ export function painter(mesh: Mesh, r: Rig) {
     ink.putImageData(rgba, 0, 0)
     ctx.globalAlpha = showBones && !showDepth ? 0.35 : 1
     ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(layer, 0, 0, canvas.width, canvas.height)
+    ctx.drawImage(composite ? composite(layer, pr) : layer, 0, 0, canvas.width, canvas.height)
     ctx.globalAlpha = 1
     if (showBones && !showDepth) skeleton(ctx, r, stage)
     return visible
   }
+  // A dragged wrist changes the geometry every frame, not the sensor.
+  // Reuse the offscreen canvas, color image and depth allocation.
+  return Object.assign(draw, {
+    setScene(nextMesh: Mesh, nextRig: Rig) {
+      mesh = nextMesh
+      r = nextRig
+    },
+  })
 }

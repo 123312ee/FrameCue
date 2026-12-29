@@ -1,3 +1,4 @@
+import { colorOf } from './pose3d-mesh.ts'
 import type { Recipe } from './engine.ts'
 import { local, clamp, mix, unit, sub, cross, perpendicular, type Leg, type V } from './pose3d-rig.ts'
 import { dim, type Ring, type Sculpt } from './pose3d-mesh.ts'
@@ -24,7 +25,9 @@ export function shoes(m: Sculpt, leg: Leg, c: Clothes, p: Recipe['parts'], f: nu
   const lace = sock === 8
   const soft = sock >= 8 && sock <= 10
   const cuff = lace && id === 2
-  const lining = soft ? (sock === 9 ? 0xb9b6b2 : cuff ? 0xf0e7dc : ivory) : c.stocking
+  const lining = soft
+    ? colorOf(c.sockColor, sock === 9 ? 0xb9b6b2 : cuff ? 0xf0e7dc : ivory)
+    : c.stocking
   const neutral = id === 0 && c.swim
   const front = shoe[2]
   if ((!c.pants && soft) || ((!c.pants || c.skinny) && (ankleBoot || tall))) {

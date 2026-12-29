@@ -14,7 +14,7 @@
 
 ![左侧为当前组合预览，右侧为实际生成的公园长椅照片](park-comparison.png)
 
-[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-425.zip) · [成图 PNG](../assets/guide-park.png) · [选款板示例](production-sheet.png)
+[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-425.zip) · [成图 PNG](../assets/guide-park.png) · [选款板示例](production-sheet.png)
 
 先对照画面左侧搭在膝上的手，再看另一只手有没有撑在座面上。左膝叠在右膝上，悬空的脚在画面偏左，落地的脚在偏右。原图保留了这些关系，也保留了礼帽、蓬袖、裙摆两圈棕色饰带、短袜、玛丽珍鞋与逆光。格纹大小和面料纹理有差别，真人感成片的光线比日常随手拍更精致。
 
@@ -22,7 +22,7 @@
 
 ![左侧为当前礼服人台和大提琴，右侧为当时实际生成的舞厅照片](gown-comparison.png)
 
-[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-413.zip) · [成图 PNG](../assets/guide-413.png) · [查看衣料和腰线](gown-detail.png)
+[原始输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-413.zip) · [成图 PNG](../assets/guide-413.png) · [查看衣料和腰线](gown-detail.png)
 
 采用后打开「3D」，已带入跟随 3:4 画幅、环绕 −38°、俯仰 5°、缩放 100% 和零平移。点击「按此视角出图」可查看这一机位的指令、骨架和深度。改变角度或裁切时，旧成片会退出当前机位的对照。
 
@@ -36,7 +36,7 @@
 
 ![左边是新版花店预览，右边是用实测原包生成的照片](flower-comparison.png)
 
-[实际输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-430.zip) · [ChatGPT 原图](../assets/guide-430.png) · [桌面操作图](flower-desk.png)
+[实际输入 ZIP](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-430.zip) · [ChatGPT 原图](../assets/guide-430.png) · [桌面操作图](flower-desk.png)
 
 | 要核对什么 | 用中文原文加三张图 | 用内置试拍的图卡参数和关节坐标 |
 | --- | --- | --- |

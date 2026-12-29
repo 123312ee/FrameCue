@@ -231,10 +231,10 @@ export function poseTags(p: Parts, propName?: string, hideGaze = false) {
     .filter(Boolean)
     .join(', ')
 }
-export function cameraTags(p: Parts, ratio: number, hidden = false) {
+export function cameraTags(p: Parts, ratio: number, hidden = false, art = '', angle = '') {
   return [
-    keywords.style[p.style],
-    keywords.angle[p.angle],
+    art || keywords.style[p.style],
+    angle || keywords.angle[p.angle],
     hidden && p.frame === 3 ? 'close-up, hair and shoulders' : keywords.frame[p.frame],
     ratios[ratio] + ' aspect ratio',
     'solo, clean composition',

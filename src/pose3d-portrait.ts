@@ -5,6 +5,9 @@ import type { Recipe } from './engine.ts'
 import { coveredCrown, headpiece, headwear } from './pose3d-headwear.ts'
 import { add, clamp, cross, dot, local, mix, mul, sub, unit, type Rig, type V } from './pose3d-rig.ts'
 import { Sculpt, dim, tau } from './pose3d-mesh.ts'
+import { earring } from './rig-accessories.ts'
+import { castHair, castLocks } from './rig-hair.ts'
+import { expressionPose } from './character-sets.ts'
 
 export const skin = 0xf4c4ae
 const gold = 0xe5b46a
@@ -142,21 +145,82 @@ function features(recipe: Recipe) {
   const { face, mood } = recipe.parts
   const code = recipe.custom.face?.code
   const traits = code && Object.hasOwn(profiles, code) ? profiles[code] : families[face]
-  const [length, width, jaw, opening, tilt, half, curve] = traits
+  const {
+    shape = -1,
+    eye: style = -1,
+    iris = -1,
+    brow: eyebrow = -1,
+    lips: mouth = -1,
+    nose = -1,
+    lip = -1,
+    detail = -1,
+    makeup = -1,
+  } = recipe.portrait || {}
+  const [length, width, jaw] =
+    [
+      [1.008, 0.946, 0.948],
+      [0.958, 0.998, 0.857],
+      [1.061, 0.959, 0.969],
+      [0.947, 0.988, 0.995],
+      [1.018, 1.018, 0.909],
+      [0.987, 0.967, 1.05],
+      [1.015, 0.96, 0.86],
+      [0.997, 1.016, 0.98],
+    ][shape] ?? traits
+  const [opening, tilt, half] =
+    [
+      [0.66, 0.142, 1.674],
+      [0.514, 0.08, 1.74],
+      [0.744, 0.01, 1.621],
+      [0.486, 0.219, 1.778],
+      [0.697, -0.083, 1.608],
+      [0.63, 0.097, 1.731],
+      [0.63, 0.281, 1.684],
+      [0.46, 0.067, 1.71],
+    ][style] ?? traits.slice(3)
+  const curve = [0.059, 0.18, 0.245, 0.316, 0.548, 0.214][eyebrow] ?? traits[6]
+  const [bridge, tip, alar] = [
+    [1.02, 0.92, 0.96],
+    [0.83, 0.826, 0.865],
+    [1.22, 1.19, 0.947],
+    [0.91, 1.073, 1.073],
+    [0.942, 0.934, 0.827],
+  ][nose] ?? [1, 1, 1]
   // Facial expressions affect both the upper and lower face. The inner
   // brow drops in concentration while the cheeks rise into a laugh.
-  const smile = [0.74, 0.055, 1.32, 0, -0.224][mood]
-  const aperture = opening * [1.094, 1.061, 0.826, 0.962, 0.896][mood]
+  const pose = expressionPose(recipe.styling?.mood)
+  const smile =
+    (pose?.[0] ?? [0.74, 0.055, 1.32, 0, -0.224][mood]) + (mouth === 2 ? (pose ? 0.07 : 0.183) : 0)
+  const aperture = opening * (pose?.[1] ?? [1.094, 1.061, 0.826, 0.962, 0.896][mood])
   const lift = tilt + [0, 0, -0.05, 0.035, 0.092][mood]
   const brow = curve + [0, 0, 0.062, 0.059, -0.075][mood]
-  const browRise = [0, 0.026, 0.143, -0.337, -0.132][mood]
-  const browTilt = [0, 0, -0.11, 0.43, 0.185][mood]
-  const lipstick = code === 'A08' || code === 'A12' ? 0xd06973 : 0xc64c57
-  const eye = code === 'A04' ? 0x804830 : code === 'A01' ? 0x32242b : 0x50322d
-  const lips = code === 'A12' ? 0.76 : code === 'A05' || face === 4 ? 0.95 : 1
+  const browRise = pose?.[2] ?? [0, 0.026, 0.143, -0.337, -0.132][mood]
+  const browTilt = (pose?.[3] ?? [0, 0, -0.11, 0.43, 0.185][mood]) + (eyebrow === 2 ? 0.29 : 0)
+  const lipstick =
+    [0xb66b68, 0xdb9377, 0xc76a78, 0xf16e6c, 0x953e35, 0xbf4b6b, 0xaa4737, 0xc82435][lip] ??
+    (code === 'A08' || code === 'A12' ? 0xd06973 : 0xc64c57)
+  const eye =
+    [0x352124, 0x9c5f31, 0x75422c, 0x897040, 0x637466, 0xc68632][iris] ??
+    (code === 'A04' ? 0x804830 : code === 'A01' ? 0x32242b : 0x50322d)
+  const lips =
+    [1.017, 0.959, 0.982, 1.235, 0.74, 1.091][mouth] ??
+    (code === 'A12' ? 0.76 : code === 'A05' || face === 4 ? 0.95 : 1)
   const dimple = code === 'A10' && smile > 0.1 ? 0.226 * smile : 0
-  const arch = code === 'A05' || face === 4 ? 0.085 : 0.151
+  const arch =
+    [0.1, 0.235, 0.121, 0.177, 0.073, 0.05][mouth] ?? (code === 'A05' || face === 4 ? 0.085 : 0.151)
   return {
+    detail,
+    makeup,
+    bridge,
+    tip,
+    alar,
+    part: pose?.[4] ?? (mood === 2 ? 0.788 : 0),
+    bias: pose?.[5] ?? 0,
+    lipWidth: pose?.[6] ?? 1,
+    browWeight: [0.76, 1.21, 1, 0.721, 0.873, 1.12][eyebrow] ?? 1,
+    liner: [0.79, 0.95, 1, 0.88, 0.58, 1.33, 1.01, 1.47][makeup] ?? 1,
+    lowerLip: lip === -1 ? 0xe78080 : blend(lipstick, 0xffcfaf, 0.245),
+    shimmer: lip === 7 ? 0.51 : lip === 3 || lip === 6 ? 1.21 : 1,
     length,
     width,
     jaw,
@@ -187,7 +251,7 @@ function section(y: number, f: Profile): Section {
   return [y, width, at(2), at(3)]
 }
 
-function surface(layer: Section, x: number, k: number) {
+function surface(layer: Section, x: number, k: number, f: Profile) {
   const [y, , front, back] = layer
   let z = back + (front - back) * (0.5 + 0.5 * k)
   if (k <= 0) return z
@@ -200,10 +264,10 @@ function surface(layer: Section, x: number, k: number) {
   z += 0.159 * spot((q - 3.3) / 2.5, (y - 1.97) / 1.02)
   // The bridge, tip, alae and philtrum are part of the skin surface.
   z +=
-    1.44 * spot(x / 0.965, (y + 1.93) / 3.48) +
-    0.93 * spot(x / 1.155, (y + 2.69) / 0.94) -
+    1.44 * f.bridge * spot(x / (0.965 * f.alar), (y + 1.93) / 3.48) +
+    0.93 * f.tip * spot(x / (1.155 * f.alar), (y + 2.69) / 0.94) -
     0.229 * spot(x / 1.9, (y - 0.46) / 0.79)
-  z += 0.53 * spot((q - 0.968) / 0.66, (y + 2.94) / 0.55)
+  z += 0.53 * spot((q - 0.968 * f.alar) / 0.66, (y + 2.94) / 0.55)
   z += 0.086 * spot((q - 0.34) / 0.23, (y + 3.98) / 0.78) - 0.24 * spot(x / 1.58, (y + 6.34) / 0.55)
   z += 0.26 * spot(x / 2.22, (y + 7.79) / 1.23) + 0.283 * spot(x / 2.11, (y + 5.14) / 1.18)
   return z
@@ -215,20 +279,35 @@ function rouge(x: number, y: number, f: Profile) {
   const low = spot((q - 3.08) / 2.35, (y + 0.46) / 0.63)
   const nostril = spot((q - 0.52) / 0.91, (y + 3.27) / 0.35)
   const nose = spot(q / 1.4, (y + 2.55) / 1.28)
-  const blush = (0.296 + 0.052 * Math.max(0, f.smile - 0.75)) * cheek + 0.101 * nose
+  const blush =
+    ((f.makeup === 4 ? 0.117 : f.detail === 4 || f.makeup === 1 ? 0.453 : 0.296) +
+      0.052 * Math.max(0, f.smile - 0.75)) *
+      cheek +
+    0.101 * nose
   const crease =
-    0.493 * lid + 0.23 * low + 0.433 * nostril + 0.191 * spot((q - 1.02) / 0.49, (y + 1.14) / 2.1)
+    (f.makeup === 7 ? 0.81 : f.makeup === 4 ? 0.21 : 0.493) * lid +
+    (f.detail === 2 ? 0.37 : 0.23) * low +
+    0.433 * nostril +
+    0.191 * spot((q - 1.02) / 0.49, (y + 1.14) / 2.1)
   const corner =
     0.28 * spot((q - 2.22) / 0.75, (y + 5 - 0.31 * f.smile) / 0.56) +
     f.dimple * spot((q - 2.97) / 0.4, (y + 4.48) / 0.37)
   const shadow = 0.23 * spot(q / 2, (y + 6.34) / 0.42)
   const sand = blend(0xf7cebc, 0xf6717c, blush)
-  const base = blend(sand, 0x853938, crease + corner + shadow)
+  const base = blend(
+    sand,
+    f.makeup === 7 ? 0x4d3543 : f.makeup === 2 ? 0x75412f : f.makeup === 6 ? 0xae633a : 0x853938,
+    crease + corner + shadow,
+  )
   const highlight =
     0.63 * spot(q / 0.45, (y + 2.52) / 0.37) +
     0.24 * spot(q / 0.54, (y + 1.19) / 2.06) +
     0.29 * spot((q - 3.24) / 1.74, (y + 0.88) / 0.45)
-  return blend(base, 0xfff8ef, highlight)
+  return blend(
+    base,
+    0xfff8ef,
+    highlight * (f.makeup === 2 ? 0.6 : f.detail === 5 || f.makeup === 3 ? 1.36 : 1),
+  )
 }
 
 // A disk projected into a curved patch. The upper and lower edges
@@ -279,7 +358,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       const s = crossSections[i],
         a = arclength(t),
         x = s[1] * Math.sin(a)
-      return at(x, s[0], surface(s, x, Math.cos(a)))
+      return at(x, s[0], surface(s, x, Math.cos(a), f))
     },
     (i, t) => {
       const [y, w] = crossSections[i]
@@ -291,7 +370,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
   )
   const front = (x: number, y: number, lift: number) => {
     const s = section(y, f)
-    return at(x, y, surface(s, x, Math.sqrt(Math.max(0.01, 1 - (x / s[1]) ** 2))) + lift)
+    return at(x, y, surface(s, x, Math.sqrt(Math.max(0.01, 1 - (x / s[1]) ** 2)), f) + lift)
   }
   const stroke = (
     segments: number,
@@ -309,12 +388,31 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
     }
     m.path(path, widths, ink(c), m.envelope ? 5 : n)
   }
+  if (!m.envelope) {
+    if (f.detail === 3) m.ball(front(-4.88, -0.63, 0.055), 0.105, ink(0x63382f), face, 6)
+    if (f.detail === 0 || f.detail === 1) {
+      const pores = f.detail === 1
+      for (let i = 0; i < (pores ? 46 : 24); i++) {
+        const x = (i % 2 ? 1 : -1) * (3.25 + 2.216 * Math.sin(i * 3.612))
+        const y = -1.74 + 0.79 * Math.cos(i * 5.372) - 0.26 * Math.cos(i * 3.1)
+        m.ball(
+          front(x, y, 0.055),
+          pores ? 0.034 : 0.064 + 0.017 * Math.sin(i),
+          paint(pores ? 0xe3ab9e : 0xc78268),
+          face,
+          5,
+        )
+      }
+    }
+  }
   const closed = recipe.custom.pose?.view === 'closed' && !recipe.custom.pose.headEdited
-  const drop = r.downward?.drop ?? 0
+  const glance = (r.edits?.face?.gazeX ?? 0) * 0.0115
+  const elevation = (r.edits?.face?.gazeY ?? 0) * 0.0163
+  const drop = r.downward?.drop ?? Math.max(0, -elevation)
   for (const s of sides) {
     m.ball(at(s * 7, -1, 0.02), [0.94, 2.31, 1.24], paint(0xe9ae9d), face, 8)
     if (!m.envelope) m.ball(at(s * 7.56, -0.95, 0.35), [0.444, 1.58, 0.7], paint(0xcc8c7f), face, 7)
-    m.ball(at(s * 7.47, -3.06, 0.59), 0.385, gold, face, 6)
+    earring(m, r, recipe.closet?.pieces.earrings, s)
     const center = 3.145 * f.width
     const x = (a: number) => s * (center + a * f.half)
     const axis = (a: number) => 0.199 + (f.lift - 0.73 * drop) * a - 0.008 * a * a
@@ -322,7 +420,9 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
     // The upper lid follows a lowered iris more than the lower lid. Ease
     // the outer corners as the gaze drops so the lashes don't flare upward.
     const upper = (a: number) =>
-      axis(a) + (closed ? -0.214 : f.aperture * (1 - 0.17 * a) * (1 - 2 * drop)) * span(a)
+      axis(a) +
+      (closed ? -0.214 : f.aperture * (1 - s * f.bias * 0.26) * (1 - 0.17 * a) * (1 - 2 * drop)) *
+        span(a)
     const lower = (a: number) => axis(a) - (f.aperture * (0.81 + 0.13 * a) + 0.2 * drop) * span(a)
     const cornea = (a: number, y: number, d: number) => {
       const h = (y - axis(a)) / f.aperture
@@ -336,8 +436,8 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
         (a, v) => cornea(a, lower(a) * (1 - v) + upper(a) * v, 0),
         (a, v) => ink(blend(0xfff2e9, 0xa97977, 0.2 * a * a + 0.33 * v ** 4 + 0.5 * drop)),
       )
-      const irisX = -0.052,
-        irisY = 0.269 - drop,
+      const irisX = -0.052 + s * glance,
+        irisY = 0.269 - drop + Math.max(0, elevation),
         irisRadius = 0.819 / f.half
       patch(
         m,
@@ -361,7 +461,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       const glint = (a: number, y: number, lift: number, size: number, c: number) => {
         // Keep reflections inside the narrowing eye, including narrow lids
         // on a smiling face. They travel with the iris, not the cheek.
-        if (drop) {
+        if (drop || elevation || glance) {
           size = Math.min(size, (upper(a) - lower(a)) * 0.21)
           y = clamp(y, lower(a) + size, upper(a) - size)
         }
@@ -369,12 +469,13 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       }
       glint(
         irisX - 0.135 * s,
-        0.496 - 0.9 * drop,
+        0.496 - 0.9 * drop + Math.max(0, elevation),
         m.envelope ? 0.33 : 0.112,
         m.envelope ? 0.186 : 0.138,
         0xfffcf4,
       )
-      if (!m.envelope) glint(irisX + 0.163 * s, 0.03 - 0.55 * drop, 0.092, 0.072, 0xffe8ce)
+      if (!m.envelope)
+        glint(irisX + 0.163 * s, 0.03 - 0.55 * drop + Math.max(0, elevation), 0.092, 0.072, 0xffe8ce)
       stroke(
         10,
         (u) => {
@@ -401,7 +502,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
         if (a <= 1) return cornea(a, upper(a), 0.069)
         return front(x(a), upper(1) + (a - 1) * (1.29 - 2.08 * drop), 0.121)
       },
-      (u) => 0.014 + 0.123 * Math.sin(Math.PI * u) ** 0.56 * (0.57 + u),
+      (u) => 0.014 + f.liner * 0.123 * Math.sin(Math.PI * u) ** 0.56 * (0.57 + u),
       0x361f26,
     )
     // Follow the actual lid curve. Taper each lash outwards from the
@@ -410,7 +511,7 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       for (let i = 0; i < 6; i++) {
         const a = 0.16 + 0.149 * i
         const h = upper(a)
-        const length = 0.31 + 0.05 * Math.sin(i * 1.41) + 0.013 * i
+        const length = (f.makeup === 1 ? 0.413 : 0.31) + 0.05 * Math.sin(i * 1.41) + 0.013 * i
         const curl = 0.154 + 0.049 * i
         m.path(
           [
@@ -431,20 +532,21 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
         const y =
           1.992 +
           f.browRise +
+          s * f.bias * (0.47 + 0.67 * u) +
           f.brow * Math.sin(Math.PI * u * 0.92) +
           (0.13 + f.browTilt) * u +
           drop * (0.68 - 1.9 * u) -
           0.32 * soft((u - 0.69) / 0.31)
         return front(s * q, y, 0.092)
       },
-      (u) => 0.014 + 0.152 * Math.sin(Math.PI * u ** 0.7) ** 0.55 * (1.09 - 0.4 * u),
+      (u) => 0.014 + f.browWeight * 0.152 * Math.sin(Math.PI * u ** 0.7) ** 0.55 * (1.09 - 0.4 * u),
       brow,
       5,
     )
     stroke(
       6,
       (u) => {
-        const q = s * (0.305 + 0.81 * u)
+        const q = s * f.alar * (0.305 + 0.81 * u)
         return front(q, -3.237 + 0.064 * Math.sin(Math.PI * u) - 0.038 * u, 0.094)
       },
       (u) => (m.envelope ? 0.081 : 0.057) * Math.sin(Math.PI * u) ** 0.59,
@@ -454,20 +556,26 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
 
   // One continuous cupid's bow and a fuller lower lip meet at the seam.
   const laugh = recipe.parts.mood === 2
-  const half = 2.078 + (laugh ? 0.415 : 0.225) * f.smile
+  const half = (2.078 + (laugh ? 0.415 : 0.225) * f.smile) * f.lipWidth
   const seam = (a: number) =>
     -5.167 +
-    (laugh ? 0.182 : 0) +
+    (laugh ? 0.182 : 0.14 * f.part) +
+    f.bias * a * 0.78 +
     0.479 * f.smile * a * a +
     0.026 * Math.sin(2.3 * Math.PI * Math.abs(a)) * (1 - a * a)
-  const mouth = (a: number) => (laugh ? 0.788 * (1 - a * a) : 0)
-  if (laugh)
+  const mouth = (a: number) => f.part * (1 - a * a)
+  if (f.part > 0)
     patch(
       m,
       24,
       3,
       (a, v) => front(half * a, seam(a) - mouth(a) * v, 0.158),
-      (a, v) => ink(blend(0xfff2dd, 0x873234, 0.33 * a * a + v ** 3)),
+      (a, v) =>
+        ink(
+          laugh
+            ? blend(0xfff2dd, 0x873234, 0.33 * a * a + v ** 3)
+            : blend(0x60212d, 0xac4654, v * v * (1 - a * a)),
+        ),
     )
   for (const top of [true, false]) {
     patch(
@@ -486,9 +594,10 @@ function faceModel(m: Sculpt, r: Rig, recipe: Recipe, tint: number) {
       (a, v) =>
         ink(
           blend(
-            top ? f.lipstick : 0xe78080,
+            top ? f.lipstick : f.lowerLip,
             top ? 0xf58f87 : 0xffbca5,
-            0.56 * v ** 5 + (top ? 0.23 : 0.67) * spot((a + 0.16) / 0.434, (v - 0.44) / 0.223),
+            f.shimmer *
+              (0.56 * v ** 5 + (top ? 0.23 : 0.67) * spot((a + 0.16) / 0.434, (v - 0.44) / 0.223)),
           ),
         ),
     )
@@ -518,17 +627,19 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
     m.envelope && covered
       ? (x: number, y: number, z: number) => basis(x, Math.min(y, 4.47 - x * 0.051), z)
       : basis
-  const pixie = code === 'H07',
-    french = code === 'H01',
-    princess = code === 'H11',
-    split = code === 'H03'
-  const half = code === 'H02',
+  const cast = castHair(recipe)
+  const pixie = cast?.pixie ?? code === 'H07',
+    french = code === 'H01' || cast?.id === 14,
+    princess = cast?.princess ?? code === 'H11',
+    split = cast?.split ?? code === 'H03'
+  const half = cast?.half ?? code === 'H02',
     braid = code === 'H06',
     side = code === 'H10'
   const bob = hair === 0 && !pixie
   const loose = bob || hair === 1 || hair === 2 || half
-  const wave = hair === 1
-  const bangs = (bob && code !== 'H05') || princess || side
+  const wave = cast?.wave ?? hair === 1
+  const fringe = recipe.portrait?.bangs
+  const bangs = fringe !== undefined ? fringe < 5 : (bob && code !== 'H05') || princess || side
   const paint = (color: number) => hairPaint(m, color)
   const tone = (t: number) => paint(dim(base, t))
   // Mipmaps smooth fine hair as the camera pulls back. Vary repetitions
@@ -617,15 +728,19 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
     }
   }
   const part =
-    split || pixie
-      ? -2.5
-      : code === 'H05'
-        ? -1.74
-        : french
-          ? 0.49
-          : wave && code !== 'H08'
-            ? -1.34
-            : -0.13
+    fringe === 3
+      ? -2.12
+      : fringe === 1 || fringe === 5
+        ? 0
+        : split || pixie
+          ? -2.5
+          : code === 'H05'
+            ? -1.74
+            : french
+              ? 0.49
+              : wave && code !== 'H08'
+                ? -1.34
+                : -0.13
   const peak = 12.59 + (wave ? 0.48 : 0)
   const line = (t: number) => {
     const f = Math.cos(t),
@@ -678,8 +793,8 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
   // Back curtain with a rounded undercut on a bob and an uneven hem on
   // longer hair. A curved cross-section follows the back of the skull.
   if (loose) {
-    const end = french ? 9.71 : bob ? 10.86 : half ? 30 : princess ? 34 : wave ? 38 : 43
-    const samples = m.envelope ? 8 : bob ? 9 : wave ? 15 : 13
+    const end = cast?.end ?? (french ? 9.71 : bob ? 10.86 : half ? 30 : princess ? 34 : wave ? 38 : 43)
+    const samples = m.envelope ? 8 : bob ? 9 : cast?.family === 4 ? 23 : wave ? 15 : 13
     // Start the back at the crown so fibres flow through the nape to
     // the tips without a visible seam where the two surfaces meet.
     const cap = m.envelope ? 0 : 4
@@ -709,7 +824,14 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
               Math.sin(Math.PI * u))
         const offset = -Math.sin(flow),
           f = Math.cos(flow)
-        const spread = wave ? 0.57 * Math.sin(u * 12 + Math.sin(t)) : 0.17 * Math.sin(u * 9)
+        const curls = cast?.family === 4
+        const spread = cast?.ripple
+          ? cast.ripple *
+            (curls ? 1.68 : 0.86) *
+            Math.sin(u * (curls ? 16 + (cast.j % 6) * 2.3 : 15) + Math.sin(t))
+          : wave
+            ? 0.57 * Math.sin(u * 12 + Math.sin(t))
+            : 0.17 * Math.sin(u * 9)
         const edge = soft((u - 0.73) / 0.27),
           w = 8.74 + spread + (bob ? -0.84 * edge : 1.48 * soft((u - 0.16) / 0.45))
         const x =
@@ -728,7 +850,7 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
           (2.13 + 0.5 * Math.sin(Math.PI * u)) *
           (1 - 0.93 * edge) *
           (0.08 + 0.92 * soft((u * (end + 4.16)) / 5))
-        const bump = 0.18 * Math.cos(t * 15 + u * 5) + spread * 0.45
+        const bump = 0.18 * Math.cos(t * 15 + u * 5) + spread * (curls ? 0.81 : 0.45)
         const z = -8.34 + 1.26 * deep + offset * offset * 7.76 + (thickness + bump) * f
         let p = at(x, y, z)
         if (!bob) {
@@ -762,6 +884,16 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
     const wide = wave ? 0.64 : 0
     const guide = (x: number, y: number, z: number, w: number): Lock => [at(s * x, y, z), w]
     const shoulder = (x: number, y: number, z: number, w: number): Lock => {
+      if (cast?.end && y < 0) {
+        y *= clamp((cast.end - 16.5) / 22, 0.21, 1.41)
+        if (cast.family === 4) {
+          const frequency = 0.43 + 0.047 * (cast.j % 6)
+          const a = y * frequency + s * 0.71
+          x += 1.18 * cast.ripple * Math.sin(a)
+          z += 0.98 * Math.sin(a * 1.27)
+          w *= 1.17
+        }
+      }
       const tip = z > 0 && !m.envelope ? soft((-y - 4) / 13) : 0
       return [back(s * x + 0.21 * tip * Math.sin(0.43 * y), y + s * 0.289 * tip, z), w]
     }
@@ -807,7 +939,7 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
         0.935,
       )
       if (!bob && !tuck && !half) {
-        const curl = code === 'H08' ? 1.42 : wave ? 1 : 0
+        const curl = cast?.ripple ?? (code === 'H08' ? 1.42 : wave ? 1 : 0)
         const n = code === 'H04' ? 1.3 : 0
         lock(
           [
@@ -868,35 +1000,56 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
       )
     }
     if (bangs) {
-      const count = princess ? 6 : 7
+      const full = fringe === undefined ? princess : fringe === 4
+      const count = full ? 6 : 7
       for (let i = 0; i < count; i++) {
         const q = (i + 0.5) / count
-        const x = princess
-          ? 5.77 * q
-          : [0.47, 1.13, 1.84, 2.63, 3.53, 4.49, 5.28][i] + 0.16 * s * Math.cos(i * 3.5)
-        const y = princess
-          ? 2.21 - 0.09 * q + 0.044 * Math.cos(i * 4)
-          : 2.147 + 0.32 * Math.cos(4 * i + s * 2) - q * q * 0.776
-        const w = princess ? 0.678 : (french ? 0.356 : 0.424) + 0.103 * Math.sin(i * 2.37 + s)
+        const x =
+          fringe === 1
+            ? 1.3 + 4.72 * q
+            : fringe === 3
+              ? 1.25 * s + 4.6 * q
+              : full
+                ? 5.77 * q
+                : [0.47, 1.13, 1.84, 2.63, 3.53, 4.49, 5.28][i] + 0.16 * s * Math.cos(i * 3.5)
+        const y =
+          fringe === 4
+            ? 3.12 - 0.24 * q
+            : fringe === 1
+              ? 4.9 - 4.26 * q
+              : fringe === 3
+                ? 3.15 - 1.31 * s * q
+                : full
+                  ? 2.21 - 0.09 * q + 0.044 * Math.cos(i * 4)
+                  : 2.147 + 0.32 * Math.cos(4 * i + s * 2) - q * q * 0.776
+        const w = full
+          ? 0.678
+          : (fringe === 0 ? 0.269 : fringe === 2 ? 0.503 : french ? 0.356 : 0.424) +
+            0.103 * Math.sin(i * 2.37 + s)
         const z = 9.06 - 0.053 * x * x
         lock(
           [
             guide(0.59 * part * s + 0.44 * x, 11.21, 4.8, 0.32),
             guide(0.35 * part * s + 0.59 * x, 8.38, 7.986 - 0.044 * x * x, 0.53),
-            guide(0.68 * x + 0.22, 6.19, 9.21 - 0.046 * x * x, princess ? 0.76 : 0.54),
-            guide(0.79 * x + 0.096 + (princess ? 0 : 0.197 * s), 4.65, z + 0.57, w * 1.17),
+            guide(0.68 * x + 0.22, 6.19, 9.21 - 0.046 * x * x, full ? 0.76 : 0.54),
             guide(
-              (princess ? 0.92 : 0.876) * x + 0.12 + (princess ? 0 : 0.28 * s),
+              0.79 * x + 0.096 + (full ? 0 : 0.197 * s),
+              Math.max(4.65, y + 1.27),
+              z + 0.57,
+              w * 1.17,
+            ),
+            guide(
+              (full ? 0.92 : 0.876) * x + 0.12 + (full ? 0 : 0.28 * s),
               y + 1.03,
               z + 0.46,
-              princess ? w * 1.1 : w * 0.755,
+              full ? w * 1.1 : w * 0.755,
             ),
-            guide(x + (princess ? 0 : 0.164 * s), y, z, princess ? w * 0.957 : 0.021),
+            guide(x + (full ? 0 : 0.164 * s), y, z, full ? w * 0.957 : 0.021),
           ],
           0.46,
           0.99 + 0.067 * Math.cos(i * 5 + s),
         )
-        if (!princess && i % 2 === 1)
+        if (!full && i % 2 === 1)
           lock(
             [
               guide(0.62 * x + 0.38, 7.34, 8.41 - 0.044 * x * x, 0.051),
@@ -923,7 +1076,7 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
         1.19,
       )
     }
-    if (!bangs && !pixie) {
+    if (!bangs && !pixie && fringe !== 6) {
       const drop = code === 'H12' ? 1.49 : wave ? 0.92 : 0
       const sweep = start * 0.67
       lock(
@@ -1025,7 +1178,7 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
       )
     }
   }
-  if (pixie) {
+  if (pixie && (!cast || fringe === 3)) {
     for (let j = 0; j < 3; j++)
       lock(
         [
@@ -1043,6 +1196,10 @@ function locks(m: Sculpt, r: Rig, recipe: Recipe, base: number) {
     const studs = [at(7.42, 4.67, 5.93), at(8.49, 3.74, 4.82), at(9.29, 2.87, 3.51), at(9.7, 2.13, 2.34)]
     m.path(studs, 0.196, gold)
     for (const p of studs) m.ball(p, 0.416, 0xffe8c3, face, 7)
+  }
+  if (cast) {
+    castLocks(cast, m, r, at, back, lock, tone, covered)
+    return
   }
   if (braid || side) {
     // Side ties cross the shoulder along a shared line. The plait uses
@@ -1168,8 +1325,13 @@ const swatches: Record<string, number> = {
 const natural = [0x744435, 0x553029, 0x26222d, 0x3c2a2f, 0x835135, 0x29212b]
 export function portrait(m: Sculpt, r: Rig, recipe: Recipe) {
   const code = recipe.custom.hair?.code
-  const tint = code && Object.hasOwn(swatches, code) ? swatches[code] : natural[recipe.parts.hair]
+  const tint =
+    [
+      0x201c22, 0x192235, 0x774a31, 0x643627, 0x42251e, 0xc9aa77, 0xb58969, 0x883928, 0x776965, 0x36272b,
+      0xd3c7b2, 0xb9868e,
+    ][recipe.portrait?.tint ?? -1] ??
+    (code && Object.hasOwn(swatches, code) ? swatches[code] : natural[recipe.parts.hair])
   faceModel(m, r, recipe, tint)
   locks(m, r, recipe, tint)
-  headwear(m, r, headpiece(recipe))
+  headwear(m, r, headpiece(recipe), recipe.closet?.pieces.hat)
 }

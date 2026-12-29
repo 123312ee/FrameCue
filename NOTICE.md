@@ -37,3 +37,12 @@ Running the renderer downloads additional models only through the explicit setup
 - lllyasviel / ControlNet v1.1 OpenPose, OpenRAIL. https://huggingface.co/lllyasviel/control_v11p_sd15_openpose
 
 Exact revisions, sizes and SHA-256 digests are listed in renderer/models.lock.json. The optional garment training corpus consists exclusively of the four FrameCue illustration atlases identified in renderer/garments.lock.json. Python dependencies in renderer/requirements.txt retain the licenses of their authors.
+
+### OpenAI CLIP vocabulary
+
+`art/clip-merges.json` contains the first 48,894 ranked merges from
+[OpenAI CLIP](https://github.com/openai/CLIP/blob/main/clip/bpe_simple_vocab_16e6.txt.gz),
+Git blob `7b5088a527f720063f044eb928eee315f63b2fc0`.
+Copyright (c) 2021 OpenAI. MIT, [license here](licenses/OpenAI-CLIP.txt).
+The offline estimator follows the CLIP tokenizer, excluding start/end tokens.
+It does not run a neural network. Rebuild with `tools/clip-tokens.mjs`.

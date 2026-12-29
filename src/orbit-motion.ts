@@ -1,10 +1,13 @@
+import { legCue } from './rig-stance.ts'
+import { articulated, axial, gaze, croppedArm } from './rig-language.ts'
 // A card can describe "the hand on the left of the image". After an orbit,
 // describe the *anatomical* hand from its socket and give its new position.
 // Do not reuse an authored camera-relative clause for a different vantage.
+import { keywords } from './tags.ts'
 import { arms, legs, props } from './catalog.ts'
 import type { Recipe } from './engine.ts'
 import type { Gesture } from './pose3d-patterns.ts'
-import type { Arm, Rig } from './pose3d-rig.ts'
+import type { Arm, Rig, V } from './pose3d-rig.ts'
 import type { Point } from './observations.ts'
 
 type Phrase = readonly [string, string]
@@ -118,6 +121,23 @@ function hand(rig: Rig, arm: Arm, zh: boolean) {
   )
     return zh ? '轻搭在上方的膝盖上' : 'resting on the raised knee'
   if (arm.hand === 14) return zh ? '将物品向身前递出' : 'offering the object in front of her'
+  if (arm.hand === 8) return zh ? '绕到身后' : 'resting behind her back'
+  if (arm.hand === 0)
+    return zh ? '自然垂在身侧，手指放松微弯' : 'relaxed by her side, fingers softly curved'
+  if (arm.hand === 3) return zh ? '轻扶腰侧，肘部朝外' : 'resting against her waist with the elbow out'
+  if (arm.hand === 4)
+    return zh ? '抬起挥动，掌心向前，手指微张' : 'waving, palm facing forward with fingers parted'
+  if (arm.hand === 5)
+    return zh ? '搭在对侧手臂上，前臂横过腰腹' : 'on the opposite arm, forearm folded across her waist'
+  if (arm.hand === 9) return zh ? '举过头顶，手肘微屈' : 'raised overhead, elbow slightly bent'
+  if (arm.hand === 10)
+    return zh ? '向身侧平展，掌心略向下' : 'extended to the side, palm turned slightly down'
+  if (arm.hand === 11) return zh ? '轻落在膝上' : 'resting lightly on the knee'
+  if (arm.hand === 12) return zh ? '抬起，指节轻托脸侧' : 'raised with the knuckles supporting her cheek'
+  if (arm.hand === 13)
+    return zh
+      ? '伸向对侧肩头，指尖轻触衣料'
+      : 'crossing toward the opposite shoulder, fingertips touching fabric'
   return arms[arm.hand][zh ? 'zh' : 'en']
 }
 function lower(r: Recipe, rig: Rig, zh: boolean, points: Point[]) {
@@ -125,6 +145,8 @@ function lower(r: Recipe, rig: Rig, zh: boolean, points: Point[]) {
   const full = points[10].v && points[13].v
   const leg = r.parts.legs
   const sit = stance[rig.mode][zh ? 0 : 1]
+  const action = legCue(r, rig, points, zh, (x) => location(x, zh))
+  if (action) return action
   if (!hasKnee) return sit
   const base = rig.plan?.base
   if (full && base) {
@@ -178,26 +200,56 @@ function lower(r: Recipe, rig: Rig, zh: boolean, points: Point[]) {
   }
   return lines.join(zh ? '，' : ', ')
 }
-export function orbitMotion(r: Recipe, rig: Rig, points: Point[], lang: 'zh' | 'en' | 'sd') {
+export function orbitMotion(r: Recipe, rig: Rig, points: Point[], lang: 'zh' | 'en' | 'sd', viewer?: V) {
   const zh = lang === 'zh',
     sd = lang === 'sd'
-  const words = [sd ? stance[rig.mode][1] : lower(r, rig, zh, points)]
+  if (rig.edits) {
+    const title = legCue(r, rig, points, zh, (x) => location(x, zh)) ?? stance[rig.mode][zh ? 0 : 1]
+    return articulated(
+      r,
+      rig,
+      points,
+      lang,
+      title,
+      (arm) => hand(rig, arm, zh),
+      (x) => location(x, zh),
+      viewer,
+    )
+  }
+  const words = [lower(r, rig, zh, points), ...axial(rig, points, zh)]
   if (rig.tags.includes('post')) words.push(zh ? '肩背倚柱' : 'shoulder resting against the post')
+  // Standard rigs encode prop contact as 6 (grip), 7 (support), 14 (offer).
+  // Condense the entire action into one unbreakable short-model phrase.
+  const grips = rig.arms.map(
+    (arm, i) =>
+      !!(sd && !arm.gesture && rig.prop && [6, 7, 14].includes(arm.hand) && points[4 + i * 3].v),
+  )
   for (const [i, arm] of rig.arms.entries()) {
+    if (grips[i]) continue
     const wrist = points[4 + i * 3]
-    if (!wrist.v) continue
+    if (!wrist.v) {
+      const visible = croppedArm(rig, i, points, zh)
+      if (visible) words.push(visible)
+      continue
+    }
     const motion = hand(rig, arm, zh)
     const name = zh ? ['人物右手', '人物左手'][i] : ['her right hand ', 'her left hand '][i]
     const place = location(wrist.x, zh)
-    const label = sd
-      ? motion
-      : zh
-        ? name + motion + '，手腕在' + place
-        : name + motion + ', wrist at ' + place
+    const label = name + motion + (sd ? '' : (zh ? '，手腕在' : ', wrist at ') + place)
     if (!words.includes(label)) words.push(label)
   }
   if (r.parts.prop && (points[4].v || points[7].v) && (rig.contact !== 'vase' || r.propName))
-    words.push(r.propName || props[r.parts.prop][zh ? 'zh' : 'en'])
+    if (grips.some(Boolean)) {
+      const name = r.propName || keywords.prop[r.parts.prop].split(',')[0]
+      const i = grips.indexOf(true)
+      const motion = rig.arms[i].hand === 14 ? 'offering ' : 'holding '
+      words.push(
+        motion +
+          name +
+          ' in ' +
+          (grips.every(Boolean) ? 'both hands' : i === 0 ? 'right hand' : 'left hand'),
+      )
+    } else words.push(r.propName || props[r.parts.prop][zh ? 'zh' : 'en'])
   if (points[14].v || points[15].v) {
     if (rig.downward) {
       if (sd) words.push('looking down')
@@ -206,9 +258,14 @@ export function orbitMotion(r: Recipe, rig: Rig, points: Point[], lang: 'zh' | '
           zh ? '低头确认鞋尖前的干地' : 'looking down at the dry ground ahead of the leading foot',
         )
       else words.push(zh ? '下巴微收，目光向下' : 'chin lowered, eyes looking down')
-    } else if (r.custom.pose?.headEdited && r.parts.head === 4 && rig.face[2][1] > 0) {
+    } else if (
+      (!r.custom.pose || r.custom.pose.headEdited) &&
+      r.parts.head === 4 &&
+      rig.face[2][1] > 0
+    ) {
       words.push(zh ? '下巴微抬，目光向上' : 'looking up')
-    }
+    } else
+      words.push(...gaze(rig, zh, r.custom.pose?.view === 'closed' && !r.custom.pose.headEdited, viewer))
   }
   return words.join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
 }

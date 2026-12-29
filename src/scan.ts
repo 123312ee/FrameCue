@@ -254,7 +254,7 @@ function candidates(t: Report, d: Draft) {
  <div id="pose-notes" class="notes">${m?.notes.map(esc).join('。') || (!m ? '没有可靠的人体骨架。请以照片为准。' : '左右方向按观看者视角描述。')}</div>
  ${gestures.length ? `<label class="check-line"><input id="use-gesture" type="checkbox" ${d.gesture ? 'checked' : ''}>采用手势估计 · ${esc(gestures.join('、'))}</label>` : ''}
  ${m ? '<div id="scan-prop-review" hidden><label class="control-name" for="scan-prop">套用到创作台的道具</label><select id="scan-prop" aria-describedby="scan-prop-note" style="width:100%;max-width:100%"></select><p id="scan-prop-note" class="notes" aria-live="polite"></p></div>' : ''}
- ${m ? '<p class="notes">创作台会套用最接近的姿势、景别和选定的道具，锁定项保持不变。手改动作和补充细节仅用于图片提示词。</p>' + btn('transfer', '套用姿势到创作台', 'arrow-up-right', 'plain transfer') + btn('bones', '导出人物姿势骨架', 'person-standing', 'link small bone-link') : ''}</section>
+ ${m ? '<p class="notes">创作台会套用最接近的姿势、景别和选定的道具，锁定项保持不变。手改动作和补充细节仅用于图片提示词。</p>' + btn('transfer', '套用姿势到创作台', 'arrow-up-right', 'plain transfer') + btn('transfer-rig', '估计并微调 3D 关节', 'box', 'plain transfer') + btn('bones', '导出人物姿势骨架', 'person-standing', 'link small bone-link') : ''}</section>
  ${colorOptions(t, d)}
  <label class="extra"><span>补充细节</span><textarea rows="2" maxlength="600" id="additional" placeholder="如白瓷杯放在蓝色布面书上，杯口有浅色奶泡">${textareaText(d.extra)}</textarea></label>
  </div>`
@@ -278,6 +278,7 @@ export function scanner() {
  }
  ${error ? `<p role="alert" class="error">${esc(error)}</p>` : ''}
  ${unprocessed ? `<div class="manual-offer"><strong>${esc(unprocessed.title)}</strong><div>${btn('manual-photo', d ? '换成新图并手动标注' : '手动标注这张图', 'file-pen-line', 'plain')}${btn('dismiss-photo', d ? '放弃新图' : '移除', 'x', 'link small')}</div>${d ? '<small>换图会替换上方的图片与改稿。需要保留时，请先下载图片提示词。</small>' : ''}</div>` : ''}
+ ${!busy ? btn('reference', c ? '按图拆解提示词' : '多图融合与反推', 'sparkles', 'plain fc-scan-ref') : ''}
  <div class="scan-examples"><h3>试试示例</h3>${suggestions()}</div>
  ${d ? `<div class="scan-writing"><div class="control-name"><h2>图片提示词</h2>${glyph('scan-download', '保存图片提示词', 'download')}</div><textarea id="caption" aria-label="图片提示词" rows="6" maxlength="4000">${textareaText(draftText())}</textarea><p id="caption-edited" class="notes" ${d.description === null ? 'hidden' : ''}>手动稿已保留。更改标注不会改写此稿，点「重新整理」会替换手动文字。</p><div class="row gap">${btn('reset-caption', '重新整理', 'refresh-ccw', 'plain')}${btn('copy-scan', '复制提示词', 'copy', 'primary flex1')}</div></div>` : ''}
  </section><section class="scan-right card">${

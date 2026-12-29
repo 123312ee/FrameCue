@@ -212,6 +212,18 @@ export async function productionImages(r: Recipe, pack?: Pack, edge = 1500, orbi
   }
 }
 
+/** White marks the actor. This is a luminance mask, not an RGBA cut-out. */
+export function silhouette(actor: Picture) {
+  const { c, ctx } = canvasFor(actor.width, actor.height)
+  ctx.drawImage(actor, 0, 0)
+  ctx.globalCompositeOperation = 'source-in'
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, c.width, c.height)
+  ctx.globalCompositeOperation = 'destination-over'
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, c.width, c.height)
+  return c
+}
 export async function productionZip(
   r: Recipe,
   lang: Language,
@@ -235,6 +247,7 @@ export async function productionZip(
     await picture('01-reference.png', files.sheet)
     await picture('02-pose.png', files.pose)
     await picture('03-depth.png', files.matte)
+    await picture('04-mask.png', silhouette(files.actor))
     text('02-pose.json', JSON.stringify(files.doc, null, 2))
     await picture('preview/composition.png', files.composition)
   }
@@ -285,7 +298,7 @@ export async function productionZip(
         ? '支持参考图的模型可上传 01-reference.png。要求生成一张照片，避免照着画分栏、文字和人台。图片只供本次创作参考，请留意其中的个人内容。'
         : '这是纯文字包，未包含任何图片。',
       withImages
-        ? '支持姿势控制时，02-pose.png 是 OpenPose 骨架图，02-pose.json 为同一画幅的 COCO-18 像素坐标，二选一。03-depth.png 是近亮远暗的相对深度图。两张控制图已完成预处理，按相同画幅使用。'
+        ? '支持姿势控制时，02-pose.png 是 OpenPose 骨架图，02-pose.json 为同一画幅的 COCO-18 像素坐标，二选一。03-depth.png 是近亮远暗的相对深度图。两张控制图已完成预处理，按相同画幅使用。04-mask.png 是人物遮罩，白色为人物、黑色为背景，按亮度读取。'
         : '',
       withImages
         ? 'preview/composition.png 是近似构图，供人核对。人脸、面料和复杂遮挡以选款板和文字为准。'

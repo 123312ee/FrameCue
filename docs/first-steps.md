@@ -1,5 +1,7 @@
 # 第一次用 FrameCue
 
+**2.0 快捷入口** 在「一句话试搭」输入“咖啡厅，白色衬衫、浅蓝牛仔裤，双手捧杯，手机半身照，窗边光”。选一个方案，按 Ctrl + Enter 在[提示词工坊](workshop.md)改写任意段落。要看动作对应的实拍效果，参考 [Windows 启动方式](windows.md) 和 [本地生图](comfy.md)。
+
 **试着把一张双手插袋的搭配，改成低头查看手机。** 这次用公开版的第 7 组。选款、看构图、改稿和保存都可以离线完成，无需账号或密钥。
 
 **想先看成图？** 打开「上手指南 → 预览和成图能对上吗？」。也可在内置搭配册搜 `425`，点「查看搭配 → 成片对照」，放大后选手部，比较落在座面上和膝盖上的两只手。再试 `413`，看金线和裙摆。点击「下载实测原包」能拿到当时的原始输入。详见[两次出图实测](production.md)。
@@ -8,7 +10,7 @@
 
 想先转一转人台，可以搜 `425`，打开「查看搭配 → 3D 预览」。返回后点「采用搭配 → 搭配板」，对照服装、长椅、礼帽和光线。也可以读[从一张图卡开始的图解](styling.md)。
 
-电脑上建议完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v1.5.1/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
+只需要离线试搭和编辑时，请完整解压[文件夹版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-folder.zip)。打开 `FrameCue-Quick` 文件夹，双击 `FrameCue.html`，并保留旁边的 `FrameCue-data` 文件夹。只想带一个文件，也可以解压[单文件版](https://raw.githubusercontent.com/123312ee/FrameCue/refs/tags/downloads-v2.0.0/FrameCue-offline.zip)，在浏览器里打开 `FrameCue.html`。手机使用已部署的网页。遇到不熟悉的按钮，点右上角的问号打开「上手指南」。
 
 | ① 找到一套搭配 | ② 改一个动作 | ③ 找回未存的文字 |
 | --- | --- | --- |

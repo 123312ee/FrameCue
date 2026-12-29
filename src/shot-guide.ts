@@ -121,7 +121,8 @@ export async function sceneCard(r: Recipe, pack?: Pack) {
     selected || (!r.custom.scene ? { ...cell('scenes', r.parts.scene), aspect: 1 } : undefined)
   return scene ? cardCanvas(scene) : undefined
 }
-function groundShadow(ctx: CanvasRenderingContext2D, g: Guide) {
+type ArtProjection = Pick<Guide, 'rig' | 'mesh' | 'projection'>
+function groundShadow(ctx: CanvasRenderingContext2D, g: ArtProjection) {
   if (g.projection.underFloor) return
   const contact = (v: V, rx: number, rz: number, strength: number) => {
     const [x, y, k] = g.projection.project([v[0], 0, v[2]])
@@ -173,7 +174,7 @@ export function stageArt(
   actor: HTMLCanvasElement,
   r: Recipe,
   bg: HTMLCanvasElement | undefined,
-  guide: Guide,
+  guide: ArtProjection,
 ) {
   const { width: w, height: h } = actor
   const { c, ctx } = canvasFor(w, h)

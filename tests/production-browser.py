@@ -302,7 +302,11 @@ def exercise(browser, url, args):
     page.evaluate("location.hash='studio=413&view=compare'")
     expect(button("produce/view/compare")).to_have_attribute("aria-pressed","true",timeout=25000)
     expect(dialog.locator(".prod-lens")).to_contain_text("-38°")
-    assert hashlib.sha256(dialog.locator(".prod-positive").inner_text().encode()).hexdigest()=="a68ed0bd0921d9f468e193aa6fd3edeb4eea856826318e74a4896670eca3e118"
+    # The current draft includes measured torso/head angles and may contain the expanded brief.
+    # The archived original stays byte-for-byte fixed and is checked separately below.
+    live=dialog.locator(".prod-positive").inner_text()
+    for phrase in ["乌梅色无袖礼服","上身向人物左侧转约9°","头部相对肩线向人物左侧转约7°","人物右手贴腰","深红帷幔"]:
+        assert phrase in live, (phrase,live[:500])
     if not args.offline:
         with page.expect_download(timeout=30000) as original:
             dialog.locator(".prod-original").click()

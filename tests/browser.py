@@ -72,6 +72,9 @@ def run():
                 click('lang/zh')
                 click('close')
         print('responsive views OK')
+        assert has_text('栗棕齐颌短发')
+        click('set/hair/3')
+        assert has_text('高马尾')
         click('extras/face')
         assert page.locator('dialog .default-card').count() == 6
         click('builtin/face/3')

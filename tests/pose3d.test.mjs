@@ -436,7 +436,7 @@ test('selected aspect previews share one 1800 px output box and retain the same 
   r.ratio = 1
   const html = pose3dPanel(r, true)
   assert.match(html, /跟随 9:16/)
-  assert.match(html, /value="viewport" aria-pressed="true"/)
+  assert.match(html, /value="selected" aria-pressed="true"/)
   assert.match(html, /data-do="pose-return"/)
   assert.doesNotMatch(html, /data-apply/)
 })

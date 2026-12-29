@@ -74,6 +74,18 @@ export function help(studio: boolean) {
  ${route('page/scan', 'scan-line', '从照片提取动作', '先试内置照片，自己的图片在浏览器内解析')}
  ${route('library', 'folder-heart', '继续上次的方案', '找回已保存的搭配、手改稿和千问指令')}
  </div>
+ ${
+   studio
+     ? `<h3>从自己的想法开始</h3>
+ <div class="guide-start">
+ ${route('guide-try/compose', 'wand-sparkles', '输入一句话试搭', '试试海边散步，白色针织衫、牛仔裤、白鞋，手机全身照')}
+ ${route('guide-try/closet', 'shirt', '按单品叠穿', '保留上衣，只换下装、鞋袜和配饰')}
+ ${route('guide-try/pose3d', 'box', '调整关节和机位', '选手势和动作，拖动关节，对好画幅再出图')}
+ ${route('guide-try/writer', 'sparkles', '打开提示词工坊', '按段落改稿、锁定和转写，Ctrl + Enter 可快速打开')}
+ </div>
+ <p>点击「本地生图」可导出 ComfyUI 工作流。用 Windows 完整版运行 Full.cmd 后可直接生成。先试「跟随当前构图」，工作台会把预览用作底图，配套模型还会启用动作骨架。检查原图再点「生成」。</p>`
+     : ''
+ }
  <h3>如何得到图片？</h3>
  ${route('guide-proof', 'columns-2', '预览和成图能对上吗？', '对照礼服细节，下载实际使用的指令和三张参考图')}
  ${studio && capabilities.has('photo') ? route('shot/open', 'aperture', '内置试拍', '本页生成并下载，只读取选款和构图参数') : ''}
@@ -96,7 +108,7 @@ export function help(studio: boolean) {
  <h3>保存文字版本</h3><p>在提示词旁点「编辑」，可调整正文、负面词，或在 SD 格式里调标签权重。另存手改稿后，切换语言仍可回到原稿。修改参数会恢复自动生成，保存的版本可从「我的方案」载入。</p>
  <h3>从照片提取细节</h3><p>在图像解析中选择、粘贴或拖入照片。物品框和关节仅作候选。核对文字后可复制，也可以把估算出的动作和取景带到创作台。</p>
  <h3>带走你的方案</h3><p>我的保存和搭配册分别导出。保存的方案只记在当前浏览器，含自定义文字，不含照片。方案 JSON 最多 500 套、32 MiB，浏览器空间不足时请先导出备份。手动导入的素材包刷新后需重新导入。任何文字进入生图服务前，请先检查隐私信息。</p>
- </details><p class="version">FrameCue 1.5.1 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
+ </details><p class="version">FrameCue 2.0.0 · ${standalone ? '离线版' : '本地处理'} ${btn('licenses', '开源许可', '', 'link tiny')}</p></div>`,
     'first-steps',
   )
 }
