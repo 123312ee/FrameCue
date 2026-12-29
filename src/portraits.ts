@@ -557,8 +557,16 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
         choices(all, 'framing', '全部景别')
       query.value = ''
       layer = 'original'
-      filter(true, local?.aliases.get(target ?? '') ?? target)
-      if (notice.hidden) target = undefined
+      const requested = local?.aliases.get(target ?? '') ?? target
+      // In the offline viewer a link may point at a different unzipped pack.
+      // Keep the deep link pending, but make the selected folder usable now.
+      if (local && requested && !all.some((r) => r.asset_id === requested)) {
+        packInfo += ' · 此目录不含链接中的照片，已显示本机照片'
+        filter(true)
+      } else {
+        filter(true, requested)
+        if (notice.hidden) target = undefined
+      }
     } catch (error) {
       if (!current() || request !== load) return
       const reason = selection && error instanceof Error ? error.message : ''
