@@ -204,5 +204,321 @@
   ["earrings", "晚装垂坠耳饰", [
     "eve159|drop|水滴切面长耳线|faceted teardrop threaders|孔雀蓝|gem|细链沿下颌垂落，末端悬一颗蓝绿宝石|a fine thread drops along the jaw to a single blue green gem",
     "eve160|hoop|双轨细环耳扣|double rail ear hoops|银灰|silver|两道小银环平行环住耳垂，外圈带细密切面|two parallel hoops hug each ear with tiny facets on the outer rail"
+  ]],
+  ["top", "法式与交颈内衣", [
+    "eve161|bra|墨蝶花窗文胸|butterfly plunge bra|炭灰|lace|两侧蝶翼镂空，深弧杯有哑光里衬，肩带细而平行|openwork butterfly wings, matte lined plunge cups and parallel straps",
+    "eve162|bra|白瓷小扇文胸|porcelain fan bra|雪白|guipure|立体扇形花片沿杯缘错落，覆白缎底，背扣窄|sculpted fan lace over white satin cups with a slim back clasp",
+    "eve163|bra|朱砂金环文胸|cinnabar link bra|朱红|silk|细带穿过金环后折返肩头，杯底收三道褶|fine straps loop through gold rings above three small gathers",
+    "eve164|bra|午夜蓝月牙内衣|midnight crescent bra|藏蓝|velvet|短绒深杯外缘镶窄银线，前中弧线如新月|deep velvet cups edged in silver with a crescent bridge",
+    "eve165|bra|莓露双结内衣|berry ribbon balconette|莓粉|charmeuse|直口缎杯上缀两枚小结，腋侧渐收成双带|straight satin cups with tiny bows and twin side straps",
+    "eve166|bra|青玉交领文胸|jade crossover bra|鼠尾草绿|chantilly|细蕾丝交叉抵达锁骨，内层有同色杯衬|fine crossover lace at the collarbones with matching lined cups",
+    "eve167|bra|杏色云肩文胸|apricot petal bra|杏橙|damask|两道花瓣形覆片绷在丝缎杯面，侧边用弹力细带|paired petal panels over satin cups and elastic side bands",
+    "eve168|bra|烟紫三角文胸|violet triangle bralette|鸢尾紫|stretch|斜裁三角双层杯拼宽下围，背后两根肩带并成一股|double triangle cups, a wide band and straps joining down the back"
+  ]],
+  ["top", "骨线束腰与马甲", [
+    "eve169|bustier|漆夜银扣束身衣|silver hook corset|墨黑|nappa|六根弧形鱼骨收向腰窝，前中一列雾银钩扣|six curved stays taper at the waist beside a row of brushed hooks",
+    "eve170|bustier|白茉莉长胸衣|jasmine longline corset|雪白|duchesse|长线分割延伸到腰尖，领边沿茉莉绣线起伏|long panels converge at a pointed hem with jasmine embroidery",
+    "eve171|bustier|绯缎交绳束身衣|scarlet laced bustier|朱红|satin|心形领口滚窄黑边，两侧有交叉绳和黄铜眼扣|black piping on a sweetheart edge, crossed laces through brass eyelets",
+    "eve172|bustier|雾银扇骨胸衣|silver fan boned bustier|银灰|metallic|扇骨状银缎片在腰间交汇，顶边保留小折角|silver panels fan from the waist up to folded tips",
+    "eve173|bustier|可可格纹束腰|cocoa check corset|栗棕|houndstooth|复古细格按鱼骨线对齐，背后系宽棕绒带|tiny checks aligned to the boning and a brown velvet back tie",
+    "eve174|bustier|海蓝珠绣胸衣|sapphire beaded bustier|钴蓝|bead|碎珠密缝在腰侧，托杯上端露一圈缎边|beads clustered along the waist under a narrow satin cup rim"
+  ]],
+  ["top", "斜肩与露背上衣", [
+    "eve175|halter|夜航垂坠挂脖衫|ink cowl halter|墨黑|charmeuse|领下垂出深弧，颈后双扣和低背之间留空|deep draped cowl, two neck buttons and a low open back",
+    "eve176|strap|牛奶细带吊带衫|milk bias camisole|雪白|silk|斜裁前片贴住腰线，细肩带连到低背的 V 形接缝|bias front skims the waist, straps meet a low V seam behind",
+    "eve177|off|石榴露肩短衫|pomegranate off shoulder blouse|朱红|rib|折边横过上臂，腰边一排并针收短衣长|folded bands over the arms and a short ribbed waist",
+    "eve178|bandeau|金箔扭结抹胸|foil twist bandeau|香槟金|metallic|中间旋拧成窄结，扇褶向腋侧铺平|a slim central twist sends fan folds to the sides",
+    "eve179|one|晚雾单肩短衫|haze asymmetric crop|浅紫|mesh|斜向双层衬片覆盖身前，一侧单袖为透明细网|lined diagonal bodice with one transparent mesh sleeve",
+    "eve180|halter|黑珍珠系颈背心|onyx pearl halter|藏蓝|satin|高领圈下开小水滴孔，露背边缘串小珠|a short keyhole under a high neck with pearl trimmed back edges"
+  ]],
+  ["bottom", "成套蕾丝与绸缎", [
+    "eve181|brief|墨蝶侧翼内裤|butterfly side lace briefs|炭灰|lace|弧形覆衬前片接两侧蝶纹，腰边收细|lined curved front with butterfly sides and a narrow waistband",
+    "eve182|brief|白瓷扇边内裤|porcelain fan briefs|雪白|guipure|扇贝刺绣从髋部向后延伸，裤底采用白棉内层|scallop embroidery sweeps back from the hips over a cotton base",
+    "eve183|brief|朱砂环扣内裤|cinnabar ring briefs|朱红|silk|髋侧的小金环连接高弧绸片与双股细带|gold rings join high cut silk panels to twin side straps",
+    "eve184|brief|蓝月天鹅绒内裤|midnight velvet briefs|藏蓝|velvet|腰沿绕一圈银色细嵌条，后片上端为细褶|silver cord at the waist and fine gathers high on the back",
+    "eve185|brief|莓露绸带内裤|berry ribbon briefs|莓粉|charmeuse|裤腰两端各系一枚扁结，前中缎片呈浅弧|flat side bows and a shallow curved satin front",
+    "eve186|brief|青玉藤纹内裤|jade vine briefs|鼠尾草绿|chantilly|绣藤贴着高腰边走，内衬在两侧止于竖缝|vine embroidery on the high waist with lining to each side seam",
+    "eve187|brief|杏云交叠内裤|apricot overlap briefs|杏橙|damask|低腰斜覆片拼成小尖角，腿边细滚条|low diagonal lapels meet in a point with piped leg openings",
+    "eve188|brief|烟紫宽边内裤|violet band briefs|鸢尾紫|stretch|宽弹力带绕腰一周，腿侧用无痕包边|broad elastic waistband and bonded leg edges"
+  ]],
+  ["bottom", "贴身短裤与短裙", [
+    "eve189|shorts|豹纹高腰热裤|leopard micro shorts|焦糖棕|stretch|不规则深棕豹纹沿侧缝合拢，高腰平口|irregular dark leopard spots meet at the seams below a high waist",
+    "eve190|shorts|白绸花边短裤|ivory eyelash tap shorts|象牙白|charmeuse|裤脚窄蕾丝露出绸面，侧缝开小三角|fine lace below satin hems and tiny triangular side vents",
+    "eve191|shorts|银箔舞台热裤|silver foil shorts|银灰|metallic|腰头贴身，裤脚上弯，反光点沿侧线聚拢|close fitted waist with curved hems and bright side seams",
+    "eve192|shorts|黑玫瑰系带热裤|rose lace up shorts|墨黑|nappa|短裤侧交叉穿绳，圆头铆钉压住绳尾|side lacing anchored by round studs at the tips",
+    "eve193|mini|黑檀包臀短裙|ebony fitted mini skirt|墨黑|patent|漆面包裙的短拉链藏在左侧，边缘压双线|short concealed side zip with twin stitched patent edges",
+    "eve194|pleatmini|玫瑰刀褶短裙|rose knife pleat mini|朱红|taffeta|硬挺小褶从宽腰头向下散开，内置短裤|crisp pleats below a broad yoke with fitted inner shorts",
+    "eve195|pencil|半月斜衩窄裙|crescent slit skirt|酒红|velvet|不对称开衩以半月形绒扣收口，衩边内包缎带|velvet crescent clasp at a diagonal satin lined slit",
+    "eve196|wrap|蓝灰搭片短裙|steel wrap mini|岩灰|twill|斜叠裙片被窄皮带扣住，外片略短|short overlapping panel fastened by a slim leather tab"
+  ]],
+  ["bottom", "窄脚裤与开衩长裤", [
+    "eve197|slim|黑曜压线紧身裤|onyx seam leggings|墨黑|leather|正面双压线自高腰延到脚踝，裤脚隐形短链|front seams run from the high waist to concealed ankle zips",
+    "eve198|slim|冷白拉链窄脚裤|frost slim pants|雪白|stretch|侧缝包银线，踝骨上方开极短拉链|silver side piping with short zips above the ankles",
+    "eve199|flare|蓝夜侧衩喇叭裤|navy kick flare trousers|藏蓝|satin|紧贴大腿，膝下外放，外侧开衩盖住小半鞋面|fitted thighs and flared split hems grazing the shoes",
+    "eve200|wide|暗樱双衩长裤|cherry split palazzo pants|酒红|chiffon|内层短裤外覆两片轻纱，步行显出侧开衩|lined shorts beneath floating panels with long side openings"
+  ]],
+  ["dress", "连体与腰侧镂空", [
+    "eve201|teddy|弦月多带连体衣|crescent strapped bodysuit|墨黑|stretch|连体衣有不透底衬，腰侧开窗横跨三根细带|opaque lined body with three fine straps across the waist cutouts",
+    "eve202|teddy|象牙贝壳连体衣|ivory shell bodysuit|象牙白|duchesse|贝壳杯从正面收向中线，腰线拼细蕾丝|shell panels sweep to the front center with lace at the waist",
+    "eve203|teddy|红山茶深领连体衣|camellia plunge teddy|朱红|chantilly|深V有贴体缎衬，两侧花枝蕾丝延到后腰|lined plunge front, floral lace sweeps around the waist",
+    "eve204|teddy|墨绿覆纱连体衣|emerald mesh bodysuit|松绿|mesh|细网罩在绿色连体底衣上，肩头密绣叶脉|translucent mesh over a green body, leaf embroidery on shoulders",
+    "eve205|teddy|银灰斜扣连体衣|pewter diagonal teddy|银灰|satin|侧腰斜开缝由银扣接合，前中有细密抽褶|silver fastener on a diagonal waist slit and small center gathers",
+    "eve206|teddy|葡萄绒露背连体衣|grape low back bodysuit|梅紫|velvet|正面高领贴颈，背面深U形沿口镶一线碎钻|close high front and crystal piping around a low U back",
+    "eve207|teddy|芭蕾粉交带连体衣|ballet cross strap teddy|藕粉|jersey|交带在肩胛下缘会合，平滑弹力底衣包住腰胯|crossed straps join below the shoulder blades on smooth stretch fabric",
+    "eve208|teddy|水蓝拼缎连体衣|aqua bias teddy|湖绿|silk|两片亮缎斜向裹合，侧缝连着细金属环|two diagonal satin panels joined at the sides by fine metal rings"
+  ]],
+  ["dress", "卧室吊带与短睡裙", [
+    "eve209|slip|香草细带露背裙|vanilla open back slip|雪白|charmeuse|双细带跨过后背低开口，裙摆落在大腿中段|twin thin straps over a low open back and a mid thigh hem",
+    "eve210|slip|黑蔷薇蕾丝睡裙|black rose slip|墨黑|chantilly|花藤网纱铺在短缎衬裙上，蕾丝下缘长出两指|vine lace extends two fingers past the satin lining",
+    "eve211|slip|薄桃粉绸吊带裙|peach satin chemise|藕粉|satin|细肩带和水波领垂落，斜裁裙摆沿腿侧滑下|thin straps, a rippling cowl and a bias hem skimming the thigh",
+    "eve212|slip|深海珍珠短裙|midnight pearl slip|藏蓝|silk|小珍珠沿领口与侧衩排布，腰侧轻轻内收|tiny pearls border the neckline and side slit on a fitted waist",
+    "eve213|slip|紫丁香开衩睡裙|lilac split chemise|浅紫|georgette|外层乔其纱斜开衩，内层有同色短衬裙|a diagonal georgette split over a matching short lining",
+    "eve214|slip|松针缎面睡裙|forest satin slip dress|松绿|charmeuse|深绿薄缎在腰处斜收，肩带上有两枚小环|forest satin cut on the bias at waist with two strap rings"
+  ]],
+  ["dress", "夜宴修身裙", [
+    "eve215|halter|绯红交颈露背裙|scarlet cross neck dress|朱红|silk|颈后两片系带垂在背部开口内，侧缝小衩|two halter tails inside a back opening and a short side slit",
+    "eve216|bandeau|黑缎鱼骨抹胸裙|black boned sheath|墨黑|duchesse|上身竖向骨道收到高腰，窄裙与胸衣连成一片|vertical boning into a high waist and a continuous fitted skirt",
+    "eve217|off|酒红泡袖短礼裙|garnet velvet mini dress|酒红|velvet|泡袖搭在上臂外侧，胸前横褶延至腰间|low puff sleeves with horizontal folds down to a fitted waist",
+    "eve218|one|碎银独袖迷你裙|silver one sleeve mini|银灰|sequin|单边长袖与斜领相接，短裙上碎片向下叠压|diagonal neckline to a single long sleeve and cascading sequins",
+    "eve219|wrap|铜棕细褶裹身裙|bronze wrap mini dress|焦糖棕|moire|交叠深领接腰侧窄结，前片有弧形垂褶|a crossover neckline with a side knot and rounded front drape",
+    "eve220|halter|白羽挂脖开背裙|ivory halter column|象牙白|crepe|窄领连到背后绸带，后腰低弧并拢一排小褶|a thin neckband meets back ties above a gathered low waist"
+  ]],
+  ["outer", "轻纱外搭与廓形西服", [
+    "eve221|kimono|樱花印花晨袍|cherry blossom robe|藕粉|habotai|肩头散落樱瓣暗纹，宽袖口和门襟滚白边|scattered blossom motifs with white edging along sleeves and front",
+    "eve222|kimono|雪绒羽缘睡袍|feather cuff wrap|雪白|silk|袖边缝一圈蓬松羽缘，翻领厚缎轻压薄袍|soft feather trimmed cuffs under a folded satin collar",
+    "eve223|kimono|墨紫雾纱长袍|plum mist robe|梅紫|chiffon|透明长袖垂落至腕骨，门襟是一条窄绒边|transparent sleeves to the wrist and a narrow velvet border",
+    "eve224|kimono|朱砂花绸睡袍|vermilion floral robe|朱红|damask|宽袖和领口铺暗纹山茶，腰带在身侧松系|tone on tone camellias on wide sleeves and a loose side tie",
+    "eve225|shirt|暮红宽袖衬衫|cherry oversized shirt|朱红|silk|长衬衫衣襟敞开，翻卷的袖口带一枚圆扣|open long shirt with a round button on each rolled cuff",
+    "eve226|shirt|雪色落肩衬衫|porcelain dropped shoulder shirt|雪白|poplin|松开领口，落肩接宽袖，圆弧下摆前短后长|loose collar, dropped shoulders and a curved high low hem",
+    "eve227|blazer|黑钻短驳领西装|diamond tuxedo jacket|墨黑|gabardine|平直肩线配亮缎窄驳领，一枚银扣落在腰线上|straight shoulders, polished satin lapels and one silver waist button",
+    "eve228|blazer|象牙宽肩西服|ivory broad shoulder blazer|象牙白|crepe|宽肩垫与收窄袖管对比，双排珍珠扣分列两侧|broad pads taper to narrow sleeves beside two rows of pearl buttons",
+    "eve229|shrug|银霜蕾丝短披袖|frost lace bolero|银灰|guipure|短披袖停在胸线上方，透空花片勾勒肩线|cropped above the bust with open lace shaping the shoulders",
+    "eve230|cape|孔雀蓝欧根纱披肩|teal organza capelet|孔雀蓝|organza|欧根纱叠两层弧摆，肩头别细长银针|double organza arcs pinned by a slim silver bar"
+  ]],
+  ["socks", "透袜与花边长袜", [
+    "eve231|1|蓝夜后线吊带丝袜|ink back seam stockings|藏蓝|nylon|后中细线从袜口直达足跟，袜口一圈同色缎|fine centered back seam with a matching satin band",
+    "eve232|6|石榴花边长筒袜|pomegranate lace stockings|朱红|chantilly|蕾丝宽边勾勒石榴花，腿侧渐变成细网|pomegranate lace tops fading to fine mesh along the leg",
+    "eve233|5|几何微孔黑丝袜|graphite pin mesh tights|炭灰|mesh|针尖大小的六边孔均匀铺开，脚尖加密|pinpoint hexagonal mesh with a tighter weave at the toe",
+    "eve234|4|浅杏丝光长袜|apricot sheen hosiery|杏橙|nylon|半透明袜面有一线暖光，膝盖处亮度降低|a warm streak on sheer nylon softens at the knees",
+    "eve235|6|墨绿枝叶吊带袜|ivy top stockings|松绿|lace|宽蕾丝袜口压叶脉，网眼在腿弯处收紧|leaf veined lace tops with a tighter mesh at the knee bend",
+    "eve236|1|纯白窄边长丝袜|chalk narrow band stockings|雪白|nylon|两道细白横线压住薄袜口，袜身透光|sheer white legs ending in a fine double stripe",
+    "eve237|2|月灰光泽连裤袜|moon gray shimmer tights|银灰|stretch|细银丝随小腿旋转微闪，裆部为哑光拼片|fine silver thread around the calves and a matte gusset",
+    "eve238|6|莓粉绸边吊带袜|raspberry satin top stockings|莓粉|tulle|细纱袜身带稀疏小圆点，袜口包粉缎|tiny spaced dots on fine net below a pink satin band",
+    "eve239|5|海蓝大菱格网袜|marine diamond fishnets|钴蓝|net|大菱孔随膝盖弯曲张开，脚底用小网眼|broad diamonds around the knees and a fine mesh sole",
+    "eve240|3|黑茶不透光过膝袜|espresso opaque overknees|栗棕|rib|棕黑细罗纹延至大腿下缘，袜顶厚折边|dark fine ribs up to the lower thigh and a thick folded band"
+  ]],
+  ["shoes", "细跟鞋与长靴", [
+    "eve241|4|漆红尖头细跟鞋|vermilion patent pumps|朱红|patent|深口尖头配极细鞋跟，后缝亮如细线|pointed toe and needle heel with a bright back seam",
+    "eve242|4|雪白缎面细跟鞋|porcelain satin heels|雪白|satin|斜搭带扣在脚背外侧，鞋跟也包同色缎|diagonal strap anchored outside the instep with a satin covered heel",
+    "eve243|8|雾面过膝细跟靴|graphite overknee boots|炭灰|suede|长靴紧裹小腿，后开衩留出屈膝空间|close shafts with back vents for bending the knees",
+    "eve244|8|酒红系带长靴|burgundy lace up thigh boots|酒红|leather|靴侧穿一列黑绳，膝盖后方形成横向细褶|black side lacing and fine creases behind the knees",
+    "eve245|9|细金链高跟凉鞋|fine gold chain sandals|琥珀|gold|细带交叉过脚趾，踝带垂下一小段链尾|crossed toe straps with a short chain falling from the ankle",
+    "eve246|5|粉绒猫跟拖鞋|rose plush kitten mules|藕粉|velvet|粉绒宽带盖住前掌，短弧跟向内收|soft velvet band above a short inward curving heel",
+    "eve247|7|黑银扣坡跟短靴|silver buckled platform boots|墨黑|leather|厚底前掌平直，脚踝扣两道银色方环|thick level forefoot with twin square ankle buckles",
+    "eve248|9|裸杏一字带凉鞋|almond strap stilettos|杏橙|nappa|小羊皮一字带贴合脚面，细踝扣藏在外侧|fine leather toe band and a small outer ankle clasp"
+  ]],
+  ["accessory", "链坠与贴颈饰品", [
+    "eve249|chain|后垂细珠背链|pearl spine pendant|象牙白|pearl|前颈仅绕一根细链，小珍珠沿后颈向背中垂下|a fine front chain with pearls dropping down the open back",
+    "eve250|choker|石榴细绒颈圈|garnet velvet collar|朱红|velvet|窄绒带正中一枚圆形石榴石，侧面压细金边|narrow gold edged ribbon and a round garnet center",
+    "eve251|choker|黑蕾丝十字颈圈|black lace cross choker|墨黑|chantilly|蕾丝镂花带贴颈，正中垂一枚小银十字|open lace neckband with a tiny suspended silver cross",
+    "eve252|chain|雪滴双层银链|snowdrop layered necklace|银灰|silver|两道银链相差一指长，末端各有一颗切面水滴|nested chains a finger apart, each ending in a cut drop",
+    "eve253|beads|珍珠锁骨短链|collarbone pearl strand|雪白|pearl|大小渐变的珍珠在锁骨上方排出平缓弧线|graduated pearls in a low curve just above the collarbones",
+    "eve254|bow|紫藤长尾颈缎|wisteria velvet neck bow|鸢尾紫|velvet|偏向左侧的长尾蝴蝶结，尾端斜切|long bow tied off center to the left with diagonal tips"
+  ]],
+  ["belt", "吊袜与腰间配件", [
+    "eve255|belt|象牙小花吊袜带|ivory blossom garter belt|象牙白|guipure|两片绣花腰侧分出四条窄带，扣住长筒袜上沿|embroidered sides split into four clips at the stocking tops",
+    "eve256|sash|红缎双扣吊袜带|ruby twin clasp garter belt|朱红|charmeuse|低腰缎带用双扣闭合，垂带末端点缀小结|two fasteners close a low silk band with bows above the clips",
+    "eve257|belt|枪灰搭扣腰封|gunmetal waist cincher|岩灰|leather|宽腰封正前交错三枚扁扣，后片为弹性织带|three offset flat buckles at front and elastic webbing behind",
+    "eve258|chain|黑金水滴腰链|onyx drop waist chain|香槟金|brass|腰侧两弧细链相接，接点垂下黑曜石滴坠|two fine arcs meet at an onyx drop over one hip"
+  ]],
+  ["earrings", "近景耳饰", [
+    "eve259|drop|透明棱柱耳坠|prism glass drops|银灰|glass|细长玻璃棱柱停在下颌边，小银钩藏入耳后|slim glass prisms close to the jaw on discreet silver hooks",
+    "eve260|hoop|暗金扁圆耳环|antique oval hoops|琥珀|brass|扁圆金属耳环背面磨砂，正面边缘抛亮|flattened hoops with brushed backs and polished rims"
+  ]],
+  ["top", "居家随拍内搭", [
+    "eve261|long|奶白芭蕾方领长袖|milk square-neck stretch top|#faf3e4|rib|贴身小方领，细密竖坑条延伸到腕骨，衣角停在腰上|fitted ballet square neckline, narrow ribs to the wrist and a waist-length hem",
+    "eve262|tank|清晨纯白窄背心|morning scoop vest|#fcfaf6|jersey|弧形低圆领包细边，整片棉布贴合肋侧|low curved neckline with a fine bound edge and a smooth fitted cotton body",
+    "eve263|tee|浅灰圆领家居衫|heather grey lounge tee|#b5b2b1|jersey|短袖松落肩头，圆领贴脖，袖口有一圈浅卷|dropped short sleeves, close crew neck and lightly rolled cuffs",
+    "eve264|long|燕麦镂纹针织衫|oat pointelle pullover|#ded3bf|knit|领口围一圈小花织纹，胸身有同色内层，长袖贴腕|small knitted petals around a shallow sweetheart neck, tonal lining and narrow cuffs",
+    "eve265|shirt|晨粉卷袖睡衣衬衫|blush roll-sleeve pyjama shirt|#f5c4be|poplin|翻领开两枚小扣，袖管折到肘弯，衬衫松垂|soft lapels open at the first two buttons, sleeves rolled to elbows and a loose drape",
+    "eve266|strap|浅杏细带背心|apricot spaghetti camisole|#ebd5bf|rib|窄带接浅圆弧领，细坑条棉料平整收进裤腰|spaghetti straps into a shallow scoop, fine rib tucked neatly into the waistband",
+    "eve267|bustier|黑蔷薇长线蕾丝文胸|black rose lace longline bustier|#17151a|chantilly|扇贝花边沿心形领展开，杯内厚实缎衬，排钩和竖骨线收住腰|scallops along the sweetheart neckline, opaque satin cup lining and a row of hooks between vertical stays",
+    "eve268|strap|红棕垂领吊带|mahogany cowl camisole|#83372e|charmeuse|两根极细同色肩带，松垂的弧领折出月牙状高光|two fine straps and a draped cowl catching a crescent highlight",
+    "eve269|strap|栀子花边小背心|gardenia lace-trim sleep cami|#f7efdf|lace|圆弧花边沿着肩带延伸，身片有细针棉衬，腰侧微收|curving floral trim continuing along the straps, fine opaque cotton lining and a tapered waist",
+    "eve270|tank|晚风方领打底衣|ink square-neck foundation top|#1a1a1e|jersey|宽肩带配方形低领，腰身收窄，下摆收入牛仔裤|wide straps, a low square neck and a close waist ending inside the shorts",
+    "eve271|strap|丁香雾睡衣吊带|soft lilac lounge camisole|#d8c1db|satin|轻薄肩带穿过小银扣，缎面下摆有同色花边|thin straps through tiny silver sliders, scalloped matching trim at the satin hem",
+    "eve272|bra|杏仁缎衬法式文胸|almond lined plunge bralette|#d3b3a0|silk|立体三角杯在前中交叠，底边滚一圈窄丝绳|shaped opaque triangle cups overlapping in the middle with corded trim below"
+  ]],
+  ["bottom", "居家与休息日", [
+    "eve273|shorts|石墨白边居家短裤|graphite piping lounge shorts|#45434a|jersey|白色抽绳系在中间，裤脚向两侧切出上扬弧线|white drawcord at center front with curved white piping up both sides",
+    "eve274|shorts|水洗浅蓝牛仔热裤|sun-faded pale jean shorts|#acc5de|denim|水洗高腰牛仔，斜裁裤口保留短毛边，铜扣清楚|washed high rise, diagonal raw cuffs and a small copper button",
+    "eve275|wide|雾蓝棉质家居裤|mist-blue relaxed pyjama trousers|#b0bed4|cotton|柔软直筒宽松裤腿，屈膝时有几道圆钝折痕|relaxed cotton legs forming soft rounded folds when the knees bend",
+    "eve276|straight|燕麦抽褶休闲裤|oat drawstring straight trousers|#e2d6c2|linen|浅米色亚麻贴着腿侧垂下，抽绳与细褶聚在腰头|pale flax falling along the outer leg with small gathers at a tied waistband",
+    "eve277|slim|浅水蓝高腰牛仔裤|washed pale fitted jeans|#98b2c8|denim|腰线至脚踝保持瘦直，裤脚在脚面堆少量褶线|slim line to the ankle, small natural creases over the instep",
+    "eve278|shorts|墨缎花边睡裤|black scallop pyjama shorts|#181619|satin|宽松短裤口镶扇贝花边，松紧腰头由细褶围合|flared hems edged in scalloped lace and a softly gathered waistband",
+    "eve279|mini|夜色直裁短裙|midnight straight mini|#1a1b20|wool|平整高腰与隐形侧拉链，裙摆平直贴着大腿上段|smooth high waist, invisible side zip and a straight upper-thigh hem",
+    "eve280|shorts|栀子花边家居裤|ivory lace-edge lounge shorts|#f6ebdb|cotton|柔软白色棉衬配外层小花蕾丝，腿口留活动量|white cotton lining under tiny floral lace with room at the leg openings",
+    "eve281|shorts|丁香开衩睡衣裤|lilac satin tap shorts|#d3b9da|charmeuse|裤口浅开衩，侧边和裤脚以细小同色花瓣收口|shallow side slits edged in matching petal lace continuing along the cuffs",
+    "eve282|brief|琥珀低腰内搭|almond low-rise briefs|#c8aa91|silk|不透光双层绸片，弹力细边平贴髋侧|opaque double silk panels with narrow elastic lying flat at the hip"
+  ]],
+  ["dress", "随拍贴身裙", [
+    "eve283|wrap|豆沙粉交叠短裙|rosewater short wrap dress|#b77979|jersey|短袖贴肩，深V交叠领在腰侧打褶，裙摆停在大腿中段|fitted short sleeves, a deep crossover V gathered to one side and a mid-thigh hem",
+    "eve284|slip|黑绸低背睡裙|black silk low-back slip|#19171d|silk|两根细肩带，露背弧线停在腰上，裙摆略放量|fine straps, a low back curving above the waist and a lightly flared hem",
+    "eve285|slip|睡莲浅蓝吊带裙|waterlily blue sleep slip|#b8c7e2|jersey|细肩带连圆弧领口，弹力布顺腰贴合，软裙摆到膝上|scoop neckline on narrow straps, gentle stretch through the waist and a soft hem above the knee",
+    "eve286|off|玫瑰雾露肩交叠裙|dusty rose ruched off-shoulder dress|#c28d8f|jersey|短袖从两肩垂下，深V布片左右交叉，细密褶皱环过腰胯|short draped sleeves below both shoulders, overlapping deep V panels with close ruching around waist and hips",
+    "eve287|slip|香槟垂领丝缎裙|champagne cowl slip dress|#dfc9aa|charmeuse|细带从锁骨两侧垂下，斜裁垂领有层叠高光，裙长至大腿中段|delicate straps framing a bias cowl with layered highlights, the hem at mid-thigh",
+    "eve288|slip|黑曜石细带包身裙|obsidian close-cut mini slip|#15141b|jersey|心形前领，两条细肩带，侧腰留自然横褶，短裙下摆平直|sweetheart front on twin spaghetti straps, natural folds at the side waist and a level mini hem",
+    "eve289|slip|红酒丝绒深V短裙|claret deep V velvet mini|#681d2f|velvet|细肩带与交叠深V前领，逆毛绒面在弧形褶上显酒红光泽|slender straps and a plunging crossover V, the velvet nap catching wine highlights on curved folds"
+  ]],
+  ["outer", "卧室叠穿", [
+    "eve290|cardi|牛奶白针织短衫|milk white rib cardigan|#f5ecdd|rib|有纹理的宽松长袖，前襟自然敞开，袖口收拢|a casually open front and long textured sleeves gathered into narrow cuffs",
+    "eve291|kimono|奶油缎蕾边睡袍|cream satin lace robe|#eddac1|satin|浅色花边围着喇叭袖，开襟从臂弯处垂落|pale lace around bell sleeves with an open satin front falling from the elbows",
+    "eve292|cardi|黑色细针开衫|black fine cardigan|#19181d|knit|衣身敞开至腰，窄门襟上点缀一列细黑扣|waist-length open front with small black buttons along a narrow placket"
+  ]],
+  ["socks", "细纹腿袜", [
+    "eve293|1|烟黑薄连裤袜|smoke sheer tights|#363038|nylon|细密烟黑薄纱从腰到脚尖连续覆盖，膝部自然透亮|continuous fine smoke-black nylon from waist to toe, gently lighter over the knees",
+    "eve294|3|石墨及膝袜|graphite knee socks|#27272f|knit|不透的柔黑织面止于膝下，袜口平服，细罗纹清晰|opaque soft black knit with a flat ribbed band just below each knee"
+  ]],
+  ["shoes", "室内试穿鞋履", [
+    "eve295|4|纯黑浅口细跟鞋|black low-cut stilettos|#161519|patent|光亮细长的尖头，浅口鞋面和细直后跟|polished pointed toes, a low vamp and slim straight heels",
+    "eve296|9|粉缎蝴蝶拖跟鞋|pink satin bow mules|#d5a3a4|silk|细小缎结贴在脚背，后脚跟敞开，窄跟|tiny satin bows across the instep and open backs above narrow heels"
+  ]],
+  ["accessory", "贴肤细链", [
+    "eve297|chain|窗光银色小坠|windowlight silver pendant|#c8c4bf|silver|一粒小圆坠停在锁骨中央，细链贴颈弧垂落|a single small disc at the hollow of the throat with a fine chain following the neck",
+    "eve298|chain|银色四叶短链|quatrefoil silver necklace|#bcc3cb|silver|四叶银色小吊坠停在胸骨上段，链节极细|a tiny silver quatrefoil below the collarbones on delicate chain links",
+    "eve299|beads|单排米粒短珠链|single rice pearl strand|#f8f2e6|pearl|单排细珠围绕颈根，光点均匀，颈后小扣|even pinpoints of light along a close strand of tiny rice pearls with a nape clasp"
+  ]],
+  ["earrings", "小耳饰", [
+    "eve300|hoop|本色极细耳圈|plain silver micro hoops|#b9bec7|silver|极细线条沿耳垂弯回，圆环边一小道银光|a fine wire hugging each lobe with a sliver of reflected light"
+  ]],
+  ["top", "镜前与蓝调内搭", [
+    "eve301|bustier|勃艮第蕾丝鱼骨衣|burgundy floral corset top|#622335|lace|酒红花边沿上缘形成小弧形，竖向鱼骨包覆内衬，从肋骨延伸到腰|wine scallops above lined cups with long fabric-covered stays extending to the waist",
+    "eve302|bustier|黑纱花窗胸衣|ink lace corset camisole|#141318|lace|有衬杯面镶细花边，竖直缝线之间是双层网纱，宽肩带可调|opaque lace cups and double mesh side panels between vertical seams with adjustable straps",
+    "eve303|bustier|栀子白刺绣胸衣|gardenia ivory lace bodice|#ede1d0|guipure|乳白色花瓣纹样铺在不透的白底上，心形领口与下摆均有花边|ivory petals over an opaque base, a scalloped sweetheart neckline and a matching lower edge",
+    "eve304|wrap|羊脂白交领针织上衣|ivory cross-front knit blouse|#f3e6d6|rib|两片宽罗纹交叉成深V领，袖长至手背，侧缝打褶|wide ribbed panels cross in a deep V with side gathers and sleeves reaching the hands",
+    "eve305|shirt|暖白滚边睡衣|warm white piped sleep shirt|#ece0c7|silk|柔软翻领沿边嵌象牙细滚条，袖口有窄反折|soft pyjama collar edged in ivory cord, long sleeves ending in narrow turned cuffs",
+    "eve306|shirt|蓝灰滚边家居衬衫|slate piped lounge shirt|#545770|cotton|睡衣翻领围白色细边，一排浅扣延伸至下摆，袖口宽松|notched sleep collar with slim ivory piping, a row of light buttons and relaxed cuffs"
+  ]],
+  ["bottom", "蓝调镜前下装", [
+    "eve307|pleatmini|夜墨百褶短裙|midnight knife-pleat mini|#202028|wool|高腰平整，等宽刀褶由胯线向下散开，短裙内有安全衬裤|smooth high waistband, even knife pleats opening below the hips and integral opaque shorts",
+    "eve308|shorts|象牙缎侧边睡裤|ivory flared satin shorts|#eadcc9|charmeuse|松紧腰头，裤口两侧弧形上扬，花边随裤角翻起|elastic waist with upward-curving side hems edged in fine lace",
+    "eve309|slim|丹宁蓝收腿裤|vintage fitted blue denim|#517190|denim|复古水洗靛蓝，铜扣和浅色车线围着腰头，腿侧保留细纹|washed indigo, a brass button, pale waist stitching and fine lines down each leg",
+    "eve310|straight|牛乳色缎面睡裤|milky white pyjama trousers|#e8dac2|silk|整幅缎布平滑垂下，脚口以两条平行边线收口|soft silk drape with two parallel rows of stitching at each ankle",
+    "eve311|straight|鼠尾蓝全长睡裤|soft blue-grey lounge pants|#5c5f70|cotton|直筒裁片沿小腿松落，踝部围一圈白色细边|straight relaxed legs ending in slim white piping at the ankles"
+  ]],
+  ["dress", "蓝调私房连衣裙", [
+    "eve312|slip|玫粉斜裁缎裙|rose bias satin sleep dress|#ad706f|satin|细吊带垂领，前摆重叠，坐下时缎面从髋侧向下散落|narrow straps above a shallow cowl, overlapping hem and diagonal satin folds gathered at the hip",
+    "eve313|slip|酒渍红绒吊带裙|ruby velvet cowl mini|#511923|velvet|酒红短绒吸光，垂领在胸前折出两道浅弧，肩带极窄|light-absorbing ruby pile under a double cowl fold, framed by slender straps",
+    "eve314|wrap|莓果长袖罗纹裙|blackberry knit lounge dress|#703647|rib|修身长袖，领口圆弧与深V相接，竖纹贴着身体向膝上延伸|fitted sleeves and a softly rounded V, fine vertical ribs extending above the knees",
+    "eve315|halter|香槟系带露背裙|champagne halter open-back slip|#d7c2a3|charmeuse|颈后两根缎带打结垂下，后背带弧形斜裁褶|two satin ties trailing from a nape knot above a low, bias-draped back",
+    "eve316|tee|藕荷深领针织裙|pale rose scoop-knit dress|#bf8f8c|knit|长袖收口，细竖纹从低圆领延续到膝上，腰间有横向浅褶|tapered cuffs, a low scoop and vertical ribs to the thigh with slight folds at the waist"
+  ]],
+  ["socks", "镜前细纹长袜", [
+    "eve317|6|黑花边大腿袜|midnight floral stay-ups|#2c2731|nylon|腿部薄黑轻透，宽花边袜口停在大腿，贴合平整|sheer black legs capped by wide floral bands resting flat at mid-thigh",
+    "eve318|5|黑藤小花连裤袜|trailing vine patterned tights|#353139|nylon|花藤细线沿腿外侧斜绕，浅黑色网底在膝侧拉开|delicate scrolling vines along each outer leg on smoke mesh stretching over the knee"
+  ]],
+  ["shoes", "梳妆台细跟鞋", [
+    "eve319|4|浅金脚踝扣高跟鞋|pale gold ankle-strap heels|#c9af89|satin|细带绕踝一圈，金属扣在外侧，鞋头为杏仁形|slender strap around the ankle, a small buckle on the outer side and an almond toe"
+  ]],
+  ["earrings", "窗边耳饰", [
+    "eve320|drop|晨光珍珠耳坠|daybreak pearl drop earrings|#eddfca|pearl|细小金环下悬一颗垂珠，珠面映出窗格微亮的倒影|one drop pearl below a tiny gold loop reflecting the window as a soft rectangle"
+  ]],
+  ["shoes", "随拍衣橱 · 鞋履", [
+    "eve321|4|裸杏浅口高跟鞋|oat pointed heels|#d2b697|leather|细跟后移，尖头内收，鞋口沿脚背划出浅弧|set-back slim heels with a shallow curved vamp",
+    "eve323|5|胡桃棕切尔西靴|walnut Chelsea boots|#4a362c|leather|脚踝两侧嵌弹力布，靴筒贴住脚踝，鞋底为低方跟|elastic side gores and a low stacked heel",
+    "eve329|4|墨色一字扣凉鞋|ink ankle strap heels|#19191d|leather|鞋尖有窄细横带，踝带以小银扣合拢|narrow toe straps and small silver buckles at the ankles",
+    "eve345|7|金扣黑色长靴|gold clasp tall boots|#1f1e22|leather|窄带绕在靴筒上端，外侧有一枚方金扣，尖头细跟|a narrow strap and square gold buckle on the outer shaft with pointed toes and slim heels",
+    "eve353|1|牛奶白低帮球鞋|milk white court trainers|#e9e0d4|leather|圆楦包边，宽扁棉鞋带，鞋舌下露出小片网布|round toe, wide cotton laces and a small mesh panel under the tongue",
+    "eve367|3|芭蕾粉软缎舞鞋|blush ballet slippers|#d5b59b|satin|脚背缎带交叉，鞋头圆润，浅底贴足弓|crossed ribbons, round toe box and a thin sole following the arch",
+    "eve380|5|暖白方跟短靴|warm ivory ankle boots|#e8d8bc|leather|圆头方跟，前踝有一道自然弯折，低筒口略外翻|round toes over block heels and a slight fold at the ankle"
+  ]],
+  ["bottom", "随拍衣橱 · 下装", [
+    "eve322|flare|水洗蓝微喇裤|washed kick flare denim|#627e9b|denim|前片有自然猫须印，裤线在膝盖下张开，裤脚盖过靴口|faded whiskering and a low flare falling over the boot top",
+    "eve326|pencil|咖啡侧衩及膝裙|coffee pencil skirt|#56423d|wool|高腰包边平整，左侧下摆留一条窄衩给步幅|smooth high waistband and a narrow walking slit on the left",
+    "eve327|shorts|灰雾松口棉短裤|heather grey cotton shorts|#727072|cotton|抽皱腰头下是宽松裤口，反折内车两道平行线|gathered waist with loose double-stitched hems",
+    "eve328|shorts|雾蓝白边睡衣短裤|blue-grey piped sleep shorts|#515b71|cotton|白色细滚边绕过裤管外侧的小开衩|narrow white piping at the hem and curved side vents",
+    "eve332|shorts|灰粉缎面软短裤|rose satin sleep shorts|#c58f8d|satin|横向宽腰头，外侧裤口滚一道月白细边|soft waistband and ivory piping around the turned hems",
+    "eve334|shorts|可可针织短裤|cocoa knit pull-on shorts|#907469|knit|侧边对称缝线，细软抽绳落在前腰处|symmetric side seams with soft drawcords at the front",
+    "eve337|mini|白月缎面开衩短裙|moonlight satin mini|#efe0cc|satin|浅色斜纹缎裁成直筒短裙，前摆留一枚三角小开衩|pale satin cut straight with a small triangular vent in front",
+    "eve340|shorts|黑皮方扣短裤|buckle leather shorts|#262329|leather|高腰裤头自带方扣腰带，裤口微收，侧缝有压线|integral square-buckle belt, tapered hems and stitched side seams",
+    "eve348|mini|黑金扣伞摆短裙|brass buckle flare mini|#242127|wool|窄幅金属方扣固定腰头，裙片从髋部外展，压褶集中在前侧|a brass square clasp above flaring panels and subtle pressed front pleats",
+    "eve350|wrap|墨缎斜边包裙|black diagonal wrap skirt|#252229|satin|一侧布片沿斜线收至腰部，开口内有固定底片|diagonal wrap reaching the fitted waist with a secured inner panel",
+    "eve355|shorts|藕褐棉绒短裤|mauve jersey shorts|#997479|jersey|软腰边藏抽绳，两侧短开衩加棉织包边|a hidden drawcord and cotton-bound side vents",
+    "eve361|slim|葡萄紫高腰瑜伽裤|mulberry yoga leggings|#543549|jersey|整圈宽腰片平贴，膝后和脚踝保留浅浅的活动皱褶|high continuous waistband, with shallow tension lines behind knees and at ankles",
+    "eve363|slim|可可安静训练裤|cocoa seamless leggings|#64484b|jersey|高腰长裤的拼缝贴着大腿外侧转向膝盖后方|high waist and flat outer seams curving towards the rear knee",
+    "eve364|shorts|暮蓝包边跑步裤|twilight running shorts|#585f73|nylon|反光白边勾勒弧形裤脚，侧边错开一指宽|reflective white binding around split curved hems",
+    "eve366|wrap|黑纱短款练功裙|raven ballet wrap|#26232a|chiffon|斜裁薄纱在腰侧打短结，裙内是同色不透明舞裤|short tied chiffon layered over matching opaque dance shorts",
+    "eve369|midi|石墨飘带练功裙|slate ballet skirt|#524954|chiffon|中长纱裙以长带环腰，内衬从上方延伸到膝上|mid calf skirt held with long ties above a knee length lining",
+    "eve372|shorts|炭黑带边运动短裤|charcoal runner shorts|#312f36|nylon|弧形侧开口嵌白条，内层短裤贴腿|scalloped side vents with white piping and a fitted inner brief",
+    "eve376|wide|浅雾灰抽绳运动裤|mist drawstring sweats|#b3afb3|terry|白色棉抽绳露出两个端头，阔脚裤在鞋面堆出软褶|twin white drawcord ends and wide hems pooling slightly above shoes",
+    "eve378|pleatmini|雪白压褶短裙|snow knife pleat mini|#f2e8dc|wool|宽腰头下压细褶，米色暗线把褶面固定到胯侧|fine knife pleats stitched to the upper hip in warm white thread",
+    "eve384|skort|侧环黑色短裤裙|side ring black skort|#24212b|wool|裙片在右胯用三圈金属扣固定，下有同色贴身短裤|wrap panel secured at one hip with three metal loops and matching fitted shorts"
+  ]],
+  ["top", "随拍衣橱 · 上衣", [
+    "eve324|tank|炭灰大圆领背心|charcoal scoop tank|#343338|rib|圆领边包窄条，合身螺纹的纵线收进腰头|fine rib lines running from a narrow bound scoop neck to the waistband",
+    "eve325|wrap|云白缎面交叠衬衣|cloud satin wrap blouse|#ede1cf|satin|翻领斜向腰侧收拢，袖口宽边打两粒包扣|diagonal lapels and two covered buttons on a broad cuff",
+    "eve331|shirt|灰粉缎面睡衣衬衫|rose satin sleep blouse|#bc8580|satin|反驳领有白色牙条，阔袖口落在腕骨上方|white piping on notched lapels and wide cuffs above the wrist",
+    "eve333|tee|杏桃短袖针织衫|peach short sleeve knit|#e7b096|knit|袖口刚盖住肩头，贴身小坑条在腰际聚拢|cap sleeves and a finely ribbed waist",
+    "eve336|bustier|雾蓝奶油花边胸衣|powder blue corset|#a5a8b6|satin|雾蓝色缎面上有象牙色竖向包边，奶白花边顺着有衬杯面和尖摆延伸|ivory piping on blue satin with creamy lace framing the lined cups and pointed hem",
+    "eve341|bustier|香槟心形领胸衣|champagne sweetheart bodice|#d0b097|guipure|内置杯衬上覆细碎绣花，竖向包条从胸线向腰部收紧|lined cups with fine embroidery and vertical boning tapering toward the waist",
+    "eve347|strap|香草垂领吊带|vanilla satin drape top|#ebdcca|charmeuse|细肩带接浅垂领，前片斜裁，衣角轻压入裙腰|fine shoulder straps above a bias cowl and a tucked hem",
+    "eve349|bustier|干玫瑰花纹胸衣|dusty rose lace corset|#af7b80|lace|玫瑰纹镂绣贴在同色不透杯面，骨线把前片分作六幅|rose lace over lined cups and six fitted panels divided by piping",
+    "eve351|strap|石榴蕾边缎吊带|pomegranate satin lace cami|#652432|satin|吊带与衣身同色，细蕾丝沿浅心形领口留出小波浪|matching straps with fine lace scallops at the sweetheart neckline",
+    "eve352|tank|黑咖螺纹挖背背心|espresso racerback tank|#473436|rib|宽肩带在后背并拢，前领线下方双针压边|wide racerback straps and twin needle binding along the scoop front",
+    "eve354|wrap|干花粉交叠短衫|pressed rose wrap top|#9c6265|rib|长袖合身，胸前斜裁交叠在腰侧细褶内收口|fitted sleeves and diagonal panels gathered into the side seam",
+    "eve358|shirt|薄米白棉府绸衬衫|light ivory poplin blouse|#f5e6d2|cotton|小翻领下是同色小圆扣，袖口打两道细褶，前摆束进腰头|small point collar with tonal buttons, twin pleats on a fitted cuff and tucked front",
+    "eve359|strap|黑绸垂领细肩带|black draped camisole|#211e27|satin|两根细肩带支撑浅垂领，缎面斜裁自然贴合腰部|two fine straps holding a shallow cowl above a bias-cut waist",
+    "eve360|tank|葡萄紫运动背心|mulberry training top|#56394e|jersey|贴身短背心自带内衬，宽下围紧贴肋骨，肩带在后背交叉|lined longline sports crop with a wide underband and crossed straps",
+    "eve362|tank|燕麦色拉链运动背心|oat zip athletic top|#ede3d4|scuba|前中短拉链止于宽腰围，胸口两侧为公主缝结构|princess seams and a centered zip stopping at the broad elastic band",
+    "eve365|strap|黑曜舞蹈吊带衣|onyx ballet camisole|#201f27|jersey|弹力棉上衣平滑贴身，正面圆领有窄包边|stretch jersey dance top with fine binding at a clean scoop",
+    "eve368|wrap|桃雾长袖舞蹈衫|blush ballet wrap top|#cb938c|modal|圆弧交叠领沿胸线收腰，弹性长袖在肘弯处堆叠|curved overlap through the bust with flexible sleeves folding inside the elbow",
+    "eve371|tee|本白合体运动T恤|natural white fitted tee|#eee7df|rib|小圆领包边，短袖贴上臂，细竖纹贴顺腰头|bound crew neck and fitted short sleeves above a fine rib waist",
+    "eve373|tank|蓝灰短款训练背心|storm blue athletic tank|#59667c|rib|柔软下摆贴合腰线上方，背部内收肩线|a close rib hem above the waist and scooped back armholes",
+    "eve375|tank|豆沙色罗纹训练背心|rose clay running tank|#bd8e98|rib|窄包边沿圆领延伸到肩带，前片贴合，运动时腰际有横褶|narrow piped scoop to straps and small creases at the waist in motion",
+    "eve383|long|黑茶合体高领衫|black tea fitted turtleneck|#201e25|rib|双层折领贴颈，长袖窄口，细针竖条沿身体方向延伸|folded high neck and tapered sleeves with narrow vertical ribbing"
+  ]],
+  ["dress", "随拍衣橱 · 裙装", [
+    "eve330|tee|石榴长袖罗纹长裙|garnet ribbed lounge midi|#5a2930|rib|细密竖条从微方领延伸到小腿前，腰侧形成自然横褶|fine vertical ribs running from the square scoop to mid calf, soft gathers at the waist",
+    "eve335|wrap|玫瑰茶裹身短裙|tea rose wrap mini|#b07a76|jersey|长袖交叠V领，裙边沿侧面重叠，窄腰绳系在一侧|long sleeves, V neckline and overlapping panels caught by a side tie",
+    "eve339|halter|曜黑露背绒裙|onyx open-back velvet mini|#1c1920|velvet|后颈打细结，上背留空到腰际，后腰沿中缝细细抽褶|slender tie behind the neck and a low back ending at a gathered rear seam",
+    "eve343|wrap|墨松交领丝绒裙|pine velvet wrap mini|#123432|velvet|长袖合肩，交领叠片在腰侧收出放射状褶皱|fitted sleeves and overlapping panels gathered to radiating folds above the hip",
+    "eve344|long|夜蝶花袖短裙|night lace sleeve mini|#201e23|lace|深色内衬盖住胸腹，细花袖与半透明扇贝裙边透出底色|opaque lined bodice and skirt with delicate sheer floral sleeves and scalloped edges",
+    "eve346|bandeau|樱桃露肩抹胸裙|cherry velvet tube mini|#61232d|velvet|无肩带直领，后背弧线贴合肩胛骨下缘，腰际有丝绒细褶|strapless edge curving below the shoulder blades with small folds across the waist",
+    "eve356|puff|雾蓝方领泡袖裙|mist blue puff-sleeve dress|#a5a8ba|cotton|方领边打细褶，胸前系同色细绳，小泡袖以窄边收拢|ruched square neck tied with a thin matching bow and short gathered puff sleeves",
+    "eve357|slip|冬青绿吊带绒裙|holly green velvet slip|#24342c|velvet|细带连到交叠的V领，胸下到腰间有三道斜向软褶|delicate straps at a crossover V with three soft diagonal waist folds",
+    "eve382|qipao|朱柱鎏金长旗袍|crimson gold jacquard qipao|#712832|brocade|金枝纹沿绛红色立领延伸，斜襟有三处手工盘扣，侧衩内有衬片|gold branches across a crimson mandarin collar, three hand-knotted loops and a lined side slit"
+  ]],
+  ["socks", "随拍衣橱 · 袜装", [
+    "eve338|5|米白点珠连裤袜|seed pearl dot tights|#eee3d1|nylon|极小的珠点散落在细腻薄纱上，脚尖织得更密|small pearls scattered over fine sheer knit with denser toes",
+    "eve342|5|白牡丹提花丝袜|ivory peony lace tights|#e9d9bf|lace|浅色网底上满铺旋转的牡丹枝叶，花瓣边缘稍厚|peony vines over sheer ground, fine raised petal edges",
+    "eve370|1|芭蕾粉舞蹈袜|ballet pink tights|#e8cabb|nylon|整片细密针织从腰头到脚尖，表面均匀哑光|opaque even matte knit from waistband through the toes",
+    "eve379|3|燕麦白哑光连裤袜|cream opaque tights|#eee3d8|nylon|高密针织薄绒，脚背和膝盖受力处颜色略浅|dense matte knit lightening slightly at the instep and knees"
+  ]],
+  ["outer", "随拍衣橱 · 外搭", [
+    "eve374|wind|奶油连帽短外套|vanilla cropped zip jacket|#e7ded0|terry|短版拉链夹克有松紧下摆，兜帽在颈后堆出两道褶|short zip jacket with elastic hem and twin folds in a soft hood",
+    "eve377|bomber|雪夜奶白绒外套|snow white plush jacket|#f3eadf|chenille|短衣身，白色人造毛绒堆叠成宽翻领和蓬松袖口，暗扣藏在前襟里|cropped fit with faux fur forming a broad collar and fluffy cuffs over hidden snaps",
+    "eve381|biker|黑银短机车夹克|black silver moto jacket|#1e1e26|leather|不对称银色拉链与宽驳头，衣长齐腰，肩片有细密绗线|asymmetric silver zip and lapels, cropped hem and quilted shoulder panels"
+  ]],
+  ["top", "低机位穿搭 · 上装", [
+    "eve385|tee|墨黑合肩短袖|black fitted crew tee|#202024|jersey|细窄领边贴着颈根，袖口停在上臂中段，腰侧两道横褶|narrow binding, fitted upper sleeves and two soft creases at the waist",
+    "eve386|long|黑樱桃细坑条长袖|black cherry ribbed long sleeve|#643441|rib|微圆领，细肋纹沿着小臂收紧，端部织成同色窄罗口|a soft crew neck and ribs tapering down to narrow matching cuffs",
+    "eve388|long|墨蓝露肩针织衫|ink blue off shoulder top|#1e1d28|rib|横向宽领落在肩头下方，直纹细针织贴着手臂，袖口收窄|a wide folded neckline below the shoulders and slim ribbed sleeves",
+    "eve389|tank|柠檬乳酪针织背心|pale lemon knit tank|#ecd591|knit|中宽肩带连到微弧方领，边缘包一圈细针织，腰身合体|medium straps flowing to a soft square neck with narrow knitted edging",
+    "eve391|tee|晨蓝圆领短衫|morning blue short tee|#b2c6e0|jersey|圆领包边，肩线齐肩，短袖轻贴上臂，下摆双线压缝|bound round neckline, close short sleeves and twin stitched hem",
+    "eve395|long|烟蓝软绒毛衫|smoke blue brushed sweater|#566787|knit|落肩小宽领，袖管略宽，毛圈在侧光里留下柔和绒边|a relaxed neckline and dropped sleeves with a soft halo in side light",
+    "eve399|tee|玫瑰粉罗纹短袖|rose ribbed cap sleeve top|#d5a6a3|rib|贴颈小圆领，紧凑罗纹从上胸延伸至下摆，袖山圆润|a small crew neck with dense vertical ribbing and rounded short sleeves",
+    "eve400|long|裸粉绒线长袖|blush fine knit pullover|#cf9d98|knit|细针圆领，合肩袖，袖口柔软贴腕，前身有轻微横褶|round knitted neck, set in sleeves and soft cuffs fitted at the wrist"
+  ]],
+  ["bottom", "低机位穿搭 · 裤装", [
+    "eve387|straight|醇黑哑光直筒皮裤|soft black leather trousers|#2e292c|nappa|小弧形前袋，两侧有细压线，膝弯处反出几道柔和亮带|scooped pockets and slim topstitching with bands of light at the knees",
+    "eve390|wide|象牙白阔腿牛仔裤|ivory wide leg jeans|#eae3d8|denim|浅米明线勾出袋口，后侧贴袋方正，裤脚留宽折边|cream pocket stitching, square patch pockets and broad hems",
+    "eve392|slim|靛青软弹瑜伽裤|midnight stretch leggings|#302d49|stretch|高宽腰带贴合腰部，侧面无外缝，裤脚平贴踝上|wide high waistband and smooth outer legs ending just above the ankles",
+    "eve393|straight|深可可直筒西裤|dark cocoa tailored trousers|#61504a|twill|高腰单褶，笔直中缝过膝后略松，裤脚掠过鞋面|single front pleat, a pressed crease softening over the knee and a grazing hem",
+    "eve394|flare|夜蓝微喇牛仔裤|midnight blue kick flare jeans|#383d4c|denim|赤茶色明线沿腰头延伸，膝下轻微外扩，裤脚靠近鞋背|rust topstitching along the waist and a low flare meeting the instep",
+    "eve396|straight|奶油白轻褶裤|cream pleat trousers|#eee4d1|cotton|棉布裤腰轻收，侧袋藏进斜缝，膝后自然堆褶|lightly gathered waist, slant pockets and soft folds behind the knee",
+    "eve398|straight|花灰斜纹西裤|heather grey tailored trousers|#77747a|gabardine|微混色纱线，裤管从大腿到脚踝直落，圆弧斜插袋|heathered yarn with a straight leg and softly curved slash pockets"
+  ]],
+  ["shoes", "低机位穿搭 · 鞋履", [
+    "eve397|5|黑巧方跟短靴|dark chocolate block heel booties|#2e292a|leather|圆方鞋头带细光，脚踝内侧窄拉链，低筒与方跟衔接|soft shine on a rounded square toe, inside zip and a stacked block heel"
   ]]
 ]

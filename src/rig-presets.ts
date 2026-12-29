@@ -1,9 +1,10 @@
+import cues from '../art/phone-cues.json' with { type: 'json' }
 import fashionPoses from '../art/evening-stances.json' with { type: 'json' }
 import regularPoses from '../art/stances.json' with { type: 'json' }
 // Original staging notes for FrameCue. Each row is an authored relationship
 // between the feet, both anatomical arms, the spine and the line of sight.
 // Targets are based on anatomical landmarks, not fixed pixel coordinates.
-import type { Recipe, Custom } from './engine.ts'
+import type { Recipe, Custom, Language } from './engine.ts'
 import { axes, apply } from './rig-vectors.ts'
 import { sections, dials, readRigEdits, type Dials, type RigEdits } from './rig-edits.ts'
 import { handPresets } from './rig-hand-presets.ts'
@@ -161,6 +162,7 @@ function adjust(mark: ArmMark, sign: number, body: Facing): Dials {
     ...handById.get(hand || ''),
   }
 }
+const mirrorShots = new Set(['EN01', 'EO04', 'EP02', 'EP06', 'EQ06', 'E208', 'E412'])
 function series(key: string, group: string, rows: PoseRow[]): RigPreset[] {
   return rows.map(([name, base, right, left, angles, look, prop = 0], i) => {
     const posture: Stance = stances[base]
@@ -183,8 +185,12 @@ function series(key: string, group: string, rows: PoseRow[]): RigPreset[] {
     const id = key + String(i + 1).padStart(2, '0')
     const pose: Custom = { code: 'FC2-' + id, name, zh, bodyZh: zh }
     if (seated) {
-      pose.requires = [legs === 7 ? 'bench' : 'seat']
+      pose.requires = [legs === 7 && !key.startsWith('E') ? 'bench' : 'seat']
       pose.supportZh = '能坐稳的座位'
+    }
+    if (mirrorShots.has(id)) {
+      pose.requires = ['mirror']
+      pose.supportZh = '一面可自拍的镜子'
     }
     if (prop === 2) {
       pose.requires = [...(pose.requires || []), 'outside']
@@ -198,7 +204,7 @@ function series(key: string, group: string, rows: PoseRow[]): RigPreset[] {
       left: marks[right][0],
       right: marks[left][0],
       prop,
-      ...(key === 'EY' ? { angle: 3 } : key === 'EZ' ? { angle: 1 } : {}),
+      ...(/仰卧/.test(zh) ? { angle: 3 } : /俯卧|侧卧/.test(zh) ? { angle: 1 } : {}),
     }
     return { group, id, name, pose, parts, rig }
   })
@@ -239,4 +245,145 @@ export function applyRigPreset(recipe: Recipe, preset: RigPreset, caption = true
     out.custom.pose = { ...preset.pose, zh, bodyZh: preset.pose.bodyZh, en, bodyEn: en }
   }
   return out
+}
+
+// Garment contact is part of a pose only while that garment is visible.
+// Keep the gesture when a locked outfit or an individual swap removes it.
+function contactCue(id: string, r: Recipe, full: boolean): string[] {
+  const items = r.closet?.pieces
+  const shoes = items?.shoes?.id
+  const neck = items?.accessory?.id
+  const layer = items?.outer ?? items?.dress ?? items?.top
+  const necklace = neck && ['eve85', 'eve299', 'eve253', 'eve297', 'eve154'].includes(neck)
+  if (full) {
+    if ((id === 'EP04' || id === 'ET08') && (shoes === 'eve319' || shoes === 'eve329'))
+      return [
+        '拇指和食指正要扣上踝带外侧的金属扣',
+        'Pinch the little ankle buckle between thumb and forefinger',
+        'fastening ankle strap',
+      ]
+    if (id === 'ET07' && shoes === 'eve345')
+      return [
+        '双手拉平靴筒上端的窄带，在小腿外侧扣好方扣',
+        'Smooth the strap at the top of the boot and fasten its square buckle on the outside of the calf',
+        'fastening tall boot buckle',
+      ]
+    if (id === 'ET07' && shoes === 'eve244')
+      return [
+        '指尖将靴筒外侧的两根系绳拉齐',
+        'Draw the two laces on the outer side of the boot level with each other',
+        'adjusting boot laces',
+      ]
+    if ((id === 'EM10' || id === 'E502') && shoes === 'eve353')
+      return [
+        '一手捏住鞋带环，另一手拉紧活结',
+        'Pinch one lace loop and pull the bow snug with the opposite hand',
+        'tying sneaker laces',
+      ]
+    if (id === 'ER09' && items?.socks && !items.bottom?.length?.match(/ankle|floor/))
+      return [
+        '用指尖把袜口一圈轻轻抚平，织纹在手指下面轻微拉伸',
+        'Smooth the stocking welt with the fingertips, with a slight tension in the weave',
+        'smoothing stocking welt',
+      ]
+  }
+  if ((id === 'EO03' || id === 'ER11') && necklace)
+    return neck === 'eve299' || neck === 'eve85' || neck === 'eve253'
+      ? ['双手在颈后扣合珍珠项链', 'Fasten a pearl strand at the nape', 'fastening pearl necklace']
+      : ['双手在颈后对准项链扣', 'Line up the necklace clasp at the nape', 'fastening necklace']
+  if (id === 'ET05' && necklace)
+    return [
+      '指尖轻捏颈链两端，链条在锁骨处弯成浅弧',
+      'Pinch both ends of the necklace so that the chain arcs over the collarbone',
+      'holding necklace',
+    ]
+  if (id === 'ET01' && necklace)
+    return [
+      '指尖碰到项链下沿',
+      'Let the fingertips brush the lower edge of the necklace',
+      'touching necklace',
+    ]
+  if ((id === 'EP05' || id === 'E205') && items?.earrings)
+    return [
+      '在耳垂下轻轻扶正耳饰，露出边缘的细小亮点',
+      'Steady the earring under the lobe with a glint at its edge',
+      'adjusting earring',
+    ]
+  if (id === 'EP03' && items?.outer?.id === 'eve291')
+    return ['两手轻收睡袍的腰带', 'Tighten the sash of the robe gently', 'tying robe sash']
+  if (items?.outer) {
+    if (id === 'ET04')
+      return [
+        '双手提住外套前襟两边，让布料从肩头自然下垂',
+        'Hold the front edges of the outer layer and let its fabric drape from the shoulders',
+        'holding lapels',
+      ]
+    if (id === 'E208' || id === 'E212')
+      return [
+        '指尖拢起肩前一小片布料，褶子从指尖向下散开',
+        'Gather the outer layer beside the shoulder, folds fanning down below the fingers',
+        'gathering fabric at shoulder',
+      ]
+  }
+  if (
+    id === 'E209' &&
+    layer &&
+    ['eve16', 'eve51', 'eve110', 'eve180', 'eve215', 'eve220', 'eve315', 'eve339'].includes(layer.id) &&
+    !layer.neck
+  )
+    return [
+      '双手理顺挂在颈后的系带',
+      'Straighten the halter straps behind the neck',
+      'adjusting nape tie',
+    ]
+  if (
+    (id === 'EQ08' || id === 'E210') &&
+    layer &&
+    (layer.sleeve
+      ? ['long', 'bell', 'lantern'].includes(layer.sleeve)
+      : /^(?:eve)(?:55|61|22[4678]|261|29[012]|30[456]|31[46]|325|33[015]|344|354|358)$/.test(layer.id))
+  )
+    return [
+      '拇指和食指轻捏袖口，抚顺腕部一圈褶皱',
+      'Pinch the cuff and smooth the folds around the wrist',
+      'adjusting cuff',
+    ]
+  if (id === 'E411' && !r.environment?.location && r.custom.scene?.code === 'SC17')
+    return ['斜靠一根朱红色廊柱', 'Lean lightly against a vermilion corridor column', 'vermilion column']
+  return []
+}
+
+// Keep human-authored contact and gaze cues only for the unchanged shot.
+// Modified joints, mirrored figures and tight crops use their live geometry.
+export function photoMotion(r: Recipe, lang: Language) {
+  const id = r.custom.pose?.code.slice(4) as keyof typeof cues
+  if (!Object.hasOwn(cues, id) || r.parts.frame === 3 || r.propName) return
+  const pose = eveningPoses.find((p) => p.id === id)!
+  if (
+    !matchesRig(r, pose) ||
+    r.custom.pose?.name !== pose.name ||
+    (['left', 'right', 'legs', 'prop'] as const).some((k) => r.parts[k] !== pose.parts[k])
+  )
+    return
+  const full = r.parts.frame === 1,
+    mirrored = mirrorShots.has(id)
+  if (mirrored && (!r.custom.scene?.provides?.includes('mirror') || r.environment?.location)) return
+  const [zh, lower, en, legs, sd] = cues[id]
+  const detail = contactCue(id, r, full)
+  if (mirrored) {
+    const reflection = [
+      '画面只取镜内的一道人影和一部手机，镜框留一条窄边，指尖不遮镜头',
+      'Show a single reflection with one phone, a sliver of the frame and a clear lens',
+      'single reflection',
+    ]
+    for (let i = 0; i < 3; i++)
+      detail[i] = [detail[i], reflection[i]].filter(Boolean).join(['。', '. ', ', '][i])
+  }
+  const text =
+    lang === 'zh'
+      ? [zh, full && lower, detail[0]].filter(Boolean).join('。')
+      : lang === 'en'
+        ? [en, full && legs, detail[1]].filter(Boolean).join('. ')
+        : [full ? sd : sd.split(', ').slice(0, 2).join(', '), detail[2]].filter(Boolean).join(', ')
+  return { text, mirrored }
 }

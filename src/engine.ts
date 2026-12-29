@@ -11,6 +11,7 @@ import {
 } from './brief.ts'
 import { readPortrait, portraitPart, type Portrait } from './portrait.ts'
 import { readRigEdits, reconcileRig, type RigEdits } from './rig-edits.ts'
+import { photoMotion } from './rig-presets.ts'
 import { editedMotion } from './rig-motion.ts'
 import { readSavedView, type SavedView } from './saved-view.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
@@ -1229,7 +1230,8 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   // 'the other arm' to a bare side. Resolve the convention without swapping
   // sides, altering anatomical cues or rewriting a manual prompt.
   if (zh && custom && p.frame === 1) actionWords = actionWords.map(clearScreenSides)
-  if (r.rig) actionWords = [editedMotion(r, lang)]
+  const photo = r.rig && photoMotion(r, lang)
+  if (r.rig) actionWords = [photo?.text || editedMotion(r, lang)]
   const action = section('动作', ...actionWords)
   const env = r.custom.scene
   const lighting =
@@ -1311,7 +1313,19 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
         ? '保持原有头部朝向，脸部自然被遮挡'
         : 'keep the original head direction, face naturally obscured'
       : ''
-  const style = cameraStyle(r, txt('style'), lang)
+  const phone = photo && p.style === 0 && !r.styling?.style
+  const style = phone
+    ? (photo.mirrored
+        ? zh
+          ? '手机对镜自拍'
+          : 'mirror selfie'
+        : zh
+          ? '手机自然抓拍'
+          : 'candid phone photograph') +
+      (zh
+        ? '，保留肤质和细碎发丝，暗处有轻微感光噪点，环境反光自然'
+        : ', natural skin and flyaway hairs, faint shadow noise and ambient reflections')
+    : cameraStyle(r, txt('style'), lang)
   const viewpoint = stylePhrase(r, 'camera', lang)
   const generalShot = [style, viewpoint || txt('angle'), framing, margins, conceal]
     .filter(Boolean)
@@ -1319,7 +1333,13 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   const camera = tags
     ? section(
         '镜头',
-        cameraTags(p, r.ratio, hiddenEyes || back, stylePhrase(r, 'style', lang), viewpoint),
+        cameraTags(
+          p,
+          r.ratio,
+          hiddenEyes || back,
+          phone ? style : stylePhrase(r, 'style', lang),
+          viewpoint,
+        ),
         action.text.includes('mirror-only') ? '' : mirror,
       )
     : shoot

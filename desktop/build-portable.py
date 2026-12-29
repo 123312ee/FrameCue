@@ -204,6 +204,8 @@ def core_zip(destination):
         out.writestr("service/tools/serve-core.mjs", server)
         out.write(ROOT / "tools/writer.mjs", "service/tools/writer-core.mjs")
         out.writestr("service/dist/core.html", html)
+        out.write(dist / "vision/matte.tflite", "service/dist/vision/matte.tflite")
+        out.write(dist / "NOTICE.md", "service/dist/Core-NOTICE.md")
         for ext in ("css", "js"):
             out.write(dist / ("app." + ext), "service/dist/core." + ext)
         for path in sorted((dist / "assets").glob("*.webp")):

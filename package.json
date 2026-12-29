@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "build": "node tools/build.mjs",
+    "build:private": "node tools/build.mjs --private-references",
     "dev": "npm run build && node tools/serve.mjs",
     "start": "node tools/serve.mjs",
     "check": "npm run typecheck && npm test && npm run build",

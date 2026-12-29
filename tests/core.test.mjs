@@ -77,7 +77,7 @@ const bad = /NaN|undefined|Infinity|<script|foreignObject|javascript:/i
 test('individual garments have unique bilingual captions, construction details and drawings, without relying on internal SVG ids', () => {
   assert.deepEqual(
     [allPieces.length, closetPieces.length, dayPieces.length, eveningPieces.length],
-    [1700, 1540, 110, 160],
+    [1940, 1540, 110, 400],
   )
   for (const key of ['id', 'name', 'en', 'detail', 'detailEn']) {
     const keys = allPieces.map((item) => item[key].trim().toLowerCase())
@@ -102,9 +102,9 @@ test('individual garments have unique bilingual captions, construction details a
   }
 })
 
-test('the 90 curated looks resolve to their named outfit, scene and joint preset, serialize and keep all visible limbs within reach', () => {
+test('the 360 curated looks resolve to their named outfit, scene and joint preset, serialize and keep all visible limbs within reach', () => {
   const rows = [...dayLooks, ...eveningLooks]
-  assert.equal(rows.length, 90)
+  assert.equal(rows.length, 360)
   const names = new Set()
   for (const look of rows) {
     assert.ok(!names.has(look.name))
@@ -130,8 +130,8 @@ test('the 90 curated looks resolve to their named outfit, scene and joint preset
     }
   }
 })
-test('all 48 evening poses fit each of eight builds without a joint-limit warning, and action files are independent of clothing', () => {
-  assert.equal(eveningPoses.length, 48)
+test('all 318 evening poses fit each of eight builds without a joint-limit warning, and action files are independent of clothing', () => {
+  assert.equal(eveningPoses.length, 318)
   const ids = new Set(rigPresets.map((x) => x.id))
   const signatures = new Set()
   const source = firstLook(true)
@@ -154,8 +154,8 @@ test('all 48 evening poses fit each of eight builds without a joint-limit warnin
       if (!build) signatures.add(pts.map((x) => Math.round(x / 2)).join('/'))
     }
   }
-  assert.equal(signatures.size, 48)
-  assert.equal(ids.size, 248)
+  assert.equal(signatures.size, 318)
+  assert.equal(ids.size, 518)
 })
 
 test('body, head, arm and leg borrowing retains identity, garments and independent joints; mirror twice restores the rig', () => {
@@ -419,9 +419,9 @@ test('no 18+ item enters the regular shelf and both scopes have deterministic fa
       hearts: new Set(),
     }
     for (const [key, count] of [
-      ['capsule', night ? 54 : 36],
-      ['piece', night ? 160 : 1540],
-      ['rig', night ? 48 : 200],
+      ['capsule', night ? 324 : 36],
+      ['piece', night ? 400 : 1540],
+      ['rig', night ? 318 : 200],
       ['hands', 150],
     ]) {
       ctx.s.zone = ['rig', 'hands'].includes(key) ? 'pose' : 'outfit'

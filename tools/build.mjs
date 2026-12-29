@@ -1,3 +1,4 @@
+import { attachReferences } from './reference-book.mjs'
 import { notices } from './notices.mjs'
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
@@ -19,7 +20,8 @@ for (const name of await readdir(mp)) {
   await copyFile(join(mp, name), join(dist, 'vision', name))
 }
 for (const [name] of models) await copyFile(join('.cache/models', name), join(dist, 'vision', name))
-const html = await readFile('src/index.html', 'utf8')
+const shell = await readFile('src/index.html', 'utf8')
+const html = process.argv.includes('--private-references') ? await attachReferences(shell, dist) : shell
 const js = (
   await build({
     entryPoints: ['src/app.ts'],

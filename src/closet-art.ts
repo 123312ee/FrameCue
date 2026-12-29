@@ -638,7 +638,7 @@ function socks(p: Piece, f: Paint, form: string) {
     leg += line(`M88 ${y + 6}H110M88 ${y + 10}H110`, f.contrast, 1.9)
   if (/蕾边|荷叶|花边|褶边/.test(s))
     leg += repeats(6, (n) => ellipse((high ? 98 : 90) + n * (high ? 5 : 4), y, 2.6, 3, f.light, f.dark))
-  if (/后缝|直缝/.test(s)) leg += f.seam('M111 183L108 271L99 365', 1)
+  if (/后缝|后线|直缝/.test(s)) leg += f.seam('M111 183L108 271L99 365', 1)
   if (/交叉带|吊带纹/.test(s)) leg += line('M98 185L125 212M126 185L96 212', f.contrast, 2)
   if (/拼片|拼色|拼接|双色/.test(s))
     leg += path(
@@ -790,6 +790,7 @@ function footwear(p: Piece, f: Paint, form: string, single = false) {
     art +=
       line('M-28 -2Q-5 -2 7 -12', '#275986', 3) + line('M-19 -9l6 1m-3 -5l6 1m-3 -5l5 1', '#8596a5', 1.1)
   if (d.id === 'day51') art += line('M-9 -19h5v6h-6zM-8 -16h3', gold, 1.15)
+  if (d.id === 'eve248') art += line('M-25 -2L-22 -8M-1 -9L4 -14', f.dark, 2) + f.button(3, -13, 1.3)
   if (d.id === 'eve81')
     art += line('M-10 -13l7 -4l-7 -4l7 -4l-7 -4M-3 -13l-7 -4l7 -4l-7 -4l7 -4', f.light, 1.2)
   if (single) return group('translate(149 381)', art)
@@ -1043,6 +1044,8 @@ function accessories(p: Piece, d: DesignType, f: Paint, single = false) {
       return pair(repeats(3, (i) => ellipse(76, 30 + i * 8, 4, 4, f.c, f.dark)))
     if (d.id === 'day64')
       return pair(line('M76 30C68 30 67 47 72 46S76 50 81 45S81 30 76 30', f.dark, 2.2))
+    if (d.id === 'eve260')
+      return pair(ellipse(76, 38, 5, 9, 'none', f.dark, 2.5) + line('M72 35Q70 45 77 46', f.light, 1.3))
     if (d.id === 'eve98')
       return pair(
         ellipse(76, 36, 6, 6, 'none', f.dark) +
@@ -1163,6 +1166,10 @@ function intimate(p: Piece, d: DesignType, f: Paint) {
         seam('M94 80Q99 93 117 91Q111 100 110 111') +
         line('M91 93Q93 108 104 108', light, 1.2) +
         (lace ? edge(88, 106, 10) : '') +
+        (id === 'eve202' ? line('M110 110L93 88M110 110L104 88M110 110L117 94', '#c6a883', 1.5) : '') +
+        (id === 'eve201'
+          ? repeats(3, (i) => line('M91 ' + (120 + i * 8) + 'l15 3', f.light, 1.4))
+          : '') +
         (id === 'eve02' || id === 'eve08' ? tie('M126 96L99 50', 1.7) : '') +
         (long && !body
           ? repeats(
@@ -1218,6 +1225,16 @@ function signature(id: string, f: Paint) {
       return both(
         path('M94 79L112 74L115 158L95 155Z', f.light, 'none', 0, 0.44) + line('M96 81L98 151', navy, 1),
       )
+    case 'eve176':
+      return both(line('M132 116L101 84M132 119L103 89', '#beac91', 0.9))
+    case 'eve193':
+      return line('M173 160L179 191M171 160L177 191', '#d2c7ac', 1.1) + f.button(173, 163, 2.6)
+    case 'eve227':
+      return f.button(134, 144, 4) + both(line('M102 57L123 111L110 99', '#6e727d', 2))
+    case 'eve234':
+      return both(line('M100 190L99 251M106 287L100 338', '#fff5de', 3.5, 0.55))
+    case 'eve251':
+      return line('M132 68V84M127 73H137', '#a5acbd', 2.5)
     case 'eve145':
       return both(line('M87 203Q92 227 90 244T97 317', f.light, 2.3, 0.59))
     case 'eve32':

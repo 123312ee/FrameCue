@@ -1,3 +1,5 @@
+import { casts, castFor, isStudy } from './phone.ts'
+import { photoThumb, modelAt } from './model-photo.ts'
 import { asset, safe, tileStyle, type Tile } from './assets.ts'
 import { selectEntry, type Pack } from './packs.ts'
 import { isSelected, favoriteKey, matches } from './library.ts'
@@ -9,7 +11,7 @@ import { photoRecipes } from './photo-album.ts'
 import { useStyle, styleCards } from './styling.ts'
 import { accents, accentNames, changeAccents } from './accents.ts'
 import { atmosphereKeys, sceneControls } from './setting.ts'
-import { coveredByPants, designFor, pieceFor, currentCloset, closetSlots } from './closet.ts'
+import { type Piece, coveredByPants, designFor, pieceFor, currentCloset, closetSlots } from './closet.ts'
 import { closetPieces, dayPieces, eveningPieces, slotNames } from './closet-catalog.ts'
 import { cardFromPiece, findCards } from './closet-shelf.ts'
 import { piecePreview } from './closet-art.ts'
@@ -43,7 +45,7 @@ import { jointControls } from './tune.ts'
 export const menus = {
   face: { face: '人像', hair: '发型', makeup: '妆容', mood: '表情', build: '身形', features: '微调' },
   outfit: { capsule: '新搭配', piece: '单品', outfit: '套装库', worn: '已穿' },
-  pose: { rig: '造型动作', pose: '参考动作', hands: '手势', adjust: '调关节', prop: '道具' },
+  pose: { rig: '模特动作', pose: '参考动作', hands: '手势', adjust: '调关节', prop: '道具' },
   scene: { scene: '地点', light: '光线', camera: '镜头', style: '风格', accent: '陈设', air: '微调' },
 }
 export const zoneIcons = {
@@ -93,13 +95,49 @@ export const tile = (t: Tile, cls = '', aspect = 1) =>
   '<span class="tile ' + cls + '" style="aspect-ratio:' + aspect + ';' + safe(tileStyle(t)) + '"></span>'
 export const sheet = (file: string, i: number, cols: number, rows: number) =>
   tile({ url: asset('assets/' + file + '.webp'), index: i, cols, rows }, 'figure', 0.75)
-export const lookArt = (night: boolean, i: number) =>
-  sheet(
+export function garmentStrip(pieces: Piece[], edit = false) {
+  return (
+    '<span class="garments">' +
+    pieces
+      .map((p) => {
+        const d = designFor(p),
+          title = safe(d.name + ' · ' + colorName(p.color) + ' · ' + fabric(p.fabric).name)
+        const tag = edit ? 'button' : 'span'
+        return (
+          '<' +
+          tag +
+          ' title="' +
+          title +
+          '"' +
+          (edit ? ' aria-label="编辑 ' + title + '" data-act="pieceEdit:' + d.slot + '"' : '') +
+          '>' +
+          piecePreview(p) +
+          '</' +
+          tag +
+          '>'
+        )
+      })
+      .join('') +
+    '</span>'
+  )
+}
+export function lookArt(night: boolean, i: number) {
+  const look = (night ? eveningLooks : dayLooks)[i],
+    ref = modelAt(look.pose, night)
+  if (ref)
+    return (
+      photoThumb(look.pose, night) +
+      (ref.frame && isStudy(look.pose) && !ref.custom
+        ? ''
+        : garmentStrip(Object.values(look.closet.pieces).slice(0, 1)))
+    )
+  return sheet(
     night ? 'evening-looks' : 'new-looks',
     i,
     6,
     Math.ceil((night ? eveningLooks : dayLooks).length / 6),
   )
+}
 const daily = [...dayPieces, ...closetPieces.slice(0, closetPieces.length - dayPieces.length)]
 const index = new Map<string, ReturnType<typeof cardFromPiece>[]>()
 function garmentIds(night: boolean, query: string) {
@@ -111,7 +149,7 @@ function garmentIds(night: boolean, query: string) {
     )
   return new Set(findCards(index.get(id)!, query).map((c) => c.key))
 }
-const poseArt = (night: boolean, i: number) =>
+export const poseArt = (night: boolean, i: number) =>
   night
     ? sheet('evening-poses', i, 6, Math.ceil(eveningPoses.length / 6))
     : sheet('poses-core-' + Math.floor(i / 100), i % 100, 10, 10)
@@ -124,10 +162,14 @@ export function cards(ctx: Context): Card[] {
       id: 'set-' + Number(privateShelf) + '-' + i,
       name: look.name,
       active: wearing(r, look),
-      group: look.night ? '私房系列' : '城市假日',
-      hint: Object.values(look.closet.pieces)
-        .map((p) => designFor(p).name)
-        .join(' · '),
+      group: look.night ? (casts[castFor(look.pose)] ?? '私房系列') : '城市假日',
+      hint:
+        (isStudy(look.pose)
+          ? '素人感 随拍 ' + eveningPoses.find((p) => p.id === look.pose)?.name + ' '
+          : '') +
+        Object.values(look.closet.pieces)
+          .map((p) => designFor(p).name)
+          .join(' · '),
       art: () => lookArt(privateShelf, i),
       take: () => applyCapsule(r, look, locks, s.wearOnly),
     }))
@@ -148,8 +190,9 @@ export function cards(ctx: Context): Card[] {
       id: p.id,
       name: p.name,
       group: p.group,
+      hint: isStudy(p.id) ? '素人感 手机随拍 ' + casts[castFor(p.id)] : undefined,
       active: s.target === 'all' && matchesRig(r, p),
-      art: () => poseArt(privateShelf, i),
+      art: () => photoThumb(p.id, night) || poseArt(privateShelf, i),
       take: () => borrow(r, applyRigPreset(change(r, { frame: 1, angle: 0 }), p), s.target),
     }))
   if (key === 'hands') {
@@ -373,6 +416,13 @@ export function shelf(ctx: Context) {
   const header = shelfHead(ctx)
   if (custom) return { content: header + '<div id="grid">' + custom + '</div>', rows: [] as Card[] }
   const all = cards(ctx)
+  if (ctx.night && s.nightOnly && (key === 'rig' || key === 'capsule')) {
+    const rank = (c: Card) => {
+      const n = castFor(key === 'rig' ? c.id : eveningLooks[Number(c.id.split('-')[2])]?.pose)
+      return n < 0 ? 0 : n < 3 ? 2 : 1
+    }
+    all.sort((a, b) => rank(b) - rank(a))
+  }
   const groups = Array.from(new Set(all.map((c) => c.group)))
   if (!groups.includes(s.group)) s.group = ''
   const groupLabels = { '': '全部', ...Object.fromEntries(groups.map((x) => [x, x])) }

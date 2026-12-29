@@ -400,8 +400,18 @@ function supports(m: Sculpt, r: Rig, recipe: Recipe) {
   }
   const bed = tags.includes('bed')
   const sofa = tags.includes('sofa') || tags.includes('armchair')
+  const editorial = recipe.custom.pose?.code.startsWith('FC2-E')
+  const code = recipe.custom.scene?.code
   const wood = 0xa97f5a,
-    linen = 0xc0b7a5
+    linen = !editorial
+      ? 0xc0b7a5
+      : code === 'R10'
+        ? 0x883848
+        : code === 'R06'
+          ? 0x708060
+          : bed
+            ? 0xe7d9cc
+            : 0xc2ab98
   if (mode === 'seat' || (mode === 'side' && sofa)) {
     const w = mode === 'side' ? 90 : bed ? 61 : sofa || bench ? 43 : 26
     const d = mode === 'side' ? 39 : bed ? 32 : 21
@@ -409,7 +419,12 @@ function supports(m: Sculpt, r: Rig, recipe: Recipe) {
     m.block([0, seat - 4, z], [w, 4, d], sofa || bed ? linen : wood)
     if (sofa || bed) {
       m.block([0, (seat - 8) / 2, z], [w - 2, (seat - 8) / 2, d - 2], dim(linen, 0.8))
-      m.block([0, seat + 12, z - d], [w, 23, 6], dim(linen, 0.95))
+      if (!bed || !editorial) {
+        m.block([0, seat + 12, z - d], [w, 23, 6], dim(linen, 0.95))
+        if (editorial && mode === 'seat') {
+          for (const s of sides) m.block([s * (w - 3), seat + 3, z], [5, 11, d], dim(linen, 0.91))
+        }
+      }
     } else {
       for (const side of sides)
         for (const back of sides) {
@@ -421,6 +436,9 @@ function supports(m: Sculpt, r: Rig, recipe: Recipe) {
           )
         }
     }
+  } else if (editorial && (bed || (sofa && mode === 'prone')) && mode !== 'stand' && mode !== 'squat') {
+    m.block([0, -5, 0], [102, 5, 100], linen)
+    m.block([0, -11, 0], [100, 3, 99], dim(linen, 0.83))
   } else if (mode !== 'stand') {
     m.block([0, -0.86, 0], [102, 0.86, 101], 0xc2cdbd)
   }

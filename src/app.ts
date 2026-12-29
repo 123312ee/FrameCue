@@ -1,3 +1,7 @@
+import { openGallery } from './template-view.ts'
+import { casts, castFor, isStudy } from './phone.ts'
+import { drawModel, loadPictures, modelAt, photoKey, photoThumb } from './model-photo.ts'
+import { cutout } from './cutout.ts'
 import { withCast } from './cast.ts'
 import { withPlaces } from './places.ts'
 import { $, btn, mini, select, segment, dialog, panel, copy, toast } from './ui.ts'
@@ -51,7 +55,16 @@ import {
 import { type RigPart, type Dial, mirrorEdits, resetPart } from './rig-edits.ts'
 import { withEdits, clearAdjustments, readGesture, gestureFile } from './rig-import.ts'
 import { editPiece, tune } from './tune.ts'
-import { shelf, targetMenu, regionPicks, lookArt, zoneIcons, tile, type Shelf } from './shelf.ts'
+import {
+  shelf,
+  garmentStrip,
+  targetMenu,
+  regionPicks,
+  lookArt,
+  zoneIcons,
+  tile,
+  type Shelf,
+} from './shelf.ts'
 import { Studio, surprise, fixed, nightBatch } from './workspace.ts'
 import {
   exampleFor,
@@ -71,18 +84,28 @@ import {
 const regular = new Studio(false)
 let privateSession: Studio | undefined
 let app = regular
-let mode: Mode = 'photo',
+const reference = () => modelAt(photoKey(app.r), app.night)
+const still = () => mode === 'photo' || mode === 'cut'
+let scenic = false,
+  originalFrame: boolean | undefined
+let mode: Mode | 'cut' = 'photo',
   frame: Frame
 let page: ReturnType<typeof shelf>['rows'] = []
 let editedPiece: (() => Piece) | undefined
 let mobilePane = 'choose'
 const root = $('#app')
 root.innerHTML =
-  '<header id="top"></header><main><aside id="left" class="panel"><nav id="tabs"></nav><div id="shelf"></div></aside><section id="center"><div id="viewbar"></div><div id="mat"><div id="paper"><div id="image"></div><div id="handles"></div><small id="label"></small></div></div><div id="dock"></div></section><aside id="right" class="panel"></aside></main><nav id="mobile"></nav>'
+  '<header id="top"></header><main><aside id="left" class="panel"><nav id="tabs"></nav><div id="shelf"></div></aside><section id="center"><div id="viewbar"></div><div id="mat"><div id="paper"><div id="image"></div><div id="handles"></div><small id="label"></small></div><div id="retouch"></div></div><div id="dock"></div></section><aside id="right" class="panel"></aside></main><nav id="mobile"></nav>'
 const paper = $('#paper')
 const brand =
   '<svg class="logo" aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="currentColor"/><path stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 13V9q0-1 1-1h5m6 0h5q1 0 1 1v4M8 21v4q0 1 1 1h5m6 0h5q1 0 1-1v-4"/><circle cx="17" cy="17" r="4" fill="white"/></svg>'
-const modeNames = { photo: '参考样片', model: '3D 构图', bones: '骨架', depth: '深度' }
+const modeNames = {
+  cut: '模特动作参考',
+  photo: '参考样片',
+  model: '3D 构图',
+  bones: '骨架',
+  depth: '深度',
+}
 const plain = (text: string) => '<p class="caption">' + safe(text) + '</p>'
 const json = (val: unknown, name: string) =>
   saveData(
@@ -101,6 +124,7 @@ function head() {
     '<div class="brand">' +
     brand +
     'FrameCue</div><div class="paths">' +
+    btn('templates', night ? '私房模板' : '模板', 'Sparkles', 'library-link') +
     btn('saved', '我的方案', 'FolderOpen', 'quiet') +
     btn('book', night ? '私房搭配' : '搭配册', 'BookOpen', 'quiet') +
     btn('import', '导入', 'Upload', 'quiet') +
@@ -156,8 +180,16 @@ function drawShelf(reset = false) {
 function viewbar() {
   const { r, s } = app
   const photo = exampleFor(app.work, app.pack)
-  if (mode === 'photo' && !photo) mode = 'model'
-  const modes = { ...(photo && { photo: '样片' }), model: '3D', bones: '骨架', depth: '深度' }
+  const person = reference()
+  if (mode === 'photo' && !photo) mode = person ? 'cut' : 'model'
+  if (mode === 'cut' && !person) mode = photo ? 'photo' : 'model'
+  const modes = {
+    ...(photo && { photo: '样片' }),
+    ...(person && { cut: '模特' }),
+    model: '3D',
+    bones: '骨架',
+    depth: '深度',
+  }
   $('#viewbar').innerHTML =
     '<div class="pair">' +
     select('ratio', '画幅', ratios, r.ratio, 'inline') +
@@ -179,9 +211,18 @@ function viewbar() {
     ? [app.work.orbit.width, app.work.orbit.height]
     : ratios[r.ratio].split(':').map(Number)
   paper.style.setProperty('--ar', String(a / b))
-  $('#label').textContent =
-    modeNames[mode] + (mode === 'photo' ? '' : ' · ' + (s.showPins ? '拖动关节' : '拖动旋转'))
-  paper.classList.toggle('turnable', mode !== 'photo')
+  const cut = mode === 'cut' && person
+  const raw = cut && cut.frame && (originalFrame ?? cut.prefer)
+  $('#label').innerHTML = cut
+    ? safe(cut.name) + '<span> · ' + (raw ? '原景' : '抠图') + ' · 仅示意动作</span>'
+    : modeNames[mode] + (mode === 'photo' ? '' : ' · ' + (s.showPins ? '拖动关节' : '拖动旋转'))
+  $('#retouch').innerHTML =
+    (cut && cut.frame ? btn('raw', raw ? '看抠图' : '看原景', undefined, 'snip') : '') +
+    (cut && !raw && !cut.original
+      ? mini('scenic', scenic ? '切换纯色' : '放入当前场景', 'Image', scenic ? 'on' : '')
+      : '') +
+    btn('cutout', '换参考', 'UserRound', 'snip')
+  paper.classList.toggle('turnable', !still())
 }
 function thumbnails() {
   const { r, pack, night } = app
@@ -201,8 +242,12 @@ function thumbnails() {
     '</button>'
   if (night)
     return eveningLooks
-      .slice(0, 12)
-      .map((l, i) =>
+      .map((l, i) => ({ l, i }))
+      .filter(
+        ({ l }) =>
+          isStudy(l.pose) && (castFor(photoKey(r)) < 0 || castFor(l.pose) === castFor(photoKey(r))),
+      )
+      .map(({ l, i }) =>
         thumb(i, l.name, lookArt(true, i), wearing(r, l) && r.custom.pose?.code === 'FC2-' + l.pose),
       )
       .join('')
@@ -227,8 +272,16 @@ function thumbnails() {
   )
 }
 function dock() {
+  const cast = app.night ? castFor(photoKey(app.r)) : -1
   const pos = $('#strip')?.scrollLeft || 0
   $('#dock').innerHTML =
+    (cast >= 0
+      ? '<div class="cast-bar"><button data-act="templates:cast">' +
+        safe(casts[cast]) +
+        ' · 查看全部</button>' +
+        btn('sameCast', '同人换动作', 'Shuffle', 'plain') +
+        '</div>'
+      : '') +
     '<div id="strip">' +
     thumbnails() +
     '</div><div class="bar">' +
@@ -275,6 +328,7 @@ function promptPane() {
     btn('worn', '编辑单品', 'SlidersHorizontal', 'plain') +
     '</div>' +
     line +
+    (r.closet ? garmentStrip(Object.values(r.closet.pieces), true) : '') +
     '</div>' +
     (fixes.length
       ? btn('fixes', fixes.length + ' 项建议 · ' + fixes[0].title, 'CircleHelp', 'fixes')
@@ -320,12 +374,21 @@ function redraw(quick?: Shot) {
   raf = requestAnimationFrame(async () => {
     try {
       const f = current ?? compose(quick!, app.pack, 380, true)
-      const visual = await paint(f, quick && mode === 'photo' ? 'model' : mode, !!quick)
+      const person = !quick && mode === 'cut' && reference()
+      const visual = person
+        ? await drawModel(
+            person.frame && (originalFrame ?? person.prefer)
+              ? { ...person, url: person.frame, original: true }
+              : person,
+            f.work.recipe,
+            app.pack,
+            scenic,
+          )
+        : await paint(f, mode === 'cut' || (quick && mode === 'photo') ? 'model' : mode, !!quick)
       if (!visual || id !== previewId) return
       visual.setAttribute('aria-label', modeNames[mode])
       $('#image').replaceChildren(visual)
-      $('#handles').innerHTML =
-        selected.showPins && mode !== 'photo' ? pins(f.guide(), selected.joint) : ''
+      $('#handles').innerHTML = selected.showPins && !still() ? pins(f.guide(), selected.joint) : ''
     } catch (error) {
       if (id !== previewId) return
       $('#image').textContent = '预览未加载，请更换取景'
@@ -355,14 +418,22 @@ function prepare(work = app.work, quick = false) {
 function apply(shot: Shot, keepEdit = false, photo = false) {
   const updated = prepare(shot)
   const previous = app.r.edit
+  const oldPose = photoKey(app.r)
   const changed = app.commit(shot, keepEdit)
   if (changed && previous && !keepEdit) toast('已按新搭配更新提示词，撤销可找回手动稿')
   frame = keepEdit || !shot.recipe.edit ? updated : prepare()
   if (photo) {
-    mode = 'photo'
+    mode = reference() && !exampleFor(app.work, app.pack) ? 'cut' : 'photo'
     app.s.showPins = false
   }
-  if (!exampleFor(app.work, app.pack) && mode === 'photo') mode = 'model'
+  if (oldPose !== photoKey(app.r)) originalFrame = undefined
+  if (
+    oldPose !== photoKey(app.r) &&
+    reference() &&
+    !app.s.showPins &&
+    !['bones', 'depth'].includes(mode)
+  )
+    mode = 'cut'
   render()
 }
 function use(r: Recipe, resetLens = false, keepEdit = false) {
@@ -383,7 +454,7 @@ function choose(zone: Zone, sub?: string) {
   resetFilters(s)
   if (zone === 'pose' && s.sub.pose === 'adjust') {
     s.showPins = true
-    if (mode === 'photo') mode = 'model'
+    if (still()) mode = 'model'
   } else s.showPins = false
   head()
   drawShelf(true)
@@ -399,10 +470,19 @@ function switchWorkspace(night: boolean) {
   if (snack.popover) snack.hidePopover()
   snack.hidden = true
   snack.textContent = ''
-  app = night ? (privateSession ??= new Studio(true)) : regular
+  if (night && !privateSession) {
+    privateSession = new Studio(true)
+    const start = eveningLooks.find((l) => l.pose === 'EP01')
+    if (start && modelAt(start.pose, true))
+      privateSession.work = { recipe: applyCapsule(privateSession.r, start) }
+  }
+  app = night ? privateSession! : regular
   frame = prepare()
   mobilePane = 'choose'
-  mode = night || app.s.showPins ? 'model' : 'photo'
+  mode = app.s.showPins ? 'model' : 'photo'
+  scenic = false
+  originalFrame = undefined
+  if (night) restorePictures()
   root.classList.remove('focus')
   $('#image').replaceChildren()
   $('#handles').replaceChildren()
@@ -526,6 +606,12 @@ async function vary(k: Mix = 'all') {
   for (const [i, b] of [...dialog().querySelectorAll('.variant')].entries()) {
     await new Promise(requestAnimationFrame)
     if (!b.isConnected) return
+    const r = variations[i].recipe
+    const photo = photoThumb(photoKey(r), night)
+    if (photo) {
+      b.insertAdjacentHTML('afterbegin', photo + garmentStrip(Object.values(currentCloset(r).pieces)))
+      continue
+    }
     try {
       const c = await paint(compose(variations[i], pack, 380), 'model', false, true)
       if (c) b.prepend(c)
@@ -536,7 +622,35 @@ async function vary(k: Mix = 'all') {
 }
 let filterBook: (query: string) => Set<number>
 let openedBook = regular.pack
+function browse(which = '') {
+  openGallery(
+    app,
+    (work, part) => {
+      if (part !== 'outfit') {
+        originalFrame = undefined
+        scenic = false
+      }
+      apply(work, false, part !== 'outfit')
+      $('#promptBody').scrollTop = 0
+      if (part === 'outfit' && mode === 'cut') toast('单品和提示词已更新，模特照保留原衣服')
+      else if (part === 'pose') toast('动作已套用，保留当前人物、服装和场景')
+    },
+    which === 'cast' ? '' : which,
+    which === 'cast' ? castFor(photoKey(app.r)) : -1,
+  )
+}
 function linkedLook() {
+  if (dialog().open) return
+  const id = location.hash.match(/^#template=([ND]\d{4})$/)?.[1]
+  if (id || location.hash === '#private-templates' || location.hash === '#templates') {
+    const night = id ? id.startsWith('N') : location.hash === '#private-templates'
+    if (night && !app.night) {
+      run('gate:' + (id || 'templates'))
+      return
+    }
+    if (!night && app.night) switchWorkspace(false)
+    return browse(id)
+  }
   const link = location.hash.match(/^#(look|studio)=(\d{1,3})(?:&view=compare)?$/)
   if (!link || app.night || dialog().open) return
   openedBook = link[1] === 'studio' ? catalog() : app.pack
@@ -626,6 +740,7 @@ function loadDialog() {
     '导入素材与方案',
     importTarget() +
       [
+        ['cutout', '模特抠图', '绑定动作参考或下载透明 PNG'],
         ['recipe', '方案 JSON', '还原或批量导入 FrameCue 方案'],
         ['gesture', '动作 JSON', '导入关节数据或 OpenPose 动作'],
         ...(!app.night
@@ -668,7 +783,7 @@ function help() {
     btn('close', '知道了', undefined, 'primary'),
   )
 }
-async function act(input: string) {
+async function act(input: string): Promise<void> {
   const [key, arg] = input.split(':')
   const i = Number(arg),
     k = arg as ClosetSlot,
@@ -765,9 +880,23 @@ async function act(input: string) {
       return drawShelf()
     case 'sample':
       return selectSample(i)
+    case 'cutout':
+      return cutout(photoKey(r), night, poseName(r), () => {
+        mode = reference() ? 'cut' : 'photo'
+        s.showPins = false
+        render()
+      })
+    case 'raw':
+      originalFrame = !(originalFrame ?? reference()?.prefer)
+      viewbar()
+      return redraw()
+    case 'scenic':
+      scenic = !scenic
+      viewbar()
+      return redraw()
     case 'mode':
       mode = arg as Mode
-      if (mode === 'photo') s.showPins = false
+      if (still()) s.showPins = false
       viewbar()
       return redraw()
     case 'lock':
@@ -775,6 +904,16 @@ async function act(input: string) {
       else app.locks.add(z)
       app.remember()
       return promptPane()
+    case 'sameCast': {
+      if (app.locks.has('pose')) return toast('请先解锁动作')
+      const code = photoKey(r)
+      const options = eveningLooks.filter((l) => castFor(l.pose) === castFor(code) && l.pose !== code)
+      if (!options.length) return
+      const next = options[Math.floor(Math.random() * options.length)]
+      const keep = new Set(app.locks).add('face').add('outfit')
+      const recipe = applyCapsule(r, next, keep)
+      return apply({ recipe }, false, true)
+    }
     case 'shuffle':
       return use(surprise(r, app.pack, night, app.locks), !app.locks.has('pose'))
     case 'pane':
@@ -795,6 +934,8 @@ async function act(input: string) {
         )
       } catch {}
       return
+    case 'templates':
+      return browse(arg)
     case 'gate':
       if (night) return switchWorkspace(false)
       return panel(
@@ -804,20 +945,33 @@ async function act(input: string) {
             '包含内衣、丝袜、项链和私房摄影动作。使用 22 岁成年模特。日常搭配会保留，退出后可继续编辑。',
           ) +
           plain('本区独立收藏，只有主动保存的方案会留在本机。请确认已年满 18 周岁。'),
-        btn('close', '取消') + btn('enter', '我已满 18 岁，进入', undefined, 'primary'),
+        btn('close', '取消') +
+          btn(arg ? 'enter:' + arg : 'enter', '我已满 18 岁，进入', undefined, 'primary'),
         'gate',
       )
     case 'enter':
-      return switchWorkspace(true)
+      switchWorkspace(true)
+      if (arg) browse(arg === 'templates' ? '' : arg)
+      return
     case 'close':
       return modal.close()
     case 'undo':
     case 'redo':
       app.history(key === 'undo')
       frame = prepare()
-      if (exampleFor(app.work, app.pack) && !s.showPins) mode = 'photo'
+      if (
+        !s.showPins &&
+        (exampleFor(app.work, app.pack) || reference()) &&
+        !['bones', 'depth'].includes(mode)
+      )
+        mode = 'photo'
       return render()
     case 'camera':
+      if (still()) {
+        mode = 'model'
+        viewbar()
+        redraw()
+      }
       return cameraPanel()
     case 'center':
       modal.close()
@@ -842,6 +996,7 @@ async function act(input: string) {
       viewbar()
       return redraw()
     case 'mirror':
+      if (still()) mode = 'model'
       return use(withEdits(r, mirrorEdits(r.rig)))
     case 'foot':
       return use(tune(r, s.joint, 'locked', r.rig?.[s.joint]?.locked ? 0 : 1))
@@ -1006,7 +1161,7 @@ async function act(input: string) {
     case 'import':
       return loadDialog()
     case 'file':
-      return pickFile(arg)
+      return arg === 'cutout' ? act('cutout') : pickFile(arg)
     case 'agent':
       return agentPanel()
     case 'export':
@@ -1073,7 +1228,14 @@ function selectValue(el: HTMLSelectElement) {
 type Move = (x: number, y: number) => Shot
 let drag: { id: number; x: number; y: number; w: number; h: number; move: Move; last?: Shot } | undefined
 paper.onpointerdown = (e) => {
-  if (e.button !== 0 || drag || mode === 'photo' || !$('#image canvas')) return
+  if (
+    e.button !== 0 ||
+    drag ||
+    still() ||
+    (e.target as Element).closest('#retouch') ||
+    !$('#image canvas')
+  )
+    return
   const target = (e.target as HTMLElement).closest<HTMLElement>('[data-pin]')
   const rect = paper.getBoundingClientRect()
   try {
@@ -1189,7 +1351,18 @@ dialog().addEventListener('close', () => {
     dialog().replaceChildren()
   }
 })
+function restorePictures() {
+  const who = app
+  void loadPictures(who.night)
+    .then((found) => {
+      if (!found || app !== who) return
+      if (reference()?.custom && !who.s.showPins) mode = 'cut'
+      render()
+    })
+    .catch(() => {})
+}
 function init() {
+  restorePictures()
   frame = prepare()
   render()
   window.addEventListener('hashchange', linkedLook)
@@ -1209,7 +1382,10 @@ function init() {
           linkedLook()
         }
       })
-      .catch(() => toast('附加素材未加载，正在使用内置素材。'))
+      .catch(() => {
+        toast('附加素材未加载，正在使用内置素材。')
+        linkedLook()
+      })
   } else linkedLook()
 }
 init()

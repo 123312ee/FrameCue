@@ -1,0 +1,502 @@
+import { safe } from './assets.ts'
+import { $, dialog, icon, panel, select, toast, copy, type Icon } from './ui.ts'
+import { direction } from './direction.ts'
+import { fields } from './catalog.ts'
+import { portrait, saveKit } from './template-kit.ts'
+import { casts } from './phone.ts'
+import { modelAt, photoThumb, saveModel } from './model-photo.ts'
+import { garmentStrip, poseArt, tile } from './shelf.ts'
+import { pieceFor } from './closet.ts'
+import { zones } from './mixes.ts'
+import {
+  templates,
+  presets,
+  templateShot,
+  searchTemplates,
+  templateById,
+  type Template,
+  type Portion,
+} from './templates.ts'
+import type { Studio } from './workspace.ts'
+import type { Shot } from './stage.ts'
+
+const action = (cmd: string, label: string, cls = '', symbol?: Icon, pressed?: boolean) =>
+  '<button type="button" data-t="' +
+  safe(cmd) +
+  '" aria-label="' +
+  safe(label) +
+  '" class="' +
+  cls +
+  '"' +
+  (pressed == null ? '' : ' aria-pressed="' + pressed + '"') +
+  '>' +
+  (symbol ? icon(symbol) : '') +
+  safe(label) +
+  '</button>'
+const link = (url: string, text: string) =>
+  '<a href="' +
+  safe(url) +
+  '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' +
+  safe(text) +
+  ' ↗</a>'
+const display = (r: Template, raw?: boolean) =>
+  photoThumb(r.pose.id, r.night, raw) || poseArt(r.night, r.which)
+const pieces = (r: Template, count = 10) =>
+  garmentStrip(r.clothing.slice(0, count).map((g) => pieceFor(g.id)))
+const options = (list: string[]) => Object.fromEntries(list.map((v) => [v, v]))
+const batch = 24
+// Keep the last applied selection while this tab is open. Private and day
+// workspaces each own their place, including search, page and scroll position.
+const lastBrowse = new WeakMap<
+  Studio,
+  {
+    actor: number
+    stance: string
+    filter: string
+    group: string
+    query: string
+    selected: Template
+    scroll: number
+    related: string
+    star: boolean
+  }
+>()
+
+export function openGallery(
+  app: Studio,
+  done: (work: Shot, part: Portion) => void,
+  start = '',
+  initialCast = -1,
+) {
+  const night = app.night
+  const priority = (t: Template) => t.variation * 3 + (t.cast < 0 ? 2 : t.cast > 2 ? 1 : 0)
+  const all = templates(night)
+    .slice()
+    .sort((a, b) => priority(a) - priority(b))
+  const found = start ? templateById(start) : undefined
+  if (start && (!found || found.night !== night)) return toast('这个模板编号不在当前分区里')
+  const fav = (t: Template) => app.hearts.has('template-' + t.id)
+  const total = all.filter((c) => !c.variation).length
+  const initial = night ? '基础款' : '全部'
+  const filters = night
+    ? ['基础款', '三人精选', '首组 12 张', '随拍风格', '全部', '换装方案', 'X', 'Telegram', '原创']
+    : ['全部', ...new Set(all.map((c) => fields.style[c.style].name))]
+  const stances = [...new Set(all.map((c) => c.stance))]
+  const groupList = [...new Set(all.map((c) => c.group))]
+  let rows: Template[] = [],
+    selected: Template | undefined,
+    raw: boolean | undefined,
+    showFace = false
+  const previous = !start && initialCast < 0 ? lastBrowse.get(app) : undefined
+  let actor = previous?.actor ?? initialCast,
+    star = !!previous?.star,
+    page = 0,
+    related = previous?.related ?? ''
+  panel(
+    night ? '私房模板' : '日常模板',
+    '<div class="tbar"><div class="tfinder">' +
+      icon('Search') +
+      '<input id="tq" type="search" aria-label="搜索模板" placeholder="' +
+      (night ? '试试「侧卧 吊带」「椅坐 丝袜」' : '搜动作、服装、地点或模板编号') +
+      '"></div>' +
+      select('tsource', '范围', options(filters), found?.variation ? '换装方案' : initial, 'inline') +
+      select('tstance', '姿势', { '': '全部姿势', ...options(stances) }, '', 'inline') +
+      select('tgroup', '主题', { '': '全部主题', ...options(groupList) }, '', 'inline') +
+      action('fav', '收藏', 'quiet', 'Heart', false) +
+      '</div>' +
+      (night ? '<div id="tactors"></div>' : '') +
+      '<div class="tbody"><div class="tray"><div id="tsummary"></div><div id="trows"></div><div id="tpage"></div></div><article id="tpreview"></article></div>',
+    '',
+    'gallery',
+  )
+  const body = $('#modal section'),
+    query = $<HTMLInputElement>('#tq'),
+    source = $<HTMLSelectElement>('[data-key="tsource"]'),
+    group = $<HTMLSelectElement>('[data-key="tgroup"]')
+  const stance = $<HTMLSelectElement>('[data-key="tstance"]')
+  if (previous) {
+    stance.value = previous.stance
+    query.value = previous.query
+    source.value = previous.filter
+    group.value = previous.group
+  } else if (found) {
+    if (found.variation) {
+      related = found.pose.id
+      source.value = '全部'
+    } else group.value = found.group
+  }
+  const list = $('#trows'),
+    preview = $('#tpreview')
+  const paintActors = () => {
+    if (!night) return
+    $('#tactors').innerHTML =
+      action('actor:-1', '全部', 'actor', undefined, actor === -1) +
+      casts
+        .slice(0, 3)
+        .map((name, i) => {
+          const thumb = all.find((r) => r.cast === i)!
+          const example = portrait(i)
+          const pic = example
+            ? '<img class="headshot" src="' + safe(example.url) + '" alt="">'
+            : display(thumb, false)
+          return (
+            '<button class="actor" data-t="actor:' +
+            i +
+            '" aria-pressed="' +
+            (i === actor) +
+            '">' +
+            pic +
+            '<span class="brief">' +
+            ['长直发', '高髻', '短发'][i] +
+            '</span><span class="full-name">' +
+            safe(name) +
+            '<small>' +
+            all.filter((c) => !c.variation && c.cast === i).length +
+            ' 个动作</small></span></button>'
+          )
+        })
+        .join('') +
+      action('reset', '清空筛选', 'plain', 'RotateCcw')
+  }
+  const details = () => {
+    if (!selected) {
+      preview.innerHTML = '<div class="tempty">选一张模板，查看动作和搭配</div>'
+      return
+    }
+    const t = selected,
+      m = modelAt(t.pose.id, night)
+    const original = !!m?.frame && (raw ?? true)
+    const face = night ? portrait(t.cast) : undefined
+    const canPack = face && m?.frame && !m.custom && !m.link
+    const shot = templateShot(t),
+      p = direction(shot.recipe, 'zh', false)
+    const by = t.variation
+      ? '换装方案'
+      : m?.custom
+        ? '个人参考'
+        : t.cast >= 0
+          ? '原创 AI 样片'
+          : t.platform !== '原创'
+            ? '动作参考 · ' + t.platform
+            : '原创搭配'
+    const locks = [...app.locks]
+      .map((z) => zones[z])
+      .concat(app.r.closet?.locks.length ? ['已锁单品'] : [])
+    const from =
+      (t.via ? link(t.via, '动作灵感 · ' + t.platform) : '') +
+      (m?.link && m.link !== t.via ? link(m.link, '图片来源') : '')
+    const appear = t.cast >= 0 ? casts[t.cast] : p.look.hair
+    const note = m?.custom
+      ? '本机替换的动作参考。'
+      : !m
+        ? '动作示意图'
+        : t.variation
+          ? '原图示意动作，换装请看下方单品。'
+          : m?.name === '同类动作'
+            ? '同类动作参考，手脚位置以动作说明为准。'
+            : t.cast >= 0
+              ? '22 岁亚洲成年女性 · AI 创作'
+              : '图片示意动作，搭配以所选单品为准。'
+    const show = (cmd: Portion, label: string) =>
+      action(cmd, label, cmd === 'all' ? 'primary' : 'secondary', cmd === 'all' ? 'Check' : undefined)
+    preview.innerHTML =
+      '<div class="tinfo"><div class="tkicker">' +
+      action('back', '返回图库', 'plain', 'ChevronLeft') +
+      '<small>' +
+      t.id +
+      ' · ' +
+      safe(by) +
+      '</small>' +
+      action('heart', fav(t) ? '已收藏' : '收藏', fav(t) ? 'liked quiet' : 'quiet', 'Heart', fav(t)) +
+      '</div>' +
+      '<div class="tbanner">' +
+      (face && showFace ? photoThumb('portrait' + t.cast, true) : display(t, original)) +
+      (face
+        ? action('face', showFace ? '看动作' : '看人像', 'overlay skin', 'UserRound', showFace)
+        : '') +
+      (m?.frame && !showFace ? action('raw', original ? '看抠图' : '看原景', 'overlay', 'Image') : '') +
+      '</div>' +
+      '<div class="tcaption"><span>' +
+      (showFace ? '人像只参考五官和发型' : note) +
+      '</span>' +
+      (canPack ? action('kit', '参考包 ZIP', 'plain', 'Download') : '') +
+      '</div><div class="tname"><h3>' +
+      safe(t.title) +
+      '</h3>' +
+      (night ? action('more', '同动作换装', 'plain', 'Shirt') : '') +
+      '</div><p class="tmeta">' +
+      safe([appear, p.look.frame, p.ratio, fields.style[t.style].name].filter(Boolean).join(' · ')) +
+      '</p>' +
+      '<div class="tlocation">' +
+      (t.scene.visual && !t.setting ? tile(t.scene.visual) : '') +
+      '<div><b>' +
+      safe(t.pose.name) +
+      '</b><br>' +
+      safe(shot.recipe.custom.scene?.name ?? t.scene.data.name) +
+      ' · ' +
+      safe(p.look.angle) +
+      '</div></div>' +
+      pieces(t) +
+      '<p class="tfabrics">' +
+      safe(t.clothing.map((d) => d.name).join(' · ')) +
+      '</p>' +
+      '<details ' +
+      (t.cast >= 0 ? 'open' : '') +
+      '><summary>动作说明</summary><p>' +
+      safe(p.motion) +
+      '</p></details>' +
+      (t.detail && !t.variation ? '<p class="tnote">灵感来自' + safe(t.detail) + '</p>' : '') +
+      '<div class="tlinks">' +
+      from +
+      (face
+        ? '<a download="FrameCue-' + t.id + '-face.webp" href="' + safe(face.url) + '">下载人像</a>'
+        : '') +
+      action('copy', '复制提示词', 'plain', 'Copy') +
+      (m?.frame ? action('frame', '原景', 'plain', 'Download') : '') +
+      (m && !m.original ? action('png', '透明 PNG', 'plain', 'Download') : '') +
+      '</div></div>' +
+      '<div class="tuse">' +
+      (locks.length ? '<small>保留' + safe(locks.join('、')) + '</small>' : '') +
+      show('pose', '只套动作') +
+      show('outfit', '只换衣服') +
+      show('all', '整套套用') +
+      '</div>'
+  }
+  const paint = (prefer?: Template) => {
+    const count = Math.ceil(rows.length / batch)
+    page = Math.min(Math.max(0, count - 1), Math.max(page, 0))
+    const items = rows.slice(page * batch, page * batch + batch)
+    selected = prefer && items.includes(prefer) ? prefer : items[0]
+    raw = undefined
+    showFace = false
+    const poses = new Set(rows.map((t) => t.pose.id)).size
+    const summary = related
+      ? '同一动作 · 1 套原搭配和 9 套换装'
+      : rows.length === total && source.value === initial && night
+        ? '每个动作另有 9 套换装'
+        : star
+          ? '我的收藏'
+          : poses === rows.length
+            ? '共 ' + poses + ' 个动作'
+            : poses + ' 个动作'
+    $('#tsummary').innerHTML =
+      '<b>' +
+      rows.length +
+      ' 套</b><span>' +
+      safe(summary) +
+      '</span>' +
+      action('reset', '重置', night && !related ? 'plain clear-small' : 'plain')
+    list.innerHTML =
+      items
+        .map((t) => {
+          const kind = t.variation ? presets[t.variation] : t.via ? t.platform : ''
+          const sub = t.variation ? t.clothing[0].name : t.pose.name
+          return (
+            '<button class="tcard" data-t="pick:' +
+            t.id +
+            '" aria-pressed="' +
+            (t === selected) +
+            '"><span class="tart">' +
+            display(t, t.cast >= 0 ? true : undefined) +
+            (kind ? '<small>' + kind + '</small>' : '') +
+            (fav(t) ? '<i class="liked">' + icon('Heart', 14) + '</i>' : '') +
+            (t.variation ? pieces(t, 1) : '') +
+            '</span><b>' +
+            safe(t.title) +
+            '</b><span>' +
+            safe(sub === t.title ? (t.setting ?? t.scene.data.name) : sub) +
+            '</span></button>'
+          )
+        })
+        .join('') ||
+      '<div class="tempty">' +
+        (star ? '这个筛选里还没有收藏。' : '没有找到对应模板。可以减少一个关键词，或扩大搜索范围。') +
+        action('reset', '查看全部基础款', 'secondary') +
+        '</div>'
+    $('#tpage').innerHTML =
+      count > 1
+        ? '<button data-t="prev" aria-label="上一页" ' +
+          (!page ? 'disabled' : '') +
+          '>' +
+          icon('ChevronLeft') +
+          '</button><span>' +
+          (page + 1) +
+          ' / ' +
+          count +
+          '</span><button data-t="next" aria-label="下一页" ' +
+          (page + 1 === count ? 'disabled' : '') +
+          '>' +
+          icon('ChevronRight') +
+          '</button>'
+        : ''
+    list.scrollTop = 0
+    details()
+  }
+  const filter = (preferred?: Template) => {
+    const q = query.value.trim()
+    const id = /^[DN]\d{4}$/i.test(q)
+    const scope = source.value
+    rows = searchTemplates(
+      all.filter((t) => {
+        if (id) return true
+        if (related) return t.pose.id === related
+        if (stance.value && stance.value !== t.stance) return false
+        if (
+          (star && !fav(t)) ||
+          (actor >= 0 && actor !== t.cast) ||
+          (group.value && t.group !== group.value)
+        )
+          return false
+        if (star && scope === initial) return true
+        if (!night) return scope === initial || fields.style[t.style].name === scope
+        if (scope === '全部') return true
+        if (scope === '换装方案') return !!t.variation
+        if (t.variation) return false
+        return (
+          scope === initial ||
+          t.platform === scope ||
+          (scope === '首组 12 张' && t.pose.id.startsWith('EP')) ||
+          (scope === '随拍风格' && t.cast >= 0) ||
+          (scope === '三人精选' && t.cast >= 0 && t.cast < 3)
+        )
+      }),
+      q,
+    )
+    page = preferred ? Math.max(0, Math.floor(rows.indexOf(preferred) / batch)) : 0
+    body.classList.remove('detail')
+    const favorite = $('[data-t="fav"]')
+    favorite.setAttribute('aria-pressed', String(star))
+    favorite.classList.toggle('liked', star)
+    paintActors()
+    paint(preferred)
+  }
+  const reset = () => {
+    query.value = related = group.value = stance.value = ''
+    source.value = initial
+    actor = -1
+    star = false
+  }
+  query.oninput = () => {
+    related = ''
+    filter()
+  }
+  body.onchange = (e) => {
+    e.stopPropagation()
+    // Search is already live. A second repaint on blur would drop the first click.
+    if (e.target !== source && e.target !== group && e.target !== stance) return
+    if (e.target === source && ['X', 'Telegram'].includes(source.value)) actor = -1
+    if (/^[DN]\d{4}$/i.test(query.value)) query.value = ''
+    related = ''
+    filter()
+  }
+  body.onclick = (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-t]')
+    if (!el) return
+    const [cmd, arg] = el.dataset.t!.split(':')
+    try {
+      if (cmd === 'back') {
+        body.classList.remove('detail')
+        list.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
+        return
+      }
+      if (cmd === 'pick') {
+        selected = templateById(arg)!
+        list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
+        el.setAttribute('aria-pressed', 'true')
+        raw = undefined
+        showFace = false
+        body.classList.add('detail')
+        details()
+        return
+      }
+      if (cmd === 'next' || cmd === 'prev') {
+        page += cmd === 'next' ? 1 : -1
+        return paint()
+      }
+      if (cmd === 'reset') {
+        lastBrowse.delete(app)
+        reset()
+        return filter()
+      }
+      if (cmd === 'actor') {
+        actor = Number(arg)
+        if (related || (actor >= 0 && ['X', 'Telegram'].includes(source.value))) source.value = initial
+        related = ''
+        if (/^[DN]\d{4}$/i.test(query.value)) query.value = ''
+        return filter()
+      }
+      if (cmd === 'fav') {
+        star = !star
+        related = ''
+        if (star) query.value = ''
+        return filter()
+      }
+      if (!selected) return
+      if (cmd === 'face') {
+        showFace = !showFace
+        return details()
+      }
+      if (cmd === 'kit') {
+        el.setAttribute('disabled', '')
+        void saveKit(selected, app.pack)
+          .catch(toast)
+          .finally(() => el.removeAttribute('disabled'))
+        return
+      }
+      if (cmd === 'raw') {
+        raw = !(raw ?? true)
+        return details()
+      }
+      if (cmd === 'more') {
+        reset()
+        related = selected.pose.id
+        source.value = '全部'
+        return filter(selected)
+      }
+      if (cmd === 'heart') {
+        app.heart('template-' + selected.id)
+        if (star && !fav(selected)) return filter()
+        const card = list.querySelector('[aria-pressed="true"] .tart')!
+        if (fav(selected))
+          card.insertAdjacentHTML('beforeend', '<i class="liked">' + icon('Heart', 14) + '</i>')
+        else card.querySelector('.liked')?.remove()
+        details()
+        if (app.notice) {
+          toast(app.notice)
+          app.notice = ''
+        }
+        return
+      }
+      if (cmd === 'png' || cmd === 'frame') {
+        const model = modelAt(selected.pose.id, night)
+        if (model) void saveModel(model, selected.pose.id, cmd === 'frame').catch(toast)
+        return
+      }
+      if (cmd === 'copy') {
+        void copy(direction(templateShot(selected).recipe, app.lang, false).positive)
+        return
+      }
+      if (cmd === 'pose' || cmd === 'outfit' || cmd === 'all') {
+        const work = templateShot(selected, app.work, app.locks, cmd)
+        lastBrowse.set(app, {
+          actor,
+          star,
+          related,
+          selected,
+          stance: stance.value,
+          group: group.value,
+          filter: source.value,
+          query: query.value,
+          scroll: list.scrollTop,
+        })
+        dialog().close()
+        done(work, cmd)
+      }
+    } catch (err) {
+      toast(err)
+    }
+  }
+  filter(found ?? previous?.selected)
+  if (previous) list.scrollTop = previous.scroll
+  if (found) body.classList.add('detail')
+}

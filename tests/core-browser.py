@@ -250,7 +250,10 @@ def run(b):
     click(p, "undo")
     click(p, "sub:piece")
     select(p, "group", "袜装")
-    assert p.locator(".pick").count() == 20
+    assert p.locator(".pick").count() == 24
+    click(p, "next")
+    assert p.locator(".pick").count() == 14
+    click(p, "prev")
     click(p, "pick:0")
     select(p, "group", "颈饰")
     click(p, "pick:1")
@@ -259,7 +262,7 @@ def run(b):
     click(p, "pick:12")
     assert "开踝" in note(p) and "吊袜带" not in note(p) and "吊带丝袜" not in note(p)
     click(p, "worn")
-    assert "暂不入词" in p.locator('[data-act="pieceEdit:socks"]').inner_text()
+    assert "暂不入词" in p.locator('#left [data-act="pieceEdit:socks"]').inner_text()
     click(p, "sub:piece")
     select(p, "group", "下装")
     snap(p, "private-garments")
@@ -323,6 +326,85 @@ def run(b):
     click(p, "gate")
     print("OK private scope, wardrobe, poses, ZIP export, import gate, persistence")
     assert not errors, errors
+    p.close()
+
+
+def gallery(b):
+    """Run against either build. Private images must never leak into a default build."""
+    p = b.new_page(viewport={"width": 1440, "height": 940}, accept_downloads=True)
+    p.on("pageerror", lambda error: errors.append(str(error)))
+    p.on("response", lambda r: errors.append(r.url) if r.status >= 400 and "/api/" not in r.url else None)
+    p.set_default_timeout(12000)
+
+    def action(key):
+        p.locator('[data-t="' + key + '"]:visible').first.click()
+
+    def count(n):
+        expect(p.locator("#tsummary b")).to_have_text(f"{n} 套")
+
+    p.goto(URL.split("#")[0] + "#private-templates")
+    gate = p.locator("[data-act^=enter]")
+    expect(gate).to_be_visible()
+    assert p.evaluate(
+        r"""!performance.getEntriesByType('resource').some(r =>
+        /\/fig-(?:E[A-Z0-9]\d\d|head-)/.test(r.name))"""
+    )
+    gate.click()
+    count(270)
+    select(p, "tsource", "首组 12 张")
+    count(12)
+    p.locator("#tq").fill("敞开衣柜")
+    count(1)
+    expect(p.locator(".tkicker")).to_contain_text("N0001")
+    action("reset")
+    for group, n in [("X", 28), ("Telegram", 72), ("三人精选", 132)]:
+        select(p, "tsource", group)
+        count(n)
+    select(p, "tstance", "蹲姿")
+    count(13)
+    action("pick:N2581")
+    if p.locator("#model-book").count():
+        action("face")
+        expect(p.locator(".tbanner img")).to_have_attribute("src", "./assets/fig-head-0.webp")
+        action("face")
+        with p.expect_download() as downloaded:
+            action("kit")
+        with ZipFile(downloaded.value.path()) as kit:
+            assert kit.testzip() is None
+            assert json.loads(kit.read("FrameCue.json"))["items"][0]["private"]
+            assert json.loads(kit.read("gesture.json"))["format"] == "framecue-gesture/1"
+            assert len(json.loads(kit.read("openpose.json"))["people"][0]["pose_keypoints_2d"]) == 54
+            assert "鞋架" in kit.read("reference-zh.txt").decode()
+            assert kit.read("cutout.png").startswith(b"\x89PNG")
+    else:
+        assert not p.locator('[data-t="kit"]').count()
+        assert not p.locator('[data-t="face"]').count()
+    action("reset")
+    action("actor:1")
+    count(44)
+    action("pick:N0002")
+    action("all")
+    link = p.locator('[data-act="templates:cast"]')
+    model = link.inner_text()
+    for _ in range(2):
+        prior = note(p)
+        click(p, "sameCast")
+        assert prior != note(p) and model == link.inner_text()
+        assert "花边大腿袜" in note(p) and "百褶短裙" in note(p)
+    click(p, "templates")
+    count(44)
+    expect(p.locator('.tcard[aria-pressed="true"]')).to_have_attribute("data-t", "pick:N0002")
+    action("reset")
+    select(p, "tsource", "全部")
+    count(2700)
+    p.set_viewport_size({"width": 390, "height": 844})
+    p.locator("#tq").fill("N0008")
+    count(1)
+    action("pick:N0008")
+    expect(p.locator(".tkicker")).to_contain_text("N0008")
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    print("OK gallery, threshold, search, pose, references, cast changes and mobile picker")
     p.close()
 
 
@@ -539,6 +621,7 @@ with sync_playwright() as q:
             ("flows", run),
             ("layout", responsive),
             ("references", references),
+            ("gallery", gallery),
             ("handoff", handoff),
             ("writer", writer),
         ]:

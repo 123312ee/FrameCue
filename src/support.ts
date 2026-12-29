@@ -38,6 +38,8 @@ export function need(r: Recipe): Context | undefined {
 export function place(r: Recipe): Context | undefined {
   const scene = r.custom.scene || builtIn.get('BS' + r.parts.scene)
   const extra = extraSupports(r)
+  if (r.custom.pose?.code.startsWith('FC2-E') && scene?.provides?.includes('bed'))
+    return { ...scene, provides: [...new Set([...scene.provides, ...extra, 'seat'])] }
   if (!extra.length) return scene
   return { ...scene, provides: [...new Set([...(scene?.provides ?? []), ...extra])] }
 }

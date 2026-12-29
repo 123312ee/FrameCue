@@ -1,3 +1,5 @@
+import { isStudy, useCast, studyFrame, studyScene } from './phone.ts'
+import editorials from '../art/editorials.json' with { type: 'json' }
 import { fromPreset, change, type Recipe } from './engine.ts'
 import {
   designFor,
@@ -13,6 +15,7 @@ import {
 import { isEveningId } from './closet-catalog.ts'
 import { applyRigPreset, eveningPoses, rigPresets } from './rig-presets.ts'
 import { catalog } from './library.ts'
+import { placeEntries } from './places.ts'
 import { selectEntry } from './packs.ts'
 import { sections, resetPart, setDials, isArm, type RigPart } from './rig-edits.ts'
 import { withEdits, baseline } from './rig-import.ts'
@@ -178,6 +181,7 @@ export const eveningLooks = [
   set('樱果露台', 'EU06', 'R10', [130, 144, 149, 153, 159]),
   set('熔金晚宴', 'EV04', 'R02', [132, 146, 150, 155, 160]),
   set('紫葡萄气泡', 'EW07', 'R11', [133, 145, 152, 154, 159]),
+  ...editorials.map((e) => set(e.name, e.pose, e.place, e.items)),
 ]
 export const dayLooks = [
   set('海风汽水', 'AB01', 'BS0', [1, 13, 37, 45, 50, 56, 60], false),
@@ -231,9 +235,21 @@ export function applyCapsule(r: Recipe, look: Capsule, locks: Locks = new Set(),
   if (!locks.has('outfit')) out = respectPins(r, changeCloset(out, look.closet))
   if (!dressOnly) {
     const pose = (look.night ? eveningPoses : rigPresets).find((p) => p.id === look.pose)!
-    const scene = catalog().entries.find((e) => e.kind === 'scene' && e.data.code === look.place)
+    const scene = (look.place.startsWith('PL') ? placeEntries : catalog().entries).find(
+      (e) => e.kind === 'scene' && e.data.code === look.place,
+    )
     if (!locks.has('pose')) out = applyRigPreset(change(out, { frame: 1 }), pose)
     if (!locks.has('scene') && scene) out = selectEntry(out, scene)
+    if (isStudy(look.pose) && !locks.has('pose') && !locks.has('scene')) {
+      if (!locks.has('face')) out = useCast(out, look.pose)
+      out = change(out, {
+        style: 0,
+        frame: out.parts.shoes || out.parts.hosiery ? 1 : studyFrame(look.pose),
+        angle: pose.parts.angle ?? 0,
+      })
+      out.environment = { lens: 1, lensFocus: 0, palette: 0, fill: 4 }
+      out = studyScene(out, look.pose)
+    }
   }
   return out
 }

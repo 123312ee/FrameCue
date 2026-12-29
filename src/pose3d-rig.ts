@@ -6,7 +6,8 @@ import type { Recipe } from './engine.ts'
 import { linePoseId } from './shisei.ts'
 import { linePlan, type Gesture, type Plan } from './pose3d-patterns.ts'
 import { ratios } from './catalog.ts'
-import { need } from './support.ts'
+import { need, place } from './support.ts'
+import { extraSupports } from './accents.ts'
 import { umbrellaBounds, umbrellaPalm } from './pose3d-umbrella.ts'
 import manifest from '../art/studio.json' with { type: 'json' }
 
@@ -437,7 +438,13 @@ function baseRig(recipe: Recipe) {
     pose = recipe.custom.pose
   const interaction = contactPlan(recipe)
   const contact = interaction?.[0]
-  const tags = need(recipe)?.requires || []
+  let tags = need(recipe)?.requires || []
+  if (pose?.code.startsWith('FC2-E')) {
+    const fixed = extraSupports(recipe)
+    const site = fixed.length ? fixed : place(recipe)?.provides
+    const surface = site?.find((t) => t === 'bed' || t === 'sofa' || t === 'armchair')
+    if (surface) tags = [...tags, surface]
+  }
   const text = pose?.bodyZh || pose?.zh || ''
   const id = linePoseId(recipe)
   const plan = linePlan(id)

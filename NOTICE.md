@@ -13,6 +13,8 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 - sc01.jpg through sc40.jpg are photographs from Wikimedia Commons made available by their contributors under CC0 1.0. Individual authors, permanent source links, rendition URLs and file hashes are recorded in licenses/Scenes.md and licenses/Scenes.json. The standalone build embeds both files.
 - assets/trial-garnet.png, assets/trial-sunset.png and assets/trial-flowers.png were generated with the optional local renderer from public FrameCue looks T01, T09 and N18. docs/camera.png shows the first result in the studio. The subjects are fictional. The training report contains metrics for garment drawings only.
 - assets/trial-teal.png and docs/teal-before.png show two interpretations of a fictional adult in public look 007 (W09, M01, SC05) before and after changing the outfit and scene descriptions. Both were generated locally with seed 18527. Neither image contains a user upload.
+- The authored templates, pose directions, study descriptions and outfit pairings are included in art/. The via fields credit public posts used for visual research. Links do not grant rights to reuse those posts. The standard source build includes no downloaded post images or personal reference images.
+- An optional private build can add a local reference book. Its photo-credits.txt identifies original AI studies and the sources of third-party images. Third-party images remain subject to their authors’ rights. The private book is excluded from the code license.
 - The research links in the documentation are for reference only. Linked sites and materials remain the work of their respective authors.
 
 ## Runtime and models
@@ -20,6 +22,7 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 - MediaPipe Tasks Vision runtime including WASM. Google, Apache-2.0. https://www.npmjs.com/package/@mediapipe/tasks-vision
 - EfficientDet Lite0 int8. Google, Apache-2.0. https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0
 - Pose Landmarker Lite. Google, Apache-2.0. https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite
+- MediaPipe SelfieMulticlass 256×256 image segmenter, float32 version 1. Google. https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter#multiclass_selfie_segmentation
 - Hand Landmarker. Google, Apache-2.0. https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
 - Lucide icons. Lucide contributors and Feather contributors, ISC and MIT.
 - fflate. Arjun Barrett and contributors, MIT.

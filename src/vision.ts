@@ -1,4 +1,10 @@
-import { FilesetResolver, HandLandmarker, ObjectDetector, PoseLandmarker } from '@mediapipe/tasks-vision'
+import {
+  FilesetResolver,
+  HandLandmarker,
+  ImageSegmenter,
+  ObjectDetector,
+  PoseLandmarker,
+} from '@mediapipe/tasks-vision'
 import { asset } from './assets.ts'
 import {
   type Point,
@@ -222,4 +228,38 @@ export async function decode(file: File): Promise<HTMLCanvasElement> {
   } finally {
     URL.revokeObjectURL(blobURL)
   }
+}
+
+// The background channel excludes hair, skin, clothes and accessories.
+// Copy it before closing the graph. The rest of the editor only needs a matte.
+export async function separate(input: HTMLCanvasElement) {
+  const { wasm, opts } = await resources()
+  const net = await ImageSegmenter.createFromOptions(wasm, {
+    baseOptions: await opts('matte.tflite'),
+    outputConfidenceMasks: true,
+  })
+  try {
+    const res = net.segment(input)
+    try {
+      const bg = res.confidenceMasks?.[0]
+      if (!bg || bg.width !== input.width || bg.height !== input.height) throw Error('无法识别人物')
+      return bg.getAsFloat32Array().slice()
+    } finally {
+      res.close()
+    }
+  } finally {
+    net.close()
+  }
+}
+
+export function matte(input: HTMLCanvasElement, background: Float32Array, threshold = 0.5) {
+  const { width, height } = input
+  const data = input.getContext('2d')!.getImageData(0, 0, width, height)
+  for (let i = 0; i < background.length; i++) {
+    const k = Math.min(1, Math.max(0, (threshold - background[i]) * 2.6 + 0.5))
+    data.data[i * 4 + 3] *= k * k * (3 - 2 * k)
+  }
+  const out = input.cloneNode() as HTMLCanvasElement
+  out.getContext('2d')!.putImageData(data, 0, 0)
+  return out
 }
