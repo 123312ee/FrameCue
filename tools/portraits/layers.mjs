@@ -153,6 +153,24 @@ export function suppressBackdrop(alpha, rgb, width, height, regions) {
   return alpha
 }
 
+// A bright narrow strand has background on opposite sides. Compare both sides
+// to avoid restoring wide light regions and the edge of a solid object.
+function lineContrast(rgb, k, x, y, width, height, d) {
+  const pixel = (i) => Math.min(rgb[3 * i], rgb[3 * i + 1], rgb[3 * i + 2])
+  const centre = pixel(k)
+  const horizontal = x >= d && x + d < width
+  const vertical = y >= d && y + d < height
+  let contrast = 0
+  for (const delta of [
+    horizontal && d,
+    vertical && d * width,
+    horizontal && vertical && d * (width + 1),
+    horizontal && vertical && d * (width - 1),
+  ]) {
+    if (delta) contrast = Math.max(contrast, centre - Math.max(pixel(k - delta), pixel(k + delta)))
+  }
+  return contrast
+}
 export async function readMask(dir, doc, config = {}, source) {
   const { width, height, original_sha256: key } = doc
   const name = config.model ?? 'isnet'
@@ -227,7 +245,9 @@ export async function readMask(dir, doc, config = {}, source) {
       chroma &&
       (mode !== 'retain' ||
         local ||
-        !['gold', 'red', 'blue', 'light', 'dark'].includes(chroma.channel) ||
+        !['gold', 'red', 'blue', 'light', 'dark', 'filament'].includes(chroma.channel) ||
+        (chroma.channel === 'filament' &&
+          (!Number.isSafeInteger(chroma.distance) || chroma.distance < 1 || chroma.distance > 32)) ||
         !Number.isSafeInteger(chroma.min) ||
         !Number.isSafeInteger(chroma.max) ||
         chroma.min < 0 ||
@@ -250,15 +270,17 @@ export async function readMask(dir, doc, config = {}, source) {
           // Recover light or dark ink only in its reviewed area. Neutral
           // marks must be bright or dark in all three source channels.
           const value =
-            chroma.channel === 'light'
-              ? Math.min(r, g, b)
-              : chroma.channel === 'dark'
-                ? 255 - Math.max(r, g, b)
-                : chroma.channel === 'gold'
-                  ? Math.min(r - b, 2 * (g - b))
-                  : chroma.channel === 'blue'
-                    ? b - Math.max(r, g)
-                    : r - Math.max(g, b)
+            chroma.channel === 'filament'
+              ? lineContrast(rgb, k, k % width, y, width, height, chroma.distance)
+              : chroma.channel === 'light'
+                ? Math.min(r, g, b)
+                : chroma.channel === 'dark'
+                  ? 255 - Math.max(r, g, b)
+                  : chroma.channel === 'gold'
+                    ? Math.min(r - b, 2 * (g - b))
+                    : chroma.channel === 'blue'
+                      ? b - Math.max(r, g)
+                      : r - Math.max(g, b)
           next = Math.max(data[k], recovery[Math.max(0, value)])
         }
         data[k] = Math.round((next * layer[i] + data[k] * (255 - layer[i])) / 255)

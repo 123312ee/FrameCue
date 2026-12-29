@@ -30,7 +30,8 @@ npm run portraits:install -- "D:\FrameCue\照片分包"
 - 网页提供的 JPEG 是来源发布版。拍摄者可能在发布前调整过构图或尺寸。照片说明和索引 `quality` 记录已发现的低分辨率或尺寸异常。EXIF 方向未定义时按正常未旋转画面处理，遇到无效原始数值另存 `source_exif_orientation`。
 
 - 荷兰国家档案馆的黑白扫描件保留 TIFF 原始字节。预览和姿态检测只读解码单页、正向、无压缩的 8 位灰度 TIFF，支持分条存储和这批扫描件的灰度 Gamma 配置。画面上限为 3200 万像素，单边不超过 16384 像素。浏览器用临时位图显示，下载「原片」仍得到 TIFF。其他 TIFF 格式需另行核实。
-- 摄影日期能确认到年但无法核实具体日期时，`shot_date` 只写年份，`shot_min` 和 `shot_max` 标出可核范围。只有两端都支持同一拍摄年龄才接受此类记录。若相机时钟疑似重置，保留 `exif_time` 并注明 `camera_clock_uncertain` 和核验依据。
+- 摄影日期只能确认到年时，`shot_date` 只写年份，`shot_min` 和 `shot_max` 标出可核范围。根据生日核对两端年龄。若跨过生日，要求至少两项独立来源和文字依据，`age_at_shoot` 留空，保留 `age_min` 和 `age_max`。两端都须在 22 至 25 周岁内。若相机时钟疑似重置，保留 `exif_time` 并注明 `camera_clock_uncertain` 和核验依据。
+- Fortepan 的历史时装照片使用 CC BY-SA 3.0。检查馆藏页面、下载地址和文件名中的编号完全一致，保留馆方要求的完整署名及[许可说明](https://fortepan.hu/en/about-us/)。捐赠者不一定是摄影师，数字化日期不能用于推算拍摄年龄。
 
 ## 目录和署名
 
@@ -92,6 +93,8 @@ node tools/portraits/matte.mjs sources.json work/segments modnet.onnx modnet
 node tools/portraits/wholebody.mjs sources.json work/rtmw end2end.onnx
 node --experimental-strip-types tools/portraits/proof.mjs sources.json work "*" layers
 ```
+
+远景中的人物太小时，可在单张来源记录中指定 `sha256` 和 `pose_region_px`（按显示方向的左、上、宽、高，单位为像素），并在这张图的审核配置 `whole.region` 中填写同一数组。RTMW 按窗口独立缓存，检测后按实际缩放、补边、转向与窗口偏移还原到全图坐标。窗口外的补边点不当作可见关节。原片、抠图和骨架仍保留完整画布。复测后仍须目测叠加，不能把模型误认的背景点当作手指。
 
 初筛可以先运行 `measure.py` 的 `--turns 0`、MODNet 和 RTMW，再把 `proof.mjs` 的最后一个参数改成 `survey`，逐张对照原片、两组姿态和初版透明层。遇到大角度转身、横卧、逆光或透明裙纱时，补测其他旋转方向或分割模型。为每张选好模型并记录遮挡、裁切和修边后，仍须跑 `layers`，检查叠加、黑底、白底与棋盘格。初筛结果不能直接入库。
 

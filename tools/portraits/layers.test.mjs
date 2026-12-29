@@ -173,3 +173,41 @@ test('gold detail recovery is local, source-bound and never recolours the origin
     /vertex/,
   )
 })
+
+test('thin bright strings leave the court and broad markings transparent', async (t) => {
+  const { dir, doc } = await setup(t)
+  const { width, height } = doc
+  const data = Buffer.alloc(width * height, 48)
+  for (let y = 0; y < height; y++) {
+    data[y * width + 19] = 206
+    data[y * width + 27] = 255
+    data.fill(255, y * width + 50, y * width + 100)
+  }
+  const raw = { width, height, channels: 1 }
+  const source = await sharp(data, { raw }).png().toBuffer()
+  const hash = createHash('sha256').update(source).digest('hex')
+  await writeFile(
+    join(dir, hash + '-isnet.png'),
+    await sharp(Buffer.alloc(data.length), { raw }).png().toBuffer(),
+  )
+  const cfg = (distance) => ({
+    sha256: hash,
+    patches: [
+      {
+        mode: 'retain',
+        polygon: [
+          [0, 0],
+          [130, 0],
+          [130, 84],
+          [0, 84],
+        ],
+        chroma: { channel: 'filament', min: 35, max: 120, distance },
+      },
+    ],
+  })
+  const mask = (distance) => readMask(dir, { ...doc, original_sha256: hash }, cfg(distance), source)
+  const alpha = await mask(3)
+  assert.ok(alpha[width * 4 + 19] > 250 && alpha[width * 4 + 27] > 250)
+  for (let i = 0; i < alpha.length; i++) if (![19, 27].includes(i % width)) assert.equal(alpha[i], 0)
+  for (const d of [undefined, 0, -1, 1.2, 33]) await assert.rejects(mask(d), /chroma/)
+})

@@ -1,5 +1,6 @@
 // Optional independent detector for hard poses. The 133 output positions and scores
 // are measured on the real photo, never inferred from the text or a different frame.
+import { region, toOriginal, poseFilename } from './poseFrame.mjs'
 import * as ort from 'onnxruntime-node'
 import sharp from 'sharp'
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -38,25 +39,29 @@ for (const row of JSON.parse(readFileSync(input, 'utf8'))) {
   const img = readFileSync(row.path),
     hash = sha(img)
   if (row.sha256 && row.sha256 !== hash) throw Error('Image checksum')
-  const file = join(out, hash + '.json')
+  if (row.pose_region_px != null && row.sha256 !== hash)
+    throw Error('Detection window requires original SHA-256')
+  const file = join(out, poseFilename(hash, row.pose_region_px))
   if (existsSync(file)) continue
   const {
     autoOrient: { width: W, height: H },
   } = await sharp(img).metadata()
+  const crop = region(row.pose_region_px, W, H)
   const samples = []
   for (const t of turns.split(',').map(Number)) {
     if (![0, 1, 2, 3].includes(t)) throw Error('Bad view')
     // Orthogonal turns are done on the reduced image, independently of the original
     // EXIF transform. Save the rounded resize and padding actually used for decoding.
-    const vw = t % 2 ? H : W,
-      vh = t % 2 ? W : H,
+    const vw = t % 2 ? crop.height : crop.width,
+      vh = t % 2 ? crop.width : crop.height,
       k = Math.min(w / vw, h / vh) / 1.18
     const dw = Math.max(1, Math.round(vw * k)),
       dh = Math.max(1, Math.round(vh * k))
     const left = Math.floor((w - dw) / 2),
       top = Math.floor((h - dh) / 2)
-    const { data, info } = await sharp(img)
-      .autoOrient()
+    const pixels = sharp(img).autoOrient()
+    if (row.pose_region_px) pixels.extract(crop)
+    const { data, info } = await pixels
       .removeAlpha()
       .toColourspace('srgb')
       .resize(t % 2 ? dh : dw, t % 2 ? dw : dh, { fit: 'fill' })
@@ -82,15 +87,23 @@ for (const row of JSON.parse(readFileSync(input, 'utf8'))) {
       const [b, sy] = peak(output.simcc_y.data, h * scale, i)
       const x = (a - left) / dw,
         y = (b - top) / dh
-      const xy = [
-        [x, y],
-        [y, 1 - x],
-        [1 - x, 1 - y],
-        [1 - y, x],
-      ][t]
+      const xy = toOriginal(x, y, t, crop, W, H)
+      // Padding is not photographic evidence. Keep the peak but do not promote
+      // padding to a point on the neighbouring background of a larger frame.
+      if (row.pose_region_px && (x < 0 || y < 0 || x > 1 || y > 1)) return [null, null, Math.min(sx, sy)]
       return [...xy, Math.min(sx, sy)]
     })
-    samples.push({ cw_quarter_turns: t, input_width: w, input_height: h, dw, dh, left, top, points })
+    samples.push({
+      ...(row.pose_region_px ? { pose_region_px: row.pose_region_px } : {}),
+      cw_quarter_turns: t,
+      input_width: w,
+      input_height: h,
+      dw,
+      dh,
+      left,
+      top,
+      points,
+    })
     tensor.dispose()
     for (const value of Object.values(output)) value.dispose()
   }

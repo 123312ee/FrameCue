@@ -1,3 +1,4 @@
+import { poseFilename } from './poseFrame.mjs'
 // Ephemeral contact proofs, not original photographs. No source file is rewritten.
 import sharp from 'sharp'
 import { readFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -80,7 +81,7 @@ for (const row of set) {
   const settings = marks[id] || {}
   const enhanced =
     settings.whole != null || layout === 'compare' || survey
-      ? j(join(dir, 'rtmw', hash + '.json'))
+      ? j(join(dir, 'rtmw', poseFilename(hash, settings.whole?.region)))
       : null
   const doc = coordinates(id, source, settings, enhanced)
   const scale = Math.min(W / doc.width, H / doc.height)
@@ -118,7 +119,12 @@ for (const row of set) {
   if (layout === 'compare' || survey) {
     await view(sharp(original, { raw }))
     await view(sharp(original, { raw }).composite([{ input: svg(doc, width, height, true) }]))
-    const alt = coordinates(id, source, { whole: { all: true, hands: ['left', 'right'] } }, enhanced)
+    const alt = coordinates(
+      id,
+      source,
+      { whole: { region: settings.whole?.region, all: true, hands: ['left', 'right'] } },
+      enhanced,
+    )
     await view(sharp(original, { raw }).composite([{ input: svg(alt, width, height, true) }]))
     if (survey) {
       await view(sharp(bg('black', width, height)).composite([fg]))

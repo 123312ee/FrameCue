@@ -24,6 +24,22 @@ export function isArchiveScan(s) {
   return s.license === 'CC0' && archivePage.test(s.page) && archiveFile.test(s.original_url)
 }
 
+// A Fortepan download identifies the same negative in all three places. The
+// credited name can be the donor, so preserve the archive's attribution verbatim.
+export function isFortepan(s) {
+  const match = /^https:\/\/fortepan\.hu\/hu\/photos\/\?id=([1-9]\d*)$/.exec(s.page)
+  return (
+    !!match &&
+    s.filename === 'fortepan_' + match[1] + '.jpg' &&
+    s.original_url === 'https://fortepan.download/file/fortepan-eu/download/' + s.filename &&
+    s.license === 'CC BY-SA 3.0' &&
+    s.license_url === 'https://creativecommons.org/licenses/by-sa/3.0/' &&
+    typeof s.author === 'string' &&
+    !!s.author.trim() &&
+    s.attribution === 'Fortepan / ' + s.author
+  )
+}
+
 export function publicationLicense(name, href) {
   if (typeof name !== 'string' || typeof href !== 'string') return false
   if (/^CC0(?: 1\.0)?$/.test(name))
@@ -41,11 +57,17 @@ export function credits(rows) {
   for (const r of rows) {
     const s = r.source
     assert(
-      (s.page.startsWith('https://commons.wikimedia.org/wiki/File:') || isArchiveScan(s)) &&
+      (s.page.startsWith('https://commons.wikimedia.org/wiki/File:') ||
+        isArchiveScan(s) ||
+        isFortepan(s)) &&
         publicationLicense(s.license, s.license_url),
     )
     assert(s.author && s.filename && s.license && s.changes && s.notice)
-    const by = s.attribution && s.attribution !== s.author ? s.author + ' · ' + s.attribution : s.author
+    const by = isFortepan(s)
+      ? s.attribution
+      : s.attribution && s.attribution !== s.author
+        ? s.author + ' · ' + s.attribution
+        : s.author
     const href = s.page.replace(/[() <>]/g, (c) =>
       encodeURIComponent(c).replace('(', '%28').replace(')', '%29'),
     )
@@ -66,7 +88,11 @@ export function credits(rows) {
         href +
         ') · ' +
         clean(by) +
-        (isArchiveScan(s) ? ' / Nationaal Archief / [' : ' / Wikimedia Commons / [') +
+        (isArchiveScan(s)
+          ? ' / Nationaal Archief / ['
+          : isFortepan(s)
+            ? ' / ['
+            : ' / Wikimedia Commons / [') +
         clean(s.license) +
         '](' +
         s.license_url +

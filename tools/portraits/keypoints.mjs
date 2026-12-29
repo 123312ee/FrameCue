@@ -1,3 +1,4 @@
+import { region } from './poseFrame.mjs'
 import { edges, palette } from '../../src/skeleton.ts'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -86,6 +87,15 @@ export function coordinates(asset_id, detection, review = {}, wholeDoc) {
   const useWhole = extra != null
   if (useWhole && (wholeDoc?.sha256 !== sha256 || wholeDoc.width !== W || wholeDoc.height !== H))
     throw Error('Different photograph or missing second measurement')
+  if (useWhole) {
+    region(extra.region, W, H)
+    if (
+      !wholeDoc.samples.every(
+        (view) => JSON.stringify(view.pose_region_px ?? null) === JSON.stringify(extra.region ?? null),
+      )
+    )
+      throw Error('Wrong pose detection window')
+  }
   // A SimCC score is a peak, not a calibrated confidence. Carry the actual score
   // separately. All out-of-frame, rejected and occluded coordinates stay null.
   function rtmw(name, index, t = 0, min = 2.6) {

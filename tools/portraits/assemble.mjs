@@ -1,3 +1,4 @@
+import { poseFilename } from './poseFrame.mjs'
 // Explicit, local-only promotion. No crawl or listing can set review to 'approved'.
 // Source manifests and raw masks belong outside the repository. Public index paths
 // are generated here and contain no workstation paths, model prompts or secrets.
@@ -19,7 +20,7 @@ import { resolve, join, sep } from 'node:path'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { isArchiveScan, publicationLicense } from './distribute.mjs'
+import { isArchiveScan, isFortepan, publicationLicense } from './distribute.mjs'
 import { coordinates, checkedSource } from './keypoints.mjs'
 import { cutout, readMask, skeletonPNG } from './layers.mjs'
 import { checkAge, inspect, sha, parts, filenames, safeID, readIndex, readFiles } from './verify.mjs'
@@ -49,7 +50,8 @@ function uri(value) {
 }
 function sourceInfo(r) {
   const url = uri(r.url)
-  const archive = isArchiveScan({ ...r, original_url: r.url })
+  const raw = { ...r, original_url: r.url }
+  const archive = isArchiveScan(raw) || isFortepan(raw)
   assert(
     archive ||
       (url.hostname === 'upload.wikimedia.org' &&
@@ -106,26 +108,7 @@ function checkReview(r, marks, hash) {
     labels.every((tag) => r.review[tag] === true),
     'Unfinished visual review',
   )
-  checkAge({ ...r, age_at_shoot: r.age })
-  r.age_sources.forEach(uri)
-  if (/^\d{4}$/.test(r.taken)) {
-    assert(typeof r.taken_source === 'string' && r.taken_source.trim())
-    const bounds = [r.taken_min, r.taken_max]
-    assert(bounds.every((day) => validDate(day) && day.startsWith(r.taken + '-')))
-    assert(r.taken_min <= r.taken_max)
-    // Never make a precise age claim from the year alone.
-    assert(
-      validDate(r.birth) &&
-        bounds.every(
-          (day) =>
-            Number(day.slice(0, 4)) -
-              Number(r.birth.slice(0, 4)) -
-              Number(day.slice(5) < r.birth.slice(5)) ===
-            r.age,
-        ),
-    )
-    if (r.date_clock_error) assert(typeof r.exif_time === 'string' && r.exif_time.trim())
-  } else assert(validDate(r.taken))
+  checkCaptureAge(r)
   assert(
     [
       r.action,
@@ -143,6 +126,28 @@ function checkReview(r, marks, hash) {
   assert(r.frame_index == null || (Number.isSafeInteger(r.frame_index) && r.frame_index >= 0))
   assert(safeID(r.series))
 }
+export function checkCaptureAge(r) {
+  checkAge({ ...r, age_at_shoot: r.age })
+  r.age_sources.forEach(uri)
+  if (/^\d{4}$/.test(r.taken)) {
+    assert(typeof r.taken_source === 'string' && r.taken_source.trim())
+    const bounds = [r.taken_min, r.taken_max]
+    assert(bounds.every((day) => validDate(day) && day.startsWith(r.taken + '-')))
+    assert(r.taken_min <= r.taken_max)
+    const ages = r.age === null ? [r.age_min, r.age_max] : [r.age, r.age]
+    assert(
+      validDate(r.birth) &&
+        bounds.every(
+          (day, i) =>
+            Number(day.slice(0, 4)) -
+              Number(r.birth.slice(0, 4)) -
+              Number(day.slice(5) < r.birth.slice(5)) ===
+            ages[i],
+        ),
+    )
+    if (r.date_clock_error) assert(typeof r.exif_time === 'string' && r.exif_time.trim())
+  } else assert(validDate(r.taken))
+}
 export async function create(row, dir, settings, id) {
   const { data, hash } = checkedSource(row)
   checkReview(row, settings, hash)
@@ -153,7 +158,7 @@ export async function create(row, dir, settings, id) {
     id,
     measurement,
     settings,
-    settings.whole ? load(join(dir, 'rtmw', hash + '.json')) : null,
+    settings.whole ? load(join(dir, 'rtmw', poseFilename(hash, settings.whole?.region))) : null,
   )
   const { width, height } = d
   const m = await sharp(data).metadata()
