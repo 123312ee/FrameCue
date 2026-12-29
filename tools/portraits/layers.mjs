@@ -240,12 +240,27 @@ export async function readMask(dir, doc, config = {}, source) {
       .toBuffer()
     // Recover narrow coloured details (e.g. pins) within a reviewed polygon.
     // Only strengthen the mask, and only at pixels showing the specified hue.
-    const { chroma } = patch
+    const { chroma, alphaRange } = patch
+    if (
+      alphaRange !== undefined &&
+      (!Array.isArray(alphaRange) ||
+        alphaRange.length !== 2 ||
+        !Number.isInteger(alphaRange[0]) ||
+        !Number.isInteger(alphaRange[1]) ||
+        alphaRange[0] < 0 ||
+        alphaRange[1] > 255 ||
+        alphaRange[0] > alphaRange[1] ||
+        chroma ||
+        local ||
+        mode !== 'bound')
+    )
+      throw Error('Invalid local alpha range')
+    if (mode === 'bound' && !alphaRange) throw Error('Missing local alpha range')
     if (
       chroma &&
       (mode !== 'retain' ||
         local ||
-        !['gold', 'red', 'blue', 'light', 'dark', 'filament'].includes(chroma.channel) ||
+        !['gold', 'red', 'blue', 'green', 'light', 'dark', 'filament'].includes(chroma.channel) ||
         (chroma.channel === 'filament' &&
           (!Number.isSafeInteger(chroma.distance) || chroma.distance < 1 || chroma.distance > 32)) ||
         !Number.isSafeInteger(chroma.min) ||
@@ -263,6 +278,9 @@ export async function readMask(dir, doc, config = {}, source) {
       for (let k = y * width + x0; k < end; k++, i++) {
         if (!layer[i]) continue
         let next = ramp ? ramp[raw[k]] : mode === 'retain' ? 255 : 0
+        // Bound the existing alpha in a measured strip of sheer fabric without
+        // painting the source or changing the rest of its folds.
+        if (alphaRange) next = Math.max(alphaRange[0], Math.min(alphaRange[1], data[k]))
         if (recovery) {
           const r = rgb[k * 3],
             g = rgb[k * 3 + 1],
@@ -278,9 +296,11 @@ export async function readMask(dir, doc, config = {}, source) {
                   ? 255 - Math.max(r, g, b)
                   : chroma.channel === 'gold'
                     ? Math.min(r - b, 2 * (g - b))
-                    : chroma.channel === 'blue'
-                      ? b - Math.max(r, g)
-                      : r - Math.max(g, b)
+                    : chroma.channel === 'green'
+                      ? g - Math.max(r, b)
+                      : chroma.channel === 'blue'
+                        ? b - Math.max(r, g)
+                        : r - Math.max(g, b)
           next = Math.max(data[k], recovery[Math.max(0, value)])
         }
         data[k] = Math.round((next * layer[i] + data[k] * (255 - layer[i])) / 255)

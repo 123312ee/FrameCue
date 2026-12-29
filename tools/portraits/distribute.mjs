@@ -45,6 +45,8 @@ export function publicationLicense(name, href) {
   if (typeof name !== 'string' || typeof href !== 'string') return false
   if (/^CC0(?: 1\.0)?$/.test(name))
     return /^https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0(?:\/deed\.en|\/)?$/.test(href)
+  if (name === 'CC BY-SA 2.0 fr')
+    return href === 'https://creativecommons.org/licenses/by-sa/2.0/fr/'
   const m = /^https:\/\/creativecommons\.org\/licenses\/(by|by-sa)\/(2\.0|2\.5|3\.0|4\.0)\/?$/.exec(href)
   return !!m && name === 'CC ' + m[1].toUpperCase() + ' ' + m[2]
 }

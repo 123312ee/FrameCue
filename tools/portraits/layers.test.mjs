@@ -211,3 +211,69 @@ test('thin bright strings leave the court and broad markings transparent', async
   for (let i = 0; i < alpha.length; i++) if (![19, 27].includes(i % width)) assert.equal(alpha[i], 0)
   for (const d of [undefined, 0, -1, 1.2, 33]) await assert.rejects(mask(d), /chroma/)
 })
+
+test('a reviewed sheer region can retain translucent fabric without painting over it', async (t) => {
+  const { dir, doc, src, hash, original } = await setup(t)
+  const polygon = [
+    [12, 11],
+    [112, 11],
+    [112, 64],
+    [12, 64],
+  ]
+  const bound = { mode: 'bound', polygon, alphaRange: [68, 152] }
+  const read = (...patches) => readMask(dir, doc, { sha256: hash, patches }, src)
+  const inside = doc.width * 22 + 27
+  const a = await read(bound)
+  assert.equal(a[0], 0)
+  assert.equal(a[inside], 68)
+  const b = await read({ mode: 'retain', polygon }, bound)
+  assert.equal(b[inside], 152)
+  assert.equal((await read(bound, bound))[inside], 68)
+  const rgba = await sharp(await cutout(src, a))
+    .raw()
+    .toBuffer()
+  assert.deepEqual(
+    rgba.subarray(inside * 4, inside * 4 + 3),
+    original.subarray(inside * 3, inside * 3 + 3),
+  )
+  assert.equal(rgba[inside * 4 + 3], 68)
+  for (const alphaRange of [[0], [-1, 255], [0, 256], [15, 12], [1.5, 12], undefined, null])
+    await assert.rejects(read({ ...bound, alphaRange }), /alpha range/)
+  await assert.rejects(read({ ...bound, mode: 'erase' }), /alpha range/)
+  await assert.rejects(read({ ...bound, levels: [0, 100] }), /alpha range/)
+  await assert.rejects(readMask(dir, doc, { sha256: 'wrong', patches: [bound] }, src), /another photo/)
+})
+
+test('green recovery distinguishes mesh from equally bright neutral pixels', async (t) => {
+  const { dir, doc, original, hash } = await setup(t)
+  const { width, height } = doc,
+    point = width * 21 + 33
+  original.set([29, 156, 34, 156, 156, 156, 221, 212, 100], point * 3)
+  const src = await sharp(original, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer()
+  const sourceHash = createHash('sha256').update(src).digest('hex')
+  const empty = await sharp(Buffer.alloc(width * height), { raw: { width, height, channels: 1 } })
+    .toColourspace('b-w')
+    .png()
+    .toBuffer()
+  await writeFile(join(dir, sourceHash + '-isnet.png'), empty)
+  const patch = {
+    polygon: [
+      [25, 12],
+      [53, 12],
+      [53, 30],
+      [25, 30],
+    ],
+    mode: 'retain',
+    chroma: { channel: 'green', min: 12, max: 91 },
+  }
+  assert.notEqual(hash, sourceHash)
+  const a = await readMask(
+    dir,
+    { ...doc, original_sha256: sourceHash },
+    { sha256: sourceHash, patches: [patch] },
+    src,
+  )
+  assert.deepEqual([...a.subarray(point, point + 3)], [255, 0, 0])
+})

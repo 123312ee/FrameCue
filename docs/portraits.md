@@ -113,6 +113,8 @@ node --experimental-strip-types tools/portraits/proof.mjs sources.json work "*" 
 
 复核文件 `work/marks.json` 按 `local_id` 组织。每条绑定原片 `sha256`，可指定 `turn`、`hide`、`outside`、`reject`、`hands`、`whole`、`note` 和 `mask`。遮罩模型通过 `mask.model` 选取，手动修边的 `mask.patches` 必须附 `mask.sha256`。多边形仅在原画布改变 Alpha。任何更改之后都要重新核图。
 
+针对薄纱、细网眼等半透明面料，可在单个修边多边形内用 `"mode": "bound"` 和 `"alphaRange": [低值, 高值]` 限定已有透明度。两个端点为 0 到 255 之间的整数。区间内的褶皱透明度和原片 RGB 保持不变。先用叠加视图圈出可见衣料，避免跨越背景、手臂间隙或前景遮挡。该操作不还原被遮住的身体，也不能从单张照片测得真实透光率。
+
 审核清单在输入记录上补齐 `filename`、`page`、`url`、`author`、`license`、`license_url`、`taken`、`taken_source`、`age`、`age_sources`、`series`、`frame_index`、`width`、`height`、`theme`、`scene`、`clothing`、`action`、`description`、`details`、`view`、`framing`、`occlusion` 和 `tags`。拍摄年龄限定在 22 至 25 周岁。能够核实周岁时用整数 `age`。只有出生年份且两种可能年龄均在范围内时，用 `age: null`，同时填写 `age_min`、`age_max`、`age_evidence` 和不同站点的两份独立依据。索引保留 `source.age_at_shoot: null` 和这个区间。任何无法确认成年的照片都不能收录。只在核对完成后逐项记录 `review` 的个人工序，所需字段见 `assemble.mjs` 中的 `checkReview`。
 
 ```sh
