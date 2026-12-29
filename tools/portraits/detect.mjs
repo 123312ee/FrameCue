@@ -1,6 +1,8 @@
 // Loaded by measure.py in an isolated, local Chromium page. No remote model service.
 import { FilesetResolver, PoseLandmarker, HandLandmarker } from './vision_bundle.mjs'
 
+import { scanBitmap } from './scan-preview.mjs'
+
 const files = await FilesetResolver.forVisionTasks('/wasm')
 const pose = await PoseLandmarker.createFromOptions(files, {
   baseOptions: { modelAssetPath: '/pose.task', delegate: 'CPU' },
@@ -59,8 +61,16 @@ function run(image, turn, maxEdge) {
 }
 window.measure = async ({ url, turns, edge }) => {
   const im = new Image()
-  im.src = url
-  await im.decode()
+  const file = document.getElementById('source').files[0]
+  const scan = /\.tiff?$/i.test(file.name)
+  im.src = scan
+    ? URL.createObjectURL(new Blob([scanBitmap(await file.arrayBuffer())], { type: 'image/bmp' }))
+    : url
+  try {
+    await im.decode()
+  } finally {
+    if (scan) URL.revokeObjectURL(im.src)
+  }
   const samples = turns.map((turn) => run(im, turn, edge))
   if (!samples[0].body.length && samples.length === 1) {
     for (const n of [1, 3, 2]) samples.push(run(im, n, edge))

@@ -35,6 +35,7 @@ def main(args):
         assert sha256((MODEL / name).read_bytes()).hexdigest() == expected
     files["/vision_bundle.mjs"] = VISION / "vision_bundle.mjs"
     files["/detect.mjs"] = Path(__file__).with_name("detect.mjs")
+    files["/scan-preview.mjs"] = ROOT / "src" / "scan-preview.mjs"
     for f in (VISION / "wasm").glob("vision_wasm*"):
         files["/wasm/" + f.name] = f
     info = {

@@ -13,6 +13,17 @@ const clean = (s) =>
 const id = (s) => typeof s === 'string' && /^[a-z0-9_-][a-z0-9._-]{0,109}$/i.test(s) && !s.endsWith('.')
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 // Allow only exact name / link pairs that permit derivatives and redistribution.
+const archiveID = '[a-f\\d]{8}(?:-[a-f\\d]{4}){3}-[a-f\\d]{12}'
+const archivePage = new RegExp(
+  '^https://www\\.nationaalarchief\\.nl/onderzoeken/fotocollectie/' + archiveID + '$',
+)
+const archiveFile = new RegExp(
+  '^https://service\\.archief\\.nl/gaf/api/file/v1/original/' + archiveID + '$',
+)
+export function isArchiveScan(s) {
+  return s.license === 'CC0' && archivePage.test(s.page) && archiveFile.test(s.original_url)
+}
+
 export function publicationLicense(name, href) {
   if (typeof name !== 'string' || typeof href !== 'string') return false
   if (/^CC0(?: 1\.0)?$/.test(name))
@@ -30,7 +41,7 @@ export function credits(rows) {
   for (const r of rows) {
     const s = r.source
     assert(
-      s.page.startsWith('https://commons.wikimedia.org/wiki/File:') &&
+      (s.page.startsWith('https://commons.wikimedia.org/wiki/File:') || isArchiveScan(s)) &&
         publicationLicense(s.license, s.license_url),
     )
     assert(s.author && s.filename && s.license && s.changes && s.notice)
@@ -55,7 +66,7 @@ export function credits(rows) {
         href +
         ') · ' +
         clean(by) +
-        ' / Wikimedia Commons / [' +
+        (isArchiveScan(s) ? ' / Nationaal Archief / [' : ' / Wikimedia Commons / [') +
         clean(s.license) +
         '](' +
         s.license_url +
@@ -90,7 +101,7 @@ export async function distribute(root, target) {
     const prefix = join(r.series_id, r.asset_id)
     const folder = join(target, prefix)
     const names = {
-      original: /^original\.(?:jpe?g|png|webp)$/i,
+      original: /^original\.(?:jpe?g|png|webp|tiff?)$/i,
       action: /^action_zh\.txt$/,
       keypoints: /^keypoints\.json$/,
       skeleton: /^skeleton\.png$/,

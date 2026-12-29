@@ -85,7 +85,7 @@ export async function unpack(data, pack, dest) {
   for (const row of rows) {
     for (const [k, rel] of Object.entries(row.files)) {
       assert(
-        /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,109}\/FC[A-F0-9]{16}\/(original\.(jpe?g|png|webp)|cutout\.png|action_zh\.txt|skeleton\.png|keypoints\.json)$/i.test(
+        /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,109}\/FC[A-F0-9]{16}\/(original\.(jpe?g|png|webp|tiff?)|cutout\.png|action_zh\.txt|skeleton\.png|keypoints\.json)$/i.test(
           rel,
         ),
       )

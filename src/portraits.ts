@@ -1,3 +1,4 @@
+import { scanBitmap } from './scan-preview.mjs'
 import { safe, standalone } from './assets.ts'
 import { $, copy, dialog, icon, panel, select, toast, type Icon } from './ui.ts'
 
@@ -55,7 +56,7 @@ const pageSize = 8
 const token = (s: string) => s.normalize('NFKC').toLowerCase()
 const id = /^[\p{L}\d_-][\p{L}\d._-]{0,109}$/u
 const basename = {
-  original: /^original\.(?:jpe?g|webp|png|avif)$/i,
+  original: /^original\.(?:jpe?g|webp|png|avif|tiff?)$/i,
   cutout: /^cutout\.png$/,
   action: /^action_zh\.txt$/,
   skeleton: /^skeleton\.png$/,
@@ -451,6 +452,38 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     if (!album.urls.has(file)) album.urls.set(file, URL.createObjectURL(album.files.get(file)!))
     return album.urls.get(file)!
   }
+  function imageSource(file: string) {
+    return /\.tiff?$/i.test(file) ? 'data-scan="' + safe(file) + '"' : 'src="' + safe(href(file)) + '"'
+  }
+  // Only the current page and stage need previews. Local originals never
+  // leave the user's browser. Download links always point at the TIFF itself.
+  async function decodeImage(image: HTMLImageElement, edge = Infinity) {
+    const file = image.dataset.scan
+    if (!file) return image.decode()
+    const local = album.files?.get(file)
+    let bytes: ArrayBuffer
+    if (local) {
+      if (local.size > 64 * 1024 ** 2) throw Error('扫描件过大')
+      bytes = await local.arrayBuffer()
+    } else {
+      const response = await fetch(href(file), {
+        mode: 'same-origin',
+        redirect: 'error',
+        signal: controller.signal,
+      })
+      if (!response.ok) throw Error('无法读取扫描件')
+      bytes = await response.arrayBuffer()
+    }
+    if (!current() || !image.isConnected) return
+    const preview = URL.createObjectURL(new Blob([scanBitmap(bytes, edge)], { type: 'image/bmp' }))
+    try {
+      image.loading = 'eager'
+      image.src = preview
+      await image.decode()
+    } finally {
+      URL.revokeObjectURL(preview)
+    }
+  }
   async function read(file: string) {
     if (album.files) return album.files.get(file)!.text()
     const res = await fetch(href(file), {
@@ -582,9 +615,9 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       over = layer === 'overlay'
     const bg = dark ? 'black' : cut ? background : 'plain'
     const img = (k: 'original' | 'cutout' | 'skeleton') =>
-      '<img src="' +
-      safe(href(r.files[k])) +
-      '" alt="' +
+      '<img ' +
+      imageSource(r.files[k]) +
+      ' alt="' +
       safe(r.title + ' · ' + layers[k]) +
       '" decoding="async" width="' +
       r.width +
@@ -629,7 +662,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     const canvas = $('.rp-canvas')
     const images = [...canvas.querySelectorAll('img')]
     try {
-      await Promise.all(images.map((image) => image.decode()))
+      await Promise.all(images.map((image) => decodeImage(image)))
       if (images.some((image) => image.naturalWidth !== r.width || image.naturalHeight !== r.height))
         throw Error()
       canvas.querySelector('small')?.remove()
@@ -787,9 +820,9 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
           (start + j) +
           '" title="' +
           safe(r.title) +
-          '"><img src="' +
-          safe(href(r.files.original)) +
-          '" loading="lazy" decoding="async" alt="' +
+          '"><img ' +
+          imageSource(r.files.original) +
+          ' loading="lazy" decoding="async" alt="' +
           safe(r.title) +
           '"><b>' +
           safe(r.title) +
@@ -798,6 +831,17 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
           '</small></button>',
       )
       .join('')
+    const scans = list.querySelectorAll<HTMLImageElement>('img[data-scan]')
+    void (async () => {
+      for (const image of scans) {
+        if (!current() || !image.isConnected) break
+        try {
+          await decodeImage(image, 440)
+        } catch {
+          image.alt = '扫描预览不可用'
+        }
+      }
+    })()
     $('.rp-pages').innerHTML =
       pages > 1
         ? control('prev', '上一页', 'ChevronLeft', 'quiet') +

@@ -81,6 +81,26 @@ test('local matte edits keep the exact whole-canvas pixel grid including corners
   }
 })
 
+test('a light photographer signature can be retained without restoring the entire background', async (t) => {
+  const { dir, doc, hash, src } = await setup(t)
+  const patch = {
+    mode: 'retain',
+    polygon: [
+      [10, 10],
+      [100, 10],
+      [100, 62],
+      [10, 62],
+    ],
+    chroma: { channel: 'light', min: 60, max: 77 },
+  }
+  const alpha = await readMask(dir, doc, { sha256: hash, patches: [patch] }, src)
+  assert.equal(alpha[31 * doc.width + 34], 255)
+  assert.equal(alpha[31 * doc.width + 113], 0)
+  patch.chroma.min = 80
+  patch.chroma.max = 180
+  assert.ok(!(await readMask(dir, doc, { sha256: hash, patches: [patch] }, src)).some(Boolean))
+})
+
 test('gold detail recovery is local, source-bound and never recolours the original', async (t) => {
   const { dir, doc, hash, src, original } = await setup(t)
   const patch = {

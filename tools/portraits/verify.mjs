@@ -5,6 +5,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { scanBitmap } from '../../src/scan-preview.mjs'
 import { svg } from './layers.mjs'
 
 export const sha = (b) => createHash('sha256').update(b).digest('hex')
@@ -33,7 +34,10 @@ export function checkAge(source) {
   }
 }
 export function filenames(series, id, extension) {
-  assert(safeID(series) && safeID(id) && /^(jpe?g|webp|png)$/i.test(extension), 'Unsafe portrait path')
+  assert(
+    safeID(series) && safeID(id) && /^(jpe?g|webp|png|tiff?)$/i.test(extension),
+    'Unsafe portrait path',
+  )
   const prefix = series + '/' + id + '/'
   return {
     original: prefix + 'original.' + extension,
@@ -145,6 +149,13 @@ export async function inspect(r, files) {
   assert.equal(m.width, r.storage_width)
   assert.equal(m.height, r.storage_height)
   assert.equal(m.format, r.format)
+  if (m.format === 'tiff') {
+    const file = files.original
+    const bmp = scanBitmap(file.buffer.slice(file.byteOffset, file.byteOffset + file.length))
+    const header = new DataView(bmp.buffer)
+    assert.equal(header.getInt32(18, true), W)
+    assert.equal(header.getInt32(22, true), -H)
+  }
   assert.equal(sha(files.original), r.sha256)
   if (r.source.sha1) assert.equal(createHash('sha1').update(files.original).digest('hex'), r.source.sha1)
   for (const k of parts) {

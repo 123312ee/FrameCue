@@ -19,7 +19,7 @@ import { resolve, join, sep } from 'node:path'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { publicationLicense } from './distribute.mjs'
+import { isArchiveScan, publicationLicense } from './distribute.mjs'
 import { coordinates, checkedSource } from './keypoints.mjs'
 import { cutout, readMask, skeletonPNG } from './layers.mjs'
 import { checkAge, inspect, sha, parts, filenames, safeID, readIndex, readFiles } from './verify.mjs'
@@ -49,15 +49,19 @@ function uri(value) {
 }
 function sourceInfo(r) {
   const url = uri(r.url)
+  const archive = isArchiveScan({ ...r, original_url: r.url })
   assert(
-    url.hostname === 'upload.wikimedia.org' &&
-      url.pathname.startsWith('/wikipedia/commons/') &&
-      !url.pathname.includes('/thumb/'),
+    archive ||
+      (url.hostname === 'upload.wikimedia.org' &&
+        url.pathname.startsWith('/wikipedia/commons/') &&
+        !url.pathname.includes('/thumb/')),
   )
   url.search = ''
   const page = uri(r.page),
     license = uri(r.license_url)
-  assert(page.hostname === 'commons.wikimedia.org' && page.pathname.startsWith('/wiki/File:'))
+  assert(
+    archive || (page.hostname === 'commons.wikimedia.org' && page.pathname.startsWith('/wiki/File:')),
+  )
   assert(publicationLicense(r.license, license.href), 'Unsupported or inconsistent license')
   assert(r.author && r.filename && /^[a-f0-9]{40}$/.test(r.sha1))
   return {
@@ -73,6 +77,13 @@ function sourceInfo(r) {
     changes,
     notice,
     shot_date: r.taken,
+    ...(r.taken.length === 4
+      ? {
+          shot_min: r.taken_min,
+          shot_max: r.taken_max,
+          ...(r.date_clock_error ? { camera_clock_uncertain: true, exif_time: r.exif_time } : {}),
+        }
+      : {}),
     shot_evidence: r.taken_source || r.taken_time || r.taken,
     age_at_shoot: r.age,
     ...(r.age === null ? { age_min: r.age_min, age_max: r.age_max } : {}),
@@ -82,6 +93,12 @@ function sourceInfo(r) {
     ...(r.frame_evidence ? { frame_evidence: r.frame_evidence } : {}),
   }
 }
+const validDate = (day) =>
+  typeof day === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+  Number.isFinite(Date.parse(day)) &&
+  new Date(day).toISOString().slice(0, 10) === day
+
 function checkReview(r, marks, hash) {
   assert(r.sha256 === hash && marks?.sha256 === hash, 'Review/source mismatch')
   assert(r.review?.sha256 === hash && r.review.decision === 'approved', 'No per-photo approval')
@@ -91,7 +108,24 @@ function checkReview(r, marks, hash) {
   )
   checkAge({ ...r, age_at_shoot: r.age })
   r.age_sources.forEach(uri)
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(r.taken))
+  if (/^\d{4}$/.test(r.taken)) {
+    assert(typeof r.taken_source === 'string' && r.taken_source.trim())
+    const bounds = [r.taken_min, r.taken_max]
+    assert(bounds.every((day) => validDate(day) && day.startsWith(r.taken + '-')))
+    assert(r.taken_min <= r.taken_max)
+    // Never make a precise age claim from the year alone.
+    assert(
+      validDate(r.birth) &&
+        bounds.every(
+          (day) =>
+            Number(day.slice(0, 4)) -
+              Number(r.birth.slice(0, 4)) -
+              Number(day.slice(5) < r.birth.slice(5)) ===
+            r.age,
+        ),
+    )
+    if (r.date_clock_error) assert(typeof r.exif_time === 'string' && r.exif_time.trim())
+  } else assert(validDate(r.taken))
   assert(
     [
       r.action,
@@ -126,7 +160,7 @@ export async function create(row, dir, settings, id) {
   assert.deepEqual([row.width, row.height], [width, height])
   assert.deepEqual([m.autoOrient.width, m.autoOrient.height], [width, height])
   const extension = extname(row.filename).slice(1).toLowerCase()
-  assert.equal(extension === 'jpg' ? 'jpeg' : extension, m.format)
+  assert.equal(extension === 'jpg' ? 'jpeg' : extension === 'tif' ? 'tiff' : extension, m.format)
   const mask = await readMask(join(dir, 'segments'), d, settings.mask, data)
   const action = row.description.trim() + '\n\n遮挡与画面边界\n' + row.occlusion.trim() + '\n'
   const content = {
