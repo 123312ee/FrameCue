@@ -1,3 +1,5 @@
+import { matchesPhoto, portraitCamera, splitTerms, viewGroups, distances } from './portrait-search.mjs'
+import { openPackDirectory } from './portraitPacks.ts'
 import { scanBitmap } from './scan-preview.mjs'
 import { safe, standalone } from './assets.ts'
 import { $, copy, dialog, icon, panel, select, toast, type Icon } from './ui.ts'
@@ -53,7 +55,6 @@ const index = 'index.jsonl'
 const packsUrl = 'https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1'
 const pickHint = '解压后，选择单个素材包或多个包所在的上一级目录。'
 const pageSize = 8
-const token = (s: string) => s.normalize('NFKC').toLowerCase()
 const id = /^[\p{L}\d_-][\p{L}\d._-]{0,109}$/u
 const basename = {
   original: /^original\.(?:jpe?g|webp|png|avif|tiff?)$/i,
@@ -277,60 +278,7 @@ export async function portraitFolders(
   return { rows, files, invalid, packs: albums.size, duplicates, copies, aliases }
 }
 
-// Authors use many descriptions of the same camera setup. Never infer the
-// camera from a body part, an occlusion or the comparison with a previous frame.
-const directions = ['正面', '斜前方', '侧面', '斜后方', '背面']
-const heights = ['平视', '仰拍', '俯拍']
-const distances = ['全身', '七分身', '半身', '近景', '特写', '中景']
-const viewGroups = [...directions, ...heights]
-const cameraTerms = new Set([...viewGroups, ...distances])
-const cameraAliases = new Map([
-  ['斜前', '斜前方'],
-  ['侧前方', '斜前方'],
-  ['斜后', '斜后方'],
-  ['侧后方', '斜后方'],
-  ['仰视', '仰拍'],
-  ['俯视', '俯拍'],
-  ['正侧面', '侧面'],
-])
-
-export function portraitCamera(row: Pick<RecordRow, 'view' | 'framing'>) {
-  const { view = '', framing = '' } = row
-  const angle = /[左右斜侧](?:斜|侧)?后|后侧|后方.*偏[左右]|背斜/.test(view)
-    ? '斜后方'
-    : /正后|后方|背[向面对]|背拍/.test(view)
-      ? '背面'
-      : /[左右斜侧](?:斜|侧)?前|前侧|前斜|侧.{0,4}偏前|斜侧/.test(view)
-        ? '斜前方'
-        : /正面|正前|前方|正对|迎面|前面/.test(view)
-          ? '正面'
-          : /侧|横向/.test(view)
-            ? '侧面'
-            : ''
-  const elevation = /俯|高机位|高角度|[略稍偏较]高|高于|上方|从上往下/.test(view)
-    ? '俯拍'
-    : /仰|低机位|低角度|[略稍偏较]低|低于|下方|从下往上/.test(view)
-      ? '仰拍'
-      : /平视|水平|眼[睛部]?[高平]|接近视线|等高|齐平|平拍|视线高度/.test(view)
-        ? '平视'
-        : ''
-  const distance = /特写|大头照/.test(framing)
-    ? '特写'
-    : /七分|三分之二|四分之三|大腿|上腿|膝|小腿|双腿[上中]段|短裤|踝|脚[未在]|脚出框|鞋尖出框/.test(
-          framing,
-        ) && !/^全身[，,（(]/.test(framing)
-      ? '七分身'
-      : /全身|全景|全长|头[顶部]?[至到][足脚鞋]/.test(framing)
-        ? '全身'
-        : /半身|腰|髋|腹|胯|臀|上身|裤袋/.test(framing)
-          ? '半身'
-          : /近景|胸|脸部|面部|肩|颈|头像/.test(framing)
-            ? '近景'
-            : /中景|裙身|裙摆|衣摆/.test(framing)
-              ? '中景'
-              : ''
-  return { angle, elevation, distance }
-}
+export { portraitCamera } from './portrait-search.mjs'
 
 function cameraChoice(r: RecordRow, field: 'theme_zh' | 'view' | 'framing', selected: string) {
   if (field === 'theme_zh') return r.theme_zh === selected
@@ -340,12 +288,12 @@ function cameraChoice(r: RecordRow, field: 'theme_zh' | 'view' | 'framing', sele
 }
 
 export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<string, RecordRow[]>) {
-  const terms = token(query)
-    .split(/[\s+,、]+/)
-    .filter(Boolean)
+  const terms = splitTerms(query)
   if (!terms.length) return rows
   return rows.filter((r) => {
-    const text = token(
+    return matchesPhoto(
+      r,
+      terms,
       [
         r.asset_id,
         r.series_id,
@@ -365,12 +313,6 @@ export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<s
         .flat()
         .join(' '),
     )
-    const { angle, elevation, distance } = portraitCamera(r)
-    return terms.every((q) => {
-      const term = cameraAliases.get(q) ?? q
-      if (cameraTerms.has(term)) return term === angle || term === elevation || term === distance
-      return text.includes(q)
-    })
   })
 }
 
@@ -477,8 +419,10 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       '<div class="rp-packs"><span role="status">' +
       pickHint +
       '</span>' +
+      control('catalog', '查找分包', 'Search', 'plain') +
       source(packsUrl, '下载扩展包') +
       '</div>' +
+      '<div class="rp-catalog" hidden></div>' +
       '<div class="rp-grid"><div class="rp-index"><div class="rp-stats"></div><div class="rp-list"></div><div class="rp-pages"></div></div>' +
       '<article class="rp-detail"></article><div class="rp-notice" role="status">正在读取写真目录…</div></div>',
     '',
@@ -965,6 +909,24 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
   async function run(op: string, b: HTMLButtonElement) {
     const [kind, k] = op.split(':')
     switch (kind) {
+      case 'catalog': {
+        const filters = [...root.querySelectorAll<HTMLSelectElement>('.rp-filters select')]
+          .map((s) => s.value)
+          .filter((s) => s && s !== '未标明')
+        const available = new Set(all.map((r) => r.asset_id))
+        openPackDirectory(
+          $('.rp-catalog'),
+          b,
+          [query.value, ...filters].filter(Boolean).join('＋'),
+          (id) => available.has(id),
+          (id) => {
+            clearTimeout(timer)
+            filter(true, id)
+            $<HTMLButtonElement>('.rp-stage button[aria-pressed="true"]').focus()
+          },
+        )
+        return
+      }
       case 'folder':
         return input.click()
       case 'clear':

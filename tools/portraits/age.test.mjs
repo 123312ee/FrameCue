@@ -84,6 +84,17 @@ test('Fortepan credits require one archive number, the original file and the ful
   assert.ok(isFortepan(photo))
   assert.ok(note(photo).includes(photo.attribution))
   assert.ok(!note(photo).includes('Wikimedia Commons'))
+  const joint = {
+    ...photo,
+    donor: 'Révész György',
+    author: 'Markovics Ferenc',
+    attribution: 'Fortepan / Révész György / Markovics Ferenc',
+  }
+  assert.ok(isFortepan(joint))
+  assert.ok(note(joint).includes(joint.attribution))
+  assert.ok(!isFortepan({ ...joint, donor: undefined }))
+  assert.ok(!isFortepan({ ...joint, attribution: 'Fortepan / Markovics Ferenc' }))
+  assert.ok(!isFortepan({ ...joint, donor: {} }))
   for (const patch of [
     { page: photo.page + '0' },
     { original_url: photo.original_url.replace('download/fortepan_', '480/fortepan_') },

@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import { catalog, install, installed } from '../tools/portraits/install.mjs'
-import { archiveUrl, select, download, unpack } from '../tools/portraits/download.mjs'
+import { archiveUrl, select, download, unpack, packList } from '../tools/portraits/download.mjs'
+import { findPacks, packCard } from '../src/portrait-search.mjs'
 import { publicationLicense } from '../tools/portraits/distribute.mjs'
 
 const base = fileURLToPath(new URL('../assets/portraits/', import.meta.url))
@@ -43,6 +44,43 @@ test('only registered, unique public portrait packs can be requested', async () 
       ids.add(id)
     }
   }
+})
+
+test('catalogue queries search verified photo cards and do not stage a download', async () => {
+  assert.deepEqual(
+    findPacks(catalog).map((x) => x.pack),
+    catalog,
+  )
+  assert.match(packList('000 泳装＋侧坐＋支撑＋全身'), /FC00E79E4D0DA24686/)
+  assert.match(packList('050＋沙发＋交腿＋话筒'), /FC094D66BBD045A8D2/)
+  assert.match(packList('___nonsense___'), /没有匹配/)
+  assert.match(packList('000'), /未下载/)
+  for (const pack of catalog) {
+    assert(pack.title)
+    assert.equal(pack.cards.length, pack.ids.length)
+    for (const card of pack.cards) {
+      assert.deepEqual(Object.keys(card).sort(), [
+        'action',
+        'clothing',
+        'framing',
+        'scene',
+        'series_id',
+        'terms',
+        'view',
+      ])
+      assert.match(card.series_id, /^[\w-]+$/)
+      assert(Object.values(card).every((x) => typeof x === 'string' && x.trim()))
+    }
+  }
+  const data = (await readFile(join(base, 'index.jsonl'), 'utf8'))
+    .trim()
+    .split('\n')
+    .map((x) => JSON.parse(x))
+  assert.deepEqual(
+    first.ids.map((id) => packCard(data.find((r) => r.asset_id === id))),
+    first.cards,
+  )
+  assert.throws(() => archiveUrl({ tag: 'portrait-pack-000/..' }))
 })
 
 test('verified built-in photo files skip the network, including after installing other packs', async () => {

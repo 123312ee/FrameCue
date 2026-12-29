@@ -72,6 +72,7 @@ function sourceInfo(r) {
     original_url: url.href,
     filename: r.filename,
     author: r.author,
+    ...(isFortepan(raw) && r.donor && r.donor !== r.author ? { donor: r.donor } : {}),
     sha1: r.sha1,
     license: r.license,
     license_url: license.href,

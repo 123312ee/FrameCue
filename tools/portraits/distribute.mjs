@@ -36,7 +36,8 @@ export function isFortepan(s) {
     s.license_url === 'https://creativecommons.org/licenses/by-sa/3.0/' &&
     typeof s.author === 'string' &&
     !!s.author.trim() &&
-    s.attribution === 'Fortepan / ' + s.author
+    (s.donor == null || (typeof s.donor === 'string' && !!s.donor.trim())) &&
+    s.attribution === 'Fortepan / ' + (s.donor && s.donor !== s.author ? s.donor + ' / ' : '') + s.author
   )
 }
 

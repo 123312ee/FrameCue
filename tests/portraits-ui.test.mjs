@@ -1,3 +1,4 @@
+import { findPacks, packCard } from '../src/portrait-search.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fromPreset } from '../src/engine.ts'
@@ -12,6 +13,35 @@ import {
   searchPortraits,
 } from '../src/portraits.ts'
 
+test('pack filters require the same photograph and share camera and framing rules', () => {
+  const a = {
+    ...fixture('FC100'),
+    privatePath: '/home/local/private',
+    files: { original: 'unpublished.jpeg' },
+  }
+  const b = { ...fixture('FC101'), scene: '咖啡馆', view: '背后正后方', framing: '局部特写' }
+  const cards = [a, b].map(packCard)
+  assert.doesNotMatch(JSON.stringify(cards), /private|unpublished/)
+  const one = { tag: 'portrait-pack-009', ids: ['FC100', 'FC101'], cards }
+  for (const q of [
+    '侧坐＋侧面＋全身',
+    '泳装 ＦＣ１００',
+    '背面、咖啡馆',
+    '全身 咖啡馆',
+    '特写＋泳装',
+    '全身＋背面',
+  ]) {
+    const selected = findPacks([one], q).flatMap((g) => g.matches.map((i) => one.ids[i]))
+    assert.deepEqual(
+      selected,
+      searchPortraits([a, b], q).map((r) => r.asset_id),
+    )
+  }
+  assert.deepEqual(findPacks([one], '００９，咖啡馆')[0].matches, [1])
+  assert.equal(findPacks([one], '008').length, 0)
+  assert.equal(findPacks([one], '008 009').length, 0)
+  assert.equal(findPacks([one], 'portrait-pack-009 泳装').length, 1)
+})
 // These are in-memory test fixtures. No external images or private albums are required.
 function fixture(asset_id = 'T01', frame_index = 1, series_id = 'TEST-A') {
   const root = series_id + '/' + asset_id + '/'

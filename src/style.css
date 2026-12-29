@@ -2546,6 +2546,270 @@ dialog.real-portraits {
 .rp-return {
   display: none;
 }
+.rp-packs span {
+  margin-right: auto;
+}
+.rp-packs button {
+  padding: 2px 4px;
+  min-height: 28px;
+  flex: none;
+  font-size: 12px;
+}
+.picking-packs > :not(.rp-catalog) {
+  display: none !important;
+}
+.rp-catalog:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#rp-pack-search {
+  padding-left: 37px;
+  height: 36px;
+  width: 100%;
+  margin: 0;
+}
+.pk-ideas,
+.pk-head,
+.pk-shot,
+.pk-row summary,
+.pk-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pk-ideas,
+.pk-head {
+  padding: 4px 18px;
+  flex-wrap: wrap;
+}
+.pk-ideas button {
+  font-size: 12px;
+  padding: 3px 10px;
+  min-height: 30px;
+}
+.pk-head {
+  color: var(--sub);
+  font-size: 12px;
+  padding-block: 12px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.pk-head strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+.pk-results {
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0 18px 18px;
+}
+.pk-results > p {
+  color: var(--sub);
+  margin: 2rem auto;
+  text-align: center;
+}
+.pk-row {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.pk-row summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 150px 14px 0;
+  min-height: 72px;
+}
+.pk-row summary::-webkit-details-marker {
+  display: none;
+}
+.pk-row summary:hover,
+.pk-row details[open] summary {
+  color: var(--accent);
+}
+.pk-row summary svg {
+  flex: none;
+  margin-left: auto;
+}
+.pk-row details[open] summary svg {
+  transform: rotate(180deg);
+}
+.pk-name small span + span::before {
+  content: ' · ';
+}
+.pk-name small span {
+  white-space: nowrap;
+}
+.pk-code {
+  white-space: nowrap;
+  flex: none;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.pk-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pk-results small {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: normal;
+  margin-top: 2px;
+}
+.pk-shot {
+  justify-content: space-between;
+  background: var(--light);
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--paper);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.pk-shot:first-child {
+  border-radius: 12px 12px 0 0;
+}
+.pk-shot:last-child {
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 12px;
+}
+.pk-shot:only-child {
+  border-radius: 12px;
+}
+.pk-shot a,
+.pk-shot button,
+.pk-link {
+  flex: none;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pk-link {
+  position: absolute;
+  right: 0;
+  top: 18px;
+  justify-content: center;
+  padding: 7px 11px;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.pk-link:hover {
+  background: var(--tint);
+}
+.pk-shot a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .rp-packs {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .rp-packs span {
+    flex-basis: 100%;
+  }
+  .rp-catalog .rp-query {
+    flex-basis: 0;
+  }
+  .rp-catalog .rp-tools {
+    flex-wrap: nowrap;
+  }
+  .pk-ideas,
+  .pk-head,
+  .pk-results {
+    padding-inline: 12px;
+  }
+  .pk-ideas {
+    gap: 4px;
+  }
+  .pk-ideas button {
+    padding-inline: 6px;
+  }
+  .pk-head {
+    display: block;
+    padding-block: 6px;
+  }
+  .pk-head span {
+    display: block;
+    margin-top: 3px;
+  }
+  .pk-row summary {
+    padding-right: 0;
+    padding-bottom: 9px;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .pk-row summary svg {
+    margin-top: 4px;
+  }
+  .pk-name {
+    width: 100%;
+  }
+  .pk-name small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 9px;
+    margin: 7px 81px 0 -40px;
+    min-height: 36px;
+    line-height: 18px;
+  }
+  .pk-name small span + span::before {
+    content: none;
+  }
+  .pk-code {
+    width: 33px;
+    text-align: center;
+    padding: 3px 0;
+  }
+  .pk-row summary {
+    position: relative;
+  }
+  .pk-link {
+    top: auto;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .pk-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .pk-row details {
+    display: contents;
+  }
+  .pk-link {
+    position: static;
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: end;
+    align-self: end;
+    margin: 0 0 9px;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .pk-row summary {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .pk-row details:not([open]) .pk-shots {
+    display: none;
+  }
+  .pk-shot {
+    padding: 10px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .pk-shot button {
+    padding: 0;
+    min-height: 26px;
+  }
+}
 .rp-grid,
 .rp-detail {
   display: grid;

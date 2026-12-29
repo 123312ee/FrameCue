@@ -1,0 +1,36 @@
+export type PackCard = {
+  series_id: string
+  action: string
+  scene: string
+  clothing: string
+  view: string
+  framing: string
+  terms: string
+}
+export type PhotoPack = {
+  title: string
+  tag: string
+  bytes: number
+  expanded: number
+  ids: string[]
+  count: number
+  cards: PackCard[]
+}
+export const distances: string[]
+export const viewGroups: string[]
+export function splitTerms(query: string): string[]
+export function matchesPhoto(
+  r: Pick<PackCard, 'view' | 'framing'>,
+  terms: string[],
+  raw: string,
+): boolean
+export function portraitCamera(row: Partial<Pick<PackCard, 'view' | 'framing'>>): {
+  angle: string
+  elevation: string
+  distance: string
+}
+export function archiveUrl(pack: Pick<PhotoPack, 'tag'>): string
+export function findPacks<T extends PhotoPack>(
+  catalog: T[],
+  query?: string,
+): { pack: T; code: string; matches: number[] }[]
