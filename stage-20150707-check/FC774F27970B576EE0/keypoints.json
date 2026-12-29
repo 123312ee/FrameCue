@@ -1,0 +1,1491 @@
+{
+ "format": "framecue-portrait/1",
+ "asset_id": "FC774F27970B576EE0",
+ "original_sha256": "774f27970b576ee04d159eb50b1f573ac791bcdec0e454c13b94b493f056ef06",
+ "width": 1410,
+ "height": 2000,
+ "exif_orientation": 1,
+ "orientation_transform": "identity",
+ "frame": "exif-upright",
+ "coordinates": {
+  "origin": "top-left",
+  "x_axis": "right",
+  "y_axis": "down",
+  "unit": "px",
+  "x": "x_px/width",
+  "y": "y_px/height"
+ },
+ "model": {
+  "provider": "@mediapipe/tasks-vision",
+  "version": "0.10.35",
+  "pose": "Pose Landmarker Lite float16 v1",
+  "hand": "Hand Landmarker float16 v1",
+  "sha256": {
+   "pose.task": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+   "hands.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  }
+ },
+ "visibility_threshold": 0.55,
+ "detection_inputs": [
+  {
+   "cw_quarter_turns": 0,
+   "input_width": 1015,
+   "input_height": 1440
+  },
+  {
+   "cw_quarter_turns": 1,
+   "input_width": 1440,
+   "input_height": 1015
+  },
+  {
+   "cw_quarter_turns": 3,
+   "input_width": 1440,
+   "input_height": 1015
+  }
+ ],
+ "observation": "Body visibility is MediaPipe visibility. Per-point confidence was not returned. Unknown coordinates and scores are null. Neck is the midpoint of two visible shoulders. OpenPose slots use visibility or a visible-point drawing weight, not hand confidence.",
+ "review_notes": "双手分别握住麦克风与松握拳。",
+ "skeleton": {
+  "format": "COCO-18",
+  "order": [
+   "nose",
+   "neck",
+   "right_shoulder",
+   "right_elbow",
+   "right_wrist",
+   "left_shoulder",
+   "left_elbow",
+   "left_wrist",
+   "right_hip",
+   "right_knee",
+   "right_ankle",
+   "left_hip",
+   "left_knee",
+   "left_ankle",
+   "right_eye",
+   "left_eye",
+   "right_ear",
+   "left_ear"
+  ],
+  "edges": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    8,
+    9
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    14,
+    16
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    15,
+    17
+   ]
+  ],
+  "palette": [
+   "#ff0000",
+   "#ff5500",
+   "#ffaa00",
+   "#ffff00",
+   "#aaff00",
+   "#55ff00",
+   "#00ff00",
+   "#00ff55",
+   "#00ffaa",
+   "#00ffff",
+   "#00aaff",
+   "#0055ff",
+   "#0000ff",
+   "#5500ff",
+   "#aa00ff",
+   "#ff00ff",
+   "#ff00aa",
+   "#ff0055"
+  ],
+  "hand_order": [
+   "wrist",
+   "thumb_cmc",
+   "thumb_mcp",
+   "thumb_ip",
+   "thumb_tip",
+   "index_mcp",
+   "index_pip",
+   "index_dip",
+   "index_tip",
+   "middle_mcp",
+   "middle_pip",
+   "middle_dip",
+   "middle_tip",
+   "ring_mcp",
+   "ring_pip",
+   "ring_dip",
+   "ring_tip",
+   "pinky_mcp",
+   "pinky_pip",
+   "pinky_dip",
+   "pinky_tip"
+  ],
+  "hand_edges": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    0,
+    13
+   ],
+   [
+    13,
+    14
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    0,
+    17
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    18,
+    19
+   ],
+   [
+    19,
+    20
+   ]
+  ],
+  "hand_color": "hsl(18*i 100% 50%)",
+  "hand_vertex": "#0000ff"
+ },
+ "body": [
+  {
+   "name": "nose",
+   "x_px": 663.075,
+   "y_px": 423.078,
+   "x": 0.470265957,
+   "y": 0.211539,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999892,
+   "from": "pose:0:0"
+  },
+  {
+   "name": "neck",
+   "x_px": 808.448,
+   "y_px": 854.984,
+   "x": 0.573367376,
+   "y": 0.427492,
+   "state": "derived",
+   "confidence": null,
+   "visibility": null,
+   "from": "shoulder_midpoint"
+  },
+  {
+   "name": "right_shoulder",
+   "x_px": 484.678,
+   "y_px": 856.682,
+   "x": 0.343743262,
+   "y": 0.428341,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999869,
+   "from": "pose:0:12"
+  },
+  {
+   "name": "right_elbow",
+   "x_px": 326.934,
+   "y_px": 1513.8,
+   "x": 0.231868085,
+   "y": 0.7569,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.989678,
+   "from": "pose:0:14"
+  },
+  {
+   "name": "right_wrist",
+   "x_px": 200.746,
+   "y_px": 921.809,
+   "x": 0.14237305,
+   "y": 0.4609045,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.997971,
+   "from": "pose:0:16"
+  },
+  {
+   "name": "left_shoulder",
+   "x_px": 1132.218,
+   "y_px": 853.285,
+   "x": 0.802991489,
+   "y": 0.4266425,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999832,
+   "from": "pose:0:11"
+  },
+  {
+   "name": "left_elbow",
+   "x_px": 1089.427,
+   "y_px": 1552.292,
+   "x": 0.772643262,
+   "y": 0.776146,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999388,
+   "from": "pose:0:13"
+  },
+  {
+   "name": "left_wrist",
+   "x_px": 850.449,
+   "y_px": 1051.627,
+   "x": 0.603155319,
+   "y": 0.5258135,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999456,
+   "from": "pose:0:15"
+  },
+  {
+   "name": "right_hip",
+   "x_px": 596.739,
+   "y_px": 1857.886,
+   "x": 0.423219149,
+   "y": 0.928943,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.908275,
+   "from": "pose:0:24"
+  },
+  {
+   "name": "right_knee",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.03908
+  },
+  {
+   "name": "right_ankle",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.007595
+  },
+  {
+   "name": "left_hip",
+   "x_px": 997.179,
+   "y_px": 1852.654,
+   "x": 0.707219149,
+   "y": 0.926327,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.917949,
+   "from": "pose:0:23"
+  },
+  {
+   "name": "left_knee",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.065089
+  },
+  {
+   "name": "left_ankle",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.012241
+  },
+  {
+   "name": "right_eye",
+   "x_px": 647.714,
+   "y_px": 347.536,
+   "x": 0.459371631,
+   "y": 0.173768,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999823,
+   "from": "pose:0:5"
+  },
+  {
+   "name": "left_eye",
+   "x_px": 777.703,
+   "y_px": 358.942,
+   "x": 0.551562411,
+   "y": 0.179471,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999799,
+   "from": "pose:0:2"
+  },
+  {
+   "name": "right_ear",
+   "state": "occluded",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.999813
+  },
+  {
+   "name": "left_ear",
+   "state": "occluded",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.999872
+  }
+ ],
+ "mediapipe_33": [
+  {
+   "name": "nose",
+   "x_px": 663.075,
+   "y_px": 423.078,
+   "x": 0.470265957,
+   "y": 0.211539,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999892,
+   "from": "pose:0:0"
+  },
+  {
+   "name": "left_eye_inner",
+   "x_px": 743.208,
+   "y_px": 353.626,
+   "x": 0.527097872,
+   "y": 0.176813,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999808,
+   "from": "pose:0:1"
+  },
+  {
+   "name": "left_eye",
+   "x_px": 777.703,
+   "y_px": 358.942,
+   "x": 0.551562411,
+   "y": 0.179471,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999799,
+   "from": "pose:0:2"
+  },
+  {
+   "name": "left_eye_outer",
+   "x_px": 811.194,
+   "y_px": 365.881,
+   "x": 0.575314894,
+   "y": 0.1829405,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999803,
+   "from": "pose:0:3"
+  },
+  {
+   "name": "right_eye_inner",
+   "x_px": 664.055,
+   "y_px": 347.907,
+   "x": 0.470960993,
+   "y": 0.1739535,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999829,
+   "from": "pose:0:4"
+  },
+  {
+   "name": "right_eye",
+   "x_px": 647.714,
+   "y_px": 347.536,
+   "x": 0.459371631,
+   "y": 0.173768,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999823,
+   "from": "pose:0:5"
+  },
+  {
+   "name": "right_eye_outer",
+   "x_px": 632.188,
+   "y_px": 347.822,
+   "x": 0.448360284,
+   "y": 0.173911,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999819,
+   "from": "pose:0:6"
+  },
+  {
+   "name": "left_ear",
+   "state": "occluded",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.999872
+  },
+  {
+   "name": "right_ear",
+   "state": "occluded",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.999813
+  },
+  {
+   "name": "mouth_left",
+   "x_px": 726.973,
+   "y_px": 508.902,
+   "x": 0.515583688,
+   "y": 0.254451,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999934,
+   "from": "pose:0:9"
+  },
+  {
+   "name": "mouth_right",
+   "x_px": 627.715,
+   "y_px": 500.641,
+   "x": 0.445187943,
+   "y": 0.2503205,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999931,
+   "from": "pose:0:10"
+  },
+  {
+   "name": "left_shoulder",
+   "x_px": 1132.218,
+   "y_px": 853.285,
+   "x": 0.802991489,
+   "y": 0.4266425,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999832,
+   "from": "pose:0:11"
+  },
+  {
+   "name": "right_shoulder",
+   "x_px": 484.678,
+   "y_px": 856.682,
+   "x": 0.343743262,
+   "y": 0.428341,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999869,
+   "from": "pose:0:12"
+  },
+  {
+   "name": "left_elbow",
+   "x_px": 1089.427,
+   "y_px": 1552.292,
+   "x": 0.772643262,
+   "y": 0.776146,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999388,
+   "from": "pose:0:13"
+  },
+  {
+   "name": "right_elbow",
+   "x_px": 326.934,
+   "y_px": 1513.8,
+   "x": 0.231868085,
+   "y": 0.7569,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.989678,
+   "from": "pose:0:14"
+  },
+  {
+   "name": "left_wrist",
+   "x_px": 850.449,
+   "y_px": 1051.627,
+   "x": 0.603155319,
+   "y": 0.5258135,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.999456,
+   "from": "pose:0:15"
+  },
+  {
+   "name": "right_wrist",
+   "x_px": 200.746,
+   "y_px": 921.809,
+   "x": 0.14237305,
+   "y": 0.4609045,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.997971,
+   "from": "pose:0:16"
+  },
+  {
+   "name": "left_pinky",
+   "x_px": 781.821,
+   "y_px": 953.206,
+   "x": 0.554482979,
+   "y": 0.476603,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.995912,
+   "from": "pose:0:17"
+  },
+  {
+   "name": "right_pinky",
+   "x_px": 132.013,
+   "y_px": 778.214,
+   "x": 0.093626241,
+   "y": 0.389107,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.990053,
+   "from": "pose:0:18"
+  },
+  {
+   "name": "left_index",
+   "x_px": 777.57,
+   "y_px": 876.978,
+   "x": 0.551468085,
+   "y": 0.438489,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.995291,
+   "from": "pose:0:19"
+  },
+  {
+   "name": "right_index",
+   "x_px": 149.12,
+   "y_px": 731.065,
+   "x": 0.105758865,
+   "y": 0.3655325,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.98783,
+   "from": "pose:0:20"
+  },
+  {
+   "name": "left_thumb",
+   "x_px": 786.735,
+   "y_px": 909.109,
+   "x": 0.557968085,
+   "y": 0.4545545,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.995078,
+   "from": "pose:0:21"
+  },
+  {
+   "name": "right_thumb",
+   "x_px": 193.189,
+   "y_px": 769.372,
+   "x": 0.137013475,
+   "y": 0.384686,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.987137,
+   "from": "pose:0:22"
+  },
+  {
+   "name": "left_hip",
+   "x_px": 997.179,
+   "y_px": 1852.654,
+   "x": 0.707219149,
+   "y": 0.926327,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.917949,
+   "from": "pose:0:23"
+  },
+  {
+   "name": "right_hip",
+   "x_px": 596.739,
+   "y_px": 1857.886,
+   "x": 0.423219149,
+   "y": 0.928943,
+   "state": "visible",
+   "confidence": null,
+   "visibility": 0.908275,
+   "from": "pose:0:24"
+  },
+  {
+   "name": "left_knee",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.065089
+  },
+  {
+   "name": "right_knee",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.03908
+  },
+  {
+   "name": "left_ankle",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.012241
+  },
+  {
+   "name": "right_ankle",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.007595
+  },
+  {
+   "name": "left_heel",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.008531
+  },
+  {
+   "name": "right_heel",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.008765
+  },
+  {
+   "name": "left_foot_index",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.00769
+  },
+  {
+   "name": "right_foot_index",
+   "state": "out_of_frame",
+   "x_px": null,
+   "y_px": null,
+   "x": null,
+   "y": null,
+   "confidence": null,
+   "visibility": 0.005347
+  }
+ ],
+ "hands": {
+  "left": {
+   "association": "nearest_wrist",
+   "handedness_label": "Left",
+   "handedness_score": 0.9963247776031494,
+   "points": [
+    {
+     "name": "left_hand_wrist",
+     "x_px": 837.276,
+     "y_px": 1001.091,
+     "x": 0.593812766,
+     "y": 0.5005455,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:0"
+    },
+    {
+     "name": "left_hand_thumb_cmc",
+     "x_px": 800.659,
+     "y_px": 922.437,
+     "x": 0.567843262,
+     "y": 0.4612185,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:1"
+    },
+    {
+     "name": "left_hand_thumb_mcp",
+     "x_px": 736.886,
+     "y_px": 874.358,
+     "x": 0.522614184,
+     "y": 0.437179,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:2"
+    },
+    {
+     "name": "left_hand_thumb_ip",
+     "x_px": 659.37,
+     "y_px": 859.544,
+     "x": 0.467638298,
+     "y": 0.429772,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:3"
+    },
+    {
+     "name": "left_hand_thumb_tip",
+     "x_px": 603.787,
+     "y_px": 863.998,
+     "x": 0.42821773,
+     "y": 0.431999,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:4"
+    },
+    {
+     "name": "left_hand_index_mcp",
+     "x_px": 748.5,
+     "y_px": 804.581,
+     "x": 0.530851064,
+     "y": 0.4022905,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:5"
+    },
+    {
+     "name": "left_hand_index_pip",
+     "x_px": 630.398,
+     "y_px": 811.95,
+     "x": 0.44709078,
+     "y": 0.405975,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:6"
+    },
+    {
+     "name": "left_hand_index_dip",
+     "x_px": 619.88,
+     "y_px": 852.378,
+     "x": 0.439631206,
+     "y": 0.426189,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:7"
+    },
+    {
+     "name": "left_hand_index_tip",
+     "x_px": 641.187,
+     "y_px": 868.485,
+     "x": 0.454742553,
+     "y": 0.4342425,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:8"
+    },
+    {
+     "name": "left_hand_middle_mcp",
+     "x_px": 751.6,
+     "y_px": 836.306,
+     "x": 0.533049645,
+     "y": 0.418153,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:9"
+    },
+    {
+     "name": "left_hand_middle_pip",
+     "x_px": 623.443,
+     "y_px": 865.657,
+     "x": 0.442158156,
+     "y": 0.4328285,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:10"
+    },
+    {
+     "name": "left_hand_middle_dip",
+     "x_px": 631.988,
+     "y_px": 903.786,
+     "x": 0.44821844,
+     "y": 0.451893,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:11"
+    },
+    {
+     "name": "left_hand_middle_tip",
+     "x_px": 657.609,
+     "y_px": 915.899,
+     "x": 0.466389362,
+     "y": 0.4579495,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:12"
+    },
+    {
+     "name": "left_hand_ring_mcp",
+     "x_px": 746.782,
+     "y_px": 880.937,
+     "x": 0.529632624,
+     "y": 0.4404685,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:13"
+    },
+    {
+     "name": "left_hand_ring_pip",
+     "x_px": 627.403,
+     "y_px": 908.181,
+     "x": 0.444966667,
+     "y": 0.4540905,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:14"
+    },
+    {
+     "name": "left_hand_ring_dip",
+     "x_px": 641.72,
+     "y_px": 941.675,
+     "x": 0.455120567,
+     "y": 0.4708375,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:15"
+    },
+    {
+     "name": "left_hand_ring_tip",
+     "x_px": 669.519,
+     "y_px": 951.058,
+     "x": 0.47483617,
+     "y": 0.475529,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:16"
+    },
+    {
+     "name": "left_hand_pinky_mcp",
+     "x_px": 740.964,
+     "y_px": 930.182,
+     "x": 0.525506383,
+     "y": 0.465091,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:17"
+    },
+    {
+     "name": "left_hand_pinky_pip",
+     "x_px": 647.765,
+     "y_px": 944.76,
+     "x": 0.459407801,
+     "y": 0.47238,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:18"
+    },
+    {
+     "name": "left_hand_pinky_dip",
+     "x_px": 653.22,
+     "y_px": 968.953,
+     "x": 0.463276596,
+     "y": 0.4844765,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:19"
+    },
+    {
+     "name": "left_hand_pinky_tip",
+     "x_px": 673.666,
+     "y_px": 979.059,
+     "x": 0.477777305,
+     "y": 0.4895295,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:3:0:20"
+    }
+   ]
+  },
+  "right": {
+   "association": "nearest_wrist",
+   "handedness_label": "Right",
+   "handedness_score": 0.9967343211174011,
+   "points": [
+    {
+     "name": "right_hand_wrist",
+     "x_px": 135.2,
+     "y_px": 875.038,
+     "x": 0.095886525,
+     "y": 0.437519,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:0"
+    },
+    {
+     "name": "right_hand_thumb_cmc",
+     "x_px": 205.164,
+     "y_px": 820.444,
+     "x": 0.145506383,
+     "y": 0.410222,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:1"
+    },
+    {
+     "name": "right_hand_thumb_mcp",
+     "x_px": 220.701,
+     "y_px": 741.125,
+     "x": 0.156525532,
+     "y": 0.3705625,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:2"
+    },
+    {
+     "name": "right_hand_thumb_ip",
+     "x_px": 176.72,
+     "y_px": 676.615,
+     "x": 0.125333333,
+     "y": 0.3383075,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:3"
+    },
+    {
+     "name": "right_hand_thumb_tip",
+     "x_px": 124.422,
+     "y_px": 672.503,
+     "x": 0.088242553,
+     "y": 0.3362515,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:4"
+    },
+    {
+     "name": "right_hand_index_mcp",
+     "x_px": 182.308,
+     "y_px": 711.007,
+     "x": 0.129296454,
+     "y": 0.3555035,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:5"
+    },
+    {
+     "name": "right_hand_index_pip",
+     "x_px": 174.526,
+     "y_px": 651.348,
+     "x": 0.123777305,
+     "y": 0.325674,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:6"
+    },
+    {
+     "name": "right_hand_index_dip",
+     "x_px": 171.159,
+     "y_px": 689.147,
+     "x": 0.121389362,
+     "y": 0.3445735,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:7"
+    },
+    {
+     "name": "right_hand_index_tip",
+     "x_px": 170.507,
+     "y_px": 730.928,
+     "x": 0.12092695,
+     "y": 0.365464,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:8"
+    },
+    {
+     "name": "right_hand_middle_mcp",
+     "x_px": 139.239,
+     "y_px": 717.721,
+     "x": 0.098751064,
+     "y": 0.3588605,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:9"
+    },
+    {
+     "name": "right_hand_middle_pip",
+     "x_px": 130.674,
+     "y_px": 659.631,
+     "x": 0.092676596,
+     "y": 0.3298155,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:10"
+    },
+    {
+     "name": "right_hand_middle_dip",
+     "x_px": 139.608,
+     "y_px": 713.543,
+     "x": 0.099012766,
+     "y": 0.3567715,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:11"
+    },
+    {
+     "name": "right_hand_middle_tip",
+     "x_px": 142.411,
+     "y_px": 758.633,
+     "x": 0.101000709,
+     "y": 0.3793165,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:12"
+    },
+    {
+     "name": "right_hand_ring_mcp",
+     "x_px": 98.843,
+     "y_px": 729.051,
+     "x": 0.070101418,
+     "y": 0.3645255,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:13"
+    },
+    {
+     "name": "right_hand_ring_pip",
+     "x_px": 90.168,
+     "y_px": 672.035,
+     "x": 0.063948936,
+     "y": 0.3360175,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:14"
+    },
+    {
+     "name": "right_hand_ring_dip",
+     "x_px": 109.033,
+     "y_px": 727.969,
+     "x": 0.077328369,
+     "y": 0.3639845,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:15"
+    },
+    {
+     "name": "right_hand_ring_tip",
+     "x_px": 114.737,
+     "y_px": 773.455,
+     "x": 0.081373759,
+     "y": 0.3867275,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:16"
+    },
+    {
+     "name": "right_hand_pinky_mcp",
+     "x_px": 57.371,
+     "y_px": 746.545,
+     "x": 0.040688652,
+     "y": 0.3732725,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:17"
+    },
+    {
+     "name": "right_hand_pinky_pip",
+     "x_px": 58.442,
+     "y_px": 690.739,
+     "x": 0.041448227,
+     "y": 0.3453695,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:18"
+    },
+    {
+     "name": "right_hand_pinky_dip",
+     "x_px": 75.378,
+     "y_px": 725.166,
+     "x": 0.053459574,
+     "y": 0.362583,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:19"
+    },
+    {
+     "name": "right_hand_pinky_tip",
+     "x_px": 80.261,
+     "y_px": 761.222,
+     "x": 0.056922695,
+     "y": 0.380611,
+     "state": "visible",
+     "confidence": null,
+     "visibility": null,
+     "from": "hand:1:1:20"
+    }
+   ]
+  }
+ },
+ "openpose": {
+  "version": 1.3,
+  "canvas_width": 1410,
+  "canvas_height": 2000,
+  "people": [
+   {
+    "pose_keypoints_2d": [
+     663.075,
+     423.078,
+     0.999892,
+     808.448,
+     854.984,
+     1,
+     484.678,
+     856.682,
+     0.999869,
+     326.934,
+     1513.8,
+     0.989678,
+     200.746,
+     921.809,
+     0.997971,
+     1132.218,
+     853.285,
+     0.999832,
+     1089.427,
+     1552.292,
+     0.999388,
+     850.449,
+     1051.627,
+     0.999456,
+     596.739,
+     1857.886,
+     0.908275,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     997.179,
+     1852.654,
+     0.917949,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     647.714,
+     347.536,
+     0.999823,
+     777.703,
+     358.942,
+     0.999799,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "hand_left_keypoints_2d": [
+     837.276,
+     1001.091,
+     1,
+     800.659,
+     922.437,
+     1,
+     736.886,
+     874.358,
+     1,
+     659.37,
+     859.544,
+     1,
+     603.787,
+     863.998,
+     1,
+     748.5,
+     804.581,
+     1,
+     630.398,
+     811.95,
+     1,
+     619.88,
+     852.378,
+     1,
+     641.187,
+     868.485,
+     1,
+     751.6,
+     836.306,
+     1,
+     623.443,
+     865.657,
+     1,
+     631.988,
+     903.786,
+     1,
+     657.609,
+     915.899,
+     1,
+     746.782,
+     880.937,
+     1,
+     627.403,
+     908.181,
+     1,
+     641.72,
+     941.675,
+     1,
+     669.519,
+     951.058,
+     1,
+     740.964,
+     930.182,
+     1,
+     647.765,
+     944.76,
+     1,
+     653.22,
+     968.953,
+     1,
+     673.666,
+     979.059,
+     1
+    ],
+    "hand_right_keypoints_2d": [
+     135.2,
+     875.038,
+     1,
+     205.164,
+     820.444,
+     1,
+     220.701,
+     741.125,
+     1,
+     176.72,
+     676.615,
+     1,
+     124.422,
+     672.503,
+     1,
+     182.308,
+     711.007,
+     1,
+     174.526,
+     651.348,
+     1,
+     171.159,
+     689.147,
+     1,
+     170.507,
+     730.928,
+     1,
+     139.239,
+     717.721,
+     1,
+     130.674,
+     659.631,
+     1,
+     139.608,
+     713.543,
+     1,
+     142.411,
+     758.633,
+     1,
+     98.843,
+     729.051,
+     1,
+     90.168,
+     672.035,
+     1,
+     109.033,
+     727.969,
+     1,
+     114.737,
+     773.455,
+     1,
+     57.371,
+     746.545,
+     1,
+     58.442,
+     690.739,
+     1,
+     75.378,
+     725.166,
+     1,
+     80.261,
+     761.222,
+     1
+    ],
+    "face_keypoints_2d": []
+   }
+  ]
+ }
+}
