@@ -11,6 +11,27 @@ export const sha = (b) => createHash('sha256').update(b).digest('hex')
 export const parts = ['original', 'cutout', 'skeleton', 'action', 'keypoints']
 export const safeID = (s) =>
   typeof s === 'string' && /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,109}$/.test(s) && !s.endsWith('.')
+// Official batches record the age supported by the evidence at the time of the
+// photograph. A documented birth year sometimes determines only two possible ages.
+export function checkAge(source) {
+  const { age_at_shoot: age, age_min: lo, age_max: hi, age_sources: links } = source
+  const allowed = (n) => Number.isInteger(n) && n >= 22 && n <= 25
+  assert(
+    Array.isArray(links) &&
+      links.length &&
+      links.every((s) => typeof s === 'string' && /^https:\/\/\S+$/.test(s)),
+  )
+  if (age === null) {
+    assert(allowed(lo) && allowed(hi) && hi === lo + 1, 'Age interval outside the reviewed range')
+    assert(
+      new Set(links.map((link) => new URL(link).origin)).size >= 2,
+      'Age interval needs two independent sources',
+    )
+    assert(typeof source.age_evidence === 'string' && source.age_evidence.trim(), 'Missing age evidence')
+  } else {
+    assert(allowed(age) && lo === undefined && hi === undefined, 'Missing or conflicting age at capture')
+  }
+}
 export function filenames(series, id, extension) {
   assert(safeID(series) && safeID(id) && /^(jpe?g|webp|png)$/i.test(extension), 'Unsafe portrait path')
   const prefix = series + '/' + id + '/'
@@ -116,6 +137,7 @@ async function rgba(b, W, H) {
 }
 export async function inspect(r, files) {
   const { width: W, height: H } = r
+  checkAge(r.source)
   const m = await sharp(files.original).metadata()
   assert.equal(m.autoOrient.width, W)
   assert.equal(m.autoOrient.height, H)

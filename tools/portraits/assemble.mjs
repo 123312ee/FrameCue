@@ -22,7 +22,7 @@ import sharp from 'sharp'
 import { publicationLicense } from './distribute.mjs'
 import { coordinates, checkedSource } from './keypoints.mjs'
 import { cutout, readMask, skeletonPNG } from './layers.mjs'
-import { inspect, sha, parts, filenames, safeID, readIndex, readFiles } from './verify.mjs'
+import { checkAge, inspect, sha, parts, filenames, safeID, readIndex, readFiles } from './verify.mjs'
 const load = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const line = (x) => JSON.stringify(x) + '\n'
 const themes = { A: '室内与居家', B: '泳装与度假', C: '成熟时装与礼服', D: '舞台与运动' }
@@ -75,6 +75,7 @@ function sourceInfo(r) {
     shot_date: r.taken,
     shot_evidence: r.taken_source || r.taken_time || r.taken,
     age_at_shoot: r.age,
+    ...(r.age === null ? { age_min: r.age_min, age_max: r.age_max } : {}),
     age_sources: r.age_sources,
     ...(r.permission_note ? { permission_note: r.permission_note } : {}),
     ...(r.age_evidence ? { age_evidence: r.age_evidence } : {}),
@@ -88,7 +89,7 @@ function checkReview(r, marks, hash) {
     labels.every((tag) => r.review[tag] === true),
     'Unfinished visual review',
   )
-  assert(r.age >= 22 && r.age <= 25 && Array.isArray(r.age_sources) && r.age_sources.length > 0)
+  checkAge({ ...r, age_at_shoot: r.age })
   r.age_sources.forEach(uri)
   assert(/^\d{4}-\d{2}-\d{2}$/.test(r.taken))
   assert(
