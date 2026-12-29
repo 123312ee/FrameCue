@@ -85,7 +85,7 @@ for (const row of set) {
     .resize(width, height, { fit: 'fill' })
     .raw()
     .toBuffer()
-  const mask = await readMask(join(dir, 'segments'), doc, settings.mask)
+  const mask = await readMask(join(dir, 'segments'), doc, settings.mask, data)
   const alpha = await sharp(mask, { raw: { width: doc.width, height: doc.height, channels: 1 } })
     .resize(width, height, { fit: 'fill' })
     .greyscale()

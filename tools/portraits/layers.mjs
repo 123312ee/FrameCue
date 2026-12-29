@@ -107,7 +107,52 @@ export async function cutout(original, alpha) {
     .png({ compressionLevel: 6, adaptiveFiltering: true })
     .toBuffer()
 }
-export async function readMask(dir, doc, config = {}) {
+// In a manually reviewed region, reduce only alpha where the measured image
+// matches a saturated backdrop. RGB values are never decontaminated or painted.
+export function suppressBackdrop(alpha, rgb, width, height, regions) {
+  if (alpha.length !== width * height || rgb.length !== alpha.length * 3)
+    throw Error('Backdrop size mismatch')
+  for (const { color, box = [0, 0, width, height], limits } of regions) {
+    const [x0, y0, x1, y1] = box
+    const [lo, hi] = limits
+    if (
+      !['blue', 'magenta', 'green'].includes(color) ||
+      ![x0, y0, x1, y1, lo, hi].every(Number.isSafeInteger) ||
+      !(
+        x0 >= 0 &&
+        y0 >= 0 &&
+        x1 > x0 &&
+        x1 <= width &&
+        y1 > y0 &&
+        y1 <= height &&
+        lo >= 0 &&
+        hi <= 255 &&
+        lo < hi
+      )
+    )
+      throw Error('Invalid backdrop selection')
+    for (let y = y0; y < y1; y++)
+      for (let x = x0; x < x1; x++) {
+        const k = y * width + x
+        if (!alpha[k]) continue
+        const r = rgb[3 * k],
+          g = rgb[3 * k + 1],
+          b = rgb[3 * k + 2]
+        const value =
+          color === 'blue'
+            ? Math.min(b - r, 2 * (b - g))
+            : color === 'magenta'
+              ? Math.min(r - g, 1.7 * (b - g))
+              : g - Math.max(r, b)
+        if (value <= lo) continue
+        const p = Math.min(1, (value - lo) / (hi - lo))
+        alpha[k] = Math.round(alpha[k] * (1 - p * p * (3 - 2 * p)))
+      }
+  }
+  return alpha
+}
+
+export async function readMask(dir, doc, config = {}, source) {
   const { width, height, original_sha256: key } = doc
   const name = config.model ?? 'isnet'
   const { data, info } = await sharp(join(dir, key + '-' + name + '.png'))
@@ -151,6 +196,11 @@ export async function readMask(dir, doc, config = {}) {
         const next = ramp ? ramp[raw[k]] : mode === 'retain' ? 255 : 0
         data[k] = Math.round((next * layer[k] + data[k] * (255 - layer[k])) / 255)
       }
+  }
+  if (config.backdrop?.length) {
+    if (config.sha256 !== key || !source) throw Error('Backdrop review/source mismatch')
+    const rgb = await sharp(source).autoOrient().removeAlpha().toColourspace('srgb').raw().toBuffer()
+    suppressBackdrop(data, rgb, width, height, config.backdrop)
   }
   return data
 }

@@ -2505,8 +2505,22 @@ dialog.real-portraits {
   min-width: 0;
 }
 .rp-tools {
-  padding: 12px 18px;
+  padding: 12px 18px 8px;
+}
+.rp-packs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 18px 10px;
+  font-size: 12px;
+  color: var(--sub);
   border-bottom: 1px solid var(--line);
+}
+.rp-packs a {
+  flex: none;
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 .rp-query {
   flex: 1;
@@ -2859,6 +2873,9 @@ dialog.real-portraits {
     gap: 6px;
     padding: 9px 12px;
   }
+  .rp-packs {
+    padding: 0 12px 8px;
+  }
   .rp-filters {
     order: 2;
     flex-basis: 100%;
@@ -2905,6 +2922,7 @@ dialog.real-portraits {
   }
   .rp-detail,
   .show-photo .rp-index,
+  .show-photo .rp-packs,
   .show-photo .rp-tools {
     display: none;
   }
@@ -2932,13 +2950,21 @@ dialog.real-portraits {
     min-height: 28px;
   }
   .rp-list {
-    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   }
   .rp-notice {
     margin: auto;
   }
 }
 @media (max-width: 445px) {
+  .rp-filters select {
+    padding-inline: 6px 18px;
+    font-size: 12px;
+  }
+  .rp-filters .choose > svg {
+    right: 4px;
+    width: 12px;
+  }
   .night #top .brand {
     font-size: 0;
     gap: 0;

@@ -29,7 +29,10 @@ type RecordRow = {
   tags: string[]
   width: number
   height: number
+  quality?: { note?: string | null; possible_upstream_resize?: boolean }
   sha256?: string
+  bytes?: Record<Part, number>
+  checksums?: Record<Part, string>
   files: Record<Part, string>
   source: {
     page: string
@@ -39,11 +42,14 @@ type RecordRow = {
     attribution?: string
     changes?: string
     notice?: string
+    permission_note?: string
   }
   status: string
 }
 const base = './assets/portraits/'
 const index = 'index.jsonl'
+const packsUrl = 'https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1'
+const pickHint = '解压后，选择单个素材包或多个包所在的上一级目录。'
 const pageSize = 8
 const token = (s: string) => s.normalize('NFKC').toLowerCase()
 const id = /^[\p{L}\d_-][\p{L}\d._-]{0,109}$/u
@@ -78,6 +84,10 @@ export function portraitSeries(rows: RecordRow[], series: string) {
 // Reject bad lines individually. Nothing in a directory selection can refer to the
 // network, a second album or an arbitrary local path.
 export function portraitIndex(text: string, files?: Map<string, File>) {
+  return parseIndex(text, files, false)
+}
+
+function parseIndex(text: string, files: Map<string, File> | undefined, merging: boolean) {
   const rows: RecordRow[] = []
   const seen = new Set<string>()
   let invalid = 0
@@ -88,10 +98,11 @@ export function portraitIndex(text: string, files?: Map<string, File>) {
       if (r.status !== 'accepted') continue
       if (
         ![r.asset_id, r.series_id].every((k) => typeof k === 'string' && id.test(k)) ||
-        seen.has(r.asset_id) ||
+        (!merging && seen.has(r.asset_id)) ||
         (r.sha256 != null && (typeof r.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(r.sha256))) ||
         ![r.width, r.height].every((n) => Number.isSafeInteger(n) && n > 0) ||
         (r.frame_index != null && (!Number.isSafeInteger(r.frame_index) || r.frame_index < 0)) ||
+        ![r.tags, r.details].every((s) => s == null || Array.isArray(s)) ||
         ![
           r.scene,
           r.clothing,
@@ -104,6 +115,8 @@ export function portraitIndex(text: string, files?: Map<string, File>) {
           r.source.attribution,
           r.source.changes,
           r.source.notice,
+          r.source.permission_note,
+          r.quality?.note,
           ...[r.tags, r.details].flat(),
         ].every((s) => s == null || typeof s === 'string') ||
         ![r.theme, r.title, r.source.author, r.source.license, r.action].every(
@@ -116,7 +129,8 @@ export function portraitIndex(text: string, files?: Map<string, File>) {
             typeof file === 'string' &&
             file.startsWith(prefix) &&
             basename[k].test(file.slice(prefix.length)) &&
-            (!files || !!files.get(file)?.size)
+            (!files ||
+              (!!files.get(file)?.size && (r.bytes == null || r.bytes[k] === files.get(file)!.size)))
           )
         })
       )
@@ -130,7 +144,137 @@ export function portraitIndex(text: string, files?: Map<string, File>) {
   return { rows, invalid }
 }
 
-export function searchPortraits(rows: RecordRow[], query: string) {
+// A selection can contain a root album and/or immediate child albums. Never
+// search deeper for manifests, follow links in a manifest or read unrelated files.
+function folder(s: string) {
+  const clean = s.normalize('NFKC')
+  return (
+    clean.length > 0 &&
+    clean === clean.trim() &&
+    !clean.startsWith('.') &&
+    !clean.endsWith('.') &&
+    clean !== '__MACOSX' &&
+    !/[\\/<>:"|?*\p{Cc}\p{Cf}]|%[a-f\d]{2}/iu.test(clean)
+  )
+}
+
+async function hashPhoto(file: File) {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export async function portraitFolders(
+  selection: Iterable<File>,
+  signal?: AbortSignal,
+  progress?: (done: number, count: number) => void,
+) {
+  const entries = new Map<string, File>()
+  const repeated = new Set<string>()
+  const manifests = new Set<string>()
+  const roots = new Set<string>()
+  for (const file of selection) {
+    const path = file.webkitRelativePath
+    if (!path || path.length > 1024) continue
+    const fields = path.split('/')
+    if (fields.at(-1) !== file.name || !folder(fields[0])) continue
+    if (file.name === index) {
+      if (fields.length !== 2 && !(fields.length === 3 && folder(fields[1]))) continue
+      roots.add(fields[0])
+      manifests.add(path)
+    } else if (fields.length !== 4 && fields.length !== 5) continue
+    if (entries.has(path)) repeated.add(path)
+    entries.set(path, file)
+  }
+  if (roots.size !== 1) throw Error('请选择含 index.jsonl 的素材包或直接存放这些包的目录。')
+  for (const path of repeated) entries.delete(path)
+  const records: { row: RecordRow; prefix: string }[] = []
+  let invalid = 0
+  for (const path of [...manifests].sort()) {
+    signal?.throwIfAborted()
+    const manifest = entries.get(path)
+    const prefix = path.slice(0, -index.length)
+    try {
+      if (!manifest?.size || manifest.size > 32 * 1024 ** 2) throw Error()
+      const parsed = parseIndex(await manifest.text(), undefined, !!globalThis.crypto?.subtle)
+      invalid += parsed.invalid
+      for (const row of parsed.rows) {
+        if (
+          parts.every((k) => {
+            const file = entries.get(prefix + row.files[k])
+            return file?.size && (row.bytes == null || file.size === row.bytes[k])
+          })
+        )
+          records.push({ row, prefix })
+        else invalid++
+      }
+    } catch {
+      invalid++
+    }
+  }
+
+  // Check one original at a time. Never trust the ID, filename or declared
+  // digest as proof that two photos contain the same bytes.
+  const digests = new Map<RecordRow, string>()
+  const byId = new Map<string, string>()
+  const conflicts = new Set<string>()
+  if (!globalThis.crypto?.subtle && manifests.size > 1)
+    throw Error('请用本机离线版或 HTTPS 页面校验多个包的原片。')
+  for (const [i, { row, prefix }] of records.entries()) {
+    signal?.throwIfAborted()
+    progress?.(i, records.length)
+    if (!globalThis.crypto?.subtle) continue
+    try {
+      const sha = await hashPhoto(entries.get(prefix + row.files.original)!)
+      const uid = row.asset_id
+      if (byId.has(uid) && byId.get(uid) !== sha) conflicts.add(uid)
+      byId.set(uid, sha)
+      if (
+        (row.sha256 && row.sha256.toLowerCase() !== sha) ||
+        (row.checksums && row.checksums.original?.toLowerCase() !== sha)
+      )
+        throw Error()
+      digests.set(row, sha)
+    } catch {
+      invalid++
+    }
+  }
+  signal?.throwIfAborted()
+  const rows: RecordRow[] = []
+  const files = new Map<string, File>()
+  const albums = new Set<string>()
+  const primary = new Map<string, RecordRow>()
+  const aliases = new Map<string, string>()
+  const copies = new Map<string, RecordRow[]>()
+  let duplicates = 0
+  for (const { row, prefix } of records) {
+    const sha = digests.get(row)
+    if (globalThis.crypto?.subtle && !sha) continue
+    if (conflicts.has(row.asset_id)) {
+      invalid++
+      continue
+    }
+    albums.add(prefix)
+    const match = sha && primary.get(sha)
+    if (match) {
+      duplicates++
+      aliases.set(row.asset_id, match.asset_id)
+      const other = copies.get(match.asset_id) ?? []
+      other.push(row)
+      copies.set(match.asset_id, other)
+      continue
+    }
+    if (files.has(row.files.original)) {
+      invalid++
+      continue
+    }
+    if (sha) primary.set(sha, row)
+    rows.push(row)
+    for (const k of parts) files.set(row.files[k], entries.get(prefix + row.files[k])!)
+  }
+  return { rows, files, invalid, packs: albums.size, duplicates, copies, aliases }
+}
+
+export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<string, RecordRow[]>) {
   const terms = token(query)
     .split(/[\s+,、]+/)
     .filter(Boolean)
@@ -151,6 +295,7 @@ export function searchPortraits(rows: RecordRow[], query: string) {
         r.occlusion,
         r.tags,
         r.source.author,
+        ...(copies?.get(r.asset_id) ?? []).flatMap((v) => [v.asset_id, v.source.author]),
       ]
         .flat()
         .join(' '),
@@ -241,6 +386,7 @@ function choices(rows: RecordRow[], key: 'theme_zh' | 'view' | 'framing', title:
 
 type Album = {
   files?: Map<string, File>
+  copies?: Map<string, RecordRow[]>
   urls: Map<string, string>
 }
 
@@ -249,10 +395,15 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     '真人动作参考',
     '<div class="rp-tools"><label class="rp-query">' +
       icon('Search') +
-      '<input type="search" id="rp-search" aria-label="按动作、穿搭、场景或编号组合搜索" placeholder="动作＋穿搭＋场景或编号"></label>' +
+      '<input type="search" id="rp-search" aria-label="按动作、穿搭、场景或编号组合搜索" placeholder="动作＋穿搭＋场景"></label>' +
       '<div class="rp-filters"></div>' +
       control('folder', '本机目录', 'FolderOpen', 'quiet') +
       '<input id="rp-dir" type="file" webkitdirectory multiple hidden></div>' +
+      '<div class="rp-packs"><span role="status">' +
+      pickHint +
+      '</span>' +
+      source(packsUrl, '下载扩展包') +
+      '</div>' +
       '<div class="rp-grid"><div class="rp-index"><div class="rp-stats"></div><div class="rp-list"></div><div class="rp-pages"></div></div>' +
       '<article class="rp-detail"></article><div class="rp-notice" role="status">正在读取写真目录…</div></div>',
     '',
@@ -264,7 +415,8 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     detail = $('.rp-detail')
   const query = $<HTMLInputElement>('#rp-search'),
     input = $<HTMLInputElement>('#rp-dir')
-  const notice = $('.rp-notice')
+  const notice = $('.rp-notice'),
+    packStatus = $('.rp-packs span')
   const album: Album = { urls: new Map() }
   let all: RecordRow[] = [],
     rows: RecordRow[] = [],
@@ -275,7 +427,9 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     opacity = 90
   let load = 0,
     series = '',
-    target = portraitAnchor(location.hash)
+    target = portraitAnchor(location.hash),
+    packInfo = pickHint
+  let reading: AbortController | undefined
   const current = () => root.isConnected && modal.open
   const controller = new AbortController()
   function release() {
@@ -285,6 +439,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
   function closed() {
     if (current()) return
     controller.abort()
+    reading?.abort()
     release()
     modal.removeEventListener('close', closed)
   }
@@ -318,15 +473,27 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
         : control('folder', '选择写真目录', 'FolderOpen', 'primary'))
     notice.hidden = false
   }
-  async function loadAlbum(files?: Map<string, File>) {
+  async function loadAlbum(selection?: File[]) {
     const request = ++load
+    reading?.abort()
+    reading = new AbortController()
     try {
-      if (!files && (standalone || location.protocol === 'file:')) throw Error()
-      const data = files ? await files.get(index)!.text() : await read(index)
-      const library = portraitIndex(data, files)
+      if (!selection && (standalone || location.protocol === 'file:')) throw Error()
+      const local = selection
+        ? await portraitFolders(selection, reading.signal, (i, n) => {
+            if (current() && request === load)
+              packStatus.textContent = '正在校验本机原片 ' + (i + 1) + ' / ' + n
+          })
+        : undefined
+      const library = local ?? portraitIndex(await read(index))
       if (!current() || request !== load) return
       if (!library.rows.length) {
-        if (all.length) return toast('所选目录没有可用写真，仍在浏览原目录')
+        if (all.length)
+          return toast(
+            library.invalid
+              ? '索引、文件或原片校验失败，仍在浏览原目录'
+              : '所选目录没有可用写真，仍在浏览原目录',
+          )
         return message(
           '暂无已验收写真',
           library.invalid
@@ -335,24 +502,38 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
         )
       }
       release()
-      album.files = files
+      album.files = local?.files
+      album.copies = local?.copies
+      packInfo = local
+        ? [
+            '本机 ' + local.packs + ' 个包',
+            local.duplicates && '合并重复 ' + local.duplicates + ' 张',
+            local.invalid && '跳过异常 ' + local.invalid + ' 项',
+            '仅在此窗口读取',
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : pickHint
       all = library.rows
-      invalid = library.invalid
+      invalid = local ? 0 : library.invalid
       $('.rp-filters').innerHTML =
         choices(all, 'theme_zh', '全部题材') +
         choices(all, 'view', '全部机位') +
         choices(all, 'framing', '全部景别')
       query.value = ''
       layer = 'original'
-      filter(true, target)
+      filter(true, local?.aliases.get(target ?? '') ?? target)
       if (notice.hidden) target = undefined
-    } catch {
+    } catch (error) {
       if (!current() || request !== load) return
-      if (all.length) return toast('目录读取失败，仍在浏览原目录')
+      const reason = selection && error instanceof Error ? error.message : ''
+      if (all.length) return toast(reason || '目录读取失败，仍在浏览原目录')
       message(
         '选择本机写真目录',
-        '请选包含 index.jsonl 的 portraits 文件夹。保留文件夹内的原有结构，所选内容只在本机读取。',
+        reason || '每个包须含 index.jsonl 和配套文件。保持解压后的目录结构，文件只在本机读取。',
       )
+    } finally {
+      if (current() && request === load) packStatus.textContent = packInfo
     }
   }
 
@@ -487,9 +668,18 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     at = i
     if (!rows.length) return
     const r = rows[i]
+    const copies = album.copies?.get(r.asset_id) ?? []
+    const note =
+      r.quality?.note ||
+      (r.quality?.possible_upstream_resize
+        ? '发布方可能放大过这张照片。'
+        : Math.max(r.width, r.height) < 2000
+          ? '来源文件长边不足 2000 像素，按原尺寸保留。'
+          : '')
     const rights = [
       r.source.attribution !== r.source.author && r.source.attribution,
       r.source.changes,
+      r.source.permission_note,
       r.source.notice,
     ]
       .filter(Boolean)
@@ -535,11 +725,30 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       (r.occlusion
         ? '<dt class="rp-occlusion">遮挡</dt><dd class="rp-occlusion">' + safe(r.occlusion) + '</dd>'
         : '') +
+      (note ? '<dt>原片</dt><dd>' + safe(note) + '</dd>' : '') +
       '<dt>来源</dt><dd>' +
       source(r.source.page, r.source.author) +
-      ' · ' +
+      (r.source.page?.startsWith('https://commons.wikimedia.org/') ? ' / Wikimedia Commons / ' : ' · ') +
       source(r.source.license_url, r.source.license) +
       (rights ? '<details><summary>署名与使用说明</summary><p>' + safe(rights) + '</p></details>' : '') +
+      (copies.length
+        ? '<details><summary>同一原片的其他记录</summary>' +
+          copies
+            .map(
+              (c) =>
+                '<p>' +
+                safe(c.asset_id) +
+                ' · ' +
+                source(c.source.page, c.source.author) +
+                (c.source.page?.startsWith('https://commons.wikimedia.org/')
+                  ? ' / Wikimedia Commons / '
+                  : ' · ') +
+                source(c.source.license_url, c.source.license) +
+                '</p>',
+            )
+            .join('') +
+          '</details>'
+        : '') +
       '</dd></dl>' +
       '<b>下载文件</b><div class="rp-downloads">' +
       links +
@@ -609,7 +818,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       series = group
       query.value = ''
     }
-    rows = searchPortraits(series ? portraitSeries(all, series) : all, query.value)
+    rows = searchPortraits(series ? portraitSeries(all, series) : all, query.value, album.copies)
     for (const el of root.querySelectorAll<HTMLSelectElement>('.rp-filters select')) {
       if (clear) el.value = ''
       const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing'
@@ -704,14 +913,9 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     }, 120)
   }
   input.onchange = () => {
-    const files = new Map<string, File>()
-    for (const file of input.files ?? []) {
-      const path = file.webkitRelativePath
-      files.set(path.slice(path.indexOf('/') + 1), file)
-    }
+    const files = [...(input.files ?? [])]
     input.value = ''
-    if (!files.has(index)) return toast('请选择含 index.jsonl 的 portraits 目录')
-    void loadAlbum(files)
+    if (files.length) void loadAlbum(files)
   }
   void loadAlbum()
 }

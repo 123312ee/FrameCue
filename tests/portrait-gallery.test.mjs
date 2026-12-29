@@ -6,13 +6,122 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { distribute, credits } from '../tools/portraits/distribute.mjs'
-import { portraitIndex, searchPortraits, portraitGesture } from '../src/portraits.ts'
+import { portraitFolders, portraitIndex, searchPortraits, portraitGesture } from '../src/portraits.ts'
 import { coordinates } from '../tools/portraits/keypoints.mjs'
 
 const root = fileURLToPath(new URL('../assets/portraits/', import.meta.url))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const json = await readFile(join(root, 'index.jsonl'), 'utf8')
 const { rows, invalid } = portraitIndex(json)
+
+function entry(path, bytes) {
+  const file = new File([bytes], path.split('/').at(-1))
+  return Object.defineProperty(file, 'webkitRelativePath', { value: path })
+}
+
+async function folder(name, row) {
+  const parts = await Promise.all(
+    Object.values(row.files).map(async (path) =>
+      entry(name + '/' + path, await readFile(join(root, path))),
+    ),
+  )
+  return [entry(name + '/index.jsonl', JSON.stringify(row)), ...parts]
+}
+
+test('expanded portrait packs merge by actual SHA-256 and retain local downloads and poses', async () => {
+  const one = await folder('参考/FrameCue-portrait-pack-000', rows[0])
+  const two = await folder('参考/FrameCue-portrait-pack-001', rows[1])
+  const copy = await folder('参考/副本 (1)', rows[0])
+  const {
+    files,
+    rows: found,
+    invalid,
+    duplicates,
+    copies,
+    packs,
+  } = await portraitFolders([...two, ...copy, ...one])
+  assert.equal(packs, 3)
+  assert.equal(invalid, 0)
+  assert.equal(duplicates, 1)
+  assert.equal(copies.get(rows[0].asset_id).length, 1)
+  assert.equal(found.length, 2)
+  assert.equal(files.size, 10)
+  for (const r of found) {
+    assert.deepEqual(searchPortraits(found, r.asset_id), [r])
+    const k = JSON.parse(await files.get(r.files.keypoints).text())
+    assert.equal(portraitGesture(k, r).canvas_width, r.width)
+    assert.equal(sha(Buffer.from(await files.get(r.files.original).arrayBuffer())), r.sha256)
+  }
+  const single = await portraitFolders(await folder('我的写真', rows[0]))
+  assert.deepEqual(single.rows, [rows[0]])
+})
+
+test('pack paths stay scoped and no unrelated document is opened', async () => {
+  const a = await folder('资料/A', rows[0])
+  const b = await folder('资料/B', rows[0])
+  let opened = 0
+  const privateFile = (path) => {
+    const file = entry(path, 'private')
+    file.text = file.arrayBuffer = () => {
+      opened++
+      throw Error('unrelated file')
+    }
+    return file
+  }
+  const unrelated = [
+    '资料/账单.pdf',
+    '资料/公司/内部/index.jsonl',
+    '资料/../index.jsonl',
+    '资料/%2e%2e/index.jsonl',
+    '资料/..\\private/index.jsonl',
+    '资料/．．/index.jsonl',
+    '资料/：/index.jsonl',
+    '资料/.git/index.jsonl',
+    '资料/A/别的系列/别的照片/original.jpg',
+  ].map(privateFile)
+  const partial = await portraitFolders([...a.slice(0, -1), b.at(-1), ...unrelated])
+  assert.equal(partial.invalid, 1)
+  assert.equal(partial.rows.length, 0)
+  const forged = { ...rows[0], files: { ...rows[0].files, action: '../B/' + rows[0].files.action } }
+  const mixed = await portraitFolders([
+    entry('资料/A/index.jsonl', JSON.stringify(forged)),
+    ...a.slice(1),
+    ...b,
+    ...unrelated,
+  ])
+  assert.equal(mixed.invalid, 1)
+  assert.equal(mixed.rows.length, 1)
+  assert(mixed.files.get(rows[0].files.action).webkitRelativePath.startsWith('资料/B/'))
+  assert.equal(opened, 0)
+  await assert.rejects(portraitFolders(unrelated), /index.jsonl/)
+  await assert.rejects(portraitFolders([...a, entry('别的目录/index.jsonl', json)]), /index.jsonl/)
+})
+
+test('conflicting IDs are quarantined, tampering is not counted as a duplicate, and reads can stop', async () => {
+  const files = await folder('照片/甲', rows[0])
+  const replacement = await folder('照片/乙', rows[0])
+  const pos = replacement.findIndex((file) => file.name.startsWith('original.'))
+  const original = replacement[pos]
+  const bytes = new Uint8Array(await original.arrayBuffer())
+  bytes[bytes.length - 1] ^= 1
+  replacement[pos] = entry(original.webkitRelativePath, bytes)
+  const bad = await portraitFolders([...files, ...replacement])
+  assert.equal(bad.rows.length, 0)
+  assert.equal(bad.invalid, 2)
+  assert.equal(bad.duplicates, 0)
+  const revised = {
+    ...rows[0],
+    sha256: sha(bytes),
+    checksums: { ...rows[0].checksums, original: sha(bytes) },
+  }
+  replacement[0] = entry(replacement[0].webkitRelativePath, JSON.stringify(revised))
+  const conflict = await portraitFolders([...files, ...replacement])
+  assert.equal(conflict.invalid, 2)
+  assert.equal(conflict.files.size, 0)
+  const stop = new AbortController()
+  stop.abort()
+  await assert.rejects(portraitFolders(files, stop.signal), { name: 'AbortError' })
+})
 
 test('published album has resolvable unique sets and an actual searchable sample', async () => {
   assert.equal(invalid, 0)

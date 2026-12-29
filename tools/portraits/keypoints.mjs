@@ -75,7 +75,9 @@ const oriName = [
   'rotate-270-cw',
 ]
 export function coordinates(asset_id, detection, review = {}, wholeDoc) {
-  const { width: W, height: H, sha256, exif_orientation: exif, samples, model } = detection
+  const { width: W, height: H, sha256, exif_orientation: rawExif, samples, model } = detection
+  // Some cameras write the undefined value 0. Both decoders display that as identity.
+  const exif = Number.isInteger(rawExif) && rawExif >= 1 && rawExif <= 8 ? rawExif : 1
   const hidden = new Set(review.hide || [])
   const offscreen = new Set(review.outside || [])
   const rejected = new Set(review.reject || [])
@@ -277,6 +279,7 @@ export function coordinates(asset_id, detection, review = {}, wholeDoc) {
     width: W,
     height: H,
     exif_orientation: exif,
+    ...(rawExif !== exif ? { source_exif_orientation: rawExif ?? null } : {}),
     orientation_transform: oriName[exif],
     frame: 'exif-upright',
     coordinates: {

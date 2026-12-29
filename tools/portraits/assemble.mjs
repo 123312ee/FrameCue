@@ -19,6 +19,7 @@ import { resolve, join, sep } from 'node:path'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { publicationLicense } from './distribute.mjs'
 import { coordinates, checkedSource } from './keypoints.mjs'
 import { cutout, readMask, skeletonPNG } from './layers.mjs'
 import { inspect, sha, parts, filenames, safeID, readIndex, readFiles } from './verify.mjs'
@@ -57,12 +58,7 @@ function sourceInfo(r) {
   const page = uri(r.page),
     license = uri(r.license_url)
   assert(page.hostname === 'commons.wikimedia.org' && page.pathname.startsWith('/wiki/File:'))
-  assert(license.hostname === 'creativecommons.org')
-  const m = license.pathname.match(/^\/licenses\/(by|by-sa)\/(2\.0|2\.5|3\.0|4\.0)\/?$/)
-  assert(
-    m && r.license === 'CC ' + m[1].toUpperCase() + ' ' + m[2],
-    'Unsupported or inconsistent license',
-  )
+  assert(publicationLicense(r.license, license.href), 'Unsupported or inconsistent license')
   assert(r.author && r.filename && /^[a-f0-9]{40}$/.test(r.sha1))
   return {
     page: r.page,
@@ -79,6 +75,8 @@ function sourceInfo(r) {
     shot_evidence: r.taken_source || r.taken_time || r.taken,
     age_at_shoot: r.age,
     age_sources: r.age_sources,
+    ...(r.permission_note ? { permission_note: r.permission_note } : {}),
+    ...(r.age_evidence ? { age_evidence: r.age_evidence } : {}),
     ...(r.frame_evidence ? { frame_evidence: r.frame_evidence } : {}),
   }
 }
@@ -127,7 +125,7 @@ export async function create(row, dir, settings, id) {
   assert.deepEqual([m.autoOrient.width, m.autoOrient.height], [width, height])
   const extension = extname(row.filename).slice(1).toLowerCase()
   assert.equal(extension === 'jpg' ? 'jpeg' : extension, m.format)
-  const mask = await readMask(join(dir, 'segments'), d, settings.mask)
+  const mask = await readMask(join(dir, 'segments'), d, settings.mask, data)
   const action = row.description.trim() + '\n\n遮挡与画面边界\n' + row.occlusion.trim() + '\n'
   const content = {
     original: data,
@@ -160,12 +158,21 @@ export async function create(row, dir, settings, id) {
     width,
     height,
     exif_orientation: d.exif_orientation,
+    ...(Object.hasOwn(d, 'source_exif_orientation')
+      ? { source_exif_orientation: d.source_exif_orientation }
+      : {}),
     orientation_transform: d.orientation_transform,
     source,
-    quality: { below_2000: Math.max(width, height) < 2000, note: row.quality_note || null },
+    quality: {
+      below_2000: Math.max(width, height) < 2000,
+      note: [...new Set([row.quality_note, row.source_note].filter(Boolean))].join(' ') || null,
+      ...(row.possible_upstream_resize ? { possible_upstream_resize: true } : {}),
+      ...(row.camera_spec ? { camera_spec: uri(row.camera_spec).href } : {}),
+    },
     matte: {
       model: settings.mask?.model || 'isnet',
-      alpha_only_corrections: settings.mask?.patches?.length || 0,
+      alpha_only_corrections:
+        (settings.mask?.patches?.length || 0) + (settings.mask?.backdrop?.length || 0),
     },
     checksums: Object.fromEntries(parts.map((k) => [k, sha(content[k])])),
     bytes: Object.fromEntries(parts.map((k) => [k, content[k].length])),

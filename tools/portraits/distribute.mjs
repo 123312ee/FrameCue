@@ -12,7 +12,14 @@ const clean = (s) =>
     .replace(/([\\\x60~*_\[\]])/g, '\\$1')
 const id = (s) => typeof s === 'string' && /^[a-z0-9_-][a-z0-9._-]{0,109}$/i.test(s) && !s.endsWith('.')
 const sha = (b) => createHash('sha256').update(b).digest('hex')
-const license = /^https:\/\/creativecommons\.org\/licenses\/by(?:-sa)?\/(?:2\.0|2\.5|3\.0|4\.0)\/?$/
+// Allow only exact name / link pairs that permit derivatives and redistribution.
+export function publicationLicense(name, href) {
+  if (typeof name !== 'string' || typeof href !== 'string') return false
+  if (/^CC0(?: 1\.0)?$/.test(name))
+    return /^https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0(?:\/deed\.en|\/)?$/.test(href)
+  const m = /^https:\/\/creativecommons\.org\/licenses\/(by|by-sa)\/(2\.0|2\.5|3\.0|4\.0)\/?$/.exec(href)
+  return !!m && name === 'CC ' + m[1].toUpperCase() + ' ' + m[2]
+}
 export function credits(rows) {
   const note = [
     '# 真人写真署名与许可',
@@ -22,7 +29,10 @@ export function credits(rows) {
   ]
   for (const r of rows) {
     const s = r.source
-    assert(s.page.startsWith('https://commons.wikimedia.org/wiki/File:') && license.test(s.license_url))
+    assert(
+      s.page.startsWith('https://commons.wikimedia.org/wiki/File:') &&
+        publicationLicense(s.license, s.license_url),
+    )
     assert(s.author && s.filename && s.license && s.changes && s.notice)
     const by = s.attribution && s.attribution !== s.author ? s.author + ' · ' + s.attribution : s.author
     const href = s.page.replace(/[() <>]/g, (c) =>
@@ -37,7 +47,7 @@ export function credits(rows) {
         href +
         ') · ' +
         clean(by) +
-        ' · [' +
+        ' / Wikimedia Commons / [' +
         clean(s.license) +
         '](' +
         s.license_url +

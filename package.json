@@ -26,6 +26,8 @@
     "pack:offline": "node --experimental-strip-types tools/embed.mjs",
     "pack:cards": "node --experimental-strip-types tools/pack.mjs",
     "pack:views": "node tools/pack-views.mjs",
+    "portraits:install": "node tools/portraits/install.mjs",
+    "portraits:download": "node tools/portraits/download.mjs",
     "verify:portraits": "node --experimental-strip-types tools/portraits/verify.mjs"
   },
   "dependencies": {

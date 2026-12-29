@@ -74,7 +74,7 @@ def main(args):
 
         ctx.route("**/*", local)
         page.goto(ORIGIN + "/")
-        page.wait_for_function("!!window.measure", timeout=45000)
+        page.wait_for_function("!!window.measure", timeout=120000)
         for i, entry in enumerate(source):
             p = Path(entry["path"])
             code = entry.get("local_id") or entry.get("id") or p.name
