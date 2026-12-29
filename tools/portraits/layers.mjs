@@ -227,7 +227,7 @@ export async function readMask(dir, doc, config = {}, source) {
       chroma &&
       (mode !== 'retain' ||
         local ||
-        !['gold', 'red', 'blue', 'light'].includes(chroma.channel) ||
+        !['gold', 'red', 'blue', 'light', 'dark'].includes(chroma.channel) ||
         !Number.isSafeInteger(chroma.min) ||
         !Number.isSafeInteger(chroma.max) ||
         chroma.min < 0 ||
@@ -247,16 +247,18 @@ export async function readMask(dir, doc, config = {}, source) {
           const r = rgb[k * 3],
             g = rgb[k * 3 + 1],
             b = rgb[k * 3 + 2]
-          // Light signatures on a dark backdrop are reviewed in their
-          // own polygon, independently of garment details.
+          // Recover light or dark ink only in its reviewed area. Neutral
+          // marks must be bright or dark in all three source channels.
           const value =
             chroma.channel === 'light'
               ? Math.min(r, g, b)
-              : chroma.channel === 'gold'
-                ? Math.min(r - b, 2 * (g - b))
-                : chroma.channel === 'blue'
-                  ? b - Math.max(r, g)
-                  : r - Math.max(g, b)
+              : chroma.channel === 'dark'
+                ? 255 - Math.max(r, g, b)
+                : chroma.channel === 'gold'
+                  ? Math.min(r - b, 2 * (g - b))
+                  : chroma.channel === 'blue'
+                    ? b - Math.max(r, g)
+                    : r - Math.max(g, b)
           next = Math.max(data[k], recovery[Math.max(0, value)])
         }
         data[k] = Math.round((next * layer[i] + data[k] * (255 - layer[i])) / 255)

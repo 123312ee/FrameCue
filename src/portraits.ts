@@ -277,6 +277,68 @@ export async function portraitFolders(
   return { rows, files, invalid, packs: albums.size, duplicates, copies, aliases }
 }
 
+// Authors use many descriptions of the same camera setup. Never infer the
+// camera from a body part, an occlusion or the comparison with a previous frame.
+const directions = ['正面', '斜前方', '侧面', '斜后方', '背面']
+const heights = ['平视', '仰拍', '俯拍']
+const distances = ['全身', '七分身', '半身', '近景', '特写', '中景']
+const viewGroups = [...directions, ...heights]
+const cameraTerms = new Set([...viewGroups, ...distances])
+const cameraAliases = new Map([
+  ['斜前', '斜前方'],
+  ['侧前方', '斜前方'],
+  ['斜后', '斜后方'],
+  ['侧后方', '斜后方'],
+  ['仰视', '仰拍'],
+  ['俯视', '俯拍'],
+  ['正侧面', '侧面'],
+])
+
+export function portraitCamera(row: Pick<RecordRow, 'view' | 'framing'>) {
+  const { view = '', framing = '' } = row
+  const angle = /[左右斜侧](?:斜|侧)?后|后侧|后方.*偏[左右]|背斜/.test(view)
+    ? '斜后方'
+    : /正后|后方|背[向面对]|背拍/.test(view)
+      ? '背面'
+      : /[左右斜侧](?:斜|侧)?前|前侧|前斜|侧.{0,4}偏前|斜侧/.test(view)
+        ? '斜前方'
+        : /正面|正前|前方|正对|迎面|前面/.test(view)
+          ? '正面'
+          : /侧|横向/.test(view)
+            ? '侧面'
+            : ''
+  const elevation = /俯|高机位|高角度|[略稍偏较]高|高于|上方|从上往下/.test(view)
+    ? '俯拍'
+    : /仰|低机位|低角度|[略稍偏较]低|低于|下方|从下往上/.test(view)
+      ? '仰拍'
+      : /平视|水平|眼[睛部]?[高平]|接近视线|等高|齐平|平拍|视线高度/.test(view)
+        ? '平视'
+        : ''
+  const distance = /特写|大头照/.test(framing)
+    ? '特写'
+    : /七分|三分之二|四分之三|大腿|上腿|膝|小腿|双腿[上中]段|短裤|踝|脚[未在]|脚出框|鞋尖出框/.test(
+          framing,
+        ) && !/^全身[，,（(]/.test(framing)
+      ? '七分身'
+      : /全身|全景|全长|头[顶部]?[至到][足脚鞋]/.test(framing)
+        ? '全身'
+        : /半身|腰|髋|腹|胯|臀|上身|裤袋/.test(framing)
+          ? '半身'
+          : /近景|胸|脸部|面部|肩|颈|头像/.test(framing)
+            ? '近景'
+            : /中景|裙身|裙摆|衣摆/.test(framing)
+              ? '中景'
+              : ''
+  return { angle, elevation, distance }
+}
+
+function cameraChoice(r: RecordRow, field: 'theme_zh' | 'view' | 'framing', selected: string) {
+  if (field === 'theme_zh') return r.theme_zh === selected
+  const { angle, elevation, distance } = portraitCamera(r)
+  const groups = field === 'framing' ? [distance] : [angle, elevation]
+  return selected === '未标明' ? groups.every((s) => !s) : groups.includes(selected)
+}
+
 export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<string, RecordRow[]>) {
   const terms = token(query)
     .split(/[\s+,、]+/)
@@ -303,7 +365,12 @@ export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<s
         .flat()
         .join(' '),
     )
-    return terms.every((q) => text.includes(q))
+    const { angle, elevation, distance } = portraitCamera(r)
+    return terms.every((q) => {
+      const term = cameraAliases.get(q) ?? q
+      if (cameraTerms.has(term)) return term === angle || term === elevation || term === distance
+      return text.includes(q)
+    })
   })
 }
 
@@ -377,7 +444,12 @@ function source(url: string, name: string) {
     : safe(name)
 }
 function choices(rows: RecordRow[], key: 'theme_zh' | 'view' | 'framing', title: string) {
-  const values = [...new Set(rows.map((r) => r[key]).filter(Boolean))]
+  const values =
+    key === 'theme_zh'
+      ? [...new Set(rows.map((r) => r[key]).filter(Boolean))]
+      : [...(key === 'view' ? viewGroups : distances), '未标明'].filter((value) =>
+          rows.some((r) => cameraChoice(r, key, value)),
+        )
   return select(
     'rp-' + key,
     title,
@@ -878,7 +950,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     for (const el of root.querySelectorAll<HTMLSelectElement>('.rp-filters select')) {
       if (clear) el.value = ''
       const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing'
-      if (el.value) rows = rows.filter((r) => r[field] === el.value)
+      if (el.value) rows = rows.filter((r) => cameraChoice(r, field, el.value))
     }
     if (!rows.length) {
       if (all.length) message('没有匹配的写真', '减少一个关键词，或清除题材和机位限制。')

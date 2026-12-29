@@ -101,6 +101,24 @@ test('a light photographer signature can be retained without restoring the entir
   assert.ok(!(await readMask(dir, doc, { sha256: hash, patches: [patch] }, src)).some(Boolean))
 })
 
+test('dark ink retains neutral signature pixels but leaves nearby coloured surfaces untouched', async (t) => {
+  const { dir, doc, hash, src } = await setup(t)
+  const patch = {
+    mode: 'retain',
+    polygon: [
+      [10, 10],
+      [100, 10],
+      [100, 62],
+      [10, 62],
+    ],
+    chroma: { channel: 'dark', min: 100, max: 175 },
+  }
+  const alpha = await readMask(dir, doc, { sha256: hash, patches: [patch] }, src)
+  assert.equal(alpha[31 * doc.width + 34], 255)
+  assert.equal(alpha[31 * doc.width + 14], 0)
+  assert.equal(alpha[3 * doc.width + 34], 0)
+})
+
 test('gold detail recovery is local, source-bound and never recolours the original', async (t) => {
   const { dir, doc, hash, src, original } = await setup(t)
   const patch = {

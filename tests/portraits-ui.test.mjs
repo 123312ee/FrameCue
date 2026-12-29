@@ -5,6 +5,7 @@ import { readGesture } from '../src/rig-import.ts'
 import { studioPose } from '../src/skeleton.ts'
 import {
   portraitAnchor,
+  portraitCamera,
   portraitGesture,
   portraitIndex,
   portraitSeries,
@@ -47,6 +48,33 @@ function fixture(asset_id = 'T01', frame_index = 1, series_id = 'TEST-A') {
     },
   }
 }
+test('camera and framing filters ignore labels derived from body parts and previous frames', () => {
+  const rows = [
+    {
+      ...fixture('T01'),
+      view: '近正面略低机位',
+      framing: '全身竖构图',
+      details: ['上身后倾', '手放在背后', '脸转向侧面'],
+      tags: ['背面', '半身', '侧面'],
+    },
+    { ...fixture('T02'), view: '人物右前方，接近平视', framing: '头顶至小腿' },
+    { ...fixture('T03'), view: '左侧后方，从上往下', framing: '头肩特写' },
+    { ...fixture('T04'), view: '右侧平视', framing: '横幅胸部以上' },
+    { ...fixture('T05'), view: '正后方略俯视', framing: '腰部以上' },
+    { ...fixture('T06'), view: '', framing: '' },
+  ]
+  const hits = (q) => searchPortraits(rows, q).map((r) => r.asset_id)
+  assert.deepEqual(hits('正面＋仰拍 全身'), ['T01'])
+  assert.deepEqual(hits('斜前+平视+七分身'), ['T02'])
+  assert.deepEqual(hits('斜后方＋俯拍 特写'), ['T03'])
+  assert.deepEqual(hits('侧面＋近景'), ['T04'])
+  assert.deepEqual(hits('背面'), ['T05'])
+  assert.deepEqual(hits('半身'), ['T05'])
+  assert.deepEqual(hits('手放在背后'), ['T01'])
+  assert.deepEqual(hits('侧后方'), ['T03'])
+  assert.deepEqual(portraitCamera({}), { angle: '', elevation: '', distance: '' })
+})
+
 test('photograph search intersects Chinese punctuation, action details and camera tags', () => {
   const all = [
     fixture(),
