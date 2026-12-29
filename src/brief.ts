@@ -6,13 +6,6 @@ import type { Language, Prompt, Recipe } from './engine.ts'
 // Never parse translated prose to recover a user's selection.
 export const sectionIds = ['person', 'wardrobe', 'pose', 'scene', 'camera'] as const
 export type SectionId = (typeof sectionIds)[number]
-export const sectionNames: Record<SectionId, string> = {
-  person: '人物',
-  wardrobe: '服饰',
-  pose: '动作',
-  scene: '环境',
-  camera: '镜头',
-}
 export type Paragraphs = Partial<Record<SectionId, string>>
 export type Script = {
   lang: Language
@@ -281,4 +274,56 @@ export function readWorkshop(value: unknown): Workshop {
   ] as const)
     if (typeof s !== 'string' || s.length > n || sensitiveText(s)) return invalid()
   return { id, fields: checked.edits, pins: checked.pins, rich, template, note, negative }
+}
+
+// Restrict a one-section request to the matching text. Unstructured manual
+// edits take priority over the automatic description.
+const focusHints: Record<SectionId, string> = {
+  person: '补充面部受光或发丝层次的可见变化，用一个短句。保留现有年龄和身份。',
+  wardrobe: '写出一处衣料的结构细节和它受力或受光后的变化。只用一个完整短句，避开已提过的纹理和剪裁。',
+  pose: '补一句可见的肢体支撑、朝向或重心细节，保持原来的左右和手部动作。',
+  scene: '补充已出现的物件与人物的远近、空间关系或光影，只写一个新细节。',
+  camera: '按现有取景补充光线落点、景深或明暗过渡，只写一个新细节。',
+}
+export function detailInput(
+  original: string,
+  focus: string | undefined,
+  source?: Pick<Prompt, 'positive' | 'blocks'>,
+) {
+  const keys = sectionIds.filter((k) => !focus || focus === 'all' || k === focus)
+  const single = keys.length === 1 ? keys[0] : undefined
+  const text = single && source?.positive === original && readParagraphs(source.blocks)[single]
+  return {
+    keys,
+    base: text && original.includes(text) ? text : original,
+    style: single
+      ? focusHints[single]
+      : '只输出尚未写出的具体细节，每个键只补一句。原文会原样保留，请不要摘抄原文。',
+  }
+}
+
+// Detail requests are additive. Never replace hand-crafted text with an echo
+// or a fragment clipped at the model's JSON string bound.
+export function extendPrompt(original: string, fields: Paragraphs, lang: Language) {
+  const zh = lang === 'zh',
+    sd = lang === 'sd'
+  const flatten = (s: string) => s.toLowerCase().replace(/[\p{P}\s]/gu, '')
+  let seen = flatten(original)
+  const additions: string[] = []
+  for (const key of sectionIds) {
+    let line = fields[key]?.trim() || ''
+    if (line.length >= (zh ? 65 : sd ? 175 : 265)) line = line.replace(/[^。！？，.!?,]*$/u, '')
+    const parts = line.split(zh ? /[，。；、\n]/u : sd ? /[,;\n]/u : /[.!?]\s+|\n/u)
+    const kept = []
+    for (const phrase of parts) {
+      const id = flatten(phrase)
+      if (zh && id.length <= 10 && /(?:部分|方面|细节|区域|描述|部位)$/.test(id)) continue
+      if (id.length < (zh ? 4 : 3) || seen.includes(id) || sensitiveText(phrase)) continue
+      seen += id
+      kept.push(phrase.trim().replace(/[.。]+$/u, ''))
+    }
+    if (kept.length)
+      additions.push(kept.join(zh ? '，' : sd ? ', ' : '. ') + (zh ? '。' : sd ? '' : '.'))
+  }
+  return additions.length ? [original, ...additions].filter(Boolean).join(sd ? ', ' : '\n\n') : original
 }

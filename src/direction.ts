@@ -1,3 +1,4 @@
+import { matchesRig, rigPresets, eveningPoses } from './rig-presets.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
 import {
   type Recipe,
@@ -18,7 +19,14 @@ import { fabricRule } from './wardrobe.ts'
 import { orbitFrame, orbitPrompt, type Orbit } from './orbit-shot.ts'
 
 export function poseName(r: Recipe) {
-  if (r.rig) return '关节自定 · ' + (r.custom.pose?.name ?? '自由动作')
+  if (r.rig) {
+    const card = r.custom.pose
+    const base =
+      card &&
+      (rigPresets.find((p) => p.pose.code === card.code) ??
+        eveningPoses.find((p) => p.pose.code === card.code))
+    return base && matchesRig(r, base) ? base.name : card ? '已调整 · ' + card.name : '自由动作'
+  }
   return r.custom.pose?.name ?? poses[matchingPose(r)]?.name ?? '自定义动作'
 }
 export function studioFrame(r: Recipe) {
@@ -34,8 +42,7 @@ export function shotChecks(r: Recipe, orbit?: Orbit) {
     const note = drapeWarning(r, orbit?.guide.rig)
     if (note) tips.push(note)
   }
-  if (fabricRule(r.parts).active)
-    tips.push('穿搭原图保留原款剪裁。面料小样只示意织物纹理，换料和内衬位置以文字为准。')
+  if (fabricRule(r.parts).active) tips.push('3D 构图按原款剪裁展示。面料与内衬位置请核对提示词。')
   if (!orbit && r.custom.pose?.view !== 'back' && eyesOutOfView(r) && r.parts.frame !== 3)
     tips.push('当前视角看不到双眼，已省去正脸参考和眼神描述。可在 3D 中转动镜头查看。')
   if (orbit) {
@@ -140,4 +147,34 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
       light,
     },
   }
+}
+
+/** Put clothes and contact cues early in CLIP's first window. Keep edits verbatim. */
+export function localTags(p: ReturnType<typeof direction>) {
+  if (p.lang !== 'sd' || p.edited) return p.positive
+  const tags = (name: string) =>
+    (p.blocks.find((b) => b.name === name)?.text ?? '').split(/,\s*/).filter(Boolean)
+  const [subject, ...traits] = tags('人物')
+  const cloth = tags('服饰').map((tag, i) =>
+    i < 3 && !/[():]/.test(tag) ? '(' + tag + ':' + (i === 0 ? 1.25 : 1.13) + ')' : tag,
+  )
+  const lens = tags('镜头').filter((t) => !/aspect ratio|^solo$|^clean composition$/.test(t))
+  const place = tags('环境'),
+    pose = tags('动作')
+  const cues = pose.filter((t) => /\b(hands?|feet|pocket|holding)\b/i.test(t)).slice(0, 2)
+  return [
+    subject,
+    ...cloth.slice(0, 4),
+    lens[0],
+    ...cues,
+    ...place.slice(0, 2),
+    ...traits,
+    ...cloth.slice(4),
+    ...pose.filter((t) => !cues.includes(t)),
+    ...place.slice(2),
+    ...lens.slice(1),
+    ...tags('补充'),
+  ]
+    .filter(Boolean)
+    .join(', ')
 }

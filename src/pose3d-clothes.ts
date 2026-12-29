@@ -46,6 +46,8 @@ export function wardrobe(recipe: Recipe, skin: number) {
   const pieces = recipe.closet?.pieces
   const stack = layerStack(recipe)
   const cut = stack?.upper
+  const form = cut && designFor(cut).form
+  const lowCup = form === 'bra' || form === 'bustier'
   const neck = cut?.neck
   const bottom = stack?.lower
   const color = colorOf(c?.swatch, [0xf05636, 0x86a28a, 0xb88c60, 0xfffdf6, 0x749cbd, 0x9a263c][i])
@@ -83,7 +85,8 @@ export function wardrobe(recipe: Recipe, skin: number) {
         : 0xfff8ea
     : top
   const qipao = !neck && /旗袍|盘扣|中式立领|立领.*斜襟/.test(upper)
-  const swim = /泳衣|泳装|防晒泳|连体泳|冲浪|连体衣|芭蕾练功服/.test(text)
+  const brief = !!bottom && ['brief', 'teddy'].includes(designFor(bottom).form)
+  const swim = brief || /泳衣|泳装|防晒泳|连体泳|冲浪|连体衣|芭蕾练功服/.test(text)
   const off = neck ? neck === 'off' : /露肩|一字肩|滑肩|双肩下/.test(upper)
   const one = neck ? neck === 'one' : /斜肩|单肩(?!包)|单袖/.test(upper)
   const petalSleeve = /花瓣(?:式|短|形)?袖/.test(text) && c?.sleeve === 'short'
@@ -101,9 +104,10 @@ export function wardrobe(recipe: Recipe, skin: number) {
     ? neck === 'strap'
     : !strapless &&
       !one &&
-      !jacket &&
-      !/贴颈圆领|对襟细带|细带系结/.test(upper) &&
-      /吊带|肩带|细带|双带|带裙|肩绳/.test(upper)
+      (lowCup ||
+        (!jacket &&
+          !/贴颈圆领|对襟细带|细带系结/.test(upper) &&
+          /吊带|肩带|细带|双带|带裙|肩绳/.test(upper)))
   const deep = neck ? neck === 'deep' : /深\s*v|深开|深领/i.test(upper)
   const frontNeck = readNeck(upper, c?.upperCutEn || c?.cutEn || c?.en || '', top)
   const vneck = neck
@@ -281,6 +285,14 @@ export function wardrobe(recipe: Recipe, skin: number) {
     sleeve,
     boot,
     leather,
+    form,
+    brief,
+    lowCup,
+    holdUps:
+      pieces?.socks &&
+      /吊带|吊袜|大腿袜|长筒袜|过膝丝袜/.test(
+        designFor(pieces.socks).name + designFor(pieces.socks).detail,
+      ),
     sockColor: pieces?.socks?.color,
     innerColor: stack?.inner?.color,
     innerWeave: stack?.innerWeave ?? w.plain,
@@ -447,6 +459,10 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     !c.slipNeck &&
     !c.sweet
   const neckline = (t: number) => {
+    if (c.lowCup && !c.deep && !c.vneck)
+      return Math.cos(t) < 0
+        ? 38 + 2 * Math.abs(Math.sin(t))
+        : 39.8 - 1.8 * Math.cos(Math.PI * Math.abs(Math.sin(t)) * 1.88)
     if (tailored) return shirtOpening(t)
     const z = Math.cos(t),
       x = Math.sin(t),
@@ -477,7 +493,10 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   }
   const n = m.envelope ? 16 : c.slipNeck ? 48 : c.quju ? 56 : 40
   // Base and high waistband meet the upper panel at natural waist level.
-  const waistY = c.coat || c.skirted ? 16 : 13.7
+  const waistY = c.brief ? 9.2 : c.coat || c.skirted ? 16 : 13.7
+  const topEdge = c.form === 'bra' ? 28.8 : c.form === 'bustier' ? 15.5 : waistY
+  if (topEdge > waistY)
+    m.rings(9, n, (i, t) => surface(waistY - 0.1 + ((topEdge - waistY + 0.2) * i) / 8, t), skin)
   const baseRows = m.envelope ? 5 : 7
   m.weave(c.skirtTexture, 92, () =>
     m.rings(
@@ -493,7 +512,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
       rows,
       n,
       (i, t) => {
-        const y = waistY + ((neckline(t) - waistY) * i) / (rows - 1)
+        const y = topEdge + ((neckline(t) - topEdge) * i) / (rows - 1)
         const ease = c.coat ? Math.max(0, 1 - (y - waistY) / 10) * 0.46 : 0
         return surface(y, t, ease + 0.14)
       },
@@ -521,6 +540,24 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
   }
   const trim = c.top === c.lower ? c.trim : dim(c.lower, 0.73)
   wearAccessories(m, r, c, surface, waistY)
+  if (c.lowCup && !m.envelope) {
+    piping(() => topEdge + 0.7, 0.52, dim(c.top, 0.82))
+    for (const a of [-0.55, 0.55]) {
+      m.path(
+        Array.from({ length: 14 }, (_, i) =>
+          surface(topEdge + ((neckline(a) - topEdge) * i) / 13, a, 0.25),
+        ),
+        0.14,
+        dim(c.top, 0.72),
+      )
+      m.path(
+        Array.from({ length: 17 }, (_, i) => surface(31 + 4 * (i / 8 - 1) ** 2, (a * i) / 8, 0.28)),
+        0.22,
+        c.trim,
+      )
+    }
+    m.ball(surface(35, 0, 0.5), 0.46, gold)
+  }
   if (!c.beltPiece && !c.qipao && !c.swim && !c.coat && !c.quju) {
     const belt = c.belt || c.shape === 'pants' || c.shape === 'short'
     m.rings(

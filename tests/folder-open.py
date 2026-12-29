@@ -1,4 +1,5 @@
 """Open a local public folder build. Exercise incomplete extraction, retry and deep links."""
+
 import argparse
 from contextlib import contextmanager
 from functools import partial
@@ -54,14 +55,22 @@ def exercise(browser, url, missing):
     page.goto(url + "#look=007", wait_until="domcontentloaded")
     expect(page.locator("#folder-message")).to_contain_text("完整解压", timeout=15000)
     expect(page.locator("#folder-progress")).to_be_hidden()
-    expect(page.locator("#app .topline")).to_have_count(0)
+    expect(page.locator("#app #top")).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     moved.rename(missing)
     page.get_by_role("button", name="重新读取").click()
     expect(page.locator("dialog h2")).to_contain_text("松石双排扣西装", timeout=30000)
     page.get_by_role("button", name="采用搭配").click()
-    expect(page.locator(".variant-label")).to_contain_text("#007")
-    expect(page.locator(".stage .plate.photo")).to_have_count(1)
+    expect(page.locator("#label")).to_contain_text("参考样片")
+    page.locator("#image canvas").wait_for()
+    page.locator("[data-act=save]").click()
+    assert "#007" in page.locator("#title").input_value()
+    page.locator("[data-act=close]").click()
+    page.locator("[data-act=gate]").click()
+    page.locator("[data-act=enter]").click()
+    expect(page.locator("#promptBody")).to_contain_text("文胸")
+    expect(page.locator("#label")).to_contain_text("3D")
+    page.wait_for_function("() => document.querySelector('#image canvas')?.width > 0")
     assert not violations, violations
     page.context.close()
 
@@ -69,13 +78,20 @@ def exercise(browser, url, missing):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--browser", default="firefox", choices=("firefox", "chromium", "webkit"))
+    parser.add_argument(
+        "--browser", default="firefox", choices=("firefox", "chromium", "webkit")
+    )
     parser.add_argument("--executable")
     parser.add_argument("--loopback", action="store_true")
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="镜语 检查 ") as tmp, ZipFile(args.archive) as archive:
-        assert all(path.startswith("FrameCue-Quick/") and ".." not in path
-                   and "\\" not in path for path in archive.namelist())
+    with (
+        TemporaryDirectory(prefix="镜语 检查 ") as tmp,
+        ZipFile(args.archive) as archive,
+    ):
+        assert all(
+            path.startswith("FrameCue-Quick/") and ".." not in path and "\\" not in path
+            for path in archive.namelist()
+        )
         archive.extractall(tmp)
         folder = Path(tmp) / "FrameCue-Quick"
         missing = next((folder / "FrameCue-data").glob("part-1-*.js"))
@@ -83,7 +99,10 @@ def main():
             browser = getattr(pw, args.browser).launch(executable_path=args.executable)
             try:
                 exercise(browser, url, missing)
-                print(args.browser, "Missing part, recovery, exact selection and offline boundaries OK")
+                print(
+                    args.browser,
+                    "Missing part, recovery, exact selection and offline boundaries OK",
+                )
             finally:
                 browser.close()
 

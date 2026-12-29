@@ -1,3 +1,4 @@
+import { visualFor } from '../src/board.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { actionParts } from '../src/catalog.ts'
@@ -5,7 +6,6 @@ import { change, exportSaved, fromPreset, keys, problems, prompt, readSaved } fr
 import { batch, parseTags, randomFor, renderTags } from '../src/mix.ts'
 import { catalog, favoriteKey, keyFor, matches } from '../src/library.ts'
 import { readManifest, selectEntry, selectLook, shuffleWithCards } from '../src/packs.ts'
-import { plate } from '../src/studio.ts'
 
 const core = catalog()
 const unlocked = new Set()
@@ -252,7 +252,7 @@ test('reopening a saved scene after changing packs must not borrow a different p
   const first = alternateScene('青绿的海岸', 'coast.jpg', '海岸')
   const second = alternateScene('暮色街道', 'city.jpg', '城市')
   const saved = selectEntry(fromPreset(0), first.entry)
-  const render = (p) => plate(saved, 'diagram', 0, false, p).markup
+  const render = (p) => visualFor(saved, 'scene', p)?.url ?? ''
   assert.ok(render(first.merged).includes('coast.jpg'))
   assert.ok(!render(second.merged).includes('city.jpg'))
   assert.match(prompt(saved).positive, /青绿的海岸/)

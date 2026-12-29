@@ -786,6 +786,12 @@ function footwear(p: Piece, f: Paint, form: string, single = false) {
   if (/撞色鞋带/.test(s)) art += line('M-19 -9L-11 -16L-17 -22L-9 -27', f.contrast, 1.65)
   if (/旱冰/.test(s)) art += repeats(2, (j) => ellipse(-31 + j * 31, 13, 4.2, 4.2, f.light, f.dark))
   if (/花滑/.test(s)) art += line('M-37 9L-35 15H6V9M-42 13L-35 15', f.contrast, 2)
+  if (d.id === 'day50')
+    art +=
+      line('M-28 -2Q-5 -2 7 -12', '#275986', 3) + line('M-19 -9l6 1m-3 -5l6 1m-3 -5l5 1', '#8596a5', 1.1)
+  if (d.id === 'day51') art += line('M-9 -19h5v6h-6zM-8 -16h3', gold, 1.15)
+  if (d.id === 'eve81')
+    art += line('M-10 -13l7 -4l-7 -4l7 -4l-7 -4M-3 -13l-7 -4l7 -4l-7 -4l7 -4', f.light, 1.2)
   if (single) return group('translate(149 381)', art)
   return both(group('translate(99 381)', art))
 }
@@ -852,6 +858,16 @@ function pendant(f: Paint, s: string) {
   if (/蝶/.test(s))
     return bothLocal(
       ellipse(-2.5, -1, 2.7, 3.6, f.c, f.dark) + ellipse(-2, 2, 2.1, 2.6, f.light, f.dark),
+    )
+  if (/船锚/.test(s))
+    return (
+      ellipse(0, -5, 1.4, 1.4, 'none', f.dark) +
+      line('M0 -3V6M-4 -1H4M-6 1Q0 10 6 1M-6 4V1H-4M4 1H6V4', f.dark, 1.4)
+    )
+  if (/贝壳/.test(s))
+    return (
+      path('M0 -5Q-9 -2 -6 5Q0 8 6 5Q9 -2 0 -5Z', f.c, f.dark) +
+      line('M0 -4L-4 5M0 -4V6M0 -4L4 5', gold, 0.65)
     )
   if (/心形|爱心/.test(s)) return path('M0 -2C-6 -9 -8 -1 0 5C8 -1 6 -9 0 -2Z', f.c, f.dark, 0.55)
   if (/漩涡|螺旋/.test(s)) return line('M0 0Q4 -3 3 2C1 7 -7 2 -3 -3Q1 -7 5 -2', f.c, 1.9)
@@ -1025,13 +1041,21 @@ function accessories(p: Piece, d: DesignType, f: Paint, single = false) {
       )
     if (/小镜片|三枚薄圆片/.test(s))
       return pair(repeats(3, (i) => ellipse(76, 30 + i * 8, 4, 4, f.c, f.dark)))
+    if (d.id === 'day64')
+      return pair(line('M76 30C68 30 67 47 72 46S76 50 81 45S81 30 76 30', f.dark, 2.2))
+    if (d.id === 'eve98')
+      return pair(
+        ellipse(76, 36, 6, 6, 'none', f.dark) +
+          ellipse(76, 36, 5.3, 5.2, 'none', f.c) +
+          ellipse(76, 36, 4.6, 4.6, 'none', f.light),
+      )
     const hoop = /方圈/.test(s)
       ? path('M69 32H83V47H69Z', 'none', f.c, 2.5)
       : ellipse(76, 38, 6.1, 8.5, 'none', f.dark) + ellipse(76, 38, 5.2, 7.5, 'none', f.c)
     if (form === 'hoop')
       return pair(
         hoop +
-          (/双环|双扣|叠/.test(s) ? group('translate(2 6)', hoop) : '') +
+          (/双环|双扣|双轨|叠/.test(s) ? group('translate(2 6)', hoop) : '') +
           (/珍珠|编|串|绳/.test(s)
             ? repeats(13, (i) =>
                 ellipse(
@@ -1097,9 +1121,132 @@ function accessories(p: Piece, d: DesignType, f: Paint, single = false) {
   }
   return bag(p, f, form)
 }
+// Mirror one drafted half about the same centreline as every other flat.
+function intimate(p: Piece, d: DesignType, f: Paint) {
+  const { form, id } = d
+  const { dark, light, fill, seam, button } = f
+  const strapless = /无肩带|抹胸/.test(d.detail)
+  const halter = cutNeck(p, d) === 'halter'
+  const high = /高腰/.test(d.name + d.detail)
+  const lace = ['chantilly', 'lace', 'guipure', 'mesh'].includes(p.fabric)
+  const edge = (x: number, y: number, n: number) =>
+    repeats(n, (i) => line('M' + (x + i * 4) + ' ' + y + 'q2 4 4 0', dark, 1))
+  const tie = (s: string, w = 3.4) => line(s, dark, w) + line(s, f.c, w - 1.2) + line(s, light, 0.4)
+  if (form === 'brief') {
+    const h = high ? 143 : 159
+    return both(
+      fill('M132 ' + (h + 6) + 'Q108 ' + (h + 6) + ' 85 ' + h + 'L83 172Q115 178 120 200H132Z') +
+        seam('M132 ' + (h + 12) + 'Q108 ' + (h + 12) + ' 85 ' + (h + 6)) +
+        seam('M132 181Q114 180 106 ' + (h + 4)) +
+        line('M84 170Q116 176 122 198', light, 1) +
+        (lace ? edge(86, h + 6, 10) : '') +
+        (/交带|金环/.test(d.name) ? tie('M85 158L106 178M85 170L108 161', 2) + button(96, 167) : ''),
+    )
+  }
+  const long = form !== 'bra',
+    body = form === 'teddy'
+  const bottom = body
+    ? 'L86 170Q112 178 122 199H132'
+    : long
+      ? 'L92 148Q106 146 132 157'
+      : 'L87 113Q105 119 132 116'
+  const strap = halter ? 'M96 83L122 42Q127 39 132 39' : 'M93 89Q92 41 103 42Q115 44 112 86'
+  return (
+    both(
+      (strapless ? '' : tie(strap) + button(halter ? 107 : 96, 61, 1.4)) +
+        fill('M132 91L89 87Q83 99 87 111' + (long ? 'Q96 132 92 146' : '') + bottom + 'Z') +
+        (long
+          ? seam('M108 110Q115 131 108 150M111 110Q118 131 111 150M128 110V154') +
+            line('M101 108Q109 131 101 147', light, 1)
+          : '') +
+        fill('M132 97C121 83 105 91 94 75C75 92 87 112 107 112Q126 114 132 97Z') +
+        seam('M94 80Q99 93 117 91Q111 100 110 111') +
+        line('M91 93Q93 108 104 108', light, 1.2) +
+        (lace ? edge(88, 106, 10) : '') +
+        (id === 'eve02' || id === 'eve08' ? tie('M126 96L99 50', 1.7) : '') +
+        (long && !body
+          ? repeats(
+              4,
+              (i) => button(128, 116 + i * 9, 1.2) + line('M128 ' + (116 + i * 9) + 'l8 6', light, 1),
+            )
+          : ''),
+    ) + button(132, 99, 2.2)
+  )
+}
+function suspenders(f: Paint) {
+  return both(
+    f.fill('M132 146Q113 146 90 139L86 162Q102 153 132 160Z') +
+      f.seam('M132 150L90 143M105 144L104 156') +
+      ['M92 160L85 215', 'M113 157L106 218']
+        .map((s) => line(s, f.dark, 4) + line(s, f.c, 2.4))
+        .join('') +
+      f.button(90, 178) +
+      f.button(111, 176) +
+      f.button(85, 215) +
+      f.button(106, 218),
+  )
+}
+
+// Authored details that distinguish cuts sharing a base block.
+function signature(id: string, f: Paint) {
+  const navy = '#214065'
+  switch (id) {
+    case 'day12':
+      return line('M97 95Q126 82 146 53', f.light, 6) + line('M95 99Q127 87 150 54', f.dark, 0.7)
+    case 'day18':
+      return line('M101 164Q92 202 69 223M56 221Q132 246 208 221', navy, 3)
+    case 'day30':
+      return (
+        line('M109 260Q108 204 148 175M114 225l28 -16M122 201l-10 -12', navy, 1.6) +
+        path('M119 209q-19 -12 -11 -26zm13 4q13 -27 22 -17zm-21 18q14 -19 21 -10z', navy)
+      )
+    case 'day42':
+      return both(line('M50 161l17 5M51 157l17 5M110 64v64', f.contrast, 1.4))
+    case 'day66':
+      return line('M107 21Q132 26 157 21', navy, 3.6) + curve(151, 22, 0.65, navy)
+    case 'day69':
+      return (
+        line('M131 158h11M139 151v14', gold, 1.5) +
+        repeats(3, (i) => ellipse(149 + i * 5, 158, 1, 1, f.dark))
+      )
+    case 'day78':
+      return (
+        ellipse(145, 69, 6, 6, 'none', gold, 2.5) +
+        line('M160 135l-16 4m17 0l-18 5m17 -1l-13 5', f.dark, 0.8)
+      )
+    case 'day98':
+      return both(
+        path('M94 79L112 74L115 158L95 155Z', f.light, 'none', 0, 0.44) + line('M96 81L98 151', navy, 1),
+      )
+    case 'eve145':
+      return both(line('M87 203Q92 227 90 244T97 317', f.light, 2.3, 0.59))
+    case 'eve32':
+      return both(
+        repeats(7, (i) => {
+          const x = 87 + i * 5,
+            y = 229 + (i % 3) * 4
+          return line('M' + x + ' 215V' + y, f.dark, 0.6) + ellipse(x, y, 1.8, 3, f.light, f.dark)
+        }),
+      )
+    case 'eve66':
+      return both(line('M94 194Q100 260 99 349', f.light, 2.4, 0.7))
+    case 'eve90':
+      return ellipse(132, 65, 4, 4, 'none', gold) + line('M117 51l6 2l-1 6l-6 -2z', gold, 1.1)
+    case 'eve95':
+      return (
+        repeats(11, (i) =>
+          ellipse(102 + i * 6, 153 + 16 * Math.sin((Math.PI * i) / 10), 2.2, 2.2, f.light, f.dark),
+        ) + f.button(164, 153, 3)
+      )
+    default:
+      return ''
+  }
+}
 function art(p: Piece, single = false) {
   const f = paint(p, 'ccb' + ++sequence)
   const d = designFor(p)
+  if (['bra', 'bustier', 'brief', 'teddy'].includes(d.form)) return f.defs + intimate(p, d, f)
+  if (d.slot === 'belt' && d.name.includes('吊袜')) return f.defs + suspenders(f)
   const drawing =
     d.slot === 'top'
       ? body(p, d.form, f, false)
@@ -1112,7 +1259,7 @@ function art(p: Piece, single = false) {
             : d.slot === 'shoes'
               ? footwear(p, f, d.form, single)
               : accessories(p, d, f, single)
-  return f.defs + drawing
+  return f.defs + drawing + signature(d.id, f)
 }
 const start = (box: string, label: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" role="img" aria-label="${label}" focusable="false">`
@@ -1160,6 +1307,11 @@ export function piecePreview(p: Piece) {
   if (d.slot === 'top' && cutSleeve(p, d) !== 'bare' && (!length || heightByLength[length] < 205))
     box = '15 22 234 196'
   if (d.slot === 'hat' && d.form === 'pin') box = '87 0 90 51'
+  if (d.form === 'bra') box = '65 26 134 108'
+  if (d.form === 'bustier') box = '68 29 128 139'
+  if (d.form === 'brief') box = '70 125 124 96'
+  if (d.form === 'teddy') box = '57 26 150 191'
+  if (d.slot === 'belt' && d.name.includes('吊袜')) box = '60 116 144 128'
   return start(box, slotNames[d.slot] + '缩略图') + art(p, true) + '</svg>'
 }
 export function closetPreview(c: Closet) {

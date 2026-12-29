@@ -15,22 +15,24 @@
 
 ## 样片和实测
 
-`trial-poses.json` 存下三张历史试拍实际使用的归一化关节，供原配同种子复现。不要用后来的人台覆盖历史坐标。[第 425 组和第 413 组](../docs/production.md)来自外部生图工具。`assets/guide-425.zip` 和 `assets/guide-413.zip` 位于项目根目录下的 `assets` 中，含当时的九份输入文件。成图分别是 `guide-park.png` 和 `guide-413.png`。更换样片时同步更新来源说明和校验测试。
+`trial-poses.json` 存下三张历史试拍实际使用的归一化关节，供原配同种子复现。不要用后来的人台覆盖历史坐标。第 425 组和第 413 组来自外部生图工具。`assets/guide-425.zip` 和 `assets/guide-413.zip` 位于项目根目录下的 `assets` 中，含当时的九份输入文件。成图分别是 `guide-park.png` 和 `guide-413.png`。更换样片时同步更新来源说明和校验测试。
 
 ## 重建多视角参考
 
 [来源、许可与重建方法](../docs/reference-sources.md)记录了筛选范围和来源版本。运行 `node art/reference-atlas.mjs /path/to/shisei`，要求检出指定版本，并可执行 ImageMagick 的 `magick`。脚本核对 2,015 个源文件后生成 132 张 4×4 图集。每格为 300×400 像素。将 `angles.json` 中的数字整除 16 得到图集号，余数为图格索引。各系列封面单独排布，打开图库时只需加载可见页的图集。
 
-## 重新绘制动作
+## 单品、动作和缩略图
 
-安装 Node.js 22.14 或更新版本与 Inkscape，在仓库根目录运行以下命令。命令按当前清单顺序重新生成 `assets/gestures.png`。只更新文字时可跳过绘制。
+- `closet.json` 保存已有 1,430 件单品，`day.json` 和 `night.json` 分别追加 110 和 160 件。列从左到右依次是编号、款式、中文名、英文名、色名、面料键和两种语言的说明。款式标记由 `src/closet-art.ts` 与 3D 渲染器使用。
+- `stances.json` 和 `evening-stances.json` 按组保存造型动作。每组使用稳定的编号前缀、组名和动作数组。每行依次为名称、重心、右臂标记、左臂标记、躯干三轴、头部三轴与可选视线、可选道具。组内编号取决于顺序，请在末尾追加。
+- `hands.json` 依次记录中英文名称、拇指到小指弯曲程度、指间展开、拇指偏转、对掌和可选指尖接触。手指控制范围以 `src/rig-edits.ts` 为准。
+- `people.json`、`locations.json`、`lighting.json` 提供外形、场景与拍摄条件。普通构建读取已提交的缩略图。
+
+只有修改素材顺序或渲染逻辑后才需要重绘缩略图。需 Node.js 22.14 或更新版本和 ImageMagick 的 `convert` 命令。可在末尾附上文件名片段，例如 `evening-poses`。
 
 ```sh
-npm ci
-node --experimental-strip-types art/render-poses.mjs
+node --experimental-strip-types art/core-sheets.mjs
 npm run check
 ```
 
-站点与单文件都直接使用 `assets/` 下已提交的图集，普通构建无需 Inkscape。`art/wardrobe/` 的绘图脚本生成图稿和初始字段。正式清单还含有编辑后的剪裁短句、取景、检索与动作搭配，请勿直接覆盖。
-
-只在公开仓库维护可分发的图卡。个人图库可在仓库外按 [ZIP 说明](../docs/packs.md)制作，自动构建与截图测试均使用公开示例。
+个人图库请放在仓库外，按 [ZIP 说明](../docs/packs.md) 导入。项目版本库只保留可分发的素材。

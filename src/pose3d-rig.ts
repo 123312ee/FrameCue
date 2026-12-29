@@ -237,7 +237,7 @@ function lowerBody(
           const knee = add(hip, mul(Y, length))
           return { side, hip, knee, ankle: add(knee, mul(Y, shin)), shoe: axes(side * 5, -90) }
         }
-        const knee = add(hip, mul(unit([side * 0.04, -0.1, sign]), length))
+        const knee = add(hip, mul(unit([side * 0.04, faceDown || base ? -0.1 : 0.055, sign]), length))
         ankle = add(
           knee,
           mul(
@@ -248,7 +248,7 @@ function lowerBody(
                   ? [side * 0.06, 0.27, -1]
                   : faceDown
                     ? [side * -0.17, 1, -0.21]
-                    : [side * 0.05, -0.04, 1],
+                    : [side * 0.05, base ? -0.04 : -0.19, 1],
             ),
             shin,
           ),
@@ -1180,7 +1180,12 @@ export function fittedRig(recipe: Recipe, rig: Rig) {
       scale = Math.min(fit(), full + (scale - full) * fraction)
     }
     if (frame !== 3) {
-      for (const a of rig.arms) include(a.shoulder, 5)
+      for (const a of rig.arms) {
+        include(a.shoulder, 5)
+        // A medium or wider crop should retain the authored hand gesture.
+        // Include the wrist even when a foreshortened elbow hides its palm.
+        if (frame !== 0 || Math.abs(sensor(a.wrist)[0] - hipX) <= 42) include(a.wrist, 2.4)
+      }
       // On a narrow sensor the tieback can sit outside both shoulders.
       if (rig.contact === 'curtain' || rig.contact === 'vase') {
         for (const a of rig.arms) {

@@ -58,20 +58,6 @@ export function studioPose(r: Recipe) {
   return poseDocument(studioJoints(r), a * z, b * z)
 }
 export type PoseDocument = ReturnType<typeof poseDocument>
-/** Some editors display only points with confidence exactly equal to 1.
- * Convert a copy. Never synthesize a location for an unobserved point. */
-export function binaryPose(doc: PoseDocument) {
-  const copy = structuredClone(doc)
-  for (const person of copy.people) {
-    for (const v of [
-      person.pose_keypoints_2d,
-      person.hand_left_keypoints_2d,
-      person.hand_right_keypoints_2d,
-    ])
-      for (let i = 2; i < v.length; i += 3) v[i] = v[i] >= 0.55 ? 1 : 0
-  }
-  return copy
-}
 const edges = [
   [1, 2],
   [1, 5],

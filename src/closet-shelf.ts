@@ -1,6 +1,5 @@
 import { closetPieces, slotNames, accessorySlots, type ClosetSlot } from './closet-catalog.ts'
 import {
-  currentCloset,
   designFor,
   readCloset,
   pieceFor,
@@ -12,7 +11,6 @@ import {
 } from './closet.ts'
 import { colorName, fabric, palette } from './closet-materials.ts'
 import type { Pack, Visual } from './packs.ts'
-import type { Recipe } from './engine.ts'
 
 export type Selection = { title: string; data: Closet; slot?: ClosetSlot }
 export type Shelf = { stars: string[]; items: Selection[] }
@@ -77,14 +75,6 @@ export function loadShelf(): Shelf {
     return freshShelf()
   }
 }
-export function storeShelf(data: Shelf) {
-  try {
-    localStorage.setItem(key, JSON.stringify(data))
-    return true
-  } catch {
-    return false
-  }
-}
 export function saveSelection(shelf: Shelf, data: Closet, title: string, slot?: ClosetSlot): Shelf {
   const snapshot = slot ? slotEdit(emptyCloset(), slot, data.pieces[slot]) : structuredClone(data)
   const item = { title: title.trim().slice(0, 44), data: snapshot, ...(slot ? { slot } : {}) }
@@ -96,7 +86,7 @@ export function saveSelection(shelf: Shelf, data: Closet, title: string, slot?: 
   return { ...shelf, items: [item, ...shelf.items.filter((s) => !same(s))].slice(0, 100) }
 }
 export const pickGroup = (slot: ClosetSlot) => (accessorySlots.includes(slot) ? 'accessory' : slot)
-function cardFromPiece(piece: Piece, key: string): Card {
+export function cardFromPiece(piece: Piece, key: string): Card {
   const d = designFor(piece)
   const m = fabric(piece.fabric)
   const swatch = palette.find((p) => p[0] === piece.color)
@@ -173,6 +163,7 @@ export function findCards(all: Card[], query: string, group = '') {
     tshirt: 't恤',
   }
   const source = tidy(query)
+    .replace(/(黑|白)丝(?=\s|$)/g, '$1 丝袜')
     .replace(/(?:t shirt|t 恤)/g, 't恤')
     .replace(/^([白黑红绿蓝紫棕金银灰粉黄橙]|酒红|奶白|米白|象牙白|藏蓝|深蓝|浅蓝|雾蓝|浅紫)色/, '$1 ')
   const terms = source
@@ -191,32 +182,6 @@ export function findCards(all: Card[], query: string, group = '') {
       (!group || item.group === group) &&
       terms.every((t, i) => checks[i]?.test(item.search) ?? item.search.includes(t)),
   )
-}
-export function shelfCards(shelf: Shelf, all: Card[]): Card[] {
-  const cards = shelf.items.map((record, i) => {
-    const piece = record.slot && record.data.pieces[record.slot]
-    const contents = () =>
-      Object.values(record.data.pieces)
-        .map((p) => cardFromPiece(p, '').search)
-        .join(' ')
-    const item: Card = piece
-      ? cardFromPiece(piece, 'saved:' + i)
-      : {
-          key: 'saved:' + i,
-          name: record.title,
-          set: record.data,
-          search: contents(),
-          group: '保存的穿搭',
-        }
-    return {
-      ...item,
-      saved: i,
-      name: record.title,
-      group: piece ? '保存的单品' : '保存的穿搭',
-      search: tidy(record.title + ' ' + item.search),
-    }
-  })
-  return [...cards, ...all.filter((d) => shelf.stars.includes(d.key))]
 }
 export function importClosetPack(pack?: Pack) {
   const cards: Card[] = closetPieces.map((item) => cardFromPiece(pieceFor(item.id), item.id))
@@ -269,8 +234,4 @@ export function closetFromSet(current: Closet, card: Card): Closet {
     else delete n.pieces[slot]
   }
   return n
-}
-export function inspectChanges(recipe: Recipe, data: Closet) {
-  const base = currentCloset(recipe)
-  return data.order.filter((k) => JSON.stringify(base.pieces[k]) !== JSON.stringify(data.pieces[k]))
 }

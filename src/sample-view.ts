@@ -28,9 +28,9 @@ export function sampleOrbit(r: Recipe, pack?: Pack, edge = 1800) {
   return captureOrbit(r, mesh, rig, settings, Math.round(a * scale), Math.round(b * scale))
 }
 
-export function replayOrbit(r: Recipe, saved: SavedView, edge?: number) {
+export function replayOrbit(r: Recipe, saved: SavedView, edge?: number, quick = false) {
   const settings = resumeView(saved, r.ratio)
-  const { mesh, rig } = poseScene(r)
+  const { mesh, rig } = poseScene(r, quick ? 'interaction' : false)
   const k = edge ? Math.min(1, edge / Math.max(saved.width, saved.height)) : 1
   return captureOrbit(
     r,

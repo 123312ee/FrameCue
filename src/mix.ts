@@ -27,6 +27,14 @@ export function randomFor(key: string) {
     return state / 4294967296
   }
 }
+export function shuffled<T>(pool: readonly T[], rng = Math.random) {
+  const order = [...pool]
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
 const keyOf = (r: Recipe) => prompt(r).positive.normalize('NFKC').replace(/\s+/g, '')
 const oneField = (mode: Mix) => mode === 'outfit' || mode === 'pose' || mode === 'scene'
 export function batch(
@@ -52,11 +60,6 @@ export function batch(
           (mode !== 'indoor' || x.pose.indoor) &&
           (mode !== 'personal' || x.pose.source === 'import'),
       )
-  const order = pool.map((_, i) => i)
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[order[i], order[j]] = [order[j], order[i]]
-  }
   const seen = new Set([keyOf(r)])
   const lockPose = actionParts.some((k) => locks.has(k))
   const unchanged = new Set<Lock>(locks)
@@ -65,8 +68,7 @@ export function batch(
     // A visual change must not replace a gesture as a side effect of running the fixer.
     for (const k of actionParts) unchanged.add(k)
   }
-  for (const i of order) {
-    const item = pool[i]
+  for (const item of shuffled([...pool], rng)) {
     let n: Recipe
     if ('kind' in item) {
       if (item.kind === 'pose' ? lockPose : locks.has(item.kind)) continue

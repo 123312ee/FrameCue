@@ -6,17 +6,16 @@ import { camera, cameraJoints } from '../src/pose3d-render.ts'
 import { captureOrbit } from '../src/orbit-shot.ts'
 import { poseDocument } from '../src/skeleton.ts'
 import { direction } from '../src/direction.ts'
-import { productionZip } from '../src/production-assets.ts'
-import { unzipSync, strFromU8 } from 'fflate'
+import { frameSize } from '../src/saved-view.ts'
+import { ratios } from '../src/catalog.ts'
 import { fromPreset } from '../src/engine.ts'
 import { selectEntry } from '../src/packs.ts'
-import { poseViewport } from '../src/pose3d.ts'
 const pack = catalog()
 const park = () => structuredClone(pack.recipeBook[424].recipe)
 const settings = (view, follow = true) => ({ view, follow, move: false, depth: false, bones: false })
 function shot(r, v, follow = true) {
   const { mesh, rig } = poseScene(r)
-  const { w, h } = poseViewport(512, 635, follow ? r.ratio : undefined)
+  const { w, h } = frameSize(...(follow ? ratios[r.ratio].split(':').map(Number) : [512, 635]))
   return captureOrbit(r, mesh, rig, settings(v, follow), w, h)
 }
 
@@ -51,20 +50,15 @@ test('a free crop captures actual size, pan and zoom, away from any saved recipe
   view.yaw = 0
   assert.equal(snap.settings.view.yaw, -51)
   assert.notEqual(snap.ratio, '3:4')
-  const result = unzipSync(await productionZip(r, 'en', false, undefined, snap))
-  const info = JSON.parse(strFromU8(result['shot.json']))
-  const text = strFromU8(result['prompt.txt'])
-  assert.equal(info.orbit.width, snap.guide.w)
-  assert.equal(info.orbit.panX, 0.03)
-  assert.equal(info.orbit.zoom, 1.44)
-  assert.equal(info.aspectRatio, snap.ratio)
+  const text = direction(r, 'en', false, snap).positive
+  assert.equal(snap.settings.view.panX, 0.03)
+  assert.equal(snap.settings.view.zoom, 1.44)
   assert.ok(text.includes(snap.ratio))
   assert.doesNotMatch(text, /reference sheet|from head to toe|FACE|\p{Script=Han}/u)
   assert.match(text, /22°/)
   r.edit = { lang: 'en', positive: 'The saved manual prompt.', negative: 'drawing' }
-  const manual = unzipSync(await productionZip(r, 'en', false, undefined, snap))
-  assert.equal(strFromU8(manual['prompt.txt']), r.edit.positive)
-  assert.ok(!JSON.parse(strFromU8(manual['shot.json'])).shot)
+  const manual = direction(r, 'en', false, snap)
+  assert.equal(manual.positive, r.edit.positive)
 })
 test('ignore an empty camera and avoid back-to-front contradictions in translated directions', () => {
   const r = park()
@@ -86,7 +80,7 @@ test('all 216 rigged poses can change camera and retain the original COCO-18 pro
     const r = selectEntry(fromPreset(i % 6), e)
     const { mesh, rig } = poseScene(r)
     const v = camera([180, -67, 24, 130][i % 4], [14, 0, -4, 29, 77][i % 5], rig.id?.startsWith('U'))
-    const { w, h } = poseViewport(512, 640, r.ratio)
+    const { w, h } = frameSize(...ratios[r.ratio].split(':').map(Number))
     const o = captureOrbit(r, mesh, rig, settings(v), w, h)
     assert.ok(o, e.data.code)
     assert.deepEqual(o.guide.doc, poseDocument(cameraJoints(mesh, rig, v, w, h), w, h), e.data.code)

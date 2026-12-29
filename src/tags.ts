@@ -47,7 +47,7 @@ export const keywords: Record<Part, string[]> = {
   build: buildTags.map((traits) => describeBuild(traits)),
   mood: ['gentle smile', 'calm expression', 'open smile', 'focused expression', 'composed expression'],
   outfit: [
-    'open vermilion knit cardigan, ivory tank top, light blue jeans, thin belt',
+    'open red ribbed knit cardigan, ivory tank top, full-length light blue jeans, thin belt',
     'sage linen shirt, rolled sleeves, cream pleated skirt',
     'camel trench coat, wide lapels, waist belt, dark trousers',
     'white tennis polo, navy trim, pleated skort, court shoes',

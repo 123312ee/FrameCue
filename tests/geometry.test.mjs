@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { ratios } from '../src/catalog.ts'
 import { readManifest, selectLook } from '../src/packs.ts'
 import { change, fixSome, fromPreset, problems, prompt } from '../src/engine.ts'
-import { drawing, effectiveFrame } from '../src/drawing.ts'
+import { studioJoints, effectiveFrame } from '../src/drawing.ts'
 import { studioPose } from '../src/skeleton.ts'
 
 const pack = readManifest(JSON.parse(readFileSync(new URL('../art/studio.json', import.meta.url))))
@@ -13,11 +13,12 @@ const recipe = (code) =>
     fromPreset(0),
     pack.looks.find((l) => l.pose.data.code === code),
   )
-const box = (r, mini = false) =>
-  drawing(r, mini)
-    .match(/viewBox="([^"]+)"/)[1]
-    .split(' ')
-    .map(Number)
+import { fittedRig, poseRig } from '../src/pose3d-rig.ts'
+const box = (r) => {
+  const framed = change(r, { frame: effectiveFrame(r) })
+  const { w, h } = fittedRig(framed, poseRig(framed))
+  return [0, 0, w, h]
+}
 const joint = (doc, index) => doc.people[0].pose_keypoints_2d.slice(index * 3, index * 3 + 3)
 
 test('a fixed crop limits the preview, wording and COCO export without changing the requested framing', () => {
@@ -29,7 +30,6 @@ test('a fixed crop limits the preview, wording and COCO export without changing 
     const before = structuredClone(r)
     assert.equal(effectiveFrame(r), 0)
     assert.deepEqual(box(r), box(original))
-    assert.deepEqual(box(r, true), box(original, true))
     assert.deepEqual(studioPose(r), studioPose(original))
     for (const lang of ['zh', 'en', 'sd'])
       assert.equal(prompt(r, lang).positive, prompt(original, lang).positive)
@@ -58,7 +58,10 @@ test('portrait width adjustments never uncover knees or ankles behind a sofa', (
 test('a tighter portrait stays tight and a suggested wider crop remains optional', () => {
   const close = change(recipe('I21'), { frame: 3 })
   assert.equal(effectiveFrame(close), 3)
-  assert.ok(box(close)[3] < box(recipe('I21'))[3])
+  assert.ok(
+    studioJoints(close).filter((x) => x.v).length <
+      studioJoints(recipe('I21')).filter((x) => x.v).length,
+  )
   const r = change(recipe('M08'), { frame: 3 })
   r.ratio = 0
   assert.equal(effectiveFrame(r), 3)

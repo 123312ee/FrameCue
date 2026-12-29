@@ -4,6 +4,8 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 
 ## Artwork and references
 
+- FrameCue 2.1 adds original wardrobe drawings, pose and hand parameter tables, and model thumbnails rendered with the FrameCue mesh renderer. The source is in art/ and src/. Private collections are separate from the source distribution.
+
 - clothes.png, coast.png, faces.png, heads.png, interiors.png, scenes.png and stories.png are original AI-generated examples of fictitious people, objects or settings, offered under the project license to the extent applicable.
 - wardrobe.png, evening.png, lounge.png, atelier.png and editorial.webp contain original garment illustrations. gestures.png contains original pose illustrations. Their drawing scripts, the card catalog and the prompt examples are distributed under the project license.
 - assets/guide-park.png, assets/guide-413.png and assets/guide-430.png are fictional fashion photographs generated with ChatGPT image generation from the public FrameCue #425, #413 and #430 instructions, reference sheets, pose and depth maps. The inputs use public FrameCue artwork and selected CC0 views described below. assets/guide-425.zip, assets/guide-413.zip and assets/guide-430.zip retain the unmodified FrameCue input sets for these examples. See docs/production.md for the method and limitations.

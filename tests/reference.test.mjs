@@ -13,9 +13,6 @@ import {
   visible,
   activeAccents,
 } from '../src/accents.ts'
-import { createAccentPicker, searchAccents } from '../src/accent-picker.ts'
-import { findAccents } from '../src/accent-search.ts'
-import { gallery } from '../src/dialogs.ts'
 import { catalog, findRecipes, matches } from '../src/library.ts'
 import {
   change,
@@ -30,11 +27,10 @@ import {
   reviewNotes,
 } from '../src/engine.ts'
 import { readManifest, selectEntry, selectLook } from '../src/packs.ts'
-import { board } from '../src/board.ts'
+
 import { compatible } from '../src/support.ts'
 import { requestFor } from '../src/shoot.ts'
 import { allowedCards, validRequest } from '../tools/render-server.mjs'
-import { createTaste } from '../src/taste.ts'
 const pack = catalog()
 const known = allowedCards()
 const get = (code) => pack.entries.find((e) => e.data.code === code)
@@ -162,7 +158,6 @@ test('optional items survive saves and search, keep hand poses, and respect visi
   for (const a of accents) {
     assert.ok(a.cue && a.zh && a.en && a.tags && a.name)
     assert.ok(!/\p{Script=Han}/u.test(a.en + a.cue), a.code)
-    assert.equal(searchAccents(a.kind, a.code.toLowerCase(), a.group)[0], a)
     const chosen = changeAccents(current, { [a.kind]: a.code })
     assert.deepEqual(chosen.parts, current.parts)
     assert.equal(matchingPreset(chosen), -1)
@@ -186,7 +181,6 @@ test('optional items survive saves and search, keep hand poses, and respect visi
     assert.deepEqual(requestFor(cropped, settings).data.accents, activeAccents(cropped))
     if (a.hideClose) {
       assert.ok(!prompt(cropped).positive.includes(a.zh))
-      assert.ok(!board(cropped, pack).includes(a.name))
       assert.deepEqual(change(cropped, { frame: 1 }).accents, chosen.accents)
     }
   }
@@ -199,8 +193,6 @@ test('optional items survive saves and search, keep hand poses, and respect visi
     ['配饰与布景'],
   )
   assert.equal(findRecipes(result, 'XC445 吉他').length, 1)
-  const page = board(r, pack)
-  for (const k of accentKinds) assert.ok(page.includes(visible(r, k).name))
   assert.equal(changeAccents(r, {}).accents, undefined)
   assert.equal(current.accents, undefined)
 })
@@ -247,51 +239,6 @@ test('artwork IDs are a closed list on import, round-trip and local camera reque
   assert.equal(readAccents({}), undefined)
   assert.equal(readAccents(undefined), undefined)
 })
-test('like, less, pause, clear, denied storage and two tabs use a private, bounded voting history', async () => {
-  const store = new Map()
-  const area = () => ({
-    getItem: (k) => store.get(k) ?? null,
-    setItem: (k, v) => store.set(k, v),
-    removeItem: (k) => store.delete(k),
-  })
-  const t = createTaste(area),
-    u = createTaste(area)
-  const { recipe } = pack.recipeBook[424]
-  const r = structuredClone(recipe)
-  r.note = r.subject = 'private caption 私人输入'
-  r.edit = { lang: 'zh', positive: 'sensitive', negative: 'personal' }
-  store.set('framecue.favorites.1', 'pinned')
-  assert.equal(t.rating(r), 0)
-  await t.rate(r, 1)
-  assert.equal(u.rating(r), 1)
-  assert.doesNotMatch(store.get(t.key), /sensitive|personal|private|私人|XC\d|XL\d|N13|https?:/)
-  await u.rate(r, -1)
-  assert.equal(t.rating(r), -1)
-  await t.toggle(false)
-  await u.rate(r, 1)
-  assert.equal(u.rating(r), -1)
-  await t.clear()
-  assert.equal(u.rating(r), 0)
-  assert.equal(u.current().enabled, false)
-  await t.toggle(true)
-  assert.equal(store.has(t.key), false)
-  for (const entry of pack.recipeBook.slice(0, 70)) await t.rate(entry.recipe, 1)
-  assert.equal(u.current().preferences.length, 64)
-  await t.clear()
-  assert.equal(store.get('framecue.favorites.1'), 'pinned')
-  const opaque = '{"version":800,"data":"unknown"}'
-  store.set(t.key, opaque)
-  await u.rate(r, 1)
-  assert.equal(store.get(t.key), opaque)
-  assert.equal(u.temporary, true)
-  const denied = createTaste(() => {
-    throw Error('no storage')
-  })
-  await denied.rate(r, -1)
-  assert.equal(denied.rating(r), -1)
-  assert.equal(denied.temporary, true)
-})
-
 test('the selected light, the true support and missing shoes survive exported prompts', () => {
   assert.match(prompt(pack.recipeBook[424].recipe, 'en').positive, /supported by an iron park bench/i)
   assert.match(prompt(pack.recipeBook[377].recipe, 'en').positive, /supported by an elm bench/i)
@@ -353,99 +300,4 @@ test('close captions exist on all 96 articulated cards and do not reintroduce th
     assert.equal(new Set(captions).size, 96)
   }
   for (const e of enhanced) assert.doesNotMatch(e.data.closeZh, /腿|膝|裤|鞋底|脚尖/, e.data.code)
-})
-
-test('set detail IDs, names and everyday words can be found from the main gallery', () => {
-  const s = { pack, recipe: fromPreset(0), favorites: new Set() }
-  for (const card of accents) {
-    assert.deepEqual(findAccents(card.code.toLowerCase()), [card])
-    assert.equal(findAccents(card.name)[0], card)
-    assert.ok(findAccents(card.en).includes(card))
-  }
-  for (const prefix of ['XC', 'XT', 'XF', 'XL']) {
-    assert.deepEqual(
-      findAccents(prefix),
-      accents.filter((item) => item.code.startsWith(prefix)),
-    )
-  }
-  for (const query of [
-    'ＸＬ０５２',
-    '#xl-052',
-    '雾后轮廓光',
-    'XC406',
-    'XT001',
-    'XF013',
-    '帽子',
-    '吉他',
-    '桌子',
-    '逆光',
-  ]) {
-    const items = findAccents(query)
-    assert.ok(items.length, query)
-    const html = gallery(s, 'all', query)
-    assert.ok(html.includes('配饰与布景 · ' + items.length + ' 项'), query)
-    assert.equal(html.match(/class="gallery-box accent-card"/g)?.length, items.length)
-    assert.doesNotMatch(html, /没有找到匹配的图卡/)
-    assert.ok(items.every((item) => html.includes('data-do="accent/gallery/' + item.code + '"')))
-  }
-  assert.equal(findAccents('原木 民谣')[0].code, 'XT001')
-  const look = gallery(s, 'all', '425')
-  assert.match(look, /在搭配册中按编号查找/)
-  for (const code of Object.values(pack.recipeBook[424].recipe.accents)) {
-    assert.ok(look.includes('data-do="accent/gallery/' + code + '"'))
-  }
-})
-
-test('shared words do not displace a page of regular cards or mix in non-favorites', () => {
-  const s = { pack, recipe: fromPreset(0), favorites: new Set() }
-  const regular = pack.entries.filter((item) => matches(item, '白'))
-  const extras = findAccents('白')
-  const page = gallery(s, 'all', '白')
-  assert.ok(page.includes(regular.length + ' 张图卡'))
-  assert.ok(page.includes('配饰与布景 ' + extras.length))
-  assert.match(page, /data-do="accent\/gallery\/find"/)
-  assert.doesNotMatch(page, /class="gallery-box accent-card"/)
-  assert.equal(page.match(/class="gallery-box /g).length, 60)
-  assert.ok(page.includes('1 / ' + Math.ceil(regular.length / 60)))
-  assert.doesNotMatch(gallery(s, 'all', 'XL052', '', 'favorite'), /class="gallery-box accent-card"/)
-  assert.doesNotMatch(gallery(s, 'all', ''), /class="gallery-box accent-card"|accent\/gallery\/find/)
-  assert.doesNotMatch(gallery(s, 'all', 'deep V'), /accent\/gallery\/find/)
-})
-
-test('gallery selections stay in the set picker draft until applied, preserving other details', async () => {
-  const recipe = changeAccents(fromPreset(1), { prop: 'XT001', light: 'XL002' })
-  let html, applied, returned
-  const input = { value: '425' }
-  const picker = createAccentPicker({
-    studio: { recipe, lang: 'zh' },
-    modal: {
-      addEventListener() {},
-      querySelector: (selector) => (selector === '#search-pack' ? input : null),
-    },
-    show: (text) => (html = text),
-    use: (r) => (applied = r),
-    leave: (from) => (returned = from),
-  })
-  await picker.act('gallery', 'XL052')
-  assert.match(html, /value="XL052" id="find-set"/)
-  assert.match(html, /已选 2 项/)
-  assert.equal(recipe.accents.light, 'XL002')
-  await picker.act('back')
-  assert.equal(returned, 'gallery')
-  assert.equal(applied, undefined)
-  input.value = '雾后轮廓光'
-  await picker.act('gallery', 'XL052')
-  assert.match(html, /value="雾后轮廓光" id="find-set"/)
-  await picker.act('apply')
-  assert.deepEqual(applied.accents, { prop: 'XT001', light: 'XL052' })
-  assert.equal(recipe.accents.light, 'XL002')
-  input.value = '白'
-  await picker.act('gallery', 'find')
-  for (const kind of accentKinds) {
-    await picker.act('tab', kind)
-    assert.match(html, /value="白" id="find-set"/)
-    assert.equal(html.match(/class="set-card"/g)?.length ?? 0, searchAccents(kind, '白', '').length)
-  }
-  await picker.act('reset')
-  assert.match(html, /value="" id="find-set"/)
 })

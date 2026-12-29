@@ -20,7 +20,7 @@ import {
   readCustom,
   diff,
 } from '../src/engine.ts'
-import { drawing, thumbnail } from '../src/drawing.ts'
+import { studioJoints } from '../src/drawing.ts'
 import { keywords } from '../src/tags.ts'
 import { studioPose } from '../src/skeleton.ts'
 
@@ -76,8 +76,7 @@ test('all full-length poses fit every ratio and the 18-point exports', () => {
       const r = change(applyPose(fromPreset(i % 6), i), { frame: 1 })
       r.ratio = a
       assert.equal(matchingPose(r), i)
-      const d = drawing(r) + thumbnail(r.parts)
-      assert.doesNotMatch(d, /NaN|undefined|Infinity/)
+      assert.ok(studioJoints(r).every((p) => [p.x, p.y, p.v].every(Number.isFinite)))
       const doc = studioPose(r)
       const [w, h] = ratios[a].split(':').map(Number)
       assert.equal(doc.canvas_width * h, doc.canvas_height * w)

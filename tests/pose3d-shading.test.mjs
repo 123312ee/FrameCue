@@ -2,15 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { catalog } from '../src/library.ts'
 import { poseScene } from '../src/pose3d-scene.ts'
-import {
-  camera,
-  painter,
-  cameraJoints,
-  projectMesh,
-  raster,
-  depthImage,
-  finish,
-} from '../src/pose3d-render.ts'
+import { camera, cameraJoints, projectMesh, raster, depthImage, finish } from '../src/pose3d-render.ts'
 
 function field(distance, gray = () => 180) {
   const w = 97,
@@ -104,50 +96,14 @@ test('still lighting is deterministic and keeps raw depth, matte, joints and mat
   assert.ok(changed > 500)
 })
 
-test('the painter enhances stills and leaves moving, depth and skeleton frames alone', (t) => {
-  const original = globalThis.document
-  t.after(() => {
-    if (original === undefined) delete globalThis.document
-    else globalThis.document = original
-  })
-  // Capture just the image sent to the preview layer, before canvas compositing.
-  let captured
-  const ink = {
-    createImageData: (width, height) => ({
-      width,
-      height,
-      data: new Uint8ClampedArray(width * height * 4),
-    }),
-    putImageData: (image) => {
-      captured = image
-    },
-  }
-  globalThis.document = { createElement: () => ({ getContext: () => ink }) }
-  const noop = () => {}
-  const canvas = { width: 128, height: 164, getContext: () => ctx }
-  const ctx = new Proxy(
-    { canvas, createRadialGradient: () => ({ addColorStop: noop }) },
-    { get: (target, k) => target[k] ?? noop },
-  )
-  const { mesh, rig } = poseScene(catalog().recipeBook[0].recipe)
-  const view = camera(7, 4)
-  const draw = painter(mesh, rig)
-  for (const [smooth, bones, depth] of [
-    [false, false, false],
-    [true, false, false],
-    [true, true, false],
-    [true, false, true],
-    [false, false, false],
-  ]) {
-    assert.ok(draw(canvas, view, bones, smooth, depth))
-    const { width: w, height: h, data } = captured
-    assert.equal(w, smooth ? 256 : 128)
-    const pr = projectMesh(mesh, rig, view, w, h)
-    const z = new Float32Array(w * h),
-      expected = new Uint8ClampedArray(w * h * 4)
-    raster(mesh, pr, w, h, expected, z)
-    if (smooth && !bones && !depth) finish(pr, w, h, expected, z)
-    if (depth) depthImage(z, pr.screen, expected)
-    assert.deepEqual(data, expected)
-  }
+import { cameraGuide, surface } from '../src/shot-guide.ts'
+test('stationary finish changes lighting without moving any exported joint or depth sample', () => {
+  const g = cameraGuide(catalog().recipeBook[0].recipe, 420)
+  const doc = structuredClone(g.doc)
+  const raw = surface(g, true, true),
+    final = surface(g, true, false)
+  assert.deepEqual(raw.depth, final.depth)
+  assert.notDeepEqual(raw.pixels, final.pixels)
+  assert.deepEqual(g.doc, doc)
+  assert.deepEqual(surface(g, true).pixels, final.pixels)
 })

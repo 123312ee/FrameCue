@@ -183,7 +183,7 @@ export class Sculpt {
   }
   // The two limbs share a circular joint ring and carry one radial frame
   // through the bend, avoiding a visible seam when a knee or elbow flexes.
-  chain(a: V, b: V, c: V, upper: Ring[], lower: Ring[], paint: number, front: V, n = 16) {
+  chain(a: V, b: V, c: V, upper: Ring[], lower: Ring[], paint: Paint, front: V, n = 16) {
     const up = unit(sub(b, a)),
       down = unit(sub(c, b))
     const hinge = cross(up, down)

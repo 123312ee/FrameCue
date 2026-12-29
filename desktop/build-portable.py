@@ -2,6 +2,7 @@
 No user directory, environment file, model weights or prior build is searched.
 Requires Python 3.11+, a clean npm build, and the files in docs/windows.md.
 """
+
 import argparse
 import hashlib
 import json
@@ -100,97 +101,134 @@ def assemble(src, dest):
         copyfile(src / file, license_dir / file)
     copyfile(ROOT / "licenses/Apache-2.0.txt", license_dir / "Qwen-Apache-2.0.txt")
     copyfile(ROOT / "desktop/NOTICES.md", license_dir / "README.md")
-    copyfile(ROOT / "desktop/README-zh.txt", dest / "先读我.txt")
+    guide = (ROOT / "desktop/README-zh.txt").read_text("utf8")
+    (dest / "先读我.txt").write_text(guide, encoding="utf-8-sig", newline="\r\n")
+    copyfile(ROOT / "docs/device-check.html", dest / "Device-Check.html")
     copyfile(extractor, runtime / "7za.exe")
     with ZipFile(node) as archive:
         (runtime / "node.exe").write_bytes(archive.read(VERSION + "/node.exe"))
-        (license_dir / "Node-LICENSE.txt").write_bytes(archive.read(VERSION + "/LICENSE"))
+        (license_dir / "Node-LICENSE.txt").write_bytes(
+            archive.read(VERSION + "/LICENSE")
+        )
     lock = []
     with ZipFile(server) as archive:
         for name in archive.namelist():
-            if not (name.endswith(".dll") or name == "llama-server.exe" or name.startswith("LICENSE")):
+            if not (
+                name.endswith(".dll")
+                or name == "llama-server.exe"
+                or name.startswith("LICENSE")
+            ):
                 continue
             if Path(name).name != name or "\\" in name or ":" in name:
                 raise ValueError("Unexpected server archive layout")
             f = writer / name
             f.write_bytes(archive.read(name))
             lock.append({"name": name, "size": f.stat().st_size, "sha256": digest(f)})
-    for item in ["llama-server.exe", "llama-server-impl.dll", "ggml.dll", "llama.dll", "mtmd.dll"]:
+    for item in [
+        "llama-server.exe",
+        "llama-server-impl.dll",
+        "ggml.dll",
+        "llama.dll",
+        "mtmd.dll",
+    ]:
         if not (writer / item).is_file():
             raise ValueError("Missing " + item)
     (runtime / "writer-lock.json").write_text(json.dumps(lock, indent=2) + "\n", "utf8")
     copytree(ROOT / "dist", service / "dist")
     copyfile(ROOT / "renderer/models.lock.json", service / "renderer/models.lock.json")
-    for name in ["serve", "collection-files", "writer", "comfy-check", "comfy-server", "comfy-flow"]:
+    for name in [
+        "serve",
+        "collection-files",
+        "writer",
+        "comfy-check",
+        "comfy-server",
+        "comfy-flow",
+    ]:
         copyfile(ROOT / "tools" / (name + ".mjs"), tools / (name + ".mjs"))
     for name, mode in COMMANDS.items():
-        command(dest, name, '"launch.mjs" ' + mode, name.startswith(("Verify", "Download", "Import")))
+        command(
+            dest,
+            name,
+            '"launch.mjs" ' + mode,
+            name.startswith(("Verify", "Download", "Import")),
+        )
     for name, count in GPU_COMMANDS.items():
-        command(dest, name, '"service\\tools\\comfy-check.mjs" --port 17382 --count ' +
-                str(count) + ' > "' + name + '-result.json" && type "' + name + '-result.json"', True)
+        command(
+            dest,
+            name,
+            '"service\\tools\\comfy-check.mjs" --port 17382 --count '
+            + str(count)
+            + ' > "'
+            + name
+            + '-result.json" && type "'
+            + name
+            + '-result.json"',
+            True,
+        )
 
 
-def appearance_zip(destination, collection=False):
-    """Side-by-side trial for a 2.0 folder. Never copy user data into a ZIP."""
+def core_zip(destination):
+    """Add a separate front end to 2.0. All filenames are new and no private data is included."""
     dist = ROOT / "dist"
     html = (dist / "index.html").read_text("utf8")
     if html != (ROOT / "src/index.html").read_text("utf8"):
         raise ValueError("Use a clean build from npm run build")
-    if "framecue-surface-v1" not in (dist / "app.js").read_text("utf8"):
-        raise ValueError("Rebuild the appearance branch first")
-    head = '<meta name="framecue-surface" content="glass">'
-    if collection:
-        # Only an opt-in signal. The existing local server provides the files.
-        head += '<meta name="framecue-collection" content="enabled">'
-    html = html.replace("</head>", head + "</head>")
-    html = html.replace("./app.js", "./glass.js").replace("./app.css", "./glass.css")
-    readme = """FrameCue 2.0 · 清透界面试用包
-
-1. 先关闭旧工作台。如果命令行窗口还在运行，在原窗口按 Ctrl+C 结束服务。
-2. 把本压缩包全部内容解压到已经装好的 FrameCue 文件夹中。
-   完成后 Glass.cmd 和 Full.cmd 应在同一层，service 文件夹可合并。
-   这些文件都用新名字。第一次安装不需要覆盖任何原文件。
-3. 双击 Glass.cmd 启用完整版。只试界面用 Glass-Start.cmd。
-   显存紧张时用 Glass-Low-VRAM.cmd。每次只运行一个入口。
-4. 如果浏览器没有自动打开，请在服务启动后访问
-   http://127.0.0.1:17382/glass.html?ui=glass
-
-工具栏里的切换按钮可以对照经典界面。小屏请打开工作台设置。
-Ctrl+K 查找工具。退出文本输入框再按快捷键。
-清透版和旧版共用同一浏览器的方案存储，修改方案前可保存副本。
-试用包不含额外模型或素材，沿用 2.0 的配置和授权说明。
-要用回原来的程序，在启动窗口按 Ctrl+C 后运行原来的 Full.cmd。
-卸载时只删除本包的文件，保留原来的 service 文件夹及其余内容。
+    if "framecue.core.v1." not in (dist / "app.js").read_text("utf8"):
+        raise ValueError("Please rebuild the app first")
+    html = html.replace("./app.", "./core.")
+    server = (ROOT / "tools/serve.mjs").read_text("utf8")
+    server = server.replace("index.html", "core.html").replace(
+        "./writer.mjs", "./writer-core.mjs"
+    )
+    readme = """FrameCue 2.1 · 并行升级包
+先在旧启动窗口按 Ctrl+C。将本包解压到 2.0 目录，让 Core.cmd 和 Full.cmd 在同一层。
+双击 Core-Start.cmd 可直接搭配。Core.cmd 同时启动旧目录中的本机模型，显存紧张时用 Core-Low-VRAM.cmd。
+没有自动打开浏览器时，请访问 http://127.0.0.1:17382/core.html
+在「我的方案」里可以读取旧版记录。请使用原浏览器和同一网址，保留原数据并提前导出备份。
+成人专区独立保存，不自动保存草稿。18+ 确认与内容分区不提供密码保护。
+此包不含个人数据，沿用已安装的素材、模型与授权。需要原界面时，先关闭启动窗口，再运行原来的 Full.cmd。
 """
-    with TemporaryDirectory() as tmp:
+    with (
+        TemporaryDirectory() as tmp,
+        ZipFile(destination, "x", ZIP_DEFLATED, compresslevel=9) as out,
+    ):
         folder = Path(tmp)
-        for name, key in [("Glass", "Full"), ("Glass-Start", "Start"), ("Glass-Low-VRAM", "Low-VRAM")]:
-            command(folder, name, '"launch-glass.mjs" ' + COMMANDS[key] + " --glass")
-        with ZipFile(destination, "x", ZIP_DEFLATED, compresslevel=9) as out:
-            for cmd in sorted(folder.glob("Glass*.cmd")):
-                out.write(cmd, cmd.name)
-            out.writestr("Glass-Readme.txt", readme.replace("\n", "\r\n").encode("utf-8-sig"))
-            out.write(ROOT / "desktop/launch.mjs", "launch-glass.mjs")
-            out.writestr("service/dist/glass.html", html)
-            for ext in ("css", "js"):
-                out.write(dist / ("app." + ext), "service/dist/glass." + ext)
+        for key in ("Full", "Start", "Low-VRAM", "External-Comfy", "Writer"):
+            name = "Core" if key == "Full" else "Core-" + key
+            command(folder, name, '"launch-core.mjs" ' + COMMANDS[key] + " --core")
+            out.write(folder / (name + ".cmd"), name + ".cmd")
+        out.writestr(
+            "Core-Readme.txt", readme.replace("\n", "\r\n").encode("utf-8-sig")
+        )
+        out.write(ROOT / "desktop/launch.mjs", "launch-core.mjs")
+        out.writestr("service/tools/serve-core.mjs", server)
+        out.write(ROOT / "tools/writer.mjs", "service/tools/writer-core.mjs")
+        out.writestr("service/dist/core.html", html)
+        for ext in ("css", "js"):
+            out.write(dist / ("app." + ext), "service/dist/core." + ext)
+        for path in sorted((dist / "assets").glob("*.webp")):
+            if "-core" in path.stem or path.name.startswith(
+                ("evening-", "new-looks", "visual-", "light-sheet-", "place-sheet-")
+            ):
+                out.write(path, "service/dist/assets/" + path.name)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--appearance-only", action="store_true",
-                        help="Build a side-by-side ZIP for an existing 2.0 installation")
-    parser.add_argument("--collection", action="store_true",
-                        help="Read the collection already installed in the target app")
+    parser.add_argument(
+        "--core-only",
+        action="store_true",
+        help="Build a side-by-side ZIP for an existing 2.0 installation",
+    )
     parser.add_argument("dependencies", type=Path, nargs="?")
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
-    if args.appearance_only:
+    if args.core_only:
         if args.dependencies:
-            parser.error("Use --appearance-only with only the output ZIP path")
-        appearance_zip(args.destination.resolve(), args.collection)
+            parser.error("Use --core-only with only the output ZIP path")
+        core_zip(args.destination.resolve())
     else:
-        if not args.dependencies or args.collection:
+        if not args.dependencies:
             parser.error("Specify dependencies and destination for a full build")
         assemble(args.dependencies.resolve(), args.destination.resolve())

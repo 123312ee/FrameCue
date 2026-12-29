@@ -1,6 +1,6 @@
 import type { Clothes } from './pose3d-clothes.ts'
 import { type Sculpt, colorOf, tau, dim } from './pose3d-mesh.ts'
-import { type Rig, local, type V, add } from './pose3d-rig.ts'
+import { type Rig, local, type V, add, sub, mul, mix, unit, perpendicular } from './pose3d-rig.ts'
 import { pieceWeave } from './rig-clothes.ts'
 import { designFor, type Piece } from './closet.ts'
 
@@ -20,6 +20,30 @@ export function wearAccessories(m: Sculpt, r: Rig, c: Clothes, surface: Surface,
       links = c.beltForm === 'chain'
     const h = sash || waist.id === 'l02' ? 1.82 : 1.04
     const lift = c.coat ? 1.6 : 1.06
+    if (c.holdUps && c.brief && designFor(waist).name.includes('吊袜')) {
+      // Straps follow each leg, including a bent thigh in a seated pose.
+      for (const leg of r.legs) {
+        const { hip, knee, side } = leg
+        const axis = unit(sub(knee, hip))
+        for (const direction of [1, -1]) {
+          const face = perpendicular(axis, r.body[2])
+          const welt = add(mix(hip, knee, 0.474), mul(face, direction * 8.14 * r.fit.legGirth))
+          const a = side * (direction > 0 ? 0.63 : Math.PI - 0.63)
+          m.path(
+            [
+              surface(y, a, lift + 0.48),
+              surface(y * 0.4, a, lift + 0.24),
+              surface(-0.4, a, lift + 0.26),
+              welt,
+            ],
+            0.53,
+            color,
+            7,
+          )
+          m.ball(welt, 0.78, gold)
+        }
+      }
+    }
     if (links) {
       for (const length of [1.1, 3.7]) {
         const chain = (t: number) => surface(y + 0.86 - length * (1 + Math.cos(t)) * 0.5, t, lift + 0.63)

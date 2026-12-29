@@ -31,4 +31,4 @@
 | Instagram | [Vogue 对 Feith Club 的报道](https://www.vogue.com/article/feith-club-dress-label-tracy-feith-instagram)记载品牌曾在 Instagram 展示小批量印花裙、吊带裙及面料细节。 | 为靛蓝小花裙拍两张独立照片。一张侧转半步展示收腰比例，一张靠近袖褶与腰侧布结，手腕避开布结。 |
 | X | [平台活动回顾](https://blog.x.com/en_us/a/2014/your-ticket-to-met-gala-fashion)介绍从四个视角呈现同一造型。[X 发布的 Dior 案例](https://business.x.com/en/success-stories/how-dior-brought-the-runway-to-x-with-collection-ads)说明如何组合主图和商品细节图。 | 固定服装、发型和光源，分别拍正面、斜侧、侧面和背面，再核对领缘、袜面与鞋头。每次只写一个取景方向，避免生成拼图。 |
 
-想继续比较时，可以先「加入对比」，只换一项再看[提示词示例](prompts.md)。例如保留同一站姿与镜头，只换鞋型，观察脚跟、裙长和人物重心是否协调。
+想继续比较时，锁住要保留的部分，只改变一项再保存新方案。可参考[上手指南](first-steps.md)。

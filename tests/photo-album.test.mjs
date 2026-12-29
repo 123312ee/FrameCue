@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { photoRecipes, photoSvg } from '../src/photo-album.ts'
+import { photoRecipes } from '../src/photo-album.ts'
 import { fields } from '../src/catalog.ts'
-import { plates } from '../src/photo-data.ts'
+import data from '../art/lighting.json' with { type: 'json' }
+const plates = data.map(([kind, group, rows]) => ({ kind, group, rows: rows.join('\n') }))
 
 const ids = { light: 'LT', camera: 'CA', style: 'ST' }
 const fieldByKind = { light: 'light', camera: 'angle', style: 'style' }
@@ -55,39 +56,4 @@ test('Placement parameters, light softness and framing stay in range', () => {
       }
     }
   }
-})
-test('Thumbnails use unique inline fragment IDs, fixed dimensions and no executable or external content', () => {
-  const pictures = new Set()
-  const ids = new Set()
-  let total = 0
-  for (const card of photoRecipes) {
-    const svg = photoSvg(card.id)
-    assert.equal(svg, photoSvg(card.id))
-    assert.match(svg, /^<svg [^>]*viewBox="0 0 480 360"/)
-    assert.match(svg, /<\/svg>$/)
-    assert.doesNotMatch(
-      svg,
-      /<script|<foreignObject|<image|<style|href=|onload|javascript:|data:|url\((?!#[A-Z]{2}\d{3}-[a-z]+\))|@[a-z]|undefined|NaN|Infinity|opacity="-|(?:width|height)="-/,
-    )
-    const local = new Set()
-    for (const [, id] of svg.matchAll(/ id="([^"]+)"/g)) {
-      assert.ok(id.startsWith(card.id + '-'))
-      assert.ok(!ids.has(id), id + ' conflicts with another definition')
-      ids.add(id)
-      local.add(id)
-    }
-    for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(local.has(ref), ref)
-    assert.ok(local.size > 5)
-    pictures.add(svg.replaceAll(card.id, ''))
-    total += Buffer.byteLength(svg)
-    assert.ok(svg.length < 40000, card.id)
-    for (const tone of svg.matchAll(/(?:fill|stroke|stop-color)="(#[^"]+)"/g)) {
-      assert.ok(card.swatch.includes(tone[1]))
-    }
-  }
-  assert.equal(pictures.size, photoRecipes.length)
-  assert.ok(total < 5 * 1024 * 1024)
-  assert.throws(() => photoSvg('LT000'))
-  assert.throws(() => photoSvg('"><script>'))
-  assert.throws(() => photoSvg('https://example.invalid/card.svg'))
 })

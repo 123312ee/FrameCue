@@ -15,27 +15,11 @@ import {
 } from '../src/engine.ts'
 import { lookNumber, findBook, catalog, findRecipes, bookExample, bookNumber } from '../src/library.ts'
 import { imageRoutes, pixels } from '../src/plan-options.ts'
-import { plate, sidebar } from '../src/studio.ts'
-import { draftLimit, draftsKey, DraftShelf, originalWording } from '../src/drafts.ts'
-import { Saving, addSaved, savingKey } from '../src/saving.ts'
-import { parseTicket } from '../src/pending.ts'
 const pub = catalog()
 const book = pub.recipeBook
 const asStored = (entry) => readSaved(JSON.parse(exportSaved([entry])))[0]
-const local = () => {
-  const data = new Map()
-  return {
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => data.set(k, v),
-    removeItem: (k) => data.delete(k),
-  }
-}
 const edit = { lang: 'zh', positive: '手写的正向提示词', negative: '手写的负面词' }
 const base = () => ({ ...fromPreset(0), edit: { ...edit }, basedOn: 7 })
-const denied = () => {
-  throw Error('Storage unavailable')
-}
-
 test('numbered queries are exact for every book entry, including full-width mobile input', () => {
   for (const [index, entry] of book.entries()) {
     const number = index + 1
@@ -79,18 +63,6 @@ test('temporary books cannot claim a built-in example for their own index', () =
   assert.equal(bookExample(merged, book[i], 0), undefined)
   assert.equal(merged.examples[0].recipe.basedOn, undefined)
   assert.equal(pub.examples[0].recipe.basedOn, i + 1)
-})
-test('there is no substitute photo after a changed pose or outfit, even on explicit sample clicks', () => {
-  for (const e of pub.examples) {
-    assert.equal(plate(e.recipe, 'sample', 0, false, pub).diagram, false)
-    const r = change(e.recipe, { mood: (e.recipe.parts.mood + 1) % 4 })
-    assert.equal(plate(r, 'sample', 5, false, pub).diagram, true)
-    assert.equal(plate(r, 'auto', 2, false, pub).diagram, true)
-    assert.equal(plate(r, 'board', 1, false, pub).label, '选款搭配板')
-  }
-  const present = plate({ ...fromPreset(0), note: '新描述' }, 'sample', 1, false, pub)
-  assert.equal(present.general, true)
-  assert.match(present.label, /文字修改/)
 })
 test('saving the visible language cannot revive a hidden edit, and source survives a rename', () => {
   const source = base()
@@ -171,105 +143,4 @@ test('a frame adjustment clears text bound to the previous crop, unless the crop
     assert.equal(r.parts.frame, 3)
     assert.deepEqual(r.edit, edit)
   }
-})
-test('unfinished edits survive refresh, dismissal, blank fields and unrelated language changes', () => {
-  const area = local(),
-    shelf = new DraftShelf(() => area)
-  const recipe = base(),
-    start = snapshot(recipe, 'zh', '基础', ['hair'])
-  const original = originalWording(recipe, 'zh')
-  const text = { title: '', positive: '\n正文\n', negative: '仅负面' }
-  shelf.update(start, original)
-  assert.equal(area.getItem(draftsKey), null)
-  shelf.update(start, text)
-  const recovered = new DraftShelf(() => area)
-  assert.deepEqual(recovered.find(recipe, 'zh'), { base: asStored(start), ...text })
-  assert.equal(recovered.find(recipe, 'en'), undefined)
-  assert.equal(recovered.find({ ...recipe, note: 'changed' }, 'zh'), undefined)
-  recovered.update(start, { ...text, positive: '' })
-  assert.equal(new DraftShelf(() => area).find(recipe, 'zh').positive, '')
-  recovered.update(start, original)
-  assert.equal(area.getItem(draftsKey), null)
-})
-test('draft recovery fails safely, excludes hidden credentials, and retains the most recent edits', () => {
-  const area = local()
-  const words = { title: '文字', positive: '临时内容', negative: '' }
-  const item = snapshot(base(), 'zh')
-  const shelf = new DraftShelf(() => area)
-  const secret = 'api' + '_key=test-placeholder'
-  shelf.update(item, { ...words, positive: secret })
-  shelf.update(snapshot({ ...base(), note: secret }, 'zh'), words)
-  assert.equal(area.getItem(draftsKey), null)
-  shelf.update(item, words)
-  assert.ok(!area.getItem(draftsKey).includes(secret))
-  area.setItem(
-    draftsKey,
-    JSON.stringify([
-      null,
-      {},
-      ...JSON.parse(area.getItem(draftsKey)),
-      { base: { title: 'x', recipe: {} }, ...words },
-    ]),
-  )
-  assert.equal(new DraftShelf(() => area).entries.length, 1)
-  const offline = new DraftShelf(denied)
-  offline.update(item, words)
-  assert.equal(offline.volatile, true)
-  assert.equal(offline.find(item.recipe, 'zh').positive, words.positive)
-  for (let i = 1; i <= draftLimit + 3; i++)
-    shelf.update(snapshot({ ...base(), note: 'v' + i }, 'en'), { ...words, title: 'No ' + i })
-  const entries = new DraftShelf(() => area).entries
-  assert.equal(entries.length, draftLimit)
-  assert.equal(entries.at(-1).title, 'No 4')
-})
-test('quick reload recovers a submitted save exactly once and preserves another tab’s edits', () => {
-  const area = local(),
-    saving = new Saving(() => area)
-  const entry = saving.begin(snapshot(base(), 'en', '同名', ['face']))
-  const later = saving.begin(snapshot(base(), 'zh', '同名', []))
-  saving.done([later])
-  const reload = new Saving(() => area)
-  assert.deepEqual(reload.interrupted, [entry])
-  const full = reload.interrupted.reduce(addSaved, [later])
-  assert.deepEqual(full, [entry, later])
-  assert.strictEqual(addSaved(full, entry), full)
-  assert.equal(addSaved(full, { ...entry, locks: [] }).length, 3)
-  reload.done(reload.interrupted)
-  assert.equal(area.getItem(savingKey), null)
-  assert.throws(() => saving.begin({ ...entry, title: 'access_token=placeholder' }))
-  const blocked = new Saving(denied)
-  assert.deepEqual(blocked.begin(entry), entry)
-  blocked.done(blocked.interrupted)
-  assert.deepEqual(blocked.interrupted, [])
-})
-test('pending preview remembers its initial language and locks without retaining sensitive text', () => {
-  const ticket = {
-    id: '4f5f2991-5672-49ce-bfbd-d238724ffacf',
-    since: Date.now(),
-    recipe: fromPreset(0),
-    language: 'en',
-    locks: ['face', 'ratio'],
-    options: { seed: 14, pass: 'quick', pose: true, adapt: false },
-    key: '{}',
-    skipped: [],
-  }
-  assert.deepEqual(parseTicket(JSON.stringify(ticket)), ticket)
-  assert.equal(parseTicket(JSON.stringify({ ...ticket, locks: ['bad'] })), undefined)
-  ticket.recipe.note = 'api_key=placeholder'
-  assert.equal(parseTicket(JSON.stringify(ticket)), undefined)
-})
-
-test('framing explains a hidden full-body limit and gives direct ways to resolve it', () => {
-  const source = book.find((entry) => entry.recipe.custom.pose?.code === 'I21').recipe
-  const view = (recipe) => sidebar({ recipe, section: 4, locks: new Set(), camera: 0 })
-  const wider = change(source, { frame: 1 })
-  const html = view(wider)
-  assert.match(html, /构图和提示词都按半身取景/)
-  assert.match(html, /data-do="set\/frame\/0"[^>]*>.*改用半身/)
-  assert.match(html, /data-do="goto\/2"[^>]*>.*换动作/)
-  for (const recipe of [change(wider, { frame: 0 }), change(wider, { frame: 3 }), book[6].recipe])
-    assert.doesNotMatch(view(recipe), /class="frame-hint"/)
-  wider.custom.pose.name = '<img src=error>'
-  assert.ok(view(wider).includes('「&lt;img src=error&gt;」'))
-  assert.doesNotMatch(view(wider), /<img src=error>/)
 })

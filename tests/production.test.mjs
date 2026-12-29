@@ -1,10 +1,11 @@
+import { exampleFor } from '../src/stage.ts'
+const sampleFor = (recipe, pack) => exampleFor({ recipe }, pack)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { unzipSync, strFromU8 } from 'fflate'
+
 import { catalog } from '../src/library.ts'
 import { direction, studioFrame } from '../src/direction.ts'
 import { drapeNotes } from '../src/fabric-guide.ts'
-import { productionZip, sampleFor } from '../src/production-assets.ts'
 import { cameraGuide, surface } from '../src/shot-guide.ts'
 import { change, fromPreset, prompt, defaultSubject } from '../src/engine.ts'
 import { ratios } from '../src/catalog.ts'
@@ -96,7 +97,7 @@ test('source fibres and coverage come from the chosen clothing, not from footwea
   c.custom.outfit = { code: 'TEST', zh: '暗紫色滚边', name: '小样' }
   assert.equal(drapeNotes(c).label, '原款面料')
 })
-test('editable prompts stay literal, language specific, and local-only metadata stays out of the ZIP', async () => {
+test('editable prompts stay literal and language specific', async () => {
   const r = page(425)
   r.edit = { lang: 'zh', positive: '这是手改稿。\n保持换行。', negative: '避开标识' }
   r.note = '仅用于编辑器里的备注'
@@ -105,27 +106,6 @@ test('editable prompts stay literal, language specific, and local-only metadata 
   assert.equal(exact.positive, r.edit.positive)
   assert.equal(exact.negative, r.edit.negative)
   assert.equal(direction(r, 'en').edited, false)
-  const files = unzipSync(await productionZip(r, 'zh', false))
-  assert.deepEqual(
-    Object.keys(files).sort(),
-    ['negative.txt', 'prompt.txt', 'shot.json', '先读我.txt'].sort(),
-  )
-  assert.equal(strFromU8(files['prompt.txt']), r.edit.positive)
-  const shot = JSON.parse(strFromU8(files['shot.json']))
-  assert.ok(shot.manual && !shot.shot && !shot.size)
-  for (const entry of Object.values(files)) assert.ok(!strFromU8(entry).includes(r.note))
-  r.note = 'api_key = example'
-  await assert.rejects(productionZip(r, 'zh', false), /密钥/)
-  r.note = ''
-  r.custom.outfit.name = 'unsafe\u202einput'
-  await assert.rejects(productionZip(r, 'zh', false), /控制字符/)
-  const text = unzipSync(await productionZip(page(425), 'en', false))
-  const manifest = JSON.parse(strFromU8(text['shot.json']))
-  assert.equal(manifest.aspectRatio, '3:4')
-  assert.equal(manifest.shot.action, direction(page(425), 'en').motion)
-  assert.ok(manifest.shot.fabric.includes('weave'))
-  assert.ok(!manifest.size)
-  await assert.rejects(productionZip(page(425), 'zh', true), /参考图/)
 })
 test('comparison never reuses a stale sample after a note, edit, accent or aspect change', () => {
   const r = fromPreset(0)
@@ -138,7 +118,7 @@ test('comparison never reuses a stale sample after a note, edit, accent or aspec
   ])
     assert.equal(sampleFor({ ...r, ...mods }, pack), undefined)
   const ex = pack.examples[0]
-  assert.equal(sampleFor(structuredClone(ex.recipe), pack)?.title, ex.title)
+  assert.ok(sampleFor(structuredClone(ex.recipe), pack))
   assert.equal(sampleFor({ ...ex.recipe, note: '换颜色' }, pack), undefined)
 })
 test('photograph, COCO guidance and depth use one lens for every aspect', () => {
@@ -201,10 +181,8 @@ test('separate sleeves, appliqué and lining survive a prompt handoff without le
 
 test('tell the user when a separated drape is only a preview convention', async () => {
   const { shotChecks } = await import('../src/direction.ts')
-  const { pose3dPanel } = await import('../src/pose3d.ts')
   const s = page(253)
   assert.match(shotChecks(s).join(''), /分片显示/)
-  assert.match(pose3dPanel(s), /分片显示/)
   assert.doesNotMatch(direction(s).positive, /分片显示/)
   assert.doesNotMatch(shotChecks(page(430)).join(''), /分片显示/)
   const tight = change(s, { frame: 3 })

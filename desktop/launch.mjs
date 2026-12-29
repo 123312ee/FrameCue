@@ -292,9 +292,9 @@ async function main() {
         '.cmd。',
     )
   }
-  const glass = process.argv.includes('--glass')
-  if (glass && !['html', 'css', 'js'].every((ext) => existsSync(resolve(service, 'dist/glass.' + ext))))
-    throw Error('清透版文件不完整。请将试用包全部解压到含 Full.cmd 的文件夹。')
+  const core = process.argv.includes('--core')
+  if (core && !['html', 'css', 'js'].every((ext) => existsSync(resolve(service, 'dist/core.' + ext))))
+    throw Error('精简版文件不完整。请将升级包全部解压到含 Full.cmd 的文件夹。')
   if (!(await free(appPort)))
     throw Error('工作台端口 ' + appPort + ' 已占用。请先在原窗口按 Ctrl+C 退出。')
   const args = ['--host', '127.0.0.1', '--port', String(appPort), '--comfy-port', String(paintPort)]
@@ -318,7 +318,9 @@ async function main() {
         local(root, writer.find((f) => f.path.includes('mmproj')).path),
       )
       log(
-        '已配置 Qwen3-VL ' + (mode === 'writer4' ? '4B' : '2B') + '。在工坊使用时载入 CPU，空闲时释放。',
+        '已配置 Qwen3-VL ' +
+          (mode === 'writer4' ? '4B' : '2B') +
+          '。在编辑提示词或描述参考图时载入 CPU，空闲时释放。',
       )
     } else
       log(
@@ -340,10 +342,11 @@ async function main() {
         log(e.message, '\n保留创作台与可用的文字功能。')
       }
   }
-  const dest = home + (mode === 'compare' ? 'rain/index.html' : glass ? 'glass.html?ui=glass' : '')
+  const dest = home + (mode === 'compare' ? 'rain/index.html' : core ? 'core.html' : '')
+  const server = core ? 'tools/serve-core.mjs' : 'tools/serve.mjs'
   process.chdir(service)
-  process.argv = [process.execPath, resolve(service, 'tools/serve.mjs'), ...args]
-  await import('./service/tools/serve.mjs')
+  process.argv = [process.execPath, resolve(service, server), ...args]
+  await import('./service/' + server)
   log('本机工作台 ' + dest + '\n按 Ctrl+C 结束服务，关闭浏览器标签页后服务仍会保留。')
   for (let i = 0; i < 40; i++) {
     try {

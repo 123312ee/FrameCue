@@ -8,7 +8,6 @@ import {
   sub,
   dot,
   projectBody,
-  Y,
   type V,
   type Rig,
   type Axes,
@@ -381,98 +380,6 @@ function portraitSamples(
   }
 }
 
-function studio(ctx: CanvasRenderingContext2D, r: Rig, pr: Projection) {
-  const { width: w, height: h } = ctx.canvas
-  const { project, scale, basis } = pr
-  const background = ctx.createRadialGradient(
-    w * 0.45,
-    h * 0.36,
-    1,
-    w * 0.45,
-    h * 0.36,
-    Math.hypot(w, h) * 0.65,
-  )
-  background.addColorStop(0, '#fcfaf6')
-  background.addColorStop(1, '#dfdcd5')
-  ctx.fillStyle = background
-  ctx.fillRect(0, 0, w, h)
-  if (pr.underFloor) return
-  const [x, y] = project([0, 0, 0])
-  const high = clamp(dot(basis[2], Y) + r.root[1] / cameraDistance, 0.04, 1)
-  const radius = scale * 84
-  // A subdued world-space grid helps distinguish front/back foot placement.
-  ctx.save()
-  const grid = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.7)
-  grid.addColorStop(0, '#6c635950')
-  grid.addColorStop(1, '#83776b00')
-  ctx.strokeStyle = grid
-  ctx.lineWidth = Math.max(0.5, h * 0.001)
-  ctx.beginPath()
-  for (let j = -144; j <= 144; j += 18) {
-    for (const s of [true, false]) {
-      const [a, b] = project(s ? [j, 0, -144] : [-144, 0, j])
-      const [c, d] = project(s ? [j, 0, 144] : [144, 0, j])
-      ctx.moveTo(a, b)
-      ctx.lineTo(c, d)
-    }
-  }
-  ctx.stroke()
-  function shadow(o: V, a: number, b: number, alpha: number) {
-    const [cx, cy, k] = project([o[0], 0, o[2]])
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.scale(a * scale * k, b * scale * k * Math.max(0.12, high))
-    const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
-    fill.addColorStop(0, 'rgba(59,39,31,' + alpha + ')')
-    fill.addColorStop(1, 'rgba(59,39,31,0)')
-    ctx.fillStyle = fill
-    ctx.fillRect(-1, -1, 2, 2)
-    ctx.restore()
-  }
-  shadow(r.root, 53, 44, 0.19)
-  for (const leg of r.legs) {
-    if (leg.ankle[1] < 18) shadow(leg.ankle, 16, 18, 0.37)
-    if (leg.knee[1] < 16) shadow(leg.knee, 14, 14, 0.26)
-  }
-  ctx.restore()
-}
-
-function skeleton(ctx: CanvasRenderingContext2D, r: Rig, pr: Projection) {
-  const w = clamp(pr.scale * 0.7, ctx.canvas.height / 256, ctx.canvas.height / 80)
-  const line = (points: V[], color: string) => {
-    const screen = points.map(pr.project)
-    ctx.beginPath()
-    screen.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#fff9ef'
-    ctx.lineWidth = 1.86 * w
-    ctx.stroke()
-    ctx.strokeStyle = color
-    ctx.lineWidth = w
-    ctx.stroke()
-    for (const [x, y] of screen) {
-      ctx.beginPath()
-      ctx.arc(x, y, w * 1.45, 0, 2 * Math.PI)
-      ctx.fillStyle = color
-      ctx.fill()
-      ctx.strokeStyle = '#fffaf5'
-      ctx.lineWidth = 0.57 * w
-      ctx.stroke()
-    }
-  }
-  line([r.root, r.collar, r.head], '#31394b')
-  for (const [i, arm] of r.arms.entries()) {
-    const leg = r.legs[i]
-    const ink = arm.side < 0 ? '#e6542a' : '#226b9f'
-    line([r.collar, arm.shoulder, arm.elbow, arm.wrist, arm.palm], ink)
-    line([r.root, leg.hip, leg.knee, leg.ankle], ink)
-  }
-}
-
-/** The raster stores reciprocal camera depth. Larger values are nearer.
- * Reserve black for background. Use the full mesh range to avoid jumps
- * in contrast while panning across a cropped figure. */
 export function depthImage(buffer: Float32Array, screen: Float32Array, pixels: Uint8ClampedArray) {
   let far = Infinity,
     near = -Infinity
@@ -496,68 +403,4 @@ export function depthImage(buffer: Float32Array, screen: Float32Array, pixels: U
     pixels[p + 3] = 255
   }
   return any
-}
-export function painter(mesh: Mesh, r: Rig) {
-  const layer = document.createElement('canvas')
-  const ink = layer.getContext('2d')
-  if (!ink) throw Error('无法创建三维预览画布。')
-  let rgba: ImageData | undefined,
-    depth = new Float32Array(0)
-  const draw = (
-    canvas: HTMLCanvasElement,
-    view: Camera,
-    showBones: boolean,
-    smooth = false,
-    showDepth = false,
-    frozen?: FrozenSensor,
-    art?: (actor: HTMLCanvasElement, projection: ReturnType<typeof projectMesh>) => HTMLCanvasElement,
-  ) => {
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw Error('浏览器没有启用画布。')
-    // Native-resolution canvases avoid fractional CSS resampling artifacts.
-    // Supersample stills only, bounding the extra buffers on high-DPI devices.
-    const factor = smooth ? clamp(1440 / Math.max(canvas.width, canvas.height), 1, 2) : 1
-    const w = Math.ceil(canvas.width * factor),
-      h = Math.ceil(canvas.height * factor)
-    if (!rgba || rgba.width !== w || rgba.height !== h) {
-      layer.width = w
-      layer.height = h
-      rgba = ink.createImageData(w, h)
-      depth = new Float32Array(w * h)
-    }
-    const pr = projectMesh(mesh, r, view, w, h, frozen)
-    const stage = factor === 1 ? pr : projectMesh(mesh, r, view, canvas.width, canvas.height, frozen)
-    const composite = !showDepth && !showBones ? art : undefined
-    if (!showDepth && !composite) studio(ctx, r, stage)
-    raster(
-      mesh,
-      pr,
-      w,
-      h,
-      rgba.data,
-      depth,
-      smooth && !showDepth && !showBones && factor < 2 ? r.head : undefined,
-    )
-    if (smooth && !showBones && !showDepth) {
-      finish(pr, w, h, rgba.data, depth)
-      // Small canvases already get 2× supersampling in each dimension.
-      if (factor < 2) smoothContours(mesh, pr, w, h, rgba.data, depth)
-    }
-    const visible = !showDepth || depthImage(depth, pr.screen, rgba.data)
-    ink.putImageData(rgba, 0, 0)
-    ctx.globalAlpha = showBones && !showDepth ? 0.35 : 1
-    ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(composite ? composite(layer, pr) : layer, 0, 0, canvas.width, canvas.height)
-    ctx.globalAlpha = 1
-    if (showBones && !showDepth) skeleton(ctx, r, stage)
-    return visible
-  }
-  // A dragged wrist changes the geometry every frame, not the sensor.
-  // Reuse the offscreen canvas, color image and depth allocation.
-  return Object.assign(draw, {
-    setScene(nextMesh: Mesh, nextRig: Rig) {
-      mesh = nextMesh
-      r = nextRig
-    },
-  })
 }

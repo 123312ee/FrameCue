@@ -19,6 +19,9 @@ export function cutNeck(p: Piece, d: Design): Piece['neck'] {
   if (/细肩带|吊带/.test(s)) return 'strap'
   if (/圆领/.test(s)) return 'round'
   const byForm: Record<string, Piece['neck']> = {
+    bra: 'strap',
+    bustier: 'heart',
+    teddy: 'strap',
     halter: 'halter',
     wrap: 'v',
     slip: 'strap',
@@ -57,7 +60,21 @@ export function cutSleeve(p: Piece, d: Design): NonNullable<Piece['sleeve']> {
   if (/五分袖|及肘|七分袖/.test(s)) return 'elbow'
   if (/长袖/.test(s)) return 'long'
   if (
-    ['slip', 'strap', 'halter', 'bandeau', 'one', 'gown', 'off', 'tank', 'swim', 'vest'].includes(d.form)
+    [
+      'slip',
+      'strap',
+      'halter',
+      'bandeau',
+      'one',
+      'gown',
+      'off',
+      'tank',
+      'swim',
+      'vest',
+      'bra',
+      'bustier',
+      'teddy',
+    ].includes(d.form)
   )
     return 'bare'
   if (d.form === 'puff') return 'puff'

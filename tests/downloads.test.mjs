@@ -7,7 +7,6 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { unzipSync, strFromU8 } from 'fflate'
 import meta from '../package.json' with { type: 'json' }
-import { help } from '../src/dialogs.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const version = meta.version
@@ -20,7 +19,6 @@ const make = (tool, target) =>
 test('first-use instructions point to the same edition as the public downloads', async () => {
   const readme = await readFile(join(root, 'README.md'), 'utf8')
   for (const link of readme.matchAll(/refs\/tags\/downloads-v([^/]+)\//g)) assert.equal(link[1], version)
-  assert.ok(help(true).includes('FrameCue ' + version.split('.').slice(0, 2).join('.')))
   const quickStart = await readFile(join(root, 'docs/start-here.txt'), 'utf8')
   assert.ok(quickStart.includes('FrameCue.html'))
   assert.ok(quickStart.includes('#007'))

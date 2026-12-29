@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { places, placeEntries, placeSvg, withPlaces } from '../src/places.ts'
+import { places, placeEntries, withPlaces } from '../src/places.ts'
 import { catalog, isSelected, matches, favoriteKey } from '../src/library.ts'
 import { selectEntry } from '../src/packs.ts'
 import { fromPreset, prompt, readCustom, readRecipe } from '../src/engine.ts'
@@ -124,28 +124,4 @@ test('Furniture and sports requirements are driven by the scene, not its base sk
     r.custom.pose = { code: 'TEST', name: '动作', zh: '动作', requires: [need] }
     assert.equal(compatible(r), expected, code + ' ' + need)
   }
-})
-test('All original SVGs are deterministic, local, renderable as images and free of executable or external content', async () => {
-  const originals = new Set()
-  let bytes = 0
-  for (const [i, p] of places.entries()) {
-    const v = placeEntries[i].visual
-    const svg = placeSvg(p.code)
-    assert.equal(svg, placeSvg(p.code))
-    assert.match(svg, /^<svg [^>]*viewBox="0 0 480 640"/)
-    assert.match(svg, /<\/svg>$/)
-    assert.doesNotMatch(
-      svg,
-      /<script|<foreignObject|<image|href=|onload|javascript:|data:|url\((?!#[a-z]+\))|@[a-z]|undefined|NaN|Infinity|opacity="-|(?:width|height)="-/i,
-    )
-    assert.ok(svg.length < 64000)
-    bytes += Buffer.byteLength(svg)
-    originals.add(svg)
-    assert.equal(v.aspect, 0.75)
-    assert.match(v.url, /^blob:/)
-    assert.equal(await (await fetch(v.url)).text(), svg)
-  }
-  assert.equal(originals.size, places.length)
-  assert.ok(bytes < 3 * 1024 * 1024)
-  assert.throws(() => placeSvg('https://example.invalid/foo.svg'))
 })

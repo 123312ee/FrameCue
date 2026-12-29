@@ -4,10 +4,8 @@ import { catalog, findRecipes, changesFromBook } from '../src/library.ts'
 import { readSaved, snapshot, exportSaved, change } from '../src/engine.ts'
 import { ratios } from '../src/catalog.ts'
 import { direction } from '../src/direction.ts'
-import { poseViewport } from '../src/pose3d.ts'
 import { readSavedView, resumeView, saveView, frameSize } from '../src/saved-view.ts'
 import { replayOrbit } from '../src/sample-view.ts'
-import { addSaved } from '../src/saving.ts'
 
 const recipe = structuredClone(catalog().recipeBook[46].recipe)
 recipe.ratio = 0
@@ -39,10 +37,6 @@ test('a saved lens restores its joint grid and prompt, without a bitmap, mesh or
     direction(recipe, 'en', false, replayOrbit(recipe, original)).positive,
   )
   assert.equal(findRecipes([saved], '机位').length, 1)
-  assert.equal(addSaved([saved], entry).length, 1)
-  const moved = structuredClone(saved)
-  moved.orbit.view.panX = 0
-  assert.equal(addSaved([saved], moved).length, 2)
 })
 
 test('free viewport and selected ratio cameras keep the saved pixel grid on another display', () => {
@@ -58,7 +52,7 @@ test('free viewport and selected ratio cameras keep the saved pixel grid on anot
     [390, 456],
     [576, 659],
   ]) {
-    const { w, h } = poseViewport(width, height)
+    const { w, h } = frameSize(width, height)
     const row = {
       title: 'Free view',
       recipe,
@@ -66,11 +60,9 @@ test('free viewport and selected ratio cameras keep the saved pixel grid on anot
     }
     const stored = fromFile(row).orbit
     const settings = resumeView(stored, 4)
-    const phone = poseViewport(278, 348, undefined, settings.size)
+    const phone = settings.size
     assert.equal(phone.w, w)
     assert.equal(phone.h, h)
-    assert.ok(phone.screenW <= 265 && phone.screenH <= 335)
-    assert.ok(Math.abs(phone.screenW / phone.screenH - w / h) < 1e-7)
     assert.deepEqual(saveView(replayOrbit(recipe, stored), false), row.orbit)
   }
 })

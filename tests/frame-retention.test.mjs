@@ -5,14 +5,7 @@ import { poseScene } from '../src/pose3d-scene.ts'
 import { initialOrbit } from '../src/pose3d-rig.ts'
 import { studioOrbitCamera } from '../src/pose3d-render.ts'
 import { captureOrbit, orbitPrompt, orbitFrame } from '../src/orbit-shot.ts'
-import { interpretIdea } from '../src/compose.ts'
-import { readParagraphs } from '../src/brief.ts'
-import { clipDraft, clipTokens } from '../src/clip.ts'
-const source = interpretIdea(
-  fromPreset(0),
-  '咖啡厅，白色衬衫、浅蓝色牛仔裤，双手捧杯，手机半身照，窗边光，3:4',
-  new Set(),
-).recipe
+const source = fromPreset(0)
 function shot(r, editing = false) {
   const { mesh, rig } = poseScene(r)
   const { yaw, pitch } = initialOrbit(rig, r.parts.angle)
@@ -27,39 +20,21 @@ function shot(r, editing = false) {
   )
   assert.ok(o)
   const blocks = orbitPrompt(r, orbitFrame(r, o), o, 'sd', false).blocks
-  const fields = clipDraft(readParagraphs(blocks))
-  return { o, view, fields, text: Object.values(fields).join(', ') }
+  return { o, view, text: blocks.map((x) => x.text).join(' ') }
 }
 test('the ordinary 3D launch respects all five chosen crops; joint editing keeps the full rig accessible', () => {
   for (const [frame, expected] of [
-    /waist up/,
-    /full body/,
-    /knee length/,
-    /close up/,
+    /waist-up/,
+    /entire silhouette|full figure/,
+    /near the knees/,
+    /close framing/,
     /mid-thigh/,
   ].entries()) {
-    const { o, fields, text } = shot(change(source, { frame }, new Set()))
+    const { o, text } = shot(change(source, { frame }, new Set()))
     assert.equal(o.frame, frame)
-    assert.match(fields.camera, expected)
-    assert.ok(clipTokens(text) <= 75)
-    if (frame === 3) assert.doesNotMatch(fields.pose, /mug/)
-    else assert.match(fields.pose, /holding white ceramic mug in both hands/)
+    assert.match(text, expected)
   }
   assert.equal(shot(source, true).o.frame, 1)
-})
-test('the café prompt prioritises the cup and grip without sacrificing framing, fabric and location', () => {
-  const { text } = shot(source)
-  for (const phrase of [
-    'waist up',
-    'white rolled-sleeve shirt',
-    'linen',
-    'light blue high waist jeans',
-    'holding white ceramic mug in both hands',
-    'wooden cafe',
-    'soft window light',
-    'smartphone photo',
-  ])
-    assert.ok(text.includes(phrase), text)
 })
 test('a tailored shirt surrounds the neck, with outward-facing left and right folded panels', async () => {
   const { turnedCollar, shirtOpening } = await import('../src/pose3d-shirt.ts')

@@ -17,10 +17,9 @@ import {
 } from '../src/engine.ts'
 import { compatible, supports } from '../src/support.ts'
 import { batch } from '../src/mix.ts'
-import { board } from '../src/board.ts'
+import { visualFor } from '../src/board.ts'
 import { fields, poses, ratios } from '../src/catalog.ts'
 import { studioPose } from '../src/skeleton.ts'
-import { fitRecipe } from '../src/controls.ts'
 const pack = catalog()
 const cards = (kind) => pack.entries.filter((e) => e.kind === kind)
 const get = (code) => pack.entries.find((e) => e.data.code === code)
@@ -72,7 +71,7 @@ test('published looks have unique triplets, coherent support and portable prompt
     assert.equal(compatible(r), true, key)
     assert.deepEqual(problems(r), [], key)
     assert.deepEqual(reviewNotes(r), [], key)
-    assert.doesNotMatch(board(r, pack), /undefined|NaN|<script/)
+    for (const k of ['pose', 'scene', 'outfit']) assert.ok(visualFor(r, k, pack))
     for (const lang of ['zh', 'en', 'sd']) {
       const p = prompt(r, lang)
       assert.equal(p.blocks.length, 5, key)
@@ -152,19 +151,6 @@ test('no support-dependent action is stranded, including mirror and sofa actions
     const pool = batch(sofa, pack, new Set(), '173821', mode, 0, 256)
     assert.ok(pool.list.every(compatible))
   }
-})
-test('the fitting room preserves the base recipe, explicit framing locks and hidden legs', () => {
-  const base = fromPreset(0),
-    before = structuredClone(base)
-  const fit = (r, k, locks = []) =>
-    fitRecipe(r, { parts: { ...r.parts, ...k }, tab: 'shoes', locks: new Set(locks) })
-  assert.equal(fit(base, { shoes: 8 }).parts.frame, 1)
-  assert.equal(fit(base, { hosiery: 3 }).parts.frame, 2)
-  assert.equal(fit(base, { shoes: 8 }, ['frame']).parts.frame, base.parts.frame)
-  const fixed = fit(look('I21'), { shoes: 5 })
-  assert.equal(fixed.parts.frame, 0)
-  assert.doesNotMatch(prompt(fixed).positive, /猫跟/)
-  assert.deepEqual(base, before)
 })
 test('when a crop would hide a wrist it is flagged before pose export', () => {
   let visible = 0

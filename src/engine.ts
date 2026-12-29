@@ -127,6 +127,7 @@ export type Language = 'zh' | 'en' | 'sd'
 export type TrialSettings = { pass: 'quick' | 'fine'; seed: number; pose: boolean; adapt: boolean }
 export type PlanSettings = { client: Client; model: ImageModel; size: string; include: boolean }
 export type Saved = {
+  private?: true
   title: string
   recipe: Recipe
   shot?: TrialSettings
@@ -338,6 +339,7 @@ export function readSaved(obj: unknown): Saved[] {
   return obj.items.map((s) => {
     if (!is(s) || !clean(s.title)) throw Error('方案缺少名字')
     const item: Saved = { title: clean(s.title, 50), recipe: readRecipe(s.recipe) }
+    if (s.private === true) item.private = true
     if (s.locks != null) {
       if (
         !Array.isArray(s.locks) ||

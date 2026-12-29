@@ -52,7 +52,7 @@ export async function openFolder(groups, application) {
     }
     await Promise.all([processGroup(), processGroup()])
     await load(application)
-    if (!document.querySelector('#app .topline')) throw Error('Startup failed')
+    if (!document.querySelector('#app #top')) throw Error('Startup failed')
   } catch {
     failed = true
     progress.hidden = true

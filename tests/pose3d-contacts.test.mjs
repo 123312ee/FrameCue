@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fields, ratios } from '../src/catalog.ts'
-import { drawing, studioJoints } from '../src/drawing.ts'
+import { studioJoints } from '../src/drawing.ts'
 import { change } from '../src/engine.ts'
 import { catalog } from '../src/library.ts'
 import { orbitMotion } from '../src/orbit-motion.ts'
@@ -84,7 +84,7 @@ test('studio and production keep the authored contacts in frame across builds an
   for (const source of recipes) {
     if (!poseRig(source).contact) continue
     const r = structuredClone(source)
-    assert.doesNotMatch(drawing(r), /NaN|Infinity/)
+    assert.ok(studioJoints(r).every((p) => [p.x, p.y].every(Number.isFinite)))
     for (const build of fields.build.keys()) {
       r.parts.build = build
       const rig = poseRig(r)

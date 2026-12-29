@@ -11,6 +11,7 @@ export type Detection = {
 type Color = { hex: string; name: string }
 export type Palette = { colors: Color[]; contrast: string; light: string; vertical: string }
 export type Report = {
+  unavailable?: string
   palette: Palette
   boxes: Detection[]
   poses: Point[][]

@@ -1,32 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { limitFocus, detailTargets } from '../src/compare-detail.ts'
 import { catalog } from '../src/library.ts'
-import { poseDocument } from '../src/skeleton.ts'
 import { direction, studioFrame } from '../src/direction.ts'
 import { requestFor } from '../src/shoot.ts'
 import { poseRig, fittedRig, projectBody } from '../src/pose3d-rig.ts'
 import { sampleOrbit } from '../src/sample-view.ts'
-
-test('inspection clamps at image edges, and omits missing regions', () => {
-  assert.deepEqual(limitFocus({ x: -1, y: 1.5, scale: 4 }), { x: 0.125, y: 0.875, scale: 4 })
-  assert.deepEqual(limitFocus({ x: -1, y: 1.5, scale: 0.5 }), { x: 0.5, y: 0.5, scale: 1 })
-  const p = Array.from({ length: 18 }, () => ({ x: 0, y: 0, v: 0 }))
-  const visible = () => detailTargets(poseDocument(p, 1001, 1001))
-  assert.deepEqual(visible(), [])
-  p[4] = { x: 0.7, y: 0.6, v: 0.98 }
-  assert.deepEqual(
-    visible().map((t) => t.id),
-    ['hand'],
-  )
-  assert.equal(visible()[0].focus.x, 0.7)
-  p[7] = { x: 0.3, y: 0.3, v: 1 }
-  const hands = visible()[0].focus
-  assert.equal(hands.x, 0.5)
-  assert.ok(hands.scale > 1 && hands.scale <= 2.5)
-  p[0] = { x: 0.02, y: 0.02, v: 1 }
-  assert.deepEqual(visible()[0].focus, { x: 0.125, y: 0.125, scale: 4 })
-})
 
 test('the renderer follows the current pose and the instructions omit unseen eyes across built-in views', () => {
   const pack = catalog()

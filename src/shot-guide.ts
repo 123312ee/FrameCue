@@ -11,11 +11,11 @@ import { sampleOrbit } from './sample-view.ts'
 import { studioFrame } from './direction.ts'
 import { poseDocument, renderSkeleton } from './skeleton.ts'
 
-export function cameraGuide(original: Recipe, edge = 1500, pack?: Pack) {
+export function cameraGuide(original: Recipe, edge = 1500, pack?: Pack, quick = false) {
   const selected = sampleOrbit(original, pack, edge)
   if (selected) return selected.guide
   const r = studioFrame(original)
-  const { mesh, rig } = poseScene(r)
+  const { mesh, rig } = poseScene(r, quick ? 'interaction' : false)
   const lens = fittedRig(r, rig)
   const factor = Math.min(2048, Math.max(100, edge)) / Math.max(lens.w, lens.h)
   const w = Math.round(lens.w * factor),
@@ -42,13 +42,15 @@ export type Guide = Omit<ReturnType<typeof cameraGuide>, 'projection'> & {
   projection: ReturnType<typeof projectMesh>
 }
 
-export function surface(g: Guide, detailed = false) {
+export function surface(g: Guide, detailed = false, moving = false) {
   const { w, h } = g
   const pixels = new Uint8ClampedArray(w * h * 4)
   const depth = new Float32Array(w * h)
   raster(g.mesh, g.projection, w, h, pixels, depth, detailed ? g.rig.head : undefined)
-  finish(g.projection, w, h, pixels, depth)
-  smoothContours(g.mesh, g.projection, w, h, pixels, depth)
+  if (!moving) {
+    finish(g.projection, w, h, pixels, depth)
+    smoothContours(g.mesh, g.projection, w, h, pixels, depth)
+  }
   return { pixels, depth }
 }
 export function canvasFor(w: number, h: number) {
@@ -59,7 +61,7 @@ export function canvasFor(w: number, h: number) {
   if (!ctx) throw Error('浏览器无法打开画布。请先关闭其他大图。')
   return { c, ctx }
 }
-function layer(a: Uint8ClampedArray, w: number, h: number) {
+export function layer(a: Uint8ClampedArray, w: number, h: number) {
   const { c, ctx } = canvasFor(w, h)
   const image = ctx.createImageData(w, h)
   image.data.set(a)
@@ -216,94 +218,4 @@ export async function guideImages(r: Recipe, pack?: Pack, edge = 1500, snapshot?
   const place = await sceneCard(r, pack).catch(() => undefined)
   const composition = stageArt(actor, r, place, g)
   return { actor, pose, matte, place, composition, doc: g.doc }
-}
-export type GuideImages = Awaited<ReturnType<typeof guideImages>>
-
-// The board shows the selected look in the actual pose, not the clothes of
-// the original gesture card. Keep the exact source available in the gallery.
-// Work on the visible stage only. Tiny saved-item thumbnails stay lightweight.
-export function enrichStage(root: HTMLElement, r: Recipe, flat = false, pack?: Pack) {
-  const scene = root.querySelector<HTMLElement>('.desk .stage, .expanded, .shot-mat')
-  if (scene) requestAnimationFrame(() => paintStage(scene, r, flat, pack))
-}
-
-// Each tile uses its own recipe and DOM node. Schedule at most one new model
-// per frame so opening a set of three doesn't block the first interaction.
-// A vote rebuilds the buttons but must leave the same three previews in place.
-export function enrichTiles(
-  root: HTMLElement,
-  selector: string,
-  recipes: Recipe[],
-  pack?: Pack,
-  reuse?: WeakMap<Recipe, HTMLCanvasElement>,
-) {
-  const pending: [HTMLElement, Recipe][] = []
-  root.querySelectorAll<HTMLElement>(selector).forEach((node, i) => {
-    const r = recipes[i]
-    if (!r) return
-    const cached = reuse?.get(r)
-    const vector = node.querySelector('.sketch svg.fashion')
-    if (vector && cached && !cached.isConnected) {
-      vector.replaceWith(cached)
-      cached.parentElement?.classList.add('fc-lit')
-    } else pending.push([node, r])
-  })
-  const next = () => {
-    const item = pending.shift()
-    if (!item) return
-    const [node, r] = item
-    if (node.isConnected) paintStage(node, r, false, pack, reuse)
-    if (pending.length) requestAnimationFrame(next)
-  }
-  if (pending.length) requestAnimationFrame(next)
-}
-function paintStage(
-  scene: HTMLElement,
-  r: Recipe,
-  flat: boolean,
-  pack?: Pack,
-  reuse?: WeakMap<Recipe, HTMLCanvasElement>,
-) {
-  if (!scene.isConnected) return
-  const pose = scene.querySelector<HTMLElement>('.board .b-pose .board-img')
-  const vector = scene.querySelector<SVGSVGElement>('.sketch svg.fashion')
-  const art = pose || (!flat ? vector : null)
-  if (!art) return
-  try {
-    const size = art.getBoundingClientRect()
-    if (size.width < 1 || size.height < 1) return
-    const g = cameraGuide(r, Math.min(1400, Math.max(size.width, size.height) * 2), pack)
-    const { pixels } = surface(g, true)
-    const canvas = layer(pixels, g.w, g.h)
-    const ctx = canvas.getContext('2d')!
-    canvas.setAttribute('aria-hidden', 'true')
-    if (!art.isConnected) return
-    if (pose) {
-      ctx.save()
-      ctx.globalCompositeOperation = 'destination-over'
-      groundShadow(ctx, g)
-      ctx.restore()
-      canvas.className = 'board-actor'
-      pose.replaceChildren(canvas)
-    } else {
-      canvas.className = 'fashion fc-surface'
-      art.replaceWith(canvas)
-      // Replace the provisional cutout once the selected local background
-      // has decoded. Do not paint a late result into a changed selection.
-      void sceneCard(r, pack)
-        .catch(() => undefined)
-        .then((bg) => {
-          if (!canvas.isConnected) return
-          const picture = stageArt(canvas, r, bg, g)
-          ctx.drawImage(picture, 0, 0)
-          canvas.parentElement?.classList.add('fc-lit')
-          reuse?.set(r, canvas)
-        })
-        .catch(() => {
-          /* Leave the ungraded cutout visible. */
-        })
-    }
-  } catch {
-    /* Vector or original card remains available on canvas failure. */
-  }
 }

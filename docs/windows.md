@@ -1,74 +1,35 @@
-# Windows 本地版
+# Windows 10 / 11 x64
 
-适用 Windows 10 / 11 x64。以 RTX 5060 8 GB、32 GB 系统内存为目标配置。工作台沿用浏览器界面。完整模式把写稿交给 CPU，显卡留给 ComfyUI。**开发机是 Linux CPU 环境。本文中的显存预留值是配置，实际峰值、速度、驱动和 Windows 启动行为要在目标机器测量。**
+## 在 2.0 旁边安装
 
-## 第一次打开
+1. 在旧版「我的方案」导出备份。回到启动窗口按 Ctrl+C，等服务关闭。
+2. 将并行升级 ZIP 直接解压到含 `Full.cmd`、`runtime` 和 `service` 的 2.0 目录。确认 `Core-Start.cmd` 和 `Full.cmd` 在同一级。
+3. 双击 `Core-Start.cmd`，或在已有完整模型的目录双击 `Core.cmd`。浏览器未自动打开时访问 [本机新版](http://127.0.0.1:17382/core.html)。
+4. 在原浏览器的「我的方案」点「导入旧版记录」。请检查导入结果，然后再导出一份新版备份。
 
-1. 把整个包解压到本地 NTFS 盘的短路径，如 `D:\FrameCue`，建议留 30 GB。检查包内 `runtime`、`service` 和启动脚本处在同一层。更新 NVIDIA 驱动，安装 [Visual C++ 2015–2022 x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
-2. 双击 `Start.cmd` 先看选款。它不下载模型，也不需要 API 密钥。工作台地址为 `http://127.0.0.1:17382/`。切换入口前，在旧窗口按 Ctrl + C 退出。
-3. 按下表选择安装与启动入口。**公开轻量包不附模型权重。** 下载工具只处理缺少的组件，验证文件大小和 SHA-256。网络中断可再次运行。需连接 GitHub 和 Hugging Face，使用前阅读对应许可证。
-4. 本机出图先看显卡和空间，再用 `Full.cmd`。第一次会解开 ComfyUI 便携包。它在 `127.0.0.1:18188` 运行，写手在首次使用时加载。请保留命令窗口。绘图服务失败时工作台仍可使用，按窗口提示检查问题。
+升级包仅增加文件，复用 2.0 的图卡、运行库、个人素材和模型。另有 `Core-Low-VRAM.cmd`、`Core-Writer.cmd`、`Core-External-Comfy.cmd`。如需返回旧版，结束新服务后用原来的 `Start.cmd` 或 `Full.cmd`。两个版本共用端口，不能同时打开服务。曾经自行修改过同名 Core 文件时，请先备份。
 
-| 想做什么 | 首次准备 | 启动 |
-| --- | --- | --- |
-| 搭配、看 3D、手改和导出 | 无 | `Start.cmd` |
-| 参考图反推、扩写、按段落改写 | `Download-Writer.cmd` | `Writer.cmd` |
-| 同时使用本机语言、视觉和绘图模型 | `Download-Models.cmd` 或使用已带模型的完整包 | `Full.cmd` |
-| 显存紧张时换低占用模式 | 同上 | `Low-VRAM.cmd` |
-| 已有本机 ComfyUI | 先自行启动 8188。写手模型可选 | `External-Comfy.cmd` |
-| 另试 Qwen3-VL 4B | 标准完整组件及 `Download-4B.cmd` | `Full-4B.cmd` |
-| 沿用旧包里能匹配的模型 | `Import-Models.cmd` 里拖入旧根目录，核验后只复制，缺少的用 `Download-Models.cmd` 补齐 | `Full.cmd` |
+## 新安装
 
-**离线使用** 安装后不必保持联网。绘图和写手均在本机运行。预览和本地保存需要浏览器。若用外接服务，检查它的网络、存储和隐私选项。通过本机绘图生成的图片在 `Pictures` 内，送入 ComfyUI 的原图与引导图可能留在引擎的输入和临时文件夹里。
+将便携包完整解压到本地短路径，例如 `D:\FrameCue`。启动脚本需要可写目录。带模型版本建议至少留 35 GB 空间，使用 NTFS。更新 NVIDIA 驱动并安装 [微软 VC++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。不要在压缩软件内部直接双击启动文件。
 
-## 8 GB 显存先试这套
-
-- 标准模式预留 1 GiB，低显存模式预留 1.6 GiB 并使用 CPU 解码，减少显存压力。动态显存管理和驱动版本会影响实际占用。
-- 选「轻快 · LCM 1.5」，单张 480 × 640，先看手脚和构图。默认使用配套的 Realistic Vision、VAE、LCM LoRA。场景或动作容易漂移时，使用「跟随当前构图」。先核对底图与骨架，再试不同的重绘幅度。
-- 按原比例逐级提高尺寸。出现显存不足先回到单张小尺寸，关掉其他显存占用较高的程序，再试 `Low-VRAM.cmd`。不要同时开两套本机绘图服务。
-- 选择了 SDXL、FLUX 等文字模板不代表已安装相应模型。需要自己的权重和兼容的工作流。默认关闭第三方节点。
-- 启动时先看 `Verify.cmd` 检出的显卡、显存、驱动和组件。保持 `Full.cmd` 窗口打开，双击 `Test-GPU.cmd` 请求一次真实出图。首次成功后再试 `Test-GPU-20.cmd` 连续 20 张。脚本在根目录写出同名 `-result.json` 并占用 GPU 和磁盘。请勿在工作期间重复运行。
-
-## 读懂本机报告
-
-把 [报告阅读器](device-check.html) 通过 GitHub 的 Download raw file 按钮保存为 HTML。双击打开，选择运行结束后的 `Test-GPU-result.json` 或 `Test-GPU-20-result.json`。也可以把文件拖入页面。阅读器只在浏览器内解析，断网也可以使用。内置的 20 张示例来自开发环境的 Linux CPU 实测。
-
-- **首张耗时**可能包含加载模型的时间。连续耗时取第二张开始的中位数。
-- **最低可用显存**来自引擎的间隔采样，可能错过瞬时峰值。单击柱形切换记录，按左右方向键逐张检查。
-- **检查未完成**时先看启动窗口。只运行 `Start.cmd` 时没有本地引擎。出现 `WinError 126`、`shm.dll` 或 `VCRUNTIME140_THREADS.dll` 加载错误时，可先安装或修复[微软官方 Visual C++ x64 运行库](https://aka.ms/vc14/vc_redist.x64.exe)，按提示重启系统，更新 NVIDIA 驱动，再试 `Full.cmd`。请勿从不明网站下载单个 DLL。
-
-每次执行同一个测试会重写同名 JSON。若要比较两种显存模式，先将第一次的报告改名保留，再切换入口。
-
-更多操作见[工坊](workshop.md)与[ComfyUI 使用说明](comfy.md)。[选型与运行成本](architecture.md)列出了本机模式的取舍。
-
-## 从源码生成公开便携包
-
-需要 Python 3.11+、Node.js 22.14+、npm，以及[运行源码](../README.md#从源码运行)所需的构建依赖。输入放在独立文件夹。下面的文件名区分大小写。
-
-| 文件 | 来源 |
+| 启动文件 | 用途 |
 | --- | --- |
-| `node-v22.24.0-win-x64.zip` | [Node.js 官方发行目录](https://nodejs.org/dist/v22.24.0/) |
-| `llama-b13792-bin-win-cpu-x64.zip`、`llama-LICENSE.txt` | [llama.cpp b13792](https://github.com/ggml-org/llama.cpp/releases/tag/b13792) 和该标签的 LICENSE |
-| `7za.exe`、`7zip-LICENSE.txt`、`7z2606-src.tar.xz` | [7-Zip 26.06](https://github.com/ip7z/7zip/releases/tag/26.06)。从 `7z2606-extra.7z` 提取 `x64/7za.exe` 与许可文本 |
-| `ComfyUI-0.50.0-source.tar.gz`、`ComfyUI-LICENSE.txt` | [v0.50.0 源码归档](https://codeload.github.com/Comfy-Org/ComfyUI/tar.gz/refs/tags/v0.50.0) 及其中的 LICENSE |
+| `Start.cmd` | 选款、自由调姿、浏览器识图、编辑与导出。无需模型或密钥 |
+| `Writer.cmd` | 使用本地 Qwen3-VL 2B 读图和润色，CPU 推理 |
+| `Full.cmd` | 启动 Qwen 和 NVIDIA 版 ComfyUI，首次解压需要时间 |
+| `Low-VRAM.cmd` | 加大预留显存，VAE 转到 CPU，适合内存紧张的任务 |
+| `External-Comfy.cmd` | 接入自行启动的本机 8188 端口服务 |
+| `Verify.cmd` | 只读校验模型、运行库和驱动信息 |
+| `Download-Models.cmd` | 显式下载配套模型和 ComfyUI，按文件校验 |
+| `Import-Models.cmd` | 从已有安装目录复制并校验兼容模型 |
 
-`desktop/binaries.json` 和 `desktop/build-portable.py` 固定了二进制和源代码包的大小或校验值。若上游重新打包导致校验不符，请先核实具体版本与差异。构建目标必须是仓库外的全新路径。请使用干净检出，防止本机测试文件混入 `dist`。
+新安装打开 [本机工作台](http://127.0.0.1:17382/)。轻装包已带工作台和运行库，首次使用生成前运行模型下载或导入脚本。只有写词需求时可单独运行 `Download-Writer.cmd`。完整包含 2B 和配套绘图模型，4B 是可选升级。
 
-```powershell
-npm ci
-npm run setup
-npm run check
-python desktop/build-portable.py D:\FrameCue-deps D:\release\FrameCue
-```
+## 8 GB 显存与 32 GB 内存
 
-打包程序只复制公开构建、服务脚本和必要运行组件。运行时权重按 [binaries.json](../desktop/binaries.json) 与 [models.lock.json](../renderer/models.lock.json) 下载。组件授权见 [NOTICES](../desktop/NOTICES.md)。
+先用 3∶4、480 × 640、单张测试。确认构图后再提高分辨率。显存不足时关闭其他显存占用较大的程序再用低显存入口。系统内存不能等量替代显存。
 
-## 调试本机服务
+`Full.cmd` 保持运行时，`Test-GPU.cmd` 会生成一张图并写出报告，`Test-GPU-20.cmd` 会连续生成 20 张。两者都会使用显卡、电力与磁盘。用 `Device-Check.html` 在本地查看 JSON。实际峰值与显卡驱动、工作流和其他占用有关，不能由 CPU 测试推算。
 
-从仓库运行 `npm run build` 后可单独连接本机兼容端点。下面的 `local-model` 要改为服务实际接受的模型名。外接模型需要支持 OpenAI 兼容的聊天补全接口，读图还需要图像输入支持。
-
-```shell
-node tools/serve.mjs --host 127.0.0.1 --port 17382 --writer-port 8080 --writer-id local-model --comfy-port 8188
-```
-
-如使用本地 GGUF 文件，可用 `--writer` 指定 llama-server 可执行文件，用 `--writer-model` 和 `--writer-vision` 指定主模型和匹配的 mmproj。程序只在本机回环地址启用这类接口。不需要把密钥写进页面或模型目录。
+程序只绑定本机。浏览器标签页关闭后服务可能仍在运行，回到启动窗口用 Ctrl+C 退出。ComfyUI 可能保留输入、输出和缓存，备份时请单独处理。更多内容见 [随包指南](../desktop/README-zh.txt) 和 [组件来源](../desktop/NOTICES.md)。

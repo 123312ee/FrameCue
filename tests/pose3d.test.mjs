@@ -5,7 +5,6 @@ import { fromPreset, change, useProp } from '../src/engine.ts'
 import { fields, ratios } from '../src/catalog.ts'
 import { catalog } from '../src/library.ts'
 import { selectEntry } from '../src/packs.ts'
-import { closestAngle, pose3dPanel, poseViewport } from '../src/pose3d.ts'
 import { linePoseId } from '../src/shisei.ts'
 import {
   bend,
@@ -21,7 +20,6 @@ import {
   poseRig,
   sub,
 } from '../src/pose3d-rig.ts'
-import { lineDrawing } from '../src/pose3d-lines.ts'
 import { poseScene } from '../src/pose3d-scene.ts'
 import { camera, cameraJoints, projectMesh, raster } from '../src/pose3d-render.ts'
 
@@ -66,7 +64,7 @@ test('rig keeps bone lengths for the whole pose deck, all builds and extreme tar
   }
 })
 
-test('every trusted line pose has a real rig, transparent vector guide and 18 finite joints', () => {
+test('every trusted line pose has a real rig, and 18 finite joints', () => {
   assert.ok(lines.length >= 96)
   const forms = new Set()
   for (const card of lines) {
@@ -80,15 +78,7 @@ test('every trusted line pose has a real rig, transparent vector guide and 18 fi
       stops.slice(1).every((p, i) => p > stops[i]),
       expected,
     )
-    assert.deepEqual(
-      stops.map((p) => closestAngle(p, stops[1])),
-      [2, 0, 1, 3],
-      expected,
-    )
     forms.add(JSON.stringify(rig.plan))
-    const svg = lineDrawing(recipe, 'test')
-    assert.match(svg, /^<svg class="fashion"/)
-    assert.doesNotMatch(svg, /NaN|Infinity|<image|<script|https?:/)
     for (let angle = 0; angle < 4; angle++) {
       recipe.parts.angle = angle
       for (let i = 0; i < ratios.length; i++) {
@@ -132,7 +122,6 @@ test('new poses honor fingertip, support and gravity cues; edits use trusted pos
   const fake = structuredClone(heart)
   fake.custom.pose.zh += ' 修改'
   assert.equal(lineJoints(fake), undefined)
-  assert.equal(lineDrawing(fake, 'test'), undefined)
 })
 
 test('floor contact, crossing and hand placement agree with the reference poses across builds', () => {
@@ -263,18 +252,6 @@ test('depth buffering is independent of triangle order and camera yaw changes pr
   assert.deepEqual(render(0, reversed).depth, front.depth)
 })
 
-test('panel escapes untrusted names and offers only allowed camera writeback', () => {
-  const r = fromPreset(2)
-  r.custom.pose = { code: 'ZZ', name: '<img onerror="x">', zh: '站姿', fixedAngle: true }
-  const html = pose3dPanel(r)
-  assert.doesNotMatch(html, /<img|data-apply/)
-  assert.match(html, /&lt;img/)
-  assert.match(html, /tabindex="0"/)
-  assert.match(html, /data-do="close"/)
-  assert.match(pose3dPanel(fromPreset(2)), /data-apply/)
-  assert.deepEqual([-20, 0, 21, 90].map(closestAngle), [2, 0, 1, 3])
-})
-
 test('OpenPose coordinates follow arbitrary orbit and pan; far-side and out-of-frame points stay absent', () => {
   const w = 1080,
     h = 1350
@@ -358,87 +335,6 @@ test('line portraits zoom through five true sensor crops and respect upper-body 
         }
       }
   }
-})
-
-test('cropped SVG and control map use the same projected sockets, including reclining poses', () => {
-  for (const id of ['P033', 'P049', 'P051', 'P054', 'P055', 'P073', 'U001', 'U040']) {
-    const original = line(id)
-    const framing = new Set()
-    for (const frame of [3, 0, 4, 2, 1]) {
-      const recipe = change(original, { frame })
-      const svg = lineDrawing(recipe, 'crop')
-      assert.match(svg, /overflow="hidden"/)
-      assert.doesNotMatch(svg, /NaN|Infinity/)
-      framing.add(svg)
-      const { rig, w, h, project } = lineView(recipe)
-      const points = lineJoints(recipe)
-      const doc = poseDocument(points, 900, 1200)
-      const controls = doc.people[0].pose_keypoints_2d
-      const sockets = [
-        rig.collar,
-        ...rig.arms.flatMap((a) => [a.shoulder, a.elbow, a.wrist]),
-        ...rig.legs.flatMap((l) => [l.hip, l.knee, l.ankle]),
-      ]
-      for (const [index, socket] of sockets.entries()) {
-        const key = index + 1
-        const [x, y] = project(socket)
-        const p = points[key]
-        close(p.x, x / w)
-        close(p.y, y / h)
-        if (!p.v) assert.deepEqual(controls.slice(key * 3, key * 3 + 3), [0, 0, 0])
-        else assert.ok(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1)
-      }
-      if (['P049', 'P073'].includes(id)) {
-        assert.equal(points[10].v, Number(frame === 1))
-        assert.equal(points[9].v, Number(frame === 1 || frame === 2))
-        assert.equal(points[8].v, Number(frame !== 3))
-      }
-      if (id.startsWith('U')) assert.ok([9, 10, 12, 13].every((k) => !points[k].v))
-    }
-    assert.equal(framing.size, id.startsWith('U') ? 2 : 5)
-  }
-})
-
-test('selected aspect previews share one 1800 px output box and retain the same camera joints', () => {
-  const expected = [
-    [1350, 1800],
-    [1013, 1800],
-    [1800, 1800],
-    [1440, 1800],
-    [1800, 1200],
-  ]
-  const { mesh, rig } = poseScene(line('P033'))
-  const view = { ...camera(-47, 18), panX: 0.1, panY: -0.05, zoom: 1.21 }
-  for (const [w, h] of [
-    [576, 642],
-    [343, 296],
-    [197, 210],
-    [440, 162],
-  ]) {
-    const original = poseViewport(w, h)
-    assert.deepEqual([original.screenW, original.screenH], [w, h])
-    assert.equal(Math.max(original.w, original.h), 1800)
-    for (const ratio of ratios.keys()) {
-      const box = poseViewport(w, h, ratio)
-      assert.deepEqual([box.w, box.h], expected[ratio])
-      assert.ok(box.screenW < w && box.screenH < h)
-      close(box.screenW / box.screenH, box.w / box.h)
-      const shown = cameraJoints(mesh, rig, view, box.screenW, box.screenH)
-      const saved = cameraJoints(mesh, rig, view, box.w, box.h)
-      for (const [i, p] of shown.entries()) {
-        close(p.x, saved[i].x)
-        close(p.y, saved[i].y)
-        assert.equal(p.v, saved[i].v)
-      }
-    }
-  }
-  const r = fromPreset(0)
-  r.ratio = 1
-  const html = pose3dPanel(r, true)
-  assert.match(html, /跟随 9:16/)
-  assert.match(html, /value="selected" aria-pressed="true"/)
-  assert.match(html, /data-do="pose-return"/)
-  assert.doesNotMatch(html, /data-apply/)
 })
 
 test('a support at the shoulder turns both soles and torso while keeping the folded arms and gaze', () => {

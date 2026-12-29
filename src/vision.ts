@@ -41,42 +41,6 @@ function landmarks(pose: PoseLandmarker, input: HTMLCanvasElement): Point[][] {
     .detect(input)
     .landmarks.map((row) => row.map(({ x, y, visibility }) => ({ x, y, v: visibility ?? 1 })))
 }
-// The proof reader needs no palette, object or hand models. A warm scanner
-// can lend its tracker for one synchronous frame, without touching its draft.
-// If the user closes and immediately reopens a proof while WebAssembly
-// initializes, the new view waits rather than reporting a missing model.
-// Settled entries hold neither the photo nor the returned landmarks.
-let waiting = Promise.resolve()
-export function inspectPosition(input: HTMLCanvasElement, valid: () => boolean) {
-  const work = waiting.then(() => readPosition(input, valid))
-  waiting = work.then(
-    () => undefined,
-    () => undefined,
-  )
-  return work
-}
-async function readPosition(input: HTMLCanvasElement, valid: () => boolean): Promise<Point[][]> {
-  await frame()
-  if (!valid()) return []
-  if (busy) throw Error('另一张图片仍在分析，稍后可重试。')
-  busy = true
-  clearTimeout(idle)
-  let kit: ModelSet | undefined
-  let own: PoseLandmarker | undefined
-  try {
-    if (pending) kit = await pending
-    const pose = kit?.pose ?? (own = await openPose(await resources()))
-    return valid() ? landmarks(pose, input) : []
-  } finally {
-    busy = false
-    if (kit) {
-      const cached = kit
-      idle = window.setTimeout(() => release(cached), 150000)
-    }
-    own?.close()
-  }
-}
-
 async function openModels(progress: (text: string) => void) {
   const files = await resources()
   const { wasm, opts } = files
@@ -119,12 +83,12 @@ export async function inspect(
   progress: (text: string) => void = () => {},
 ): Promise<Report> {
   if (busy) throw Error('上一张图片仍在解析')
+  const palette = scenePalette(input)
   busy = true
   clearTimeout(idle)
   try {
     const width = input.width,
       height = input.height
-    const palette = scenePalette(input)
     pending ??= openModels(progress).catch((err) => {
       pending = undefined
       throw err
@@ -222,6 +186,12 @@ export async function inspect(
     } finally {
       idle = window.setTimeout(() => release(kit), 150000)
     }
+  } catch (error) {
+    const graphics = /webgl|activeTexture|GLctx|context lost/i.test(String(error))
+    const unavailable = graphics
+      ? '此设备的 WebGL 不可用，请检查硬件加速。'
+      : '本地识别模型未加载，请检查离线文件。'
+    return { palette, boxes: [], poses: [], hands: [], action: null, gestures: [], unavailable }
   } finally {
     busy = false
   }

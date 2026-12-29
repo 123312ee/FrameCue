@@ -1,5 +1,6 @@
 import { notices } from './notices.mjs'
 import { build } from 'esbuild'
+import { gzipSync } from 'node:zlib'
 import { prepare, models, root } from './prepare.mjs'
 import { readFile, writeFile, copyFile, cp, mkdir, rm, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -29,30 +30,34 @@ const js = (
     loader: { '.md': 'text', '.yaml': 'text' },
     write: false,
     minify: true,
+    charset: 'utf8',
+    // Compress only the bilingual catalogue data. Leave sources readable,
+    // avoid a second HTTP request and keep file:// exports self-contained.
+    plugins: [
+      {
+        name: 'gallery-data',
+        setup(b) {
+          b.onLoad({ filter: /[\\/]art[\\/].*\.json$/ }, async ({ path }) => {
+            const data = await readFile(path)
+            if (data.length < 10240) return
+            const encoded = gzipSync(data, { level: 9 }).toString('base64')
+            return {
+              loader: 'js',
+              contents:
+                "import {gunzipSync,strFromU8} from 'fflate';" +
+                "const bytes=Uint8Array.from(atob('" +
+                encoded +
+                "'),c=>c.charCodeAt(0));" +
+                'export default JSON.parse(strFromU8(gunzipSync(bytes)))',
+            }
+          })
+        },
+      },
+    ],
     legalComments: 'inline',
   })
 ).outputFiles[0].text
-const css = (
-  await Promise.all(
-    [
-      'src/style.css',
-      'src/details.css',
-      'src/camera.css',
-      'src/plan.css',
-      'src/first-run.css',
-      'src/recommendations.css',
-      'src/pose3d.css',
-      'src/reference.css',
-      'src/production.css',
-      'src/pose-check.css',
-      'src/writer.css',
-      'src/comfy.css',
-      'src/closet.css',
-      'src/desk.css',
-      'src/appearance.css',
-    ].map((n) => readFile(n, 'utf8')),
-  )
-).join('\n')
+const css = await readFile('src/style.css', 'utf8')
 await writeFile('dist/app.js', js)
 await writeFile('dist/app.css', css)
 await writeFile('dist/index.html', html)

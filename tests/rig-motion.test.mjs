@@ -4,7 +4,8 @@ import { poseRig } from '../src/pose3d-rig.ts'
 import { applyRigPreset, rigPresets } from '../src/rig-presets.ts'
 import { fromPreset, change, applyPose, readRecipe } from '../src/engine.ts'
 import { poseScene } from '../src/pose3d-scene.ts'
-import { pose3dPanel, poseViewport } from '../src/pose3d.ts'
+import { savedCamera } from '../src/stage.ts'
+import { ratios } from '../src/catalog.ts'
 import { camera } from '../src/pose3d-render.ts'
 import { orbitPrompt, captureOrbit, orbitFrame } from '../src/orbit-shot.ts'
 import { orbitMotion } from '../src/orbit-motion.ts'
@@ -19,17 +20,11 @@ const actor = (legs = 2) => ({
 
 test('a new camera follows the workbench aspect ratio before any viewport choice', () => {
   const r = actor()
-  assert.match(pose3dPanel(r), /value="selected" aria-pressed="true"/)
-  for (const [w, h] of [
-    [592, 640],
-    [1255, 769],
-    [320, 569],
-  ]) {
-    const output = poseViewport(w, h, r.ratio)
-    assert.equal(output.w, 1350)
-    assert.equal(output.h, 1800)
-    assert.ok(output.screenW <= w && output.screenH <= h)
-    assert.notEqual(3 / 4, poseViewport(w, h).w / poseViewport(w, h).h)
+  for (const ratio of ratios.keys()) {
+    r.ratio = ratio
+    const { width, height } = savedCamera(r, camera())
+    const [w, h] = ratios[ratio].split(':').map(Number)
+    assert.ok(Math.abs(width * h - height * w) <= Math.max(w, h) / 2)
   }
 })
 

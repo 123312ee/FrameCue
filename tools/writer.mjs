@@ -121,7 +121,10 @@ function completion(query, model, structured) {
     : JSON.stringify({
         原始信息: base,
         用户要求: request,
-        输出格式: Object.fromEntries(keys.map((k) => [k, '…'])),
+        ...(action === 'detail' && {
+          任务: '只补充原文没有写出的可见细节。每项写一句新内容，禁止复述。如果没有新内容写空字符串。',
+        }),
+        输出格式: Object.fromEntries(keys.map((k) => [k, ''])),
       })
   const content = pixels
     ? [

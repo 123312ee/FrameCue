@@ -507,6 +507,20 @@ function legs(m: Sculpt, r: Rig, c: Clothes, recipe: Recipe) {
       covered || coatHem
         ? [[start, (9.4 - 4.71 * start) * f], ...upper.filter((row) => row[0] > start)]
         : upper
+    // Share one leg surface at the stocking welt. Two overlapping tubes
+    // caused open seams whenever the knee and thigh had different axes.
+    const welt = c.holdUps && !pant && !skirted && hem < 0.38
+    if (welt)
+      exposed.splice(
+        0,
+        exposed.findIndex((row) => row[0] > 0.55),
+        [start, 8.21 * f, 9.1 * f],
+        [0.3, 7.95 * f, 8.82 * f],
+        [0.445, 7.44 * f, 8.08 * f],
+        [0.448, 7.58 * f, 8.22 * f],
+        [0.52, 7.17 * f, 7.64 * f],
+        [0.523, 7.09 * f, 7.56 * f],
+      )
     m.weave(pant ? c.skirtTexture : c.legTexture, 42, () =>
       m.chain(
         hip,
@@ -522,7 +536,7 @@ function legs(m: Sculpt, r: Rig, c: Clothes, recipe: Recipe) {
           [0.81, (pant ? (c.widePants ? 7.26 : c.skinny ? 4.15 : 5.36) : 3.22) * f],
           [1, (pant ? (c.widePants ? 7.56 : c.skinny ? 4.28 : 5.45) : 3.04) * f],
         ],
-        thigh,
+        welt ? (j) => (j <= 2 ? skin : j < 5 ? dim(thigh, 0.67) : thigh) : thigh,
         front,
         18,
       ),

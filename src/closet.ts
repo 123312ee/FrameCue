@@ -1,4 +1,4 @@
-import { cutNeck, cutSleeve, narrowStraps } from './closet-cut.ts'
+import { cutLength, cutNeck, cutSleeve, narrowStraps } from './closet-cut.ts'
 import type { Custom, Language, Recipe } from './engine.ts'
 import {
   closetPieces,
@@ -878,6 +878,17 @@ export function pieceText(
     lang,
   )
 }
+/** A covered item stays in the wardrobe and returns when the outer layer changes. */
+export function coveredByPants(c: Closet, slot: ClosetSlot) {
+  const piece = c.pieces[slot]
+  if (!piece || (slot !== 'socks' && !(slot === 'belt' && /吊袜带/.test(designFor(piece).name))))
+    return false
+  const key = c.order.filter((k) => (k === 'bottom' || k === 'dress') && c.pieces[k]).at(-1)
+  const lower = key && c.pieces[key]
+  if (!lower || shapeOf(lower, false) !== 'pants') return false
+  const length = cutLength(lower, designFor(lower))
+  return !length || length === 'ankle' || length === 'floor'
+}
 function cue(
   c: Closet,
   lang: Language,
@@ -887,8 +898,9 @@ function cue(
   bare = false,
 ) {
   const layers = c.order.filter(
-    (s) => slots.includes(s) && c.pieces[s] && inFrame(s, c.pieces[s]!, frame),
+    (s) => slots.includes(s) && c.pieces[s] && inFrame(s, c.pieces[s]!, frame) && !coveredByPants(c, s),
   )
+  if (lang === 'sd') layers.sort((a, b) => Number(primary.includes(b)) - Number(primary.includes(a)))
   return layers
     .map((s, i) => {
       const p = c.pieces[s]!
@@ -936,7 +948,8 @@ export function closetText(r: Recipe, lang: Language = 'zh'): string | undefined
 function shapeOf(piece: Piece | undefined, outer: boolean): Custom['shape'] {
   if (!piece) return outer ? 'coat' : 'pants'
   const { form, slot } = designFor(piece)
-  if (['shorts', 'romper', 'bermuda', 'bike', 'skort', 'swim'].includes(form)) return 'short'
+  if (['shorts', 'romper', 'bermuda', 'bike', 'skort', 'swim', 'teddy', 'brief'].includes(form))
+    return 'short'
   if (['wide', 'straight', 'flare', 'carrot', 'cargo', 'slim', 'jumpsuit'].includes(form))
     return outer ? 'coat' : 'pants'
   return slot === 'bottom' || slot === 'dress' ? 'dress' : 'pants'

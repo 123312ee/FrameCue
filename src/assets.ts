@@ -56,9 +56,6 @@ export function safe(v: unknown) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 }
-export function svgIcon(name: string, size = 18) {
-  return `<i data-lucide="${name}" aria-hidden="true" width="${size}" height="${size}"></i>`
-}
 export function saveData(data: BlobPart, mime: string, name: string) {
   const url = URL.createObjectURL(new Blob([data], { type: mime }))
   const a = document.createElement('a')

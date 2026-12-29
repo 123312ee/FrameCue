@@ -14,8 +14,6 @@ import {
 import { readStyling, useStyle, styleCards, chosenStyle, stylePhrase } from '../src/styling.ts'
 import { selectEntry } from '../src/packs.ts'
 import { castEntries } from '../src/cast.ts'
-import { portrait } from '../src/illustration-portrait.ts'
-import { buildThumbnail } from '../src/drawing.ts'
 const lookup = (id) => styleCards.find((c) => c.id === id)
 const look = (...ids) =>
   ids.reduce((r, id) => useStyle(r, lookup(id)), change(fromPreset(0), { frame: 1 }))
@@ -33,12 +31,9 @@ test('the personal and camera gallery has 510 different selections, each with a 
       en = stylePhrase(r, c.kind, 'en')
     assert.ok(cn.length > 3 && en.length > 4, c.id)
     assert.doesNotMatch(en, /NaN|undefined|\p{Script=Han}/u, c.id)
-    if (c.kind === 'build') shapes.add(buildThumbnail(c.base, c.portrait))
-    if (['mood', 'makeup'].includes(c.kind)) {
-      const { defs, front } = portrait(r, 'gallery')
-      assert.doesNotMatch(defs + front, /NaN|undefined|Infinity|<script|foreignObject/)
-      ;(c.kind === 'mood' ? expressions : paints).add(defs + front)
-    }
+    if (c.kind === 'build') shapes.add(cn)
+    if (c.kind === 'mood') expressions.add(cn)
+    if (c.kind === 'makeup') paints.add(c.swatch.join('-'))
   }
   assert.equal(expressions.size, 100)
   assert.equal(shapes.size, 30)
