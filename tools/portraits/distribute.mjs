@@ -38,6 +38,14 @@ export function credits(rows) {
     const href = s.page.replace(/[() <>]/g, (c) =>
       encodeURIComponent(c).replace('(', '%28').replace(')', '%29'),
     )
+    let originalCredit = ''
+    if (s.provider_url != null) {
+      assert(typeof s.provider_url === 'string' && /^https:\/\/[^\s<>]+$/.test(s.provider_url))
+      const publisher = new URL(s.provider_url)
+      assert(!publisher.username && !publisher.password && !publisher.port)
+      originalCredit =
+        ' · [摄影方原页](' + publisher.href.replace(/[()]/g, (c) => (c === '(' ? '%28' : '%29')) + ')'
+    }
     note.push(
       '**' +
         r.asset_id +
@@ -51,7 +59,8 @@ export function credits(rows) {
         clean(s.license) +
         '](' +
         s.license_url +
-        ')',
+        ')' +
+        originalCredit,
     )
   }
   return note.join('\n\n') + '\n'

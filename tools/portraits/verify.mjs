@@ -5,7 +5,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { skeletonPNG } from './layers.mjs'
+import { svg } from './layers.mjs'
 
 export const sha = (b) => createHash('sha256').update(b).digest('hex')
 export const parts = ['original', 'cutout', 'skeleton', 'action', 'keypoints']
@@ -170,7 +170,8 @@ export async function inspect(r, files) {
   for (let n = 3; n < bones.length; n += 4) if (bones[n]) ink++
   assert(ink && ink < W * H * 0.5, 'Expected transparent line art')
   // Compare decoded pixels. Compression differences between PNG encoders are immaterial.
-  const redrawn = await rgba(await skeletonPNG(d), W, H)
+  assert.equal(d.format, 'framecue-portrait/1')
+  const redrawn = await sharp(svg(d)).ensureAlpha().raw().toBuffer()
   assert(bones.equals(redrawn), 'Skeleton does not match final keypoints')
   const count = (pts) => pts.filter((p) => p.state === 'visible').length
   return {

@@ -101,7 +101,8 @@ export async function cutout(original, alpha) {
   if (alpha.length !== width * height || data.length !== alpha.length * 3)
     throw Error('Matte size mismatch')
   // Discard invisible background RGB. All partially or fully visible pixels must keep original RGB.
-  for (let k = 0; k < alpha.length; k++) if (!alpha[k]) data.fill(0, k * 3, k * 3 + 3)
+  for (let k = 0, c = 0; k < alpha.length; k++, c += 3)
+    if (!alpha[k]) data[c] = data[c + 1] = data[c + 2] = 0
   return sharp(data, { raw: { width, height, channels: 3 } })
     .joinChannel(alpha, { raw: { width, height, channels: 1 } })
     .png({ compressionLevel: 6, adaptiveFiltering: true })
@@ -167,20 +168,49 @@ export async function readMask(dir, doc, config = {}, source) {
       Math.min(255, Math.max(0, Math.round(((v - m) * 255) / (n - m)))),
     )
   const curve = levels(min, max)
-  const raw = Buffer.from(data)
+  const raw = config.patches?.some((p) => p.levels) ? Buffer.from(data) : null
   for (let i = 0; i < data.length; i++) data[i] = curve[data[i]]
   // Optional hand retouching affects alpha only. Each polygon is defined on this
   // photograph and cannot be reused on another photo with a different digest.
+  let rgb
+  if (config.patches?.some((p) => p.chroma) || config.backdrop?.length) {
+    if (config.sha256 !== key || !source) throw Error('Backdrop review/source mismatch')
+    rgb = await sharp(source).autoOrient().removeAlpha().toColourspace('srgb').raw().toBuffer()
+    if (rgb.length !== 3 * data.length) throw Error('Wrong original dimensions')
+  }
   for (const patch of config.patches ?? []) {
     if (config.sha256 !== key) throw Error('The retouch file is for another photo')
     const { polygon, mode, levels: local, feather = 0.85 } = patch
-    const p = polygon.map((pair) => pair.join(',')).join(' ')
+    // Rasterize only the annotation and the full support of its blur kernel.
+    // The integer offset keeps the original canvas pixel grid and edge extension.
+    if (!Array.isArray(polygon) || polygon.length < 3 || !Number.isFinite(feather) || feather < 0.3)
+      throw Error('Invalid matte correction')
+    let x0 = width,
+      y0 = height,
+      x1 = 0,
+      y1 = 0
+    for (const pair of polygon) {
+      if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isFinite))
+        throw Error('Invalid matte vertex')
+      x0 = Math.min(x0, pair[0])
+      y0 = Math.min(y0, pair[1])
+      x1 = Math.max(x1, pair[0])
+      y1 = Math.max(y1, pair[1])
+    }
+    const pad = Math.ceil(5 * feather) + 4
+    x0 = Math.max(0, Math.floor(x0) - pad)
+    y0 = Math.max(0, Math.floor(y0) - pad)
+    x1 = Math.min(width, Math.ceil(x1) + pad)
+    y1 = Math.min(height, Math.ceil(y1) + pad)
+    const pw = x1 - x0,
+      ph = y1 - y0
+    const p = polygon.map(([x, y]) => [x - x0, y - y0].join(',')).join(' ')
     const layer = await sharp(
       Buffer.from(
         '<svg xmlns="http://www.w3.org/2000/svg" width="' +
-          width +
+          pw +
           '" height="' +
-          height +
+          ph +
           '"><rect width="100%" height="100%" fill="black"/><polygon points="' +
           p +
           '" fill="white"/></svg>',
@@ -190,16 +220,46 @@ export async function readMask(dir, doc, config = {}, source) {
       .blur(feather)
       .raw()
       .toBuffer()
+    // Recover narrow coloured details (e.g. pins) within a reviewed polygon.
+    // Only strengthen the mask, and only at pixels showing the specified hue.
+    const { chroma } = patch
+    if (
+      chroma &&
+      (mode !== 'retain' ||
+        local ||
+        !['gold', 'red', 'blue'].includes(chroma.channel) ||
+        !Number.isSafeInteger(chroma.min) ||
+        !Number.isSafeInteger(chroma.max) ||
+        chroma.min < 0 ||
+        chroma.max > 255 ||
+        chroma.min >= chroma.max)
+    )
+      throw Error('Invalid chroma recovery')
+    const recovery = chroma && levels(chroma.min, chroma.max)
     const ramp = local ? levels(...local) : null
-    for (let k = 0; k < layer.length; k++)
-      if (layer[k]) {
-        const next = ramp ? ramp[raw[k]] : mode === 'retain' ? 255 : 0
-        data[k] = Math.round((next * layer[k] + data[k] * (255 - layer[k])) / 255)
+    if (layer.length !== pw * ph) throw Error('Invalid matte patch size')
+    for (let y = y0, i = 0; y < y1; y++) {
+      const end = y * width + x1
+      for (let k = y * width + x0; k < end; k++, i++) {
+        if (!layer[i]) continue
+        let next = ramp ? ramp[raw[k]] : mode === 'retain' ? 255 : 0
+        if (recovery) {
+          const r = rgb[k * 3],
+            g = rgb[k * 3 + 1],
+            b = rgb[k * 3 + 2]
+          const value =
+            chroma.channel === 'gold'
+              ? Math.min(r - b, 2 * (g - b))
+              : chroma.channel === 'blue'
+                ? b - Math.max(r, g)
+                : r - Math.max(g, b)
+          next = Math.max(data[k], recovery[Math.max(0, value)])
+        }
+        data[k] = Math.round((next * layer[i] + data[k] * (255 - layer[i])) / 255)
       }
+    }
   }
   if (config.backdrop?.length) {
-    if (config.sha256 !== key || !source) throw Error('Backdrop review/source mismatch')
-    const rgb = await sharp(source).autoOrient().removeAlpha().toColourspace('srgb').raw().toBuffer()
     suppressBackdrop(data, rgb, width, height, config.backdrop)
   }
   return data

@@ -13,6 +13,7 @@ const out = join(dir, 'proofs')
 mkdirSync(out, { recursive: true })
 const targets = ids && ids !== '*' ? new Set(ids.split(',')) : null
 const set = rows.filter((x) => !targets || targets.has(x.local_id || x.id))
+const survey = layout === 'survey'
 const W = layout === 'grid' ? 238 : 472,
   H = layout === 'grid' ? 298 : 580
 function bg(name, width, height) {
@@ -53,8 +54,13 @@ async function sheet() {
           '</text></svg>',
       ),
     })
-    for (const [index, buf] of img.views.entries())
-      pieces.push({ input: buf, left: x + index * W, top: y + 18 })
+    for (const [index, buf] of img.views.entries()) {
+      pieces.push({
+        ...buf,
+        left: x + index * W + Math.floor((W - buf.raw.width) / 2),
+        top: y + 18 + Math.floor((H - buf.raw.height) / 2),
+      })
+    }
   }
   const target = join(out, layout + '-' + sequence[0].id + '.jpg')
   await sharp({
@@ -68,11 +74,14 @@ async function sheet() {
 }
 for (const row of set) {
   const id = row.local_id || row.id
+  if (!/^[a-zA-Z0-9_.-]+$/.test(id)) throw Error('Invalid proof ID')
   const { data, hash } = checkedSource(row)
   const source = j(join(dir, 'model', hash + '.json'))
   const settings = marks[id] || {}
   const enhanced =
-    settings.whole != null || layout === 'compare' ? j(join(dir, 'rtmw', hash + '.json')) : null
+    settings.whole != null || layout === 'compare' || survey
+      ? j(join(dir, 'rtmw', hash + '.json'))
+      : null
   const doc = coordinates(id, source, settings, enhanced)
   const scale = Math.min(W / doc.width, H / doc.height)
   const width = Math.round(scale * doc.width),
@@ -85,38 +94,43 @@ for (const row of set) {
     .resize(width, height, { fit: 'fill' })
     .raw()
     .toBuffer()
-  const mask = await readMask(join(dir, 'segments'), doc, settings.mask, data)
+  const mode = survey ? { model: 'modnet' } : settings.mask
+  const mask = await readMask(join(dir, 'segments'), doc, mode, data)
   const alpha = await sharp(mask, { raw: { width: doc.width, height: doc.height, channels: 1 } })
     .resize(width, height, { fit: 'fill' })
     .greyscale()
     .raw()
     .toBuffer()
-  const fg = await sharp(original, { raw })
-    .joinChannel(alpha, { raw: { width, height, channels: 1 } })
-    .png()
-    .toBuffer()
+  // Retain raw layers until the final contact sheet. Encoding and decoding
+  // each cell twice wastes CPU and gives no fidelity benefit.
+  async function frame(image) {
+    const { data: input, info } = await image.raw().toBuffer({ resolveWithObject: true })
+    return { input, raw: { width, height, channels: info.channels } }
+  }
+  const withAlpha = (a) =>
+    frame(sharp(original, { raw }).joinChannel(a, { raw: { width, height, channels: 1 } }))
+  const fg = await withAlpha(alpha)
   const views = []
   async function view(image) {
-    const buf = await image.png().toBuffer()
-    views.push(await sharp(buf).resize(W, H, { fit: 'contain', background: '#9b9b9b' }).png().toBuffer())
+    views.push(await frame(image))
   }
   const info = doc.body.map((k, i) => (k.state === 'visible' ? i : null)).filter((i) => i !== null)
-  if (layout === 'compare') {
+  if (layout === 'compare' || survey) {
     await view(sharp(original, { raw }))
     await view(sharp(original, { raw }).composite([{ input: svg(doc, width, height, true) }]))
     const alt = coordinates(id, source, { whole: { all: true, hands: ['left', 'right'] } }, enhanced)
     await view(sharp(original, { raw }).composite([{ input: svg(alt, width, height, true) }]))
-    const al = await readMask(join(dir, 'segments'), doc, { model: 'modnet' })
-    const reduced = await sharp(al, { raw: { width: doc.width, height: doc.height, channels: 1 } })
-      .resize(width, height, { fit: 'fill' })
-      .greyscale()
-      .raw()
-      .toBuffer()
-    const transparent = await sharp(original, { raw })
-      .joinChannel(reduced, { raw: { width, height, channels: 1 } })
-      .png()
-      .toBuffer()
-    await view(sharp(bg('checker', width, height)).composite([{ input: transparent }]))
+    if (survey) {
+      await view(sharp(bg('black', width, height)).composite([fg]))
+    } else {
+      const al = await readMask(join(dir, 'segments'), doc, { model: 'modnet' })
+      const reduced = await sharp(al, { raw: { width: doc.width, height: doc.height, channels: 1 } })
+        .resize(width, height, { fit: 'fill' })
+        .greyscale()
+        .raw()
+        .toBuffer()
+      await view(sharp(bg('checker', width, height)).composite([await withAlpha(reduced)]))
+    }
   } else if (layout === 'turns') {
     await view(sharp(original, { raw }))
     for (const a of source.samples.slice(0, 3)) {
@@ -127,10 +141,10 @@ for (const row of set) {
     if (layout !== 'grid') await view(sharp(original, { raw }))
     await view(sharp(original, { raw }).composite([{ input: svg(doc, width, height, true) }]))
   }
-  for (const col of layout === 'grid' || layout === 'turns' || layout === 'compare'
+  for (const col of layout === 'grid' || layout === 'turns' || layout === 'compare' || survey
     ? ['checker']
     : ['black', 'white', 'checker']) {
-    await view(sharp(bg(col, width, height)).composite([{ input: fg }]))
+    await view(sharp(bg(col, width, height)).composite([fg]))
   }
   const n = Object.values(doc.hands).map((h) => h.points.filter((a) => a.x_px !== null).length)
   sequence.push({

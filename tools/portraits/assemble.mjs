@@ -62,6 +62,7 @@ function sourceInfo(r) {
   assert(r.author && r.filename && /^[a-f0-9]{40}$/.test(r.sha1))
   return {
     page: r.page,
+    ...(r.provider_url ? { provider_url: uri(r.provider_url).href } : {}),
     original_url: url.href,
     filename: r.filename,
     author: r.author,

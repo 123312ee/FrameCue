@@ -1,0 +1,137 @@
+// Run with node --test tools/portraits/layers.test.mjs after installing the
+// optional tools/portraits dependencies. Everything here is synthetic test data.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import sharp from 'sharp'
+import { cutout, readMask } from './layers.mjs'
+
+async function setup(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'framecue-matte-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const width = 130,
+    height = 84
+  const original = Buffer.alloc(width * height * 3)
+  for (let i = 0; i < original.length; i += 3) {
+    original[i] = i % width < 55 ? 241 : 77
+    original[i + 1] = i % width < 55 ? 184 : 77
+    original[i + 2] = 77
+  }
+  const src = await sharp(original, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer()
+  const hash = createHash('sha256').update(src).digest('hex')
+  const doc = { width, height, original_sha256: hash }
+  const raw = { width, height, channels: 1 }
+  const png = await sharp(Buffer.alloc(width * height), { raw })
+    .toColourspace('b-w')
+    .png()
+    .toBuffer()
+  await writeFile(join(dir, hash + '-isnet.png'), png)
+  return { dir, doc, original, src, hash }
+}
+
+test('local matte edits keep the exact whole-canvas pixel grid including corners', async (t) => {
+  const { dir, doc, hash } = await setup(t)
+  const { width, height } = doc
+  for (const polygon of [
+    [
+      [14.25, 25.1],
+      [42.6, 13],
+      [55, 46],
+      [33.8, 50],
+    ],
+    [
+      [-2, 0],
+      [14, 0],
+      [10, 15],
+      [0, 14],
+    ],
+    [
+      [123, 70],
+      [130, 67],
+      [131, 84],
+      [120, 84],
+    ],
+  ]) {
+    const feather = 1.5
+    const full = await sharp(
+      Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+          width +
+          '" height="' +
+          height +
+          '"><rect width="100%" height="100%" fill="black"/><polygon points="' +
+          polygon.map((x) => x.join(',')).join(' ') +
+          '" fill="white"/></svg>',
+      ),
+    )
+      .greyscale()
+      .blur(feather)
+      .raw()
+      .toBuffer()
+    const actual = await readMask(dir, doc, {
+      sha256: hash,
+      patches: [{ polygon, mode: 'retain', feather }],
+    })
+    assert.deepEqual(actual, full)
+  }
+})
+
+test('gold detail recovery is local, source-bound and never recolours the original', async (t) => {
+  const { dir, doc, hash, src, original } = await setup(t)
+  const patch = {
+    mode: 'retain',
+    polygon: [
+      [10, 10],
+      [100, 10],
+      [100, 62],
+      [10, 62],
+    ],
+    chroma: { channel: 'gold', min: 22, max: 76 },
+  }
+  const params = { sha256: hash, patches: [patch] }
+  const alpha = await readMask(dir, doc, params, src)
+  assert(alpha.some((x) => x === 255))
+  assert(alpha.some((x) => x > 0 && x < 255))
+  const pixels = await sharp(await cutout(src, alpha))
+    .raw()
+    .toBuffer()
+  for (let i = 0; i < alpha.length; i++) {
+    const p = i * 3,
+      q = i * 4
+    assert.equal(pixels[q + 3], alpha[i])
+    if (original[p] === 77 || i % doc.width > 110) assert.equal(alpha[i], 0)
+    if (alpha[i]) assert.deepEqual(pixels.subarray(q, q + 3), original.subarray(p, p + 3))
+  }
+  await assert.rejects(readMask(dir, doc, params), /source mismatch/)
+  await assert.rejects(readMask(dir, doc, { ...params, sha256: 'wrong' }, src), /mismatch/)
+  await assert.rejects(
+    readMask(dir, doc, { ...params, patches: [{ ...patch, mode: 'erase' }] }, src),
+    /chroma/,
+  )
+  await assert.rejects(
+    readMask(
+      dir,
+      doc,
+      {
+        ...params,
+        patches: [
+          {
+            ...patch,
+            polygon: [
+              [false, 0],
+              [0, 0],
+              [10, 10],
+            ],
+          },
+        ],
+      },
+      src,
+    ),
+    /vertex/,
+  )
+})

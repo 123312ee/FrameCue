@@ -202,3 +202,24 @@ test('occlusion, detector visibility and image coordinates stay distinct', () =>
     /Different photograph/,
   )
 })
+
+test('a separate publisher credit stays linked without allowing Markdown injection', () => {
+  const record = structuredClone(rows[0])
+  record.source.provider_url = 'https://photos.example/author/work(2)/'
+  const text = credits([record])
+  assert.match(text, /摄影方原页\]\(https:\/\/photos\.example\/author\/work%282%29\/\)/)
+  assert.equal(
+    portraitIndex(JSON.stringify(record)).rows[0].source.provider_url,
+    record.source.provider_url,
+  )
+  for (const bad of [
+    'javascript:alert()',
+    'https://user@photos.example/a',
+    'https://photos.example/\nX',
+  ]) {
+    record.source.provider_url = bad
+    assert.throws(() => credits([record]))
+  }
+  record.source.provider_url = {}
+  assert.equal(portraitIndex(JSON.stringify(record)).invalid, 1)
+})

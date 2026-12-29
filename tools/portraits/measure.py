@@ -63,6 +63,7 @@ def main(args):
             elif rel == "/":
                 route.fulfill(content_type="text/html", body=(
                     '<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">'
+                    '<input type="file" id="source" hidden>'
                     '<script type="module" src="/detect.mjs"></script>'
                 ))
             elif rel in files:
@@ -74,7 +75,7 @@ def main(args):
 
         ctx.route("**/*", local)
         page.goto(ORIGIN + "/")
-        page.wait_for_function("!!window.measure", timeout=120000)
+        page.wait_for_function("!!window.measure", timeout=240000)
         for i, entry in enumerate(source):
             p = Path(entry["path"])
             code = entry.get("local_id") or entry.get("id") or p.name
@@ -96,10 +97,24 @@ def main(args):
                     width, height = im.size
                     if orientation in (5, 6, 7, 8):
                         width, height = height, width
-                url = "/" + digest + p.suffix.lower()
-                files[url] = p
-                result = page.evaluate("args=>window.measure(args)", {"url": url, **options})
-                del files[url]
+                # File input keeps large originals out of the Playwright JSON transport.
+                # Verify the byte stream in the browser as well, then release the object URL.
+                page.locator("#source").set_input_files(p.resolve(), timeout=240000)
+                result = page.evaluate("""async ({digest, ...options}) => {
+                    const input = document.getElementById('source')
+                    const file = input.files[0]
+                    const url = URL.createObjectURL(file)
+                    try {
+                        const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+                        const hex = [...new Uint8Array(hash)]
+                            .map(n => n.toString(16).padStart(2, '0')).join('')
+                        if (hex !== digest) throw Error('Source changed during measurement')
+                        return await window.measure({url, ...options})
+                    } finally {
+                        URL.revokeObjectURL(url)
+                        input.value = ''
+                    }
+                }""", {"digest": digest, **options})
                 assert (result["width"], result["height"]) == (width, height)
                 result.update(sha256=digest, settings=options, exif_orientation=orientation, model=info)
                 with dest.open("x") as out:

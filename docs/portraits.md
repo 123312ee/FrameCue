@@ -31,7 +31,7 @@ npm run portraits:install -- "D:\FrameCue\照片分包"
 
 ## 目录和署名
 
-每行 JSON 对应一张原片，所有路径相对于 `assets/portraits/`。同组不同姿势、相机位置或表情有独立的 `asset_id`。按已知帧序浏览，未知时保留 `null`。时间、文件名和来源页保留在 `source` 下。连拍的差异说明指向来源组中的前一张，前一张可能因技术原因没有分发。
+每行 JSON 对应一张原片，所有路径相对于 `assets/portraits/`。同组不同姿势、相机位置或表情有独立的 `asset_id`。按已知帧序浏览，未知时保留 `null`。时间、文件名和来源页保留在 `source` 下。许可要求注明供稿方时，一并保留 `provider_url`，在预览和署名文件中提供原发布页链接。连拍的差异说明指向来源组中的前一张，前一张可能因技术原因没有分发。
 
 | 相对目录 | 用途 |
 | --- | --- |
@@ -89,6 +89,8 @@ node tools/portraits/matte.mjs sources.json work/segments modnet.onnx modnet
 node tools/portraits/wholebody.mjs sources.json work/rtmw end2end.onnx
 node --experimental-strip-types tools/portraits/proof.mjs sources.json work "*" layers
 ```
+
+初筛可以先运行 `measure.py` 的 `--turns 0`、MODNet 和 RTMW，再把 `proof.mjs` 的最后一个参数改成 `survey`，逐张对照原片、两组姿态和初版透明层。遇到大角度转身、横卧、逆光或透明裙纱时，补测其他旋转方向或分割模型。为每张选好模型并记录遮挡、裁切和修边后，仍须跑 `layers`，检查叠加、黑底、白底与棋盘格。初筛结果不能直接入库。
 
 复核文件 `work/marks.json` 按 `local_id` 组织。每条绑定原片 `sha256`，可指定 `turn`、`hide`、`outside`、`reject`、`hands`、`whole`、`note` 和 `mask`。遮罩模型通过 `mask.model` 选取，手动修边的 `mask.patches` 必须附 `mask.sha256`。多边形仅在原画布改变 Alpha。任何更改之后都要重新核图。
 

@@ -36,6 +36,7 @@ type RecordRow = {
   files: Record<Part, string>
   source: {
     page: string
+    provider_url?: string
     author: string
     license: string
     license_url: string
@@ -111,6 +112,7 @@ function parseIndex(text: string, files: Map<string, File> | undefined, merging:
           r.theme_zh,
           r.framing,
           r.source.page,
+          r.source.provider_url,
           r.source.license_url,
           r.source.attribution,
           r.source.changes,
@@ -730,6 +732,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       source(r.source.page, r.source.author) +
       (r.source.page?.startsWith('https://commons.wikimedia.org/') ? ' / Wikimedia Commons / ' : ' · ') +
       source(r.source.license_url, r.source.license) +
+      (r.source.provider_url ? ' · ' + source(r.source.provider_url, '摄影方原页') : '') +
       (rights ? '<details><summary>署名与使用说明</summary><p>' + safe(rights) + '</p></details>' : '') +
       (copies.length
         ? '<details><summary>同一原片的其他记录</summary>' +
@@ -744,6 +747,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
                   ? ' / Wikimedia Commons / '
                   : ' · ') +
                 source(c.source.license_url, c.source.license) +
+                (c.source.provider_url ? ' · ' + source(c.source.provider_url, '摄影方原页') : '') +
                 '</p>',
             )
             .join('') +
