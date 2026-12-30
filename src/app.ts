@@ -1,4 +1,6 @@
 import { openPortraits, portraitGesture, portraitAnchor } from './portraits.ts'
+import { preservePlanView } from './shoot-plans.ts'
+import { openPlans, planAnchor, savedPlanArt, showSavedPlans } from './shoot-plan-view.ts'
 import { openGallery } from './template-view.ts'
 import { casts, castFor, isStudy } from './phone.ts'
 import { drawModel, loadPictures, modelAt, photoKey, photoThumb } from './model-photo.ts'
@@ -125,7 +127,10 @@ function head() {
     brand +
     'FrameCue</div><div class="paths">' +
     btn('templates', night ? '私房模板' : '模板', 'Sparkles', 'library-link') +
-    (night ? btn('portraits', '真人动作参考', 'Camera', 'quiet') : '') +
+    (night
+      ? btn('portraits', '真人动作参考', 'Camera', 'quiet') +
+        btn('plans', '拍摄方案', 'Aperture', 'quiet')
+      : '') +
     btn('saved', '我的方案', 'FolderOpen', 'quiet') +
     btn('book', night ? '私房搭配' : '搭配册', 'BookOpen', 'quiet') +
     btn('import', '导入', 'Upload', 'quiet') +
@@ -438,7 +443,7 @@ function apply(shot: Shot, keepEdit = false, photo = false) {
   render()
 }
 function use(r: Recipe, resetLens = false, keepEdit = false) {
-  apply({ recipe: r, orbit: resetLens ? undefined : app.work.orbit }, keepEdit)
+  apply({ recipe: r, orbit: resetLens ? undefined : preservePlanView(app.work, r) }, keepEdit)
 }
 function resetFilters(s: Shelf) {
   s.page = 0
@@ -643,6 +648,8 @@ function browse(which = '') {
 function linkedLook() {
   if (dialog().open) return
   if (portraitAnchor(location.hash) !== undefined) return run(app.night ? 'portraits' : 'gate:portraits')
+  const plan = planAnchor(location.hash)
+  if (plan !== undefined) return run(app.night ? 'plans:' + plan : 'gate:plans' + plan)
   const id = location.hash.match(/^#template=([ND]\d{4})$/)?.[1]
   if (id || location.hash === '#private-templates' || location.hash === '#templates') {
     const night = id ? id.startsWith('N') : location.hash === '#private-templates'
@@ -685,6 +692,10 @@ function collection(book = false, pack = app.pack) {
   const picture = (i: number) => {
     if (book && night) return lookArt(true, i)
     const item = book ? pack.recipeBook![i] : saved[i]
+    if (!book) {
+      const image = savedPlanArt(item, i)
+      if (image) return image
+    }
     const t = (book && bookExample(pack, item, i)?.photo) || visualFor(item.recipe, 'outfit', pack)
     return t ? tile(t, '', t.aspect) : ''
   }
@@ -721,6 +732,7 @@ function collection(book = false, pack = app.pack) {
           btn('import', '导入方案', 'Upload', 'secondary') +
           (saved.length ? btn('backup', '导出全部', 'Download', 'primary') : ''),
   )
+  showSavedPlans(app)
 }
 function importTarget() {
   return (
@@ -952,6 +964,21 @@ async function act(input: string): Promise<void> {
         },
         loopback ? (gallery) => localPanel(frame, lang, app, gallery) : undefined,
       )
+    case 'plans':
+      if (!night) return run('gate:plans' + (arg || ''))
+      return openPlans(
+        app,
+        (work, part) => {
+          if (part !== 'outfit') {
+            originalFrame = undefined
+            scenic = false
+          }
+          apply(work, false, part !== 'outfit')
+          if (part === 'pose') toast('已套用动作和机位，保留当前人物、穿搭和场景。')
+          $('#promptBody').scrollTop = 0
+        },
+        arg,
+      )
     case 'templates':
       return browse(arg)
     case 'gate':
@@ -959,14 +986,18 @@ async function act(input: string): Promise<void> {
       return panel(
         '成人专区',
         '<div class="age">18+</div><h3>' +
-          (arg === 'portraits' ? '真人动作参考' : '私房时装与姿态') +
+          (arg === 'portraits'
+            ? '真人动作参考'
+            : arg?.startsWith('plans')
+              ? '拍摄方案'
+              : '私房时装与姿态') +
           '</h3>' +
           plain(
             arg === 'portraits'
               ? '实拍照片仅供研究动作、机位和构图。导入仅使用关节位置，不会带入原片或人物信息。'
               : '包含内衣、丝袜、项链和私房摄影动作。虚构角色默认为 22 岁。日常搭配会保留，退出后可继续编辑。',
           ) +
-          plain('本区独立收藏，只有主动保存的方案会留在本机。请确认已年满 18 周岁。'),
+          plain('本区的方案、喜欢和隐藏偏好仅在你主动选择后保存在本机。请确认已年满 18 周岁。'),
         btn('close', '取消') +
           btn(arg ? 'enter:' + arg : 'enter', '我已满 18 岁，进入', undefined, 'primary'),
         'gate',
@@ -974,6 +1005,7 @@ async function act(input: string): Promise<void> {
     case 'enter':
       switchWorkspace(true)
       if (arg === 'portraits') return run('portraits')
+      if (arg?.startsWith('plans')) return run('plans:' + arg.slice(5))
       if (arg) browse(arg === 'templates' ? '' : arg)
       return
     case 'close':

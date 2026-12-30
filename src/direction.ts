@@ -16,9 +16,12 @@ import { effectiveFrame, eyesOutOfView } from './drawing.ts'
 import { drapeWarning } from './pose3d-clothes.ts'
 import { drapeNotes } from './fabric-guide.ts'
 import { fabricRule } from './wardrobe.ts'
+import { planIntact, currentPlan, hasContact, planNotes } from './plan-card.ts'
 import { orbitFrame, orbitPrompt, type Orbit } from './orbit-shot.ts'
 
 export function poseName(r: Recipe) {
+  const plan = planIntact(r)
+  if (plan && hasContact(r, plan)) return (r.rig?.mirror ? '镜像 · ' : '') + plan.name
   if (r.rig) {
     const card = r.custom.pose
     const base =
@@ -38,6 +41,8 @@ export function shotChecks(r: Recipe, orbit?: Orbit) {
     ...problems(r).map((f) => f.body),
     ...reviewNotes(r, stillInFrame(r, orbit), orbit?.frame),
   ]
+  const plan = currentPlan(r)
+  if (plan) tips.push(...planNotes(r, plan, orbit?.guide.rig))
   const study = studyInShot(orbit ? r : studioFrame(r), orbit)
   if (study?.studyHidden)
     tips.push('「' + study.study?.name + '」' + study.studyHidden + '，自动动作描述已略过。')
@@ -168,18 +173,29 @@ export function localTags(p: ReturnType<typeof direction>) {
   const lens = tags('镜头').filter((t) => !/aspect ratio|^solo$|^clean composition$/.test(t))
   const place = tags('环境'),
     pose = tags('动作')
-  const cues = pose.filter((t) => /\b(hands?|feet|pocket|holding)\b/i.test(t)).slice(0, 2)
+  // Body contacts may use "thumb", "palm" or a prop without ever saying
+  // "hand". Keep the main verb and both sides before the facial details.
+  const contacts = pose.filter((t) =>
+    /\b(hands?|palms?|fingers?|thumb|wrist|holding|pocket|hat|books?|page|curtains?|strap|heels? inside|rail|laces?|towel|cuffs?|microphone|sleeve|skirt|hair|turning|looking back)\b/i.test(
+      t,
+    ),
+  )
+  const cues = [...new Set([pose[0], ...contacts, pose[1]])].filter(Boolean).slice(0, 4)
+  const view = lens.filter((t) =>
+    /\b(rear|behind|side view|profile|full body|to just below|shoulders to|feet to)\b/i.test(t),
+  )
+  const camera = [...new Set([lens[0], ...view])].filter(Boolean)
   return [
     subject,
-    ...cloth.slice(0, 4),
-    lens[0],
+    ...cloth.slice(0, 3),
     ...cues,
+    ...camera,
+    ...cloth.slice(3),
     ...place.slice(0, 2),
-    ...traits,
-    ...cloth.slice(4),
     ...pose.filter((t) => !cues.includes(t)),
+    ...traits,
     ...place.slice(2),
-    ...lens.slice(1),
+    ...lens.filter((t) => !camera.includes(t)),
     ...tags('补充'),
   ]
     .filter(Boolean)

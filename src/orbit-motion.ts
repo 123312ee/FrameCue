@@ -1,3 +1,4 @@
+import { plannedAction, type PlanLens } from './plan-card.ts'
 import { legCue } from './rig-stance.ts'
 import { articulated, axial, gaze, croppedArm } from './rig-language.ts'
 // A card can describe "the hand on the left of the image". After an orbit,
@@ -200,7 +201,17 @@ function lower(r: Recipe, rig: Rig, zh: boolean, points: Point[]) {
   }
   return lines.join(zh ? '，' : ', ')
 }
-export function orbitMotion(r: Recipe, rig: Rig, points: Point[], lang: 'zh' | 'en' | 'sd', viewer?: V) {
+export function orbitMotion(
+  r: Recipe,
+  rig: Rig,
+  points: Point[],
+  lang: 'zh' | 'en' | 'sd',
+  viewer?: V,
+  visibleHead = true,
+  lens?: PlanLens,
+) {
+  const directed = plannedAction(r, rig, lang, visibleHead, viewer, lens)
+  if (directed) return directed
   const zh = lang === 'zh',
     sd = lang === 'sd'
   if (rig.edits) {

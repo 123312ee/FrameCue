@@ -55,3 +55,12 @@ assets/fig-*.webp
 # Candidate pages and review notes stay out of the published app.
 /assets/portraits/candidates.csv
 /assets/portraits/.writing
+
+# Per-device picks, timings and GPU traces
+FrameCue-picks*.json
+FrameCue-result*.png
+FrameCue-review*.json
+FrameCue-pose-check*.json
+FrameCue-perf*.json
+GPU-*.json
+Test-GPU*-result.json

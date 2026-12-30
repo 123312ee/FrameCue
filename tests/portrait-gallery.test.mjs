@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { distribute, credits } from '../tools/portraits/distribute.mjs'
+import { choiceId, portraitChoices } from '../src/portrait-picks.ts'
 import { portraitFolders, portraitIndex, searchPortraits, portraitGesture } from '../src/portraits.ts'
 import { coordinates } from '../tools/portraits/keypoints.mjs'
 
@@ -222,4 +223,23 @@ test('a separate publisher credit stays linked without allowing Markdown injecti
   }
   record.source.provider_url = {}
   assert.equal(portraitIndex(JSON.stringify(record)).invalid, 1)
+})
+
+test('verified legacy folders can open local picks without adding digests to the original manifest', async () => {
+  const row = structuredClone(rows.find((r) => r.asset_id === 'FC3A0A611AC2977BF0'))
+  const digest = row.sha256
+  delete row.sha256
+  for (const checksums of [true, false]) {
+    if (!checksums) delete row.checksums
+    const album = await portraitFolders(await folder('本机旧版', row))
+    assert.equal(album.rows.length, 1)
+    const picked = album.rows[0]
+    assert.equal(picked.sha256, undefined)
+    assert.equal(choiceId(picked), row.asset_id)
+    assert(!Object.keys(picked).includes('sha256'))
+    assert.equal(portraitChoices(album.rows).find((c) => c.id === row.asset_id).local, picked)
+    const ref = JSON.parse(await readFile(join(root, row.files.keypoints), 'utf8'))
+    assert.equal(ref.original_sha256, digest)
+    assert.throws(() => portraitGesture({ ...ref, original_sha256: '0'.repeat(64) }, picked), /原片/)
+  }
 })

@@ -12,6 +12,14 @@ import {
   distances,
 } from './portrait-search.mjs'
 import { catalogPose, openPackDirectory } from './portraitPacks.ts'
+import {
+  portraitMarks,
+  portraitChoices,
+  openingId,
+  choiceId,
+  verifiedOriginal,
+} from './portrait-picks.ts'
+import { markTools, changeMark, newWall, photoHint } from './portrait-pick-view.ts'
 import { portraitThumbnails } from './portrait-thumbnails.ts'
 import { photoDigest, type PublicShot } from './portrait-fetch.ts'
 import { gestureLimbs } from './rig-import.ts'
@@ -302,7 +310,10 @@ export async function portraitFolders(
       invalid++
       continue
     }
-    if (sha) primary.set(sha, row)
+    if (sha) {
+      primary.set(sha, row)
+      verifiedOriginal.set(row, sha)
+    }
     const poseFile = entries.get(prefix + row.files.keypoints)!
     let measured = 0,
       guide: string | undefined
@@ -383,10 +394,12 @@ export function portraitGesture(input: unknown, row?: RecordRow) {
     (row.asset_id !== input.asset_id || row.width !== canvas_width || row.height !== canvas_height)
   )
     throw Error('关键点与所选原片的编号或尺寸不符')
+  const digest =
+    row?.sha256 ?? (row && input.original_sha256 != null ? verifiedOriginal.get(row) : undefined)
   if (
-    row?.sha256 &&
+    digest &&
     (typeof input.original_sha256 !== 'string' ||
-      row.sha256.toLowerCase() !== input.original_sha256.toLowerCase())
+      digest.toLowerCase() !== input.original_sha256.toLowerCase())
   )
     throw Error('关键点所标记的原片与索引不符')
   if (!Array.isArray(people) || people.length !== 1 || !obj(people[0])) throw Error('需要单人骨架')
@@ -482,6 +495,7 @@ export function openPortraits(
       '<div class="rp-packs"><span role="status">' +
       pickHint +
       '</span>' +
+      control('picks', '精选', 'Heart', 'plain') +
       control('catalog', '查找分包', 'Search', 'plain') +
       source(packsUrl, '下载扩展包') +
       '</div>' +
@@ -501,6 +515,9 @@ export function openPortraits(
     packStatus = $('.rp-packs span')
   let album: Album = { urls: new Map() }
   const thumbnails = portraitThumbnails()
+  const prefs = portraitMarks()
+  const wall = newWall()
+  let dismissWall: (() => void) | undefined
   let all: RecordRow[] = [],
     rows: RecordRow[] = [],
     invalid = 0,
@@ -595,8 +612,12 @@ export function openPortraits(
   }
   async function loadAlbum(selection?: File[]) {
     const catalogButton = $<HTMLButtonElement>('[data-rp="catalog"]')
+    const picksButton = $<HTMLButtonElement>('[data-rp="picks"]')
+    picksButton.disabled = true
     catalogButton.disabled = true
     const request = ++load
+    const initial = !selection && !target
+    if (initial) root.classList.add('opening-wall')
     reading?.abort()
     reading = new AbortController()
     try {
@@ -664,7 +685,10 @@ export function openPortraits(
         packInfo += ' · 此目录不含链接中的照片，已显示本机照片'
         filter(true)
       } else {
-        filter(true, requested)
+        // Keep the complete index accessible. Opening a specific link must
+        // still work when the photo has been hidden from suggestions.
+        filter(true, requested || openingId(all, prefs, !!local) || null)
+        if (!requested) root.classList.remove('show-photo')
         if (notice.hidden) target = undefined
       }
     } catch (error) {
@@ -679,6 +703,9 @@ export function openPortraits(
       if (current() && request === load) {
         packStatus.textContent = packInfo
         catalogButton.disabled = false
+        picksButton.disabled = false
+        root.classList.remove('opening-wall')
+        if (initial) void run('picks', picksButton)
       }
     }
   }
@@ -993,8 +1020,13 @@ export function openPortraits(
       '</div>'
     )
   }
-  function selectRow(i: number) {
+  function highlight(i: number) {
     at = i
+    for (const button of list.querySelectorAll<HTMLButtonElement>('button'))
+      button.ariaPressed = String(button.dataset.rp === 'pick:' + i)
+  }
+  function selectRow(i: number) {
+    highlight(i)
     if (!rows.length) return
     const r = rows[i]
     const copies = album.copies?.get(r.asset_id) ?? []
@@ -1013,8 +1045,6 @@ export function openPortraits(
     ]
       .filter(Boolean)
       .join('\n')
-    for (const b of list.querySelectorAll<HTMLButtonElement>('button'))
-      b.ariaPressed = String(b.dataset.rp === 'pick:' + at)
     const links = parts
       .map((k) => {
         const file = r.files[k]
@@ -1037,6 +1067,7 @@ export function openPortraits(
       ' · ' +
       safe(r.theme_zh) +
       '</span>' +
+      markTools(choiceId(r), prefs) +
       (album.files ? '' : control('link', '复制链接', undefined, 'plain')) +
       '</div>' +
       '<h3>' +
@@ -1044,6 +1075,7 @@ export function openPortraits(
       '</h3><p class="rp-meta">' +
       safe([r.view, r.framing, r.scene, shootLabel(r)].filter(Boolean).join(' · ')) +
       '</p>' +
+      photoHint(choiceId(r)) +
       sequence(r) +
       '<div class="line"><div class="rp-tabs segment" role="group" aria-label="文字内容">' +
       control('description', '动作说明') +
@@ -1109,8 +1141,9 @@ export function openPortraits(
     void caption(r, $('.rp-action'))
     void checkPose(r)
   }
-  function page(i: number) {
-    release()
+  function page(i: number, auto = true, keepDetail = false) {
+    // A matching photo still owns the active object URLs and wrist controls.
+    if (!keepDetail) release()
     const n = Math.floor(i / pageSize),
       start = n * pageSize,
       pages = Math.ceil(rows.length / pageSize)
@@ -1184,33 +1217,47 @@ export function openPortraits(
       $<HTMLButtonElement>('[data-rp="next"]').disabled = n + 1 === pages
     }
     list.scrollTop = 0
-    selectRow(i)
+    if (!auto) {
+      at = i
+      detail.innerHTML =
+        '<p class="caption">当前目录没有可自动打开的精选。可从列表主动查看，或在「已隐藏」中恢复。</p>'
+      return
+    }
+    if (keepDetail) highlight(i)
+    else selectRow(i)
     list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
   }
-  function filter(clear = false, preferred = '', group = '') {
+  function filter(clear = false, preferred: string | null = '', group = '') {
+    const sameScope = !clear || series === group
     root.classList.remove('show-photo')
     if (clear) {
       series = group
       query.value = ''
     }
-    rows = searchPortraits(series ? portraitSeries(all, series) : all, query.value, album.copies)
+    let matches = searchPortraits(series ? portraitSeries(all, series) : all, query.value, album.copies)
     for (const el of root.querySelectorAll<HTMLSelectElement>('.rp-filters select')) {
       if (clear) el.value = ''
       const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing' | 'fit'
       if (el.value)
-        rows = rows.filter((r) =>
+        matches = matches.filter((r) =>
           field === 'fit' ? fits(r.limbs, el.value, r.guide) : cameraChoice(r, field, el.value),
         )
     }
-    if (!rows.length) {
+    if (!matches.length) {
       if (all.length)
         message('没有匹配的写真', ratingHint(query.value) || '减少一个关键词，或清除题材和机位限制。')
       return
     }
-    const chosen = preferred ? rows.findIndex((r) => r.asset_id === preferred) : 0
+    // Use object identity so a different album with the same ID cannot inherit
+    // a local draft, blob URL or posture. Keep the current row through an empty search.
+    const keep =
+      sameScope && preferred === '' && detail.querySelector('.rp-ref') ? matches.indexOf(rows[at]) : -1
+    const id = preferred === '' && keep < 0 ? openingId(matches, prefs, true) : preferred
+    const chosen = keep >= 0 ? keep : id ? matches.findIndex((r) => r.asset_id === id) : 0
     if (chosen < 0) return message('没有找到此编号', '请检查图片是否已验收，或选择对应的本机写真目录。')
+    rows = matches
     notice.hidden = true
-    page(chosen)
+    page(chosen, keep >= 0 || !!id, keep >= 0)
     if (preferred) root.classList.add('show-photo')
   }
   // A remote preview gets its own transient album. In particular, a path in
@@ -1261,15 +1308,23 @@ export function openPortraits(
   async function run(op: string, b: HTMLButtonElement) {
     const [kind, k] = op.split(':')
     switch (kind) {
+      case 'picks':
       case 'catalog': {
         const filters = [...root.querySelectorAll<HTMLSelectElement>('.rp-filters select')]
           .map((s) => s.value)
           .filter((s) => s && s !== '未标明')
-        const available = new Set(all.map((r) => r.asset_id))
-        openPackDirectory(
+        const choices = portraitChoices(all)
+        const available = new Set(choices.filter((c) => c.local).map((c) => c.id))
+        if (kind === 'catalog') {
+          Object.assign(wall, newWall(), {
+            mode: 'catalog',
+            query: [query.value, ...filters].filter(Boolean).join('＋'),
+          })
+        } else if (wall.mode === 'catalog') Object.assign(wall, newWall())
+        dismissWall = openPackDirectory(
           $('.rp-catalog'),
           b,
-          [query.value, ...filters].filter(Boolean).join('＋'),
+          wall.query,
           (id) => available.has(id),
           (id) => {
             clearTimeout(timer)
@@ -1277,6 +1332,14 @@ export function openPortraits(
             $<HTMLButtonElement>('.rp-stage button[aria-pressed="true"]').focus()
           },
           inspect,
+          {
+            state: wall,
+            prefs,
+            choices,
+            files: album.files,
+            folder: () => input.click(),
+            loaded: all.length,
+          },
         )
         return
       }
@@ -1298,7 +1361,7 @@ export function openPortraits(
         return
       }
       case 'pick':
-        if (at !== +k) selectRow(+k)
+        if (at !== +k || !detail.querySelector('.rp-ref')) selectRow(+k)
         root.classList.add('show-photo')
         return
       case 'back':
@@ -1403,6 +1466,17 @@ export function openPortraits(
     '<div class="rp-return">' + control('back', '返回列表', 'ChevronLeft', 'plain') + '</div>',
   )
   root.onclick = (e) => {
+    const mark = (e.target as Element).closest<HTMLButtonElement>('.rp-detail button[data-mark]')
+    if (mark) {
+      changeMark(mark, prefs)
+      const parent = mark.parentElement!
+      const after = parent.parentElement!
+      parent.outerHTML = markTools(mark.dataset.id!, prefs)
+      after
+        .querySelector<HTMLButtonElement>('[data-mark="' + mark.dataset.mark + '"]')
+        ?.focus({ preventScroll: true })
+      return
+    }
     const b = (e.target as Element).closest<HTMLButtonElement>('button[data-rp]')
     if (b)
       void run(b.dataset.rp!, b).catch((err) => {
@@ -1423,7 +1497,12 @@ export function openPortraits(
   input.onchange = () => {
     const files = [...(input.files ?? [])]
     input.value = ''
-    if (files.length) void loadAlbum(files)
+    if (files.length) {
+      dismissWall?.()
+      dismissWall = undefined
+      Object.assign(wall, newWall())
+      void loadAlbum(files)
+    }
   }
   void loadAlbum()
 }

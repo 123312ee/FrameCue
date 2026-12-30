@@ -18,6 +18,7 @@ import {
 } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import selection from './selection.json' with { type: 'json' }
 import { credits } from './distribute.mjs'
 
 export const catalog = JSON.parse(await readFile(new URL('./packs.json', import.meta.url), 'utf8'))
@@ -40,6 +41,16 @@ const parse = (data) =>
 // Both import paths authenticate the complete index before selecting any rows.
 export function verifiedRows(raw, expected) {
   const hash = digest(raw)
+  // One additional complete, signed-off set spans several public packs.
+  // Never substitute it for a particular pack fetched over the network.
+  if (!expected && hash === selection.index_sha256) {
+    const rows = parse(raw)
+    assert.deepEqual(
+      rows.map((r) => r.asset_id),
+      Object.keys(selection.rows),
+    )
+    return rows
+  }
   const pack = expected ?? catalog.find((p) => p.index_sha256 === hash)
   assert(catalog.includes(pack), '未登记或已改动的素材包，请更新项目或在本机目录模式下查看')
   assert.equal(hash, pack.index_sha256, '分包索引摘要不符')
@@ -80,7 +91,11 @@ async function paths(root) {
   if (await regular(join(dest, 'index.jsonl'))) return [dest]
   const folders = []
   for (const f of await readdir(dest, { withFileTypes: true })) {
-    if (f.isDirectory() && !f.isSymbolicLink() && /^FrameCue-portrait-pack-\d{3,}$/.test(f.name))
+    if (
+      f.isDirectory() &&
+      !f.isSymbolicLink() &&
+      /^FrameCue-portrait-(?:pack-\d{3,}|selection-v\d+)$/.test(f.name)
+    )
       folders.push(join(dest, f.name))
   }
   assert(folders.length, '请选择已解压的包或这些文件夹的上一级目录')
@@ -204,8 +219,18 @@ export async function installed(pack, dest = 'assets/portraits', matches) {
   const root = await realpath(dest)
   const { byID } = localIndex(await readFile(join(root, 'index.jsonl')))
   const subset = pack.ids.map((id) => byID.get(id))
-  if (!subset.every(Boolean)) return false
-  if (digest(subset.map((r) => JSON.stringify(r) + '\n').join('')) !== pack.index_sha256) return false
+  // The full pack keeps its original pin. For an installed selection we
+  // also know the exact signed-off line for each ID, including paths, text,
+  // all five file digests, source and attribution. Recheck the bytes below.
+  const line = (r) => JSON.stringify(r) + '\n'
+  const selected =
+    matches?.length &&
+    matches.every((i) => {
+      const id = pack.ids[i]
+      return subset[i] && digest(line(subset[i])) === selection.rows[id]
+    })
+  if (!selected && (!subset.every(Boolean) || digest(subset.map(line).join('')) !== pack.index_sha256))
+    return false
   const attr = join(root, 'ATTRIBUTION.md')
   if (!(await regular(attr))) return false
   const text = await readFile(attr, 'utf8')

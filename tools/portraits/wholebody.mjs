@@ -35,7 +35,12 @@ const peak = (plane, n, i) => {
 sharp.cache(false)
 sharp.concurrency(1)
 mkdirSync(out, { recursive: true })
-for (const row of JSON.parse(readFileSync(input, 'utf8'))) {
+// The workbench saves its original result as PNG. Accept one explicit file
+// as well as the existing list of reviewed images. Never alter the input.
+const sources = /\.png$/i.test(input)
+  ? [{ path: input, local_id: 'result' }]
+  : JSON.parse(readFileSync(input, 'utf8'))
+for (const row of sources) {
   const img = readFileSync(row.path),
     hash = sha(img)
   if (row.sha256 && row.sha256 !== hash) throw Error('Image checksum')

@@ -695,7 +695,7 @@ const textileEn =
 const outOfShot = (frame: number, t: string) => {
   if (frame === 1) return false
   if (
-    /脚|鞋|袜尖|足尖|踝|拖地|及地|地面|裤脚|袜跟|鞋底|\b(?:feet|foot|floor|heel|heels|shoes|boot|ankles?|toes?|instep|soles?|train)\b/i.test(
+    /脚|鞋|袜尖|足尖|踝|拖地|及地|地面|裤脚|裤口|袜跟|鞋底|\b(?:feet|foot|floor|heel|heels|shoes|boot|ankles?|toes?|instep|soles?|train)\b/i.test(
       t,
     )
   )
@@ -737,6 +737,9 @@ function cleanPieceName(
   let text = name
   const source = designFor(p)
   if (source.group === '我的设计') text = leadingColor(text)?.rest ?? text
+  // The swatch supplies the colour, including after recolouring.
+  if (p.id === 'eve353' || p.id === 'eve306')
+    text = text.replace(/^(?:牛奶白|蓝灰|milk white |slate )/i, '')
   if (source.group === '图卡') {
     text = text.replace(zh ? toneZh : toneEn, '')
     if (slot === 'dress' && p.source?.lower) text = genericName(slot, zh, source.form)

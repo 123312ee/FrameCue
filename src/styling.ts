@@ -1,4 +1,5 @@
 import type { Recipe, Language } from './engine.ts'
+import { refitPlan } from './plan-card.ts'
 import { makeupSets, type MakeupSet } from './makeup.ts'
 import { characterSets, characterText, type CharacterSet } from './character-sets.ts'
 import { photoRecipes, type PhotoRecipe } from './photo-album.ts'
@@ -55,6 +56,7 @@ export function useStyle(r: Recipe, card: StylingCard) {
     next.portrait = { ...next.portrait, makeup: card.base, lip: card.lip }
   } else if (card.kind === 'build') {
     next.parts.build = card.base
+    refitPlan(r, next)
     next.portrait = { ...next.portrait, ...card.portrait }
   } else if (card.kind === 'mood') next.parts.mood = card.base
   else {

@@ -1,0 +1,1711 @@
+[
+  {
+    "id": 1,
+    "name": "沙发侧坐翻书",
+    "theme": "居家",
+    "equipment": "宽松针织开衫、长裤、硬封书、绒面家居拖鞋",
+    "focus": "左手捏起页角",
+    "check": "放大核对左手两指间的单页边缘，确认右掌托在书脊下方。",
+    "zh": "侧坐在沙发前沿，双膝和脚尖一起偏向左侧，右脚踩实，左脚跟着地。上身稍前倾，把书摊在膝盖上方。右掌托住书脊，左手拇指和食指捏起书页外侧的上角，让纸页微微弯起。低头看向掀起的那一页。",
+    "en": "She sits sideways on the front edge of the sofa, knees and toes angled to her left, right foot flat and left heel resting on the floor. Leaning slightly forward, she supports the spine of the open book with her right palm. Her left thumb and index finger lift the upper outer corner of a page into a slight curve. She looks down at the rising page.",
+    "source": "N0036",
+    "scene": "R04",
+    "clothing": [
+      "t01",
+      "b03",
+      "o02",
+      "f100"
+    ],
+    "parts": {
+      "legs": 6,
+      "left": 7,
+      "right": 11,
+      "prop": 5,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 12,
+        "yaw": 18,
+        "pelvis": 18
+      },
+      "face": {
+        "tilt": 37,
+        "yaw": -5,
+        "gazeY": -15
+      },
+      "rightLeg": {
+        "yaw": 24,
+        "dx": -10.72,
+        "dz": 6.01,
+        "twist": 5.98
+      },
+      "leftLeg": {
+        "tilt": -15,
+        "yaw": 24,
+        "dx": 13.55,
+        "dy": -3.71,
+        "dz": -10.29,
+        "twist": 1.49
+      },
+      "rightArm": {
+        "dx": 0.2,
+        "dy": 6.16,
+        "dz": 6.24,
+        "twist": -8.71
+      },
+      "leftArm": {
+        "shape": 6,
+        "dx": 0.91,
+        "dy": 40.99,
+        "dz": 13.3,
+        "twist": -11.09,
+        "yaw": -15.6,
+        "roll": -25.4,
+        "tilt": 65.51,
+        "lift": -4,
+        "ahead": 7,
+        "thumbYaw": 12.88,
+        "opposition": -0.5
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 75,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "左侧平视全身，留出坐垫前沿和双脚",
+        "en": "Full length at seated eye level from her left, with the cushion edge and both feet in frame",
+        "tags": "sitting sideways on sofa edge, knees angled left, right foot flat, left heel grounded, right palm under book spine, left thumb and forefinger lifting page corner, looking down at page",
+        "lensTags": "left side at seated eye level, full body, cushion edge and both feet visible"
+      },
+      {
+        "yaw": 43,
+        "pitch": 23,
+        "crop": "none",
+        "zh": "左前方略俯拍全身，拍清托书的右手和左手捏起的页角",
+        "en": "Full length from slightly above on her front left, showing the right hand beneath the book and the lifted page corner",
+        "tags": "sitting sideways on sofa edge, knees angled left, right foot flat, left heel grounded, right palm under book spine, left thumb and forefinger lifting page corner, looking down at page",
+        "lensTags": "slightly elevated front left view, full body, hands and lifted page visible"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "床沿穿鞋",
+    "theme": "居家",
+    "equipment": "衬衫、九分裤、低跟浅口鞋",
+    "focus": "右手提鞋后跟带",
+    "check": "确认右手捏住鞋后跟带，右膝未挡住左手，左脚完整着地。",
+    "zh": "坐稳在床沿，左脚踩实地面，屈起右膝，让右脚悬在身前。上身从髋部前倾，左掌扶稳右小腿。右脚尖已伸进鞋里，右手拇指和食指捏住鞋后跟带向上提。低头看向右脚跟。",
+    "en": "She sits on the edge of the bed with her left foot planted and her bent right knee raised, holding her right foot off the floor. She leans forward from the hips and steadies her right shin with her left palm. With her toes already in the shoe, she draws the heel strap up with her right thumb and index finger. She looks down at her right heel.",
+    "source": "N0004",
+    "scene": "R03",
+    "clothing": [
+      "t162",
+      "b98",
+      "f26"
+    ],
+    "parts": {
+      "legs": 5,
+      "left": 11,
+      "right": 11,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 43,
+        "yaw": -14,
+        "roll": -6
+      },
+      "face": {
+        "tilt": 24,
+        "gazeY": -19,
+        "yaw": 16,
+        "gazeX": 5
+      },
+      "rightLeg": {
+        "dx": 1.18,
+        "dy": 25,
+        "dz": 10.77,
+        "twist": 15.45
+      },
+      "leftLeg": {
+        "yaw": -2,
+        "dx": 7.82,
+        "dz": -7.23,
+        "twist": -13.17
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "lift": -4,
+        "ahead": 2,
+        "dx": 4.47,
+        "dy": -43.92,
+        "dz": 11.87,
+        "twist": -89.96,
+        "yaw": 24.81,
+        "roll": 12,
+        "tilt": 0.81
+      },
+      "leftArm": {
+        "shape": 8,
+        "dx": -22.19,
+        "dy": -7.1,
+        "dz": 15.82,
+        "twist": 44.93,
+        "yaw": -47.4,
+        "roll": -18.73,
+        "tilt": -6.24
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -35,
+        "pitch": -8,
+        "crop": "none",
+        "zh": "右前方低机位全身，拍清抬膝与左脚落点",
+        "en": "Low full-length view from her front right, showing the raised knee and planted left foot",
+        "tags": "sitting on bed edge, left foot planted, right knee raised, leaning forward, left palm supporting right shin, right toes inside shoe, right fingers pulling heel strap up, head bowed toward shoe",
+        "lensTags": "low front right view, full body, raised knee and planted foot visible"
+      },
+      {
+        "yaw": -84,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "右侧平视全身，突出抬起的右脚与提带的手势",
+        "en": "Full-length profile at seated eye level from her right, emphasizing the raised right foot and the hand lifting the heel strap",
+        "tags": "sitting on bed edge, left foot planted, right knee raised, leaning forward, left palm supporting right shin, right toes inside shoe, right fingers pulling heel strap up, head bowed toward shoe",
+        "lensTags": "right side at seated eye level, full body, fingers on heel strap visible"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "背向镜头拉窗帘",
+    "theme": "居家",
+    "equipment": "长袖居家衫、系带长裤、落地布帘、绗缝拖鞋",
+    "focus": "双手高低拉帘",
+    "check": "检查两只手分别握住一片帘边，逆光下仍能分清手指和布褶。",
+    "zh": "面朝窗户，左脚向前踩稳，右脚留在后方，脚跟稍抬。左手在齐胸处握住左边的窗帘，右手抬至头侧握住右边的窗帘，两手各向外拉，肩背随手臂展开。头略向左转，望向窗外。",
+    "en": "She faces the window with her left foot planted ahead and her right heel slightly raised behind her. Her left hand grips the left curtain edge at chest height, while her right hand grips the other edge beside her head. She draws the two panels apart, opening her shoulders. She turns her head slightly to her left and looks outside.",
+    "source": "N0024",
+    "scene": "R07",
+    "clothing": [
+      "eve306",
+      "b10",
+      "f11"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 4,
+      "right": 4,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 6,
+        "yaw": -5,
+        "roll": 5,
+        "sink": 2.5,
+        "sway": 3,
+        "shift": 2,
+        "pelvis": 6
+      },
+      "face": {
+        "tilt": -7,
+        "yaw": 21,
+        "gazeX": 4
+      },
+      "rightLeg": {
+        "tilt": 9,
+        "yaw": -3,
+        "dx": -5.82,
+        "dy": 2.57,
+        "dz": -10,
+        "twist": 3.33
+      },
+      "leftLeg": {
+        "yaw": 1,
+        "dx": -3.45,
+        "dz": 13.97,
+        "twist": 1.91
+      },
+      "rightArm": {
+        "shape": 8,
+        "lift": 3,
+        "dx": -14.12,
+        "dy": 17.68,
+        "dz": 1.68,
+        "twist": 70.8,
+        "tilt": 41.89,
+        "yaw": 20.19,
+        "roll": -39,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      },
+      "leftArm": {
+        "shape": 8,
+        "dx": 13.06,
+        "dy": -16.13,
+        "dz": -2.82,
+        "twist": -29.46,
+        "yaw": -50.47,
+        "roll": 39,
+        "tilt": 21.64,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 145,
+        "pitch": 3,
+        "crop": "none",
+        "zh": "左斜后方平视全身，拍出脚步前后和两手拉帘的高低差",
+        "en": "Eye-level full-length view from behind on her left, showing the staggered feet and the two hands at different heights",
+        "tags": "facing window, left foot ahead, right heel raised, drawing curtains apart, left hand at chest height, right hand beside head, head turned slightly left toward window",
+        "lensTags": "rear three-quarter view from her left, eye level, full body, staggered feet visible"
+      },
+      {
+        "yaw": 180,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "正后方平视全身，保留两侧帘边与中间的窗框",
+        "en": "Straight rear view at eye level, framing her full figure between the two curtain edges with the window frame visible",
+        "tags": "facing window, left foot ahead, right heel raised, drawing curtains apart, left hand at chest height, right hand beside head, head turned slightly left toward window",
+        "lensTags": "direct rear view, eye level, full body framed by both curtain panels"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "泳池扶栏上阶",
+    "theme": "度假",
+    "equipment": "不透光连体运动泳衣、防滑台阶和扶栏、弹力带机能凉鞋",
+    "focus": "右手扶栏左脚上阶",
+    "check": "确认右手手指环住栏杆，左脚掌踏实上阶，右前掌留在下阶。",
+    "zh": "右手握住身侧的扶栏，左脚踩上高一级台阶，整个脚掌落稳，左膝随之弯曲。上身稍前倾，重心移向左腿，右脚跟微抬，前脚掌仍压在下一级。左臂离开身侧略向后摆。视线落在前方的台阶上。",
+    "en": "She grips the rail with her right hand and plants her entire left foot one step higher, bending her left knee. She leans forward slightly and shifts her weight onto her left leg. Her right heel lifts while the ball of that foot stays on the lower tread. Her left arm swings a little back and away from her side. She looks down at the steps ahead.",
+    "source": "N0115",
+    "scene": "PL144",
+    "clothing": [
+      "d190",
+      "f95"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 10,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 10,
+        "yaw": -7,
+        "roll": 2,
+        "sink": 0.5,
+        "sway": 4,
+        "shift": -3,
+        "pelvis": -8
+      },
+      "face": {
+        "tilt": 13,
+        "yaw": 9,
+        "gazeY": -12
+      },
+      "rightLeg": {
+        "tilt": 7,
+        "yaw": -4,
+        "dx": -4.82,
+        "dy": 2.02,
+        "dz": -13,
+        "twist": -3.73
+      },
+      "leftLeg": {
+        "yaw": -4,
+        "dx": -6.45,
+        "dy": 17,
+        "dz": 21.97,
+        "twist": 1.1
+      },
+      "rightArm": {
+        "shape": 8,
+        "dx": 37.63,
+        "dy": -35.04,
+        "dz": 6.93,
+        "twist": 12.19,
+        "tilt": -54.18,
+        "yaw": 25.25,
+        "roll": -39,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": 9.24,
+        "dy": 18.86,
+        "dz": -30.37,
+        "twist": 64.75
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -80,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "池岸右侧平视全身，保留两级踏面和脚跟高差",
+        "en": "Full-length side view from her right at poolside, keeping both treads and the difference in heel height visible",
+        "tags": "climbing pool steps, right hand gripping rail, left sole flat on upper step, right forefoot on lower step, right heel lifted, left arm swinging back, looking down at steps",
+        "lensTags": "right side from pool deck, eye level, full body, two distinct treads"
+      },
+      {
+        "yaw": 44,
+        "pitch": 17,
+        "crop": "none",
+        "zh": "左前方略俯拍全身，避开水面反光拍清两脚落点",
+        "en": "Slightly elevated full-length view from her front left, keeping glare off both feet on the steps",
+        "tags": "climbing pool steps, right hand gripping rail, left sole flat on upper step, right forefoot on lower step, right heel lifted, left arm swinging back, looking down at steps",
+        "lensTags": "slightly elevated front left view, full body, both feet clear of glare"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "扶栏下楼",
+    "theme": "时装",
+    "equipment": "开衩不过膝的中长礼服、低跟鞋、扶手",
+    "focus": "右手提裙探步",
+    "check": "核对左手扶栏、右手提裙和左脚承重，右鞋尖与下阶留一线空隙。",
+    "zh": "左脚踩稳高一级台阶，重心留在左腿。左手搭住扶手，右手拇指和食指在右腿外侧轻提裙摆。右膝放松，右脚向前下方探出，鞋尖将要触到下一级。低头看向右脚的落点。",
+    "en": "She keeps her weight on her left foot, planted on the upper step. Her left hand rests on the rail as her right thumb and index finger gather a fold of skirt beside her right thigh. With her right knee relaxed, she reaches down and forward until the tip of her shoe hovers just above the next tread. She looks down where her right foot is about to land.",
+    "source": "N0115",
+    "scene": "SE023",
+    "clothing": [
+      "d44",
+      "f86"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 0,
+      "right": 10,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 5,
+        "yaw": 6,
+        "roll": -2,
+        "sink": 2,
+        "sway": -5,
+        "shift": 4,
+        "pelvis": 7
+      },
+      "face": {
+        "tilt": 24,
+        "yaw": -16,
+        "gazeY": -17
+      },
+      "rightLeg": {
+        "tilt": 19,
+        "yaw": 4,
+        "dx": -0.82,
+        "dy": 6.65,
+        "dz": 21,
+        "twist": -2.32
+      },
+      "leftLeg": {
+        "yaw": 4,
+        "dx": -4.45,
+        "dy": 17,
+        "dz": -17.03,
+        "twist": 4.94
+      },
+      "leftArm": {
+        "shape": 8,
+        "dx": -37.24,
+        "dy": -27.31,
+        "dz": 2.66,
+        "twist": -29.09,
+        "roll": 39,
+        "yaw": 13.82,
+        "tilt": -0.81,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "dx": -3.28,
+        "dy": 2.51,
+        "dz": 9.45,
+        "twist": -49.51,
+        "middle": 11,
+        "ring": 11,
+        "little": 11,
+        "tilt": -25.25,
+        "yaw": -26.75,
+        "roll": 22,
+        "thumbYaw": 16.25,
+        "opposition": -12.56
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 112,
+        "pitch": 8,
+        "crop": "none",
+        "zh": "左斜后方略俯拍全身，拍清左手扶栏和左脚承重",
+        "en": "Full length from slightly above and behind on her left, showing her hand on the rail and her weight on the left foot",
+        "tags": "descending stairs, left hand on rail, weight on upper left foot, right fingers gathering skirt at thigh, right toe hovering above next step, head bowed toward landing point",
+        "lensTags": "slightly elevated rear left view, full body, left hand on rail visible"
+      },
+      {
+        "yaw": -36,
+        "pitch": -8,
+        "crop": "none",
+        "zh": "台阶下方从右前侧仰拍全身，拍清提裙的右手和将落地的鞋尖",
+        "en": "Low full-length view from her front right below the steps, showing the hand gathering her skirt and the gap beneath her right toe",
+        "tags": "descending stairs, left hand on rail, weight on upper left foot, right fingers gathering skirt at thigh, right toe hovering above next step, head bowed toward landing point",
+        "lensTags": "low front right view from below stairs, full body, right shoe just above tread"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "坐姿系鞋带",
+    "theme": "时装",
+    "equipment": "半拉链运动衫、窄脚长裤、系带球鞋、矮凳与脚踏",
+    "focus": "双手分拉鞋带",
+    "check": "从左鞋两侧鞋眼沿鞋带找到指尖，确认左脚踩脚踏、右脚着地。",
+    "zh": "坐在凳子前沿，左脚踩上身前的矮脚踏，右脚留在地上。上身从髋部前倾，两肘分开，双手分放在左脚鞋舌两侧。每只手用拇指和食指捏住一根鞋带，向两侧拉紧。低头看向左脚鞋面。",
+    "en": "She sits on the front edge of the stool with her left foot on a low footrest and her right foot on the floor. She bends forward from the hips, elbows apart, one hand on each side of the tongue of her left shoe. She pinches a lace between the thumb and index finger of each hand and pulls the ends apart. She looks down at the laces.",
+    "source": "N0056",
+    "scene": "R05",
+    "clothing": [
+      "t53",
+      "b103",
+      "eve353"
+    ],
+    "parts": {
+      "legs": 5,
+      "left": 11,
+      "right": 11,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 50,
+        "yaw": 9,
+        "pelvis": 2
+      },
+      "face": {
+        "tilt": 23,
+        "yaw": -9,
+        "gazeY": -17
+      },
+      "rightLeg": {
+        "dx": -6.4,
+        "dz": -12.1,
+        "twist": 24.93
+      },
+      "leftLeg": {
+        "yaw": -8,
+        "dx": 3.4,
+        "dy": 17,
+        "dz": 2.9,
+        "twist": -22.6
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "lift": -4,
+        "ahead": 4,
+        "dx": 21.16,
+        "dy": -21.54,
+        "dz": 21.4,
+        "twist": -80.11,
+        "yaw": 6.26,
+        "tilt": 2.13
+      },
+      "leftArm": {
+        "shape": 6,
+        "touch": 1,
+        "lift": 5,
+        "ahead": 7,
+        "dx": -2.22,
+        "dy": -36.74,
+        "dz": 22.14,
+        "twist": 120.22,
+        "roll": 18,
+        "yaw": -32.31,
+        "tilt": -1.06
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 10,
+        "pitch": -5,
+        "crop": "none",
+        "zh": "正面略偏左，膝高拍全身，分清两手与鞋舌",
+        "en": "Full length at knee height from slightly to her left of center, both hands clear of the tongue of the shoe",
+        "tags": "seated on stool edge, left shoe on low footrest, right foot grounded, leaning over left shoe, elbows apart, one lace end in each hand, pulling ends apart, looking down at laces",
+        "lensTags": "near frontal view slightly to her left, knee height, full body, both hands visible"
+      },
+      {
+        "yaw": 4,
+        "pitch": 28,
+        "crop": "shoes",
+        "zh": "正面略偏左，俯拍双肩到鞋底，头部在画外，拍清两根鞋带",
+        "en": "From slightly to her left of center, looking down and framing only her shoulders to the soles, both lace ends visible",
+        "tags": "seated on stool edge, left shoe on low footrest, right foot grounded, leaning over left shoe, elbows apart, one lace end in each hand, pulling ends apart",
+        "lensTags": "near frontal view slightly to her left, looking down 28 degrees, shoulders to soles, both lace ends visible"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "沿岸步行",
+    "theme": "度假",
+    "equipment": "轻质罩衫、不透光高腰泳装、平底凉鞋",
+    "focus": "左脚跟刚落地",
+    "check": "检查左脚跟刚落下时右脚跟已抬起，两膝分开，右手摆在前方。",
+    "zh": "顺着岸线向前迈步，左脚跟刚触地，脚尖还略微抬着。右腿留在后方，脚跟抬起，前脚掌正向后蹬。双肩放松，右臂顺势前摆，左臂摆到身后，手指自然弯曲。头稍向右转，视线落在右前方。",
+    "en": "She walks along the shoreline, her left heel just touching down with the toes still slightly raised. Behind her, the right heel lifts as she pushes off the ball of her foot. Her shoulders are loose, right arm swinging forward and left arm back, fingers gently curved. She turns her head a little to her right and gazes into the distance.",
+    "source": "D0096",
+    "scene": "SE041",
+    "clothing": [
+      "d193",
+      "o09",
+      "f89"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 0,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 4,
+        "yaw": 8,
+        "roll": 1,
+        "sink": 2,
+        "sway": 3,
+        "pelvis": -10
+      },
+      "face": {
+        "tilt": -3,
+        "yaw": -21,
+        "gazeX": -3
+      },
+      "rightLeg": {
+        "tilt": 29,
+        "yaw": 3,
+        "dx": -1.82,
+        "dy": 7.36,
+        "dz": -24,
+        "twist": -3.66
+      },
+      "leftLeg": {
+        "tilt": -6,
+        "yaw": -5,
+        "dx": -7.45,
+        "dy": 0.59,
+        "dz": 23.97,
+        "twist": 3
+      },
+      "rightArm": {
+        "shape": 1,
+        "dx": 1.85,
+        "dy": 8.95,
+        "dz": 14.5,
+        "twist": -0.32
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": -1.3,
+        "dy": 9.76,
+        "dz": -16.96,
+        "twist": 45.45
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -79,
+        "pitch": 1,
+        "crop": "none",
+        "zh": "右侧平视全身，沿行进方向留白，保留两脚与沙面的接触",
+        "en": "Eye-level full-length view from her right, with room ahead of her and both points of contact on the sand",
+        "tags": "walking along shore, left heel just landing, left toes raised, right heel lifting, pushing off right forefoot, right arm forward, left arm back, head turned slightly right",
+        "lensTags": "right side at eye level, full body, room ahead, feet on sand"
+      },
+      {
+        "yaw": -119,
+        "pitch": 3,
+        "crop": "none",
+        "zh": "右斜后方平视全身，拍出抬起的右脚跟与左脚落点",
+        "en": "Eye-level full-length view from behind on her right, showing the raised right heel and the point where her left foot lands",
+        "tags": "walking along shore, left heel just landing, left toes raised, right heel lifting, pushing off right forefoot, right arm forward, left arm back, head turned slightly right",
+        "lensTags": "rear three-quarter view from her right, eye level, full body, heel lift visible"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "披上罩衫",
+    "theme": "度假",
+    "equipment": "连体泳衣、前开式度假衬衫、宽带拖凉鞋",
+    "focus": "左臂入袖右手提襟",
+    "check": "确认左臂穿入袖内，右手捏住另一片前襟，衣褶从指尖向下垂。",
+    "zh": "双脚分开站稳，左脚稍靠前。左臂已经穿进袖子，向左下方伸开，让袖子顺着小臂展开。右肩略抬，右手在肩前捏住右侧前襟，往肩头带起。头向右转，垂眼看向手里的衣襟。",
+    "en": "She stands with her feet apart, left foot slightly ahead. Her left arm is already in the sleeve and reaches down and out to let the fabric settle along her forearm. She lifts her right shoulder a little, pinches the right front edge in her right hand and draws it up toward that shoulder. She turns to her right and glances down at the fabric in her hand.",
+    "source": "N0096",
+    "scene": "PL150",
+    "clothing": [
+      "d30",
+      "day42",
+      "f28"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 13,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 4,
+        "yaw": -10,
+        "roll": 3,
+        "sink": 1,
+        "sway": 1,
+        "shift": 1
+      },
+      "face": {
+        "tilt": 14,
+        "yaw": -23,
+        "gazeY": -8
+      },
+      "rightLeg": {
+        "dx": -6.82,
+        "dz": -6,
+        "twist": 2.3
+      },
+      "leftLeg": {
+        "dx": -0.45,
+        "dz": 9.97,
+        "twist": -0.92
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "lift": 2.5,
+        "dx": -26.18,
+        "dy": 0.85,
+        "dz": 3.2,
+        "twist": -17,
+        "tilt": 39,
+        "yaw": -42,
+        "roll": 28.69,
+        "opposition": 10.58,
+        "thumbYaw": -2.99
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": 28.7,
+        "dy": 19.56,
+        "dz": 5.88,
+        "twist": -56.56
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -133,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "右斜后方平视全身，拍出左右肩高差和展开的左袖",
+        "en": "Eye-level full-length view from behind on her right, showing the uneven shoulder line and extended left sleeve",
+        "tags": "feet apart, left foot forward, left arm through sleeve reaching down and out, right shoulder raised, right hand drawing loose front edge up to shoulder, head angled down to right",
+        "lensTags": "rear three-quarter view from her right, eye level, full body, extended left sleeve"
+      },
+      {
+        "yaw": -75,
+        "pitch": 1,
+        "crop": "knees",
+        "zh": "右侧平视拍七分身，取头顶至膝下，突出右手提襟",
+        "en": "Eye-level three-quarter shot from her right, head to just below the knees, showing where she lifts the fabric",
+        "motionEn": "She stands with her left knee just ahead of her right. Her left arm is already in the sleeve and reaches down and out to let the fabric settle along her forearm. She lifts her right shoulder a little, pinches the right front edge in her right hand and draws it up toward that shoulder. She turns to her right and glances down at the fabric in her hand.",
+        "tags": "left knee slightly forward, left arm through sleeve reaching down and out, right shoulder raised, right hand drawing loose front edge up to shoulder, head angled down to right",
+        "lensTags": "right side at eye level, head to just below knees, hand lifting front edge",
+        "motionZh": "站稳，左膝略在右膝前方。左臂已经穿进袖子，向左下方伸开，让袖子顺着小臂展开。右肩略抬，右手在肩前捏住右侧前襟，往肩头带起。头向右转，垂眼看向手里的衣襟。"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "整理湿发",
+    "theme": "度假",
+    "equipment": "运动泳衣、干毛巾、池畔背景、宽带拖凉鞋",
+    "focus": "毛巾包住发尾",
+    "check": "看清左手在后颈拢发，右手隔毛巾握住发尾，左肘明显高于右肘。",
+    "zh": "右脚稍微靠前，左脚留在后方。抬起左肘，左手伸到后颈，把湿发拢向右肩。右肘放低，右手用毛巾裹住发尾，轻轻握拢，发束从后颈斜落到右手。头稍偏向右肩，视线自然垂向右前方。",
+    "en": "She stands with her right foot slightly ahead of her left. Her left elbow rises as she reaches behind her neck and gathers her damp hair toward her right shoulder. Her right elbow stays lower as her right hand folds a towel around the ends, leaving a diagonal line of hair from nape to hand. She tilts her head toward her right shoulder and looks slightly down and to her right.",
+    "source": "N0108",
+    "hair": "H03",
+    "scene": "PL144",
+    "clothing": [
+      "d190",
+      "f28"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 4,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 5,
+        "yaw": 9,
+        "roll": -3,
+        "sink": 1.5,
+        "sway": 2,
+        "shift": -3
+      },
+      "face": {
+        "tilt": 4,
+        "yaw": -22,
+        "roll": -15,
+        "gazeY": -7
+      },
+      "rightLeg": {
+        "dx": -2.82,
+        "dz": 8,
+        "twist": -5.43
+      },
+      "leftLeg": {
+        "dx": -1.45,
+        "dz": -10.03,
+        "twist": -5.78
+      },
+      "rightArm": {
+        "shape": 8,
+        "dx": 4.55,
+        "dy": -17.53,
+        "dz": -15.38,
+        "twist": 3.07,
+        "yaw": 90,
+        "roll": -39,
+        "tilt": 5.91,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      },
+      "leftArm": {
+        "shape": 8,
+        "lift": 2,
+        "dx": -18.21,
+        "dy": 59.82,
+        "dz": -7.92,
+        "twist": 45.01,
+        "yaw": -78.1,
+        "roll": 1.79,
+        "tilt": -17.98,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20,
+        "ahead": 3.76
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -133,
+        "pitch": 2,
+        "crop": "knees",
+        "zh": "右斜后方平视拍七分身，取头顶至膝下，沿发束找到两只手",
+        "en": "Eye-level three-quarter shot from behind on her right, head to just below the knees, following the hair from one hand to the other",
+        "motionEn": "She stands at ease with her right knee slightly forward. Her left elbow rises as she reaches behind her neck and gathers her damp hair toward her right shoulder. Her right elbow stays lower as her right hand folds a towel around the ends, leaving a diagonal line of hair from nape to hand. She tilts her head toward her right shoulder and looks slightly down and to her right.",
+        "tags": "right knee slightly forward, left elbow raised, left hand gathering wet hair at nape toward right shoulder, right hand wrapping ends in towel, right elbow lower, head tilted to right",
+        "lensTags": "rear three-quarter view from her right, eye level, head to just below knees, both hands and towel visible",
+        "motionZh": "站姿放松，右膝略靠前。抬起左肘，左手伸到后颈，把湿发拢向右肩。右肘放低，右手用毛巾裹住发尾，轻轻握拢，发束从后颈斜落到右手。头稍偏向右肩，视线自然垂向右前方。"
+      },
+      {
+        "yaw": -95,
+        "pitch": 4,
+        "crop": "none",
+        "zh": "右侧平视全身，让毛巾边缘和右手分开可辨",
+        "en": "Eye-level full-length profile from her right, with her fingers distinct from the towel edge",
+        "tags": "right foot slightly ahead, left elbow raised, left hand gathering wet hair at nape toward right shoulder, right hand wrapping ends in towel, right elbow lower, head tilted to right",
+        "lensTags": "right side at eye level, full body, fingers clear against towel"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "窗边拨发",
+    "theme": "居家",
+    "equipment": "罗纹针织衫、宽腿裤、落地窗、方头芭蕾鞋",
+    "focus": "右手别发左手扶框",
+    "check": "放大确认右手指尖贴近耳后发束，左手接触窗框，轮廓未过曝。",
+    "zh": "身体朝向窗户，左脚稍靠前，重心留在后方的右脚。左手扶住窗框，右肘向外打开，用右手食指把耳侧一绺头发向后拨，指尖停在右耳后。头略向左转，目光越过窗框看向远处。",
+    "en": "She faces the window with her left foot slightly forward and her weight on her right foot behind her. She rests her left hand on the window frame, lifts her right elbow out to the side and uses her right index finger to sweep a strand of hair behind her right ear. Her fingertip pauses just behind the ear. She turns her head a little to the left and looks past the window frame into the distance.",
+    "source": "D0002",
+    "scene": "R07",
+    "clothing": [
+      "t66",
+      "b03",
+      "f15"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 1,
+      "right": 10,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 4,
+        "yaw": 13,
+        "roll": -3,
+        "sink": 1.5,
+        "sway": 1,
+        "shift": -3
+      },
+      "face": {
+        "tilt": -4,
+        "yaw": 2,
+        "gazeX": 4
+      },
+      "rightLeg": {
+        "dx": -3.4,
+        "dz": -8,
+        "twist": -4.49
+      },
+      "leftLeg": {
+        "dx": -4.5,
+        "dz": 10.9,
+        "twist": -1.61
+      },
+      "rightArm": {
+        "shape": 1,
+        "index": 53.5,
+        "middle": 15,
+        "ring": 37,
+        "little": 45,
+        "dx": -10.06,
+        "dy": -0.5,
+        "dz": -0.72,
+        "twist": -43.4,
+        "tilt": 21.13,
+        "yaw": 17.19,
+        "roll": 21.13
+      },
+      "leftArm": {
+        "shape": 8,
+        "dx": -15.86,
+        "dy": -17.73,
+        "dz": 42.62,
+        "twist": -42.03,
+        "tilt": 51.1,
+        "yaw": -90,
+        "roll": -10.8,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -55,
+        "pitch": 1,
+        "crop": "knees",
+        "zh": "靠窗从右前侧平视拍七分身，取头顶至膝下，保留左手扶框的位置",
+        "en": "Eye-level three-quarter shot from her front right by the window, head to just below the knees, with her left hand visible on the frame",
+        "motionEn": "She faces the window, left knee slightly forward and weight on her right leg. She rests her left hand on the window frame, lifts her right elbow out to the side and uses her right index finger to sweep a strand of hair behind her right ear. Her fingertip pauses just behind the ear. She turns her head a little to the left and looks past the window frame into the distance.",
+        "tags": "facing window, left knee slightly forward, weight on right leg, left hand on window frame, right index finger tucking hair behind right ear, looking outside slightly to her left",
+        "lensTags": "front right view by window, eye level, head to just below knees, left hand against frame",
+        "motionZh": "身体朝向窗户，左膝稍靠前，重心落在右腿。左手扶住窗框，右肘向外打开，用右手食指把耳侧一绺头发向后拨，指尖停在右耳后。头略向左转，目光越过窗框看向远处。"
+      },
+      {
+        "yaw": -150,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "右斜后方平视全身，拍清右耳后拨发的指尖",
+        "en": "Eye-level full-length view from behind on her right, showing her fingertips tucking the strand behind her right ear",
+        "tags": "facing window, left foot forward, weight on right foot, left hand on window frame, right index finger tucking hair behind right ear, looking outside slightly to her left",
+        "lensTags": "rear right view, eye level, full body, right fingertip behind ear visible"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "转身带动裙摆",
+    "theme": "时装",
+    "equipment": "轻薄有内衬的伞裙、低跟舞鞋",
+    "focus": "双手离裙转身",
+    "check": "核对左前掌支点和右脚迈步方向，双手与扬起的裙边均有间隔。",
+    "zh": "左脚跟微抬，前脚掌留在原地作支点，右脚向右前方迈出半步。双肩先向右转，髋部跟上，裙摆稍迟一步向外荡开。双臂放松张开，两手与裙边留出空隙。头随肩转向右侧，目光落在转身的方向。",
+    "en": "She raises her left heel slightly, pivots on the ball of that foot and takes a half step forward and to her right with her right foot. Her shoulders turn right first, followed by her hips, and the skirt swings outward a beat later. Her arms open loosely, both hands clear of the skirt. She turns her head with her shoulders and looks into the turn.",
+    "source": "D0411",
+    "scene": "PL095",
+    "clothing": [
+      "d107",
+      "f53"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 0,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 1,
+        "yaw": -33,
+        "roll": 4,
+        "sink": 2,
+        "sway": 2,
+        "shift": 2,
+        "pelvis": -10
+      },
+      "face": {
+        "tilt": -2,
+        "yaw": -29,
+        "gazeX": -5
+      },
+      "rightLeg": {
+        "yaw": -26,
+        "dx": -10.82,
+        "dz": 18,
+        "twist": 3.25
+      },
+      "leftLeg": {
+        "tilt": 13,
+        "yaw": 3,
+        "dx": -7.45,
+        "dy": 3.64,
+        "dz": -8.03,
+        "twist": 6.19
+      },
+      "rightArm": {
+        "shape": 1,
+        "dx": -36.84,
+        "dy": 32.59,
+        "dz": 3.73,
+        "twist": -41.15
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": 33.13,
+        "dy": 39.84,
+        "dz": 14.45,
+        "twist": -50.78
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 114,
+        "pitch": 3,
+        "crop": "none",
+        "zh": "左斜后方平视全身，留出裙摆向外荡开的空间",
+        "en": "Eye-level full-length view from behind on her left, leaving room for the skirt to swing out",
+        "tags": "pivoting right on left forefoot, left heel lifted, right foot stepping diagonally forward, shoulders leading hips, skirt swinging outward, arms open, both hands clear of skirt, head turning right",
+        "lensTags": "rear left view, eye level, full body, room for swinging skirt"
+      },
+      {
+        "yaw": -76,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "从人物右侧平视拍全身，脸随转身朝向镜头，保留左脚前掌和右脚落点",
+        "en": "full-length view from her right, face turning toward the camera, left forefoot pivot and right step visible",
+        "tags": "pivoting right on left forefoot, left heel lifted, right foot stepping diagonally forward, shoulders leading hips, skirt swinging outward, arms open, both hands clear of skirt, head turning right",
+        "lensTags": "camera on her right, eye level, full body, face turning toward camera, both feet visible"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "上车前回望",
+    "theme": "时装",
+    "equipment": "短西装、直筒裤、手袋、停稳的车辆",
+    "focus": "搭门框回望",
+    "check": "确认右掌接触门框，包垂在左腿旁，门板外能看清双膝与鞋尖。",
+    "zh": "面向停稳的车，右脚向车门迈出半步，左脚留在后面，脚跟略抬。右手搭在门框上，左手握住提柄，让包自然垂在左腿旁。髋部仍朝车门，上身稍向左转。头转过左肩，视线沿来路望回去。",
+    "en": "She faces the parked car, right foot half a step closer to the open door and left heel slightly lifted behind her. Her right hand rests on the door frame. Her left hand holds the bag by its handle beside her left thigh. She keeps her hips toward the doorway and turns her shoulders slightly left. She looks back over her left shoulder along the way she came.",
+    "source": "N0110",
+    "scene": "SE018",
+    "clothing": [
+      "t161",
+      "b94",
+      "o20",
+      "f86"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 10,
+      "right": 6,
+      "prop": 7,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": -1,
+        "yaw": 24,
+        "roll": -2,
+        "sink": 2,
+        "sway": 1,
+        "pelvis": 5
+      },
+      "face": {
+        "tilt": 1,
+        "yaw": 58,
+        "gazeX": 14
+      },
+      "rightLeg": {
+        "yaw": 1,
+        "dx": -2.4,
+        "dz": 17,
+        "twist": -2.93
+      },
+      "leftLeg": {
+        "tilt": 7,
+        "yaw": 1,
+        "dx": -4.5,
+        "dy": 2.02,
+        "dz": -15.1,
+        "twist": -0.45
+      },
+      "rightArm": {
+        "shape": 8,
+        "dx": 28.05,
+        "dy": 1.6,
+        "dz": 1.15,
+        "twist": 34,
+        "yaw": 90,
+        "roll": -35.12,
+        "tilt": -14.34,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      },
+      "leftArm": {
+        "dx": 0.8,
+        "dy": 1.82,
+        "dz": 2.24,
+        "twist": 46.9
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 106,
+        "pitch": 3,
+        "crop": "none",
+        "zh": "靠近车尾从左侧稍后方拍全身，给回望的视线留白",
+        "en": "Full length from her left and slightly behind near the rear of the car, with space in the direction of her glance",
+        "tags": "facing parked car, right foot toward open door, left heel raised, right hand on door frame, left hand carrying bag by thigh, hips facing doorway, looking back over left shoulder",
+        "lensTags": "view from her left and slightly behind, eye level, full body, room for backward glance"
+      },
+      {
+        "yaw": 77,
+        "pitch": 0,
+        "crop": "none",
+        "zh": "从车旁左侧平视拍全身，让双膝和鞋露在车门外",
+        "en": "Eye-level full-length view from her left alongside the car, keeping both knees and shoes clear of the door",
+        "tags": "facing parked car, right foot toward open door, left heel raised, right hand on door frame, left hand carrying bag by thigh, hips facing doorway, looking back over left shoulder",
+        "lensTags": "left side of subject, eye level, full body, shoes and knees clear of car door"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "舞蹈甩裙",
+    "theme": "其他",
+    "equipment": "有衬摆裙、舞鞋、开阔室内场地",
+    "focus": "左手提裙划步",
+    "check": "沿裙褶核对左手提起的裙边，右脚踩实，左脚只有脚尖触地。",
+    "zh": "右膝微屈，重心稳在右腿，左脚尖贴着地面向左外侧划开。左手捏住左侧裙边，向外提到髋旁，带出一道弧形裙褶。右臂向右伸展，手腕放松，指尖顺着手臂延伸。头转向右侧，目光顺着伸出的右臂望去。",
+    "en": "She balances on her slightly bent right leg and traces an arc to her left along the floor with her left toe. Her left hand gathers the left edge of the skirt and sweeps it out to hip height, drawing the fabric into a curve. She extends her right arm to the side, wrist soft and fingers following the line of the arm. She turns her head to her right and looks along her outstretched arm.",
+    "source": "D0213",
+    "scene": "PL095",
+    "clothing": [
+      "t66",
+      "b221",
+      "f141"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 0,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 1,
+        "yaw": -14,
+        "roll": -7,
+        "sink": 2.8,
+        "shift": -4,
+        "sway": 1,
+        "pelvis": 4
+      },
+      "face": {
+        "tilt": 1,
+        "yaw": -43,
+        "gazeX": -16
+      },
+      "rightLeg": {
+        "yaw": -14,
+        "dx": -6.48,
+        "dz": 3,
+        "twist": -2.97
+      },
+      "leftLeg": {
+        "tilt": 38,
+        "yaw": 38,
+        "dx": 21.2,
+        "dy": 8.98,
+        "dz": -1.92,
+        "twist": -40.14
+      },
+      "rightArm": {
+        "shape": 2,
+        "lift": 1,
+        "dx": -47.24,
+        "dy": 46.71,
+        "dz": 9.63,
+        "twist": -22.47
+      },
+      "leftArm": {
+        "shape": 6,
+        "touch": 1,
+        "dx": 10.46,
+        "dy": 5.9,
+        "dz": 5.25,
+        "twist": 31.59,
+        "yaw": 40.76,
+        "lift": -4,
+        "tilt": -12.67,
+        "middle": 0,
+        "ring": 6,
+        "little": 18,
+        "roll": -26.94,
+        "thumbYaw": 38,
+        "opposition": -19.01
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 37,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "左前方平视全身，保留提裙的左手和伸展的右手",
+        "en": "Eye-level full-length view from her front left, including the hand lifting the skirt and the outstretched right hand",
+        "tags": "weight on bent right leg, left toe tracing outward arc, left hand lifting left skirt edge to hip, right arm extended sideways, relaxed wrist, head turned along right arm",
+        "lensTags": "front left view at eye level, full body, both hands in frame"
+      },
+      {
+        "yaw": 121,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "左斜后方平视全身，拍清裙边弧线和左脚尖的落点",
+        "en": "Eye-level full-length view from behind on her left, showing the arc of the hem and her left toe touching down",
+        "tags": "weight on bent right leg, left toe tracing outward arc, left hand lifting left skirt edge to hip, right arm extended sideways, relaxed wrist, head turned along right arm",
+        "lensTags": "rear left view at eye level, full body, skirt edge and pointed toe visible"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "靠窗整理袖口",
+    "theme": "居家",
+    "equipment": "浅色长袖衬衫、袖扣、窗框、金扣乐福鞋",
+    "focus": "右手捏左袖扣",
+    "check": "放大核对右拇指和食指夹在左袖扣两侧，手腕与袖边分界清楚。",
+    "zh": "右脚略靠前，双肩放松。弯曲左肘，把左前臂横在胸口下方，左手指尖放松。右手移到左腕外侧，用拇指和食指夹住袖扣，轻转到与袖口边缘对齐。下巴微收，视线落在左腕的袖扣上。",
+    "en": "She stands with her right foot slightly forward and her shoulders relaxed. She bends her left elbow, holding her forearm across her body just below chest height with her fingers loose. Her right thumb and index finger pinch the cufflink on the outside of her left wrist and turn it gently into line with the cuff edge. She lowers her chin and looks at the cufflink.",
+    "source": "N0094",
+    "scene": "R07",
+    "clothing": [
+      "t161",
+      "b98",
+      "f06"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 5,
+      "right": 4,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 5,
+        "yaw": -7,
+        "roll": -2,
+        "sink": 1,
+        "sway": 1,
+        "pelvis": 2
+      },
+      "face": {
+        "tilt": 27,
+        "yaw": 5,
+        "gazeY": -17
+      },
+      "rightLeg": {
+        "dx": -3.82,
+        "dz": 9,
+        "twist": -2.31
+      },
+      "leftLeg": {
+        "dx": -5.45,
+        "dz": -8.03,
+        "twist": 2
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": -15.99,
+        "dy": -31.1,
+        "dz": -7.64,
+        "twist": 12.8,
+        "tilt": 50,
+        "yaw": -34.49,
+        "roll": -30.87
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "dx": -6.85,
+        "dy": 9.64,
+        "dz": 13.19,
+        "twist": -48.18,
+        "tilt": 10.5,
+        "roll": -20,
+        "yaw": 18
+      }
+    },
+    "cameras": [
+      {
+        "yaw": 20,
+        "pitch": 14,
+        "crop": "knees",
+        "zh": "左前方略俯拍七分身，取头顶至膝下，拍清夹住袖扣的两指",
+        "en": "Three-quarter shot from slightly above on her front left, head to just below the knees, showing both fingertips on the cufflink",
+        "motionEn": "She stands with her shoulders relaxed. She bends her left elbow, holding her forearm across her body just below chest height with her fingers loose. Her right thumb and index finger pinch the cufflink on the outside of her left wrist and turn it gently into line with the cuff edge. She lowers her chin and looks at the cufflink.",
+        "tags": "relaxed shoulders, left forearm level below chest, right thumb and forefinger pinching left cufflink, chin lowered toward left wrist",
+        "lensTags": "slightly elevated front left view, head to just below knees, fingertips on cufflink visible",
+        "motionZh": "站稳，双肩放松。弯曲左肘，把左前臂横在胸口下方，左手指尖放松。右手移到左腕外侧，用拇指和食指夹住袖扣，轻转到与袖口边缘对齐。下巴微收，视线落在左腕的袖扣上。"
+      },
+      {
+        "yaw": 61,
+        "pitch": 1,
+        "crop": "none",
+        "zh": "左前侧平视全身，保留抬平的左前臂和右手捏扣的动作",
+        "en": "Eye-level full-length view from her left and slightly in front, showing the level forearm and the right hand pinching the cufflink",
+        "tags": "right foot slightly ahead, shoulders relaxed, left forearm level below chest, right thumb and forefinger pinching left cufflink, chin lowered toward left wrist",
+        "lensTags": "view from her left and slightly in front, eye level, full body, level left forearm"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "回身扶帽",
+    "theme": "度假",
+    "equipment": "草编宽檐帽、度假罩裙、编绳平底凉鞋",
+    "focus": "右手捏檐回望",
+    "check": "确认右手两指分别贴住帽檐上下沿，檐下能看清回望的眼睛。",
+    "zh": "左脚在前踩稳，右脚留在后面，脚跟稍抬，髋部朝前，上身稍向右转。左臂放松垂在腿旁，右肘向外抬起，右手拇指和食指从上下两侧捏住右额角旁的帽檐。头转向右肩，视线从帽檐下望向身后。",
+    "en": "She plants her left foot ahead of her right, lifting the right heel slightly. Her hips face forward as her shoulders turn a little to her right. Her left arm hangs loosely by her thigh. Her right elbow lifts out as she pinches the brim near her right temple between thumb and index finger, one above and one below. She turns toward her right shoulder and looks back from under the brim.",
+    "source": "N0110",
+    "hair": "H03",
+    "scene": "SE041",
+    "clothing": [
+      "d107",
+      "h01",
+      "f89"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 1,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "yaw": -23,
+        "roll": 4,
+        "sink": 1.2,
+        "sway": 1,
+        "pelvis": -4
+      },
+      "face": {
+        "tilt": -4,
+        "yaw": -56,
+        "gazeX": -8
+      },
+      "rightLeg": {
+        "tilt": 5,
+        "yaw": -1,
+        "dx": -3.4,
+        "dy": 1.46,
+        "dz": -12,
+        "twist": -1.36
+      },
+      "leftLeg": {
+        "yaw": -9,
+        "dx": -6.5,
+        "dz": 11.9,
+        "twist": 1.76
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": 7.56,
+        "dy": 5.24,
+        "dz": -0.06,
+        "twist": -5.67
+      },
+      "rightArm": {
+        "shape": 6,
+        "touch": 1,
+        "lift": 2,
+        "dx": -14.57,
+        "dy": -0.67,
+        "dz": -5.91,
+        "twist": -16.58,
+        "tilt": 14.06,
+        "roll": 15,
+        "ahead": -5,
+        "yaw": -1.62
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -156,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "后方偏右平视全身，保留回转的肩线与右手捏帽处",
+        "en": "Eye-level full-length view from behind and slightly to her right, showing the turned shoulders and the fingers on the brim",
+        "tags": "left foot forward, right heel raised, hips forward, shoulders turning right, left arm relaxed, right fingers pinching hat brim by right temple, looking back over right shoulder",
+        "lensTags": "view from behind and slightly to her right, eye level, full body, hand on brim visible"
+      },
+      {
+        "yaw": -71,
+        "pitch": 1,
+        "crop": "knees",
+        "zh": "从人物右侧平视拍七分身，脸转向镜头，取帽顶至膝下，拍清捏住帽檐的两指",
+        "en": "eye-level view from her right as her face turns toward the camera, top of hat to just below the knees, fingers on the brim visible",
+        "motionEn": "She keeps her hips facing forward and turns her shoulders slightly to her right. Her left arm hangs loosely by her thigh. Her right elbow lifts out as she pinches the brim near her right temple between thumb and index finger, one above and one below. She turns toward her right shoulder and looks back from under the brim.",
+        "tags": "hips forward, shoulders turning right, left arm relaxed, right fingers pinching hat brim by right temple, looking back over right shoulder",
+        "lensTags": "camera on her right, eye level, crown of hat to just below knees, fingers on brim visible",
+        "motionZh": "髋部朝前，上身稍向右转。左臂放松垂在腿旁，右肘向外抬起，右手拇指和食指从上下两侧捏住右额角旁的帽檐。头转向右肩，视线从帽檐下望向身后。"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "走动整理衣领",
+    "theme": "时装",
+    "equipment": "西装外套、翻领衬衫、细带包",
+    "focus": "左手捋右领",
+    "check": "核对左手指尖夹住右侧翻领，右手提包，左脚在前且右脚跟抬起。",
+    "zh": "左脚向前迈出，脚跟刚落地。右脚跟抬起，前脚掌仍贴地。右手握住提柄，包随步伐垂在右腿外侧。左前臂斜过胸前，左手拇指和食指捏住右侧翻领，轻轻向外捋平。下巴微收，目光落在右侧领边。",
+    "en": "She steps onto her left heel, her right heel lifting as the ball of her right foot stays grounded. Her right hand holds the bag by its handle, letting it swing beside her right thigh. She brings her left forearm diagonally across her chest and pinches the right lapel between her left thumb and index finger, drawing the edge outward to smooth it. She dips her chin and glances at the lapel.",
+    "source": "N0052",
+    "scene": "SE017",
+    "clothing": [
+      "o14",
+      "t161",
+      "b94",
+      "f26"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 6,
+      "right": 13,
+      "prop": 7,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 3,
+        "yaw": 11,
+        "roll": -3,
+        "sink": 2,
+        "sway": 1,
+        "pelvis": -8
+      },
+      "face": {
+        "tilt": 22,
+        "yaw": -18,
+        "gazeY": -17,
+        "gazeX": -5
+      },
+      "rightLeg": {
+        "tilt": 24,
+        "yaw": 1,
+        "dx": -2.82,
+        "dy": 6.31,
+        "dz": -21,
+        "twist": -2.38
+      },
+      "leftLeg": {
+        "tilt": -4,
+        "yaw": -3,
+        "dx": -7.45,
+        "dy": 0.4,
+        "dz": 18.97,
+        "twist": 3.12
+      },
+      "rightArm": {
+        "dx": 0.36,
+        "dy": 5.85,
+        "dz": 5.86,
+        "twist": -43.64
+      },
+      "leftArm": {
+        "shape": 6,
+        "touch": 1,
+        "dx": 9.37,
+        "dy": -3.78,
+        "dz": 5.03,
+        "twist": 4.79,
+        "tilt": 27.44,
+        "roll": 3,
+        "yaw": 2.94
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -37,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "右前方平视全身，拍清左手越过胸前捏住右领",
+        "en": "Eye-level full-length view from her front right, showing her left hand reaching across to the right lapel",
+        "tags": "left heel landing, right heel lifted, right forefoot grounded, right hand carrying bag, left hand crossing chest to smooth right lapel, gaze lowered toward lapel",
+        "lensTags": "front right view at eye level, full body, fingers on lapel visible"
+      },
+      {
+        "yaw": -76,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "右侧平视全身，让提包与抬起的右脚跟分开可见",
+        "en": "Eye-level full-length profile from her right, keeping the bag and lifted right heel distinct",
+        "tags": "left heel landing, right heel lifted, right forefoot grounded, right hand carrying bag, left hand crossing chest to smooth right lapel, gaze lowered toward lapel",
+        "lensTags": "right side at eye level, full body, bag and raised heel distinct"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "礼服持麦侧望",
+    "theme": "其他",
+    "equipment": "有袖礼服、手持麦克风",
+    "focus": "右手持麦向左看",
+    "check": "沿麦柄确认右手握实，麦头低于唇线，脸和双眼都朝人物左侧。",
+    "zh": "右脚略靠前，左脚在后站稳，肩膀放松，左臂自然垂在身侧。右肘弯曲，右手四指绕住麦克风手柄，拇指从另一侧扣稳。麦头微微上扬，停在下巴前下方，唇线完整露出。头向左转，目光停在左前方。",
+    "en": "She stands with her right foot slightly ahead of her left, shoulders relaxed and left arm hanging at her side. She bends her right elbow, wraps four fingers around the microphone handle and braces it with her thumb on the other side. The grille angles up just below her chin, leaving her lips clear. She turns her head to her left and looks at a point ahead on that side.",
+    "source": "D0005",
+    "scene": "PL092",
+    "clothing": [
+      "d21",
+      "f86"
+    ],
+    "parts": {
+      "legs": 0,
+      "left": 0,
+      "right": 0,
+      "prop": 0,
+      "frame": 1,
+      "angle": 0,
+      "head": 0,
+      "torso": 0
+    },
+    "rig": {
+      "version": 1,
+      "body": {
+        "tilt": 1,
+        "roll": 1,
+        "sink": 1.5,
+        "sway": -1,
+        "shift": 3,
+        "pelvis": 6
+      },
+      "face": {
+        "tilt": 2,
+        "yaw": 32,
+        "gazeX": 7
+      },
+      "rightLeg": {
+        "yaw": -2,
+        "dx": -3.58,
+        "dz": 10,
+        "twist": 0.74
+      },
+      "leftLeg": {
+        "yaw": 1,
+        "dx": -5.05,
+        "dz": -12.07,
+        "twist": 2.73
+      },
+      "leftArm": {
+        "shape": 1,
+        "dx": 2.18,
+        "dy": 3.93,
+        "dz": -2.49,
+        "twist": 6.41
+      },
+      "rightArm": {
+        "shape": 8,
+        "dx": 20.22,
+        "dy": 51.05,
+        "dz": 17.75,
+        "twist": -31.23,
+        "tilt": -9.47,
+        "yaw": -89.74,
+        "roll": -39,
+        "thumb": 32,
+        "index": 79,
+        "middle": 89,
+        "ring": 83,
+        "little": 63,
+        "thumbYaw": 18,
+        "opposition": -20
+      }
+    },
+    "cameras": [
+      {
+        "yaw": -28,
+        "pitch": 1,
+        "crop": "knees",
+        "zh": "右前方平视拍七分身，取头顶至膝下，拍清握麦的右手与唇线",
+        "en": "Eye-level three-quarter shot from her front right, head to just below the knees, showing her grip and the outline of her lips",
+        "motionEn": "She stands upright, shoulders relaxed and left arm hanging at her side. She bends her right elbow, wraps four fingers around the microphone handle and braces it with her thumb on the other side. The grille angles up just below her chin, leaving her lips clear. She turns her head to her left and looks at a point ahead on that side.",
+        "tags": "upright posture, shoulders relaxed, left arm hanging naturally, right hand around microphone handle, grille angled upward below chin, lips unobstructed, head and gaze turned left",
+        "lensTags": "front right view at eye level, head to just below knees, microphone below lip line",
+        "motionZh": "站姿挺直，肩膀放松，左臂自然垂在身侧。右肘弯曲，右手四指绕住麦克风手柄，拇指从另一侧扣稳。麦头微微上扬，停在下巴前下方，唇线完整露出。头向左转，目光停在左前方。"
+      },
+      {
+        "yaw": 78,
+        "pitch": 2,
+        "crop": "none",
+        "zh": "左侧平视全身，沿视线留白，保留麦头与下巴的间隔",
+        "en": "Eye-level full-length view from her left, with room along her sightline and a gap between the microphone and her chin",
+        "tags": "right foot forward, left arm relaxed, right hand around microphone handle, grille angled upward below chin, lips unobstructed, head and gaze turned left",
+        "lensTags": "left side at eye level, full body, room along gaze, gap below chin"
+      }
+    ]
+  }
+]

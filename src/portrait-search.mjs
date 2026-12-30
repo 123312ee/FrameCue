@@ -1,9 +1,24 @@
+import picks from '../tools/portraits/picks.json' with { type: 'json' }
+import annotations from '../tools/portraits/review.json' with { type: 'json' }
 import collections from './portrait-collections.json' with { type: 'json' }
 
 // This directory describes photo shoots, never the subject's ethnicity, occupation
 // or nationality. Require the reviewed photo ID as well as the exact series.
+const sections = new Map(picks)
+const categories = new Set(sections.values())
+const checks = new Map(Object.entries(annotations))
+export function pickReview(id) {
+  const row = checks.get(id)
+  return row ? { pending: row[0] !== 'info', note: row[1], priority: row[0] === 'layer' } : undefined
+}
+// Editorial categories are presentation metadata only. Do not infer a
+// location, an age rating, or a person's background from an image.
+export function pickCategory(r, id = r.asset_id) {
+  if (r.sha256 && 'FC' + r.sha256.slice(0, 16).toUpperCase() !== id) return ''
+  return sections.get(id) ?? (shoot(r, id)?.series_id === 'TW20240630PCE' ? '居家与度假' : '')
+}
 const shoots = new Map(collections.flatMap((s) => s.ids.map((id) => [id, s])))
-const areas = new Set(['中国', '中国台湾', '台湾', '日本', '韩国', '越南'])
+const areas = new Set(['中国', '中国台湾', '台湾', '中国香港', '香港', '日本', '韩国', '越南'])
 function shoot(row, id) {
   const s = shoots.get(id)
   if (!s || s.series_id !== row.series_id) return
@@ -14,6 +29,10 @@ function rating(s) {
   const mark = s?.rating
   if (!mark || !/^https:\/\//.test(mark.source)) return ''
   return ['R18', '18+', '19+'].includes(mark.label) ? mark.label : ''
+}
+export function shootLocation(row, id = row.asset_id) {
+  const s = shoot(row, id)
+  return s ? { area: s.area, source: s.source } : undefined
 }
 export function shootLabel(row, id = row.asset_id) {
   const s = shoot(row, id)
@@ -81,7 +100,7 @@ export function splitTerms(query) {
     token(query)
       .replace(/[<>「」『』《》〈〉【】()[\]“”"'·]/g, ' ')
       .replace(/(动作|穿搭|服装|场景)\s*[:=]\s*/g, '$1=')
-      .replace(/(中国台湾|台湾|中国|韩国|日本|越南)拍摄/g, '$1 ')
+      .replace(/(中国台湾|中国香港|香港|台湾|中国|韩国|日本|越南)拍摄/g, '$1 ')
       // Preserve the rating before treating plus signs as AND separators.
       .replace(/(?<![a-z0-9_])(?:r[- ]?)?(18|19)(?:\s*\+|禁)/g, ' r$1 ')
       .replace(/(?<![a-z0-9_])r[- ]?(18|19)(?![a-z0-9_])/g, ' r$1 ')
@@ -147,7 +166,25 @@ export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
       const value = field === '动作' ? r.action : field === '场景' ? r.scene : r.clothing
       return typeof value === 'string' && token(value).includes(word)
     }
+    if (q === '精选' || q === '待复核' || categories.has(q)) {
+      const group = pickCategory(r, id)
+      if (q === '待复核') return !!group && !!pickReview(id)?.pending
+      return q === '精选' ? !!group && !pickReview(id)?.pending : q === group
+    }
+    if (q === '无提示' || q === '有提示' || q === '优先复核') {
+      if (!pickCategory(r, id)) return false
+      const review = pickReview(id)
+      if (q === '优先复核') return !!review?.priority
+      return q === '无提示' ? !review : !!review && !review.pending
+    }
+    if (q === '长边≥2000' || q === '长边不足2000') {
+      if (!(Number.isInteger(r.width) && r.width > 0 && Number.isInteger(r.height) && r.height > 0))
+        return false
+      return (q === '长边≥2000') === Math.max(r.width, r.height) >= 2000
+    }
     if (fitFilters.includes(q)) return fits(mask, q, guide)
+    if (q === '已核地点') return !!s
+    if (q === '地点未核') return !s
     if (q === 'r18') return !!rating(s)
     if (q === 'r19') return rating(s) === '19+'
     if (q === '未分级' || q === '未见成人分级') return !!s && !rating(s)
@@ -168,7 +205,7 @@ export function packCard(r) {
   ]
     .filter((x) => x && ![action, scene, clothing, view, framing].includes(x))
     .join(' ')
-  return { series_id, action, clothing, scene, view, framing, terms }
+  return { series_id, action, clothing, scene, view, framing, terms, width: r.width, height: r.height }
 }
 export function archiveUrl(pack) {
   if (!/^portrait-pack-\d{3,}$/.test(pack.tag)) throw Error('素材包编号无效')

@@ -6,6 +6,8 @@ export type PackCard = {
   view: string
   framing: string
   terms: string
+  width?: number
+  height?: number
 }
 export type PhotoPack = {
   title: string
@@ -26,6 +28,15 @@ export function fits(mask: number | undefined, term: string, guide?: string): bo
 export function limbLabel(mask?: number, guide?: string): string
 export function splitTerms(query: string): string[]
 export function ratingHint(query: string): string
+export function pickReview(id: string): { pending: boolean; note: string; priority: boolean } | undefined
+export function pickCategory(
+  row: { asset_id?: string; series_id?: string; sha256?: string },
+  id?: string,
+): string
+export function shootLocation(
+  row: { series_id: string; asset_id?: string; sha256?: string },
+  id?: string,
+): { area: string; source: string } | undefined
 export function shootLabel(
   row: { series_id: string; asset_id?: string; sha256?: string },
   id?: string,

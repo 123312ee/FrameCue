@@ -475,6 +475,55 @@ def references(b):
     p.close()
 
 
+def curation(b):
+    """Opening a contact sheet or a plan must not request external files."""
+    for width, height in [(1440, 900), (390, 844)]:
+        p = start(b, width, height)
+        requests = []
+        p.on("request", lambda r: requests.append(r.url) if r.url.startswith("https://") else None)
+        p.goto(URL.split("#")[0]+"#portraits")
+        p.locator('[data-act^="enter:"]').first.click()
+        heading = p.locator(".pk-head strong")
+        expect(heading).to_contain_text("精选 19 张")
+        expect(p.locator('[data-pref="load"]')).to_have_count(1)
+        expect(p.locator('[data-pref="save"]')).to_have_count(1)
+        check = p.locator("[data-pick-quality]")
+        check.select_option("无提示")
+        expect(heading).to_contain_text("精选 11 张")
+        check.select_option("R18")
+        expect(heading).to_contain_text("精选 0 张")
+        expect(p.locator(".pk-results")).to_contain_text("分级证据")
+        check.select_option("四肢齐全")
+        p.locator("[data-widen]").click()
+        expect(p.locator("#rp-pack-search")).to_have_value("四肢齐全")
+        expect(heading).to_contain_text("53 张")
+        p.locator('[data-wall="picks"]').click()
+        p.locator(".pick-card [data-mark=hide]").first.click()
+        expect(heading).to_contain_text("精选 18 张")
+        p.locator('[data-wall="hide"]').click()
+        p.locator(".pick-card [data-mark=hide]").first.click()
+        p.locator('[data-wall="picks"]').click()
+        expect(heading).to_contain_text("精选 19 张")
+        p.goto(URL.split("#")[0])
+        p.reload()
+        p.goto(URL.split("#")[0]+"#plan=06B")
+        gate = p.locator('[data-act^="enter:"]')
+        if gate.count():
+            gate.first.click()
+        expect(p.locator('.sp-paper canvas')).to_be_visible(timeout=20000)
+        expect(p.locator('[data-sp-pick][aria-pressed=true]')).to_have_attribute("data-sp-pick", "6")
+        expect(p.locator('[data-sp-cam][aria-pressed=true]')).to_have_attribute("data-sp-cam", "1")
+        for label in ["骨架", "深度", "3D 构图"]:
+            p.locator(".sp-modes").get_by_role("button", name=label).click()
+            expect(p.locator(".sp-paper canvas")).to_be_visible(timeout=15000)
+        p.locator("[data-sp=apply]").click()
+        expect(p.locator("#modal")).to_be_hidden()
+        assert not requests, requests
+        assert not errors, errors[:5]
+        p.close()
+    print("OK reversible curation, local filters, control previews, crop and device widths")
+
+
 def handoff(b):
     p = start(b)
     sent = []
@@ -622,6 +671,7 @@ with sync_playwright() as q:
             ("layout", responsive),
             ("references", references),
             ("gallery", gallery),
+            ("curation", curation),
             ("handoff", handoff),
             ("writer", writer),
         ]:

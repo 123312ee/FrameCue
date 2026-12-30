@@ -144,6 +144,7 @@ def assemble(src, dest):
         "collection-files",
         "writer",
         "comfy-check",
+        "gpu-monitor",
         "comfy-server",
         "comfy-flow",
     ]:
@@ -155,6 +156,7 @@ def assemble(src, dest):
             '"launch.mjs" ' + mode,
             name.startswith(("Verify", "Download", "Import")),
         )
+    measurement_commands(dest)
     for name, count in GPU_COMMANDS.items():
         command(
             dest,
@@ -197,6 +199,9 @@ CORE_README = r"""FrameCue 2.1 · 公开版并行升级包
 双击 Core-Start.cmd 直接搭配。浏览器未打开时访问 http://127.0.0.1:17382/core.html
 需要本机模型时用 Core.cmd，显存紧张时用 Core-Low-VRAM.cmd。
 需要检查配套模型和运行库时用 Core-Verify.cmd。只使用工作台无需安装绘图模型。
+可选的显存检查适用于安装了 NVIDIA 驱动的本机。先运行 Core-Monitor-GPU.cmd，
+再用本地生图测试，导出用时记录。停止采样后用 Core-Compare-GPU.cmd 对照两份文件。
+采样覆盖整张显卡，会受到其他程序影响。用时含等待和取图，不包含编辑提示词的时间。
 只启动写词服务用 Core-Writer.cmd，连接已有 ComfyUI 用 Core-External-Comfy.cmd。
 在原浏览器的「我的方案」中选择「导入旧版记录」，核对后另存新版备份。
 返回旧版时在新版启动窗口按 Ctrl+C，再运行原来的 Start.cmd 或 Full.cmd。两版共用端口。
@@ -262,6 +267,17 @@ def core_photos(dist):
             yield target + name, data
 
 
+def measurement_commands(folder, upgrade=False):
+    prefix, suffix = ("Core-", "-core") if upgrade else ("", "")
+    script = rf'"service\tools\gpu-monitor{suffix}.mjs"'
+    names = []
+    for label, args in (("Monitor-GPU", ""), ("Compare-GPU", " --join")):
+        name = prefix + label
+        command(folder, name, script + args, True)
+        names.append(name)
+    return names
+
+
 def core_files():
     dist = ROOT / "dist"
     if (dist / "collection").exists() or (dist / "photo-credits.txt").exists():
@@ -290,6 +306,9 @@ def core_files():
             name = "Core" if key == "Full" else "Core-" + key
             command(folder, name, '"launch-core.mjs" ' + COMMANDS[key] + " --core", key == "Verify")
             yield name + ".cmd", (folder / (name + ".cmd")).read_bytes()
+        for name in measurement_commands(folder, True):
+            yield name + ".cmd", (folder / (name + ".cmd")).read_bytes()
+    yield "service/tools/gpu-monitor-core.mjs", public_bytes(ROOT / "tools/gpu-monitor.mjs")
     yield "Core-Readme.txt", CORE_README.replace("\n", "\r\n").encode("utf-8-sig")
     yield "launch-core.mjs", public_bytes(ROOT / "desktop/launch.mjs")
     yield "service/tools/serve-core.mjs", server

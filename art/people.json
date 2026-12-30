@@ -230,7 +230,7 @@
       ["笑意初生",0,"眉梢略扬，眼睑微松，唇角刚刚开始上翘","a slight brow lift and relaxed lids with the first upward curl of the lips","hint of a smile, lightly raised brows",[0.29,1.1,0.1,0.09,0]],
       ["眉眼含笑",0,"眉弓舒展，眼角随脸颊抬起，唇线只留浅浅弧度","easy brow arches, cheeks lifting the lower lids and a faint smile along the lip line","smiling eyes, lifted cheeks, subtle smile",[0.43,0.86,0.11,-0.06,0]],
       ["柔声致意",0,"眉头微抬，眼睛柔和张开，微笑时双唇留一线缝隙","gently raised inner brows, soft open eyes and a smile with barely parted lips","tender greeting smile, slightly parted lips",[0.71,1.08,0.17,-0.09,0.17]],
-      ["腼腆笑意",0,"眉心轻收，脸颊微微鼓起，小幅度抬起一边嘴角","brows drawing in slightly, cheeks rounding and one corner of a shy smile lifting","shy asymmetric smile, rounded cheeks",[0.48,0.99,-0.08,0.12,0,0.13,0.92]],
+      ["腼腆笑意",0,"眉心轻收，脸颊微微鼓起，小幅度抬起一边嘴角","brows drawing in slightly, cheeks rounding and one corner of a shy smile lifting","shy asymmetric smile, gently lifted cheeks",[0.48,0.99,-0.08,0.12,0,0.13,0.92]],
       ["如释重负",0,"眉间松开，上眼睑舒缓，唇角向两侧舒展并轻轻张开","brow tension released, soft upper lids and a relieved smile with parted lips","relieved smile, softened brows, relaxed eyelids",[0.64,0.9,0.07,-0.15,0.23,0,1.04]],
       ["安慰浅笑",0,"内眉稍抬，眼尾放松，嘴角平缓上扬，脸颊保持柔软","inner brows gently raised, relaxed eye corners and a comforting smile with soft cheeks","reassuring smile, raised inner brows, soft cheeks",[0.54,1.02,0.28,-0.31,0]],
       ["克制欣喜",0,"眉梢提起，眼睛略微睁大，嘴唇抿紧仍能看见两侧笑弧","lifted brow tails, a slight widening of the eyes and two smile creases beside pressed lips","suppressed delight, smiling lip corners, bright eyes",[0.82,1.16,0.15,0.09,0,0,0.95]],

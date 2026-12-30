@@ -92,13 +92,17 @@ test('catalogue queries search verified photo cards and do not stage a download'
         'action',
         'clothing',
         'framing',
+        'height',
         'scene',
         'series_id',
         'terms',
         'view',
+        'width',
       ])
       assert.match(card.series_id, /^[\w-]+$/)
-      assert(Object.values(card).every((x) => typeof x === 'string' && x.trim()))
+      const { width, height, ...words } = card
+      assert(Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0)
+      assert(Object.values(words).every((x) => typeof x === 'string' && x.trim()))
     }
   }
   assert.deepEqual(rows.map(packCard), first.cards)

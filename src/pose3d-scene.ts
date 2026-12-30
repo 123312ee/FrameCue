@@ -8,6 +8,9 @@ import { heldUmbrella } from './pose3d-umbrella.ts'
 import { visible } from './accents.ts'
 import { figure } from './pose3d-figure.ts'
 import { heldBouquet, heldCup } from './pose3d-held.ts'
+import { readingBook } from './pose3d-reading-book.ts'
+import { currentPlan } from './plan-card.ts'
+import { addPlanProps } from './pose3d-plan-props.ts'
 import { toneSkin } from './rig-styling.ts'
 
 const linen = 0xfbf4df,
@@ -527,11 +530,14 @@ export function poseScene(recipe: Recipe, draft: boolean | 'interaction' = false
   const model =
     draft === 'interaction' ? new InteractiveSketch() : draft ? new MotionSketch() : new Sculpt()
   figure(model, rig, recipe)
-  if (!rig.study) heldObject(model, rig)
+  const plan = currentPlan(recipe)
+  if (!rig.study && rig.prop === 5 && plan?.id === 1) readingBook(model, rig)
+  else if (!rig.study) heldObject(model, rig)
   carriedBag(model, rig, recipe)
   if (rig.study) drawStudyProp(model, rig)
   model.endActor()
   supports(model, rig, recipe)
+  if (plan) addPlanProps(model, rig, plan.id, recipe)
   stillLife(model, rig, recipe)
   const mesh = model.finish()
   toneSkin(mesh, recipe)

@@ -8,6 +8,7 @@ import {
   shootLabel,
   splitTerms,
 } from './portrait-search.mjs'
+import { mountPicks, type PickBoard } from './portrait-pick-view.ts'
 import { safe, saveData } from './assets.ts'
 import { icon, toast } from './ui.ts'
 import { photoArchive, publicShot, type PublicShot } from './portrait-fetch.ts'
@@ -15,6 +16,7 @@ import { photoArchive, publicShot, type PublicShot } from './portrait-fetch.ts'
 const mib = (b: number) => Math.ceil(b / 1024 ** 2) + ' MiB'
 const external = 'target="_blank" rel="noopener noreferrer"'
 const ideas = [
+  '精选',
   '私房写真',
   '泳装＋侧坐',
   '沙发＋交腿',
@@ -40,6 +42,7 @@ export function openPackDirectory(
   available: (id: string) => boolean,
   show: (id: string) => void,
   inspect: (shot: PublicShot) => () => void,
+  board: PickBoard,
 ) {
   const root = host.parentElement!
   const modal = host.closest('dialog')!
@@ -79,17 +82,24 @@ export function openPackDirectory(
   const signal = lifetime.signal
   const bar = host.querySelector<HTMLElement>('.pk-one')!
   let loading: AbortController | undefined
+  // Cache one verified public set for the open wall only. No user files.
+  let lastShot: PublicShot | undefined
   let back: (() => void) | undefined
+  const wall = mountPicks(host, board, render, signal)
   function cancel() {
     loading?.abort()
     loading = undefined
   }
-  function close(next = '') {
+  function close(next = '', dismiss = false) {
+    if (signal.aborted) return
     cancel()
     if (back && modal.open) {
       back()
       return
     }
+    if (!next && !dismiss && modal.open && wall.leaveSeries()) return
+    if (next) wall.remember()
+    lastShot = undefined
     lifetime.abort()
     window.clearTimeout(timer)
     host.hidden = true
@@ -126,25 +136,33 @@ export function openPackDirectory(
   )
   async function load(button: HTMLButtonElement, id: string) {
     if (back) return
+    clearTimeout(timer)
     if (loading && button.hasAttribute('aria-busy')) return cancel()
     cancel()
     const job = (loading = new AbortController())
-    const label = button.textContent
+    const progress = button.querySelector('[data-progress]') ?? button
+    const label = progress.textContent
     button.setAttribute('aria-busy', 'true')
     const timeout = window.setTimeout(() => job.abort(), 120000)
     try {
-      const shot = await publicShot(id, job.signal, (s) => {
-        button.textContent = s + ' · 取消'
-      })
+      const shot =
+        lastShot?.id === id
+          ? lastShot
+          : await publicShot(id, job.signal, (s) => {
+              progress.textContent = s + ' · 取消'
+            })
       if (signal.aborted || job.signal.aborted || !button.isConnected) return
       const scroll = results.scrollTop
+      const before = board.prefs.get(id)
       const restore = inspect(shot)
+      lastShot = shot
       host.parentElement!.classList.replace('picking-packs', 'inspect-shot')
       bar.hidden = false
       bar.innerHTML =
         '<button type="button" class="quiet" data-pk-back>' +
         icon('ChevronLeft', 16) +
-        '返回分包</button>' +
+        (board.state.mode === 'catalog' ? '返回分包' : '返回选片') +
+        '</button>' +
         '<span>本张五项已校验 · 仅在当前窗口</span><button type="button" class="quiet">' +
         icon('Download', 16) +
         '保存本张 ZIP</button>'
@@ -167,8 +185,16 @@ export function openPackDirectory(
         bar.hidden = true
         bar.replaceChildren()
         root.classList.replace('inspect-shot', 'picking-packs')
-        results.scrollTop = scroll
-        button.focus({ preventScroll: true })
+        const mark = board.prefs.get(id)
+        if (board.state.mode !== 'catalog' && mark !== before) {
+          wall.remember()
+          render()
+          const next = results.querySelector<HTMLButtonElement>('[data-pk-open="' + id + '"]')
+          ;(next ?? query).focus({ preventScroll: true })
+        } else {
+          results.scrollTop = scroll
+          button.focus({ preventScroll: true })
+        }
       }
       ret.focus()
     } catch (e) {
@@ -178,15 +204,17 @@ export function openPackDirectory(
       clearTimeout(timeout)
       if (loading === job) loading = undefined
       button.removeAttribute('aria-busy')
-      button.textContent = label
+      progress.textContent = label
     }
   }
   function render() {
     cancel()
+    clearTimeout(timer)
     const terms = splitTerms(query.value)
     for (const button of host.querySelectorAll<HTMLButtonElement>('[data-pk-fit]')) {
       button.ariaPressed = String(terms.includes(button.dataset.pkFit!))
     }
+    if (wall.update()) return
     const groups = findPacks(catalog, query.value)
     const n = groups.reduce((sum, p) => sum + p.matches.length, 0)
     const count = (term: string) =>
@@ -351,6 +379,13 @@ export function openPackDirectory(
     timer = window.setTimeout(render, 110)
   }
   render()
-  query.focus()
-  query.select()
+  if (board.state.mode === 'catalog') {
+    query.focus()
+    query.select()
+  } else {
+    host
+      .querySelector<HTMLButtonElement>('[data-wall][aria-pressed=true]')
+      ?.focus({ preventScroll: true })
+  }
+  return () => close('', true)
 }

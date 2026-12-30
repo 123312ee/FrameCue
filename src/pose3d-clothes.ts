@@ -294,6 +294,13 @@ export function wardrobe(recipe: Recipe, skin: number) {
         designFor(pieces.socks).name + designFor(pieces.socks).detail,
       ),
     sockColor: pieces?.socks?.color,
+    tankCardigan:
+      cut?.id === 'o02' &&
+      stack?.inner?.id === 't01' &&
+      open &&
+      !neck &&
+      !stack.inner.neck &&
+      sleeve === 'long',
     innerColor: stack?.inner?.color,
     innerWeave: stack?.innerWeave ?? w.plain,
     fitUpper: cut?.fit,
@@ -467,6 +474,8 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
     const z = Math.cos(t),
       x = Math.sin(t),
       u = Math.abs(x)
+    // Bring the round cardigan edge up to the tank and over the sleeve cap.
+    if (c.tankCardigan) return z < 0 ? 49.1 : Math.min(49.1, 45 + 12.8 * u * u)
     if (c.pearlNeck) return Math.min(48.88, z < 0 ? 47.13 + u * u * 2.9 : 43.6 + u * u * 8.17)
     if (c.quju) return z < 0 ? 51.23 : Math.min(51.23, 44.7 + u * 11.5)
     if (c.stand) return 50.98
@@ -802,7 +811,7 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
           17,
           20,
           (i, t) => {
-            const y = h(i)
+            const y = h(i) + (c.tankCardigan ? 0.3 * (i / 16) ** 3 * Math.sin(t) ** 2 : 0)
             const span = gap * (c.open ? 1 : Math.min(1, 0.092 + i / 14))
             return surface(y, (Math.sin(t) * span) / width(y)[0], 0.56 + 0.34 * Math.cos(t))
           },
@@ -811,7 +820,8 @@ export function bodice(m: Sculpt, r: Rig, c: Clothes, skin: number) {
       )
     }
     for (const s of sides) {
-      const h = iToHeight(c.lapel ? 30 : c.open ? waistY : 40.8, 49.43)
+      // Button bands stop at the bound neckline, never on bare skin.
+      const h = iToHeight(c.lapel ? 30 : c.open ? waistY : 40.8, c.tankCardigan ? 46.1 : 49.43)
       m.rings(
         17,
         18,

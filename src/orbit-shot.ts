@@ -5,6 +5,7 @@ import { type Camera, projectMesh } from './pose3d-render.ts'
 import { type Rig, type V, dot, mix, projectBody } from './pose3d-rig.ts'
 import type { Mesh } from './pose3d-mesh.ts'
 import { poseDocument } from './skeleton.ts'
+import { planLens, planMotionCrop } from './plan-card.ts'
 import { orbitMotion } from './orbit-motion.ts'
 import { framedStudy } from './pose3d-still-view.ts'
 import { fields, ratios } from './catalog.ts'
@@ -188,6 +189,7 @@ export function orbitFrame(r: Recipe, o: Orbit): Recipe {
   }
 }
 function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
+  const lens = planLens(r, o)
   const zh = lang === 'zh'
   const style = fields.style[r.parts.style]
   const lenses = notesFor(r, lang, 'lens', 'lensFocus', 'palette')
@@ -195,9 +197,9 @@ function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
     return [
       cameraStyle(r, keywords.style[r.parts.style], lang),
       lenses,
-      o.labelEn,
-      o.pitchEn,
-      o.cropEn,
+      lens?.lensTags ?? o.labelEn,
+      lens ? '' : o.pitchEn,
+      lens ? '' : o.cropEn,
       o.ratio + ' aspect ratio',
       !o.face ? 'face not visible' : '',
     ]
@@ -285,11 +287,23 @@ function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
     [
       cameraStyle(r, zh ? style.zh : style.en, lang),
       lenses,
-      zh ? o.label : o.labelEn,
-      near,
-      gaze,
-      tilt,
-      zh ? o.crop : o.cropEn,
+      lens ? (zh ? lens.zh : lens.en) : zh ? o.label : o.labelEn,
+      lens ? '' : near,
+      o.head ? gaze : '',
+      lens
+        ? Math.abs(o.lift) > 3
+          ? (zh
+              ? o.lift > 0
+                ? '镜头向下约'
+                : '镜头向上约'
+              : o.lift > 0
+                ? 'angled down about '
+                : 'angled up about ') +
+            Math.abs(o.lift) +
+            '°'
+          : ''
+        : tilt,
+      lens ? '' : zh ? o.crop : o.cropEn,
       crop,
       layout,
       cover,
@@ -330,7 +344,8 @@ export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, st
       o.head ? identity.withoutColor(term('hair')) : '',
       o.head ? identity.hair : '',
       o.face ? expression : '',
-      customBody || (identity.bodyOverride ? '' : buildPhrase(r.parts.build, o.frame, o.rear, lang)),
+      customBody ||
+        (identity.bodyOverride ? '' : buildPhrase(r.parts.build, o.frame, o.rear, lang, o.head)),
       customBody ? '' : identity.proportion,
     ]
       .filter(Boolean)
@@ -341,6 +356,8 @@ export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, st
     o.points,
     lang,
     o.guide.projection.basis[2],
+    o.head,
+    planLens(r, o) ?? planMotionCrop(r, o),
   )
   const camera = orbitCamera(r, o, lang)
   const blocks = p.blocks.map((b) => ({

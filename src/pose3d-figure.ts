@@ -1,3 +1,4 @@
+import { currentPlan, hasContact } from './plan-card.ts'
 import { fingerPaths } from './rig-hand.ts'
 import { editedFingers } from './rig-edits.ts'
 // A purpose-built fashion maquette. The guide shows the pose, broad silhouette,
@@ -208,10 +209,10 @@ export function hand(m: Sculpt, a: Arm) {
   )
 }
 
-function arms(m: Sculpt, r: Rig, c: Clothes) {
+function arms(m: Sculpt, r: Rig, c: Clothes, emptySleeve?: Arm) {
   const f = r.fit.girth
   for (const a of r.arms) {
-    const bare = c.sleeve === 'bare' || (c.one && a.side < 0)
+    const bare = a === emptySleeve || c.sleeve === 'bare' || (c.one && a.side < 0)
     const long = !bare && c.sleeve === 'long'
     const rolled = long && c.rolled
     const lower = long ? c.sleeveColor : skin
@@ -621,7 +622,9 @@ export function figure(m: Sculpt, r: Rig, recipe: Recipe) {
       return unit(mix(norm, round, 0.91 * clamp((14 - Math.abs(y + 1)) / 8, 0, 1)))
     })
   }
-  arms(m, r, fabric)
+  const plan = currentPlan(recipe)
+  const puttingOn = plan?.id === 8 && hasContact(recipe, plan)
+  arms(m, r, fabric, puttingOn ? r.arms[r.edits?.mirror ? 1 : 0] : undefined)
   if (!m.envelope && (fabric.sleeve === 'bare' || fabric.off || fabric.one)) {
     // Blend skin normals at the deltoid. The shoulder follows its socket,
     // including a unilateral lift, without moving any projected landmarks.

@@ -1,3 +1,4 @@
+import { elevatedSupport } from './plan-context.ts'
 import type { Language, Recipe } from './engine.ts'
 import type { Point } from './observations.ts'
 import type { Arm, Rig } from './pose3d-rig.ts'
@@ -175,6 +176,10 @@ export function gaze(r: Rig, zh: boolean, closed: boolean, viewer?: V) {
 
 function describeHand(r: Rig, a: Arm, zh: boolean) {
   const delta = sub(a.wrist, r.root)
+  // Body-relative height follows the torso when it bends. A hand at the
+  // shoe can then appear to be at chest height. Use the actual ankle
+  // distance for foot contact, including a lifted leg and crossed hands.
+  const ankle = r.legs.some((l) => len(sub(a.palm, l.ankle)) < 14)
   const height = dot(delta, r.body[1])
   const near = len(sub(a.palm, r.head)) <= 16
   const section = near
@@ -192,27 +197,32 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
               : height > -8
                 ? 6
                 : 7
-  const where = zh
-    ? [
-        '靠近脸侧',
-        '举过头顶',
-        '与脸同高',
-        '接近肩高',
-        '与胸口同高',
-        '与腰同高',
-        '与胯同高',
-        '落在胯部下方',
-      ][section]
-    : [
-        'beside the face',
-        'overhead',
-        'at face height',
-        'at shoulder height',
-        'at chest height',
-        'at waist height',
-        'at hip height',
-        'below hip level',
-      ][section]
+  const where =
+    ankle && !near
+      ? zh
+        ? '靠近脚踝'
+        : 'near the ankle'
+      : zh
+        ? [
+            '靠近脸侧',
+            '举过头顶',
+            '与脸同高',
+            '接近肩高',
+            '与胸口同高',
+            '与腰同高',
+            '与胯同高',
+            '落在胯部下方',
+          ][section]
+        : [
+            'beside the face',
+            'overhead',
+            'at face height',
+            'at shoulder height',
+            'at chest height',
+            'at waist height',
+            'at hip height',
+            'below hip level',
+          ][section]
   const relation = dot(delta, r.body[2])
   const contact =
     relation > 17
@@ -400,17 +410,20 @@ export function articulated(
     }
     if (ankle.v) {
       const lifted = l.ankle[1] > r.ground + Math.max(9, 7 * l.shoe[1][1] - 17 * l.shoe[2][1]) + 3
-      const foot = lifted
-        ? zh
-          ? '悬空'
-          : 'off the floor'
-        : l.shoe[2][1] < -0.3
+      const support = elevatedSupport(recipe, r, i)
+      const foot = support
+        ? support[zh ? 0 : 1]
+        : lifted
           ? zh
-            ? '跟抬起'
-            : 'with the heel raised'
-          : zh
-            ? '靠近地面'
-            : 'near the floor'
+            ? '悬空'
+            : 'off the floor'
+          : l.shoe[2][1] < -0.3
+            ? zh
+              ? '跟抬起'
+              : 'with the heel raised'
+            : zh
+              ? '靠近地面'
+              : 'near the floor'
       words.push(
         places(zh, i, '脚', 'foot') +
           foot +

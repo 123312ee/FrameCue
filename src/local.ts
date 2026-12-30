@@ -9,14 +9,17 @@ import {
   type ComfyModels,
   type ShotSettings,
 } from '../tools/comfy-flow.mjs'
-import { bindComparison, checkPanel } from './pose-check-view.ts'
+import type { ReferenceKind } from './pose-check.ts'
+import { measureRun, performanceReport, runSummary } from './run-metrics.ts'
+import { bindComparison, compareInput, checkPanel } from './pose-check-view.ts'
 import { safe, saveData } from './assets.ts'
 import { zipSync, strToU8 } from 'fflate'
-import { type Frame } from './stage.ts'
+import { compose, type Frame } from './stage.ts'
 import { canvasFor, guideImages } from './shot-guide.ts'
 import { detailInput, extendPrompt } from './brief.ts'
 import { $, dialog, select, btn, panel, toast } from './ui.ts'
 import { type Language } from './engine.ts'
+import { actionDraft } from './action-draft.ts'
 import { localDraft } from './generation-draft.ts'
 import {
   bindPoseGuide,
@@ -121,17 +124,45 @@ export async function polish(lang: Language, draft?: ReturnType<Frame['text']>) 
 const value = (name: string) => $<HTMLInputElement>('#modal [data-key="' + name + '"]').value
 const options = (ids: string[], off = true) =>
   Object.fromEntries([...(off ? [['', '关闭']] : []), ...ids.map((id) => [id, id])])
-const numberField = (key: string, label: string, n: number) =>
+const numberField = (key: string, label: string, n: number, minimum = 0, maximum?: number) =>
   '<label>' +
   label +
-  '<input type="number" min="0" step="any" data-key="' +
+  '<input type="number" min="' +
+  minimum +
+  '"' +
+  (maximum == null ? '' : ' max="' + maximum + '"') +
+  ' step="any" data-key="' +
   key +
   '" value="' +
   n +
   '"></label>'
 const title = '本地生图 · ComfyUI'
+function offerMetrics(scope: object, parent: HTMLElement) {
+  const { runs } = performanceReport(scope)
+  if (!runs.length) return
+  const button =
+    parent.querySelector<HTMLButtonElement>('[data-perf]') ?? document.createElement('button')
+  button.type = 'button'
+  button.className = 'plain'
+  button.dataset.perf = 'true'
+  button.title = '仅保留此窗口最近 50 次任务的时间、尺寸、步数和控制方式。关闭页面即清空。'
+  button.textContent = '导出用时记录（' + runs.length + '）'
+  button.onclick = () =>
+    saveData(JSON.stringify(performanceReport(scope), null, 2), 'application/json', 'FrameCue-perf.json')
+  if (!button.isConnected) parent.append(' ', button)
+}
 type Job = { token: string }
-const active = new WeakMap<object, { job: Promise<Job>; map?: PoseGuide['map'] }>()
+const active = new WeakMap<
+  object,
+  {
+    input: string
+    label: string
+    job: Promise<Job>
+    map?: PoseGuide['map']
+    kind: ReferenceKind
+    clock: ReturnType<typeof measureRun>
+  }
+>()
 export async function localPanel(f: Frame, lang: Language, scope: object, gallery?: GalleryTransfer) {
   if (gallery && active.has(scope)) throw Error('本机已有生成任务，请先查看本地生图进度。')
   if (active.has(scope)) return submit(scope, f)
@@ -151,6 +182,9 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
     if (gallery && !models.control.length)
       throw Error('请先在 ComfyUI 的 controlnet 文件夹安装匹配的 OpenPose 模型，写真稿已保留。')
     if (!models.checkpoint.length) throw Error('在 ComfyUI 的 checkpoints 文件夹中没有找到模型。')
+    // Output must not inherit viewport height or device pixel ratio from the
+    // interactive preview. Use this same frame for the guide and its score.
+    if (!gallery) f = compose(f.work, f.pack, 1024)
     const [a, b] = ratios[f.work.recipe.ratio].split(':').map(Number)
     const aspect = f.work.orbit ? f.work.orbit.width / f.work.orbit.height : a / b
     const kit = kitModels(models)
@@ -166,6 +200,7 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
     })
     const control = previewPoseModel(models, base.checkpoint)
     const text = localDraft(f, lang)
+    const action = gallery ? undefined : actionDraft(f, lang)
     const qualities = ['sd15', 'draft', 'normal', 'detail'] as const
     const sizes = (ratio: number) => qualities.map((k) => presetSize(ratio, k).join(' × '))
     panel(
@@ -196,12 +231,21 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
         numberField('steps', '步数', base.steps) +
         numberField('cfg', '引导系数', base.cfg) +
         numberField('seed', '种子', base.seed) +
-        numberField('denoise', '重绘强度', base.denoise) +
+        numberField('denoise', '重绘强度', base.denoise, 0.01, 1) +
+        '<div class="control-tuning">' +
+        numberField('strength', '控制强度', base.strength, 0.01, 2) +
+        numberField('controlEnd', '停止控制的进度', base.controlEnd, 0.05, 1) +
+        '<small>控制强度为 0.01 到 2。进度为 0.05 到 1，设为 1 时全程生效。一次只改一项，观察手、衣料和支点。</small></div>' +
         '</details></div><div class="comfy-text">' +
         guidePanel +
         '<p class="caption" id="textOrigin">' +
+        (action
+          ? '<span class="draft-switch" role="group" aria-label="切换正面提示词"><button type="button" class="quiet" data-draft="full" aria-pressed="true">完整标签</button><button type="button" class="quiet" data-draft="action" aria-pressed="false">动作短稿</button></span>'
+          : '') +
+        '<span id="draftNote" role="status">' +
         safe(text.notice) +
-        '生成和导出工作流均使用下方可编辑的正面、负面提示词。</p>' +
+        '</span>' +
+        '生成与导出均使用下方文字。</p>' +
         '<label>正面提示词<textarea id="pos" rows="4">' +
         safe(text.positive) +
         '</textarea></label><label>负面提示词<textarea id="neg" rows="2">' +
@@ -213,6 +257,29 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
         '<button class="secondary" id="flow">导出工作流</button><button class="primary" id="create">开始生成</button>',
       'wide',
     )
+    if (action) {
+      const pos = $<HTMLTextAreaElement>('#pos')
+      const drafts = { full: text.positive, action }
+      let selected: keyof typeof drafts = 'full'
+      const switches = document.querySelectorAll<HTMLButtonElement>('#textOrigin [data-draft]')
+      switches.forEach(
+        (button) =>
+          (button.onclick = () => {
+            const next = button.dataset.draft as keyof typeof drafts
+            if (next === selected) return
+            drafts[selected] = pos.value
+            pos.value = drafts[next]
+            pos.scrollTop = 0
+            selected = next
+            switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)))
+            $('#draftNote').textContent =
+              next === 'full'
+                ? text.notice
+                : '精简外貌与环境，优先保留动作、支点和服装。两稿分别保留本次修改。'
+          }),
+      )
+    }
+    offerMetrics(scope, $('#config .comfy-settings .caption'))
     const field = (key: string) =>
       $<HTMLInputElement | HTMLSelectElement>('#config [data-key=' + key + ']')
     const defaults = shotSettings()
@@ -290,6 +357,14 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
       }
       for (const key of ['steps', 'cfg', 'seed', 'denoise'])
         Object.assign(shot, { [key]: Number(value(key)) })
+      if (shot.control) {
+        shot.strength = Number(value('strength'))
+        shot.controlEnd = Number(value('controlEnd'))
+        if (!Number.isFinite(shot.strength) || shot.strength < 0.01 || shot.strength > 2)
+          throw Error('控制强度应在 0.01 至 2 之间。')
+        if (!Number.isFinite(shot.controlEnd) || shot.controlEnd < 0.05 || shot.controlEnd > 1)
+          throw Error('停止控制的进度应在 0.05 至 1 之间。')
+      }
       if (control && shot.control === control && shot.guide === 'depth')
         throw Error('配套 OpenPose 需要骨架图。请改选骨架图或对应的深度控制模型。')
       return { shot: checkShot(shot, models), ref }
@@ -363,7 +438,7 @@ async function payload(f: Frame, shot: ShotSettings, ref?: PoseGuide) {
 // Keep the actual form while the user is comparing one run. Reconstructing
 // from the workbench would lose seed, edited prompt and a photo-only guide.
 // Closing the dialog explicitly releases the form, including local previews.
-function rememberForm() {
+function rememberForm(scope: object) {
   const modal = dialog()
   const cls = modal.className
   const page = [...modal.childNodes]
@@ -386,6 +461,7 @@ function rememberForm() {
       modal.removeEventListener('close', discard)
       modal.className = cls
       modal.replaceChildren(...page)
+      offerMetrics(scope, $('#config .comfy-settings .caption'))
       discard()
       section.scrollTop = top
       modal.querySelector<HTMLTextAreaElement>('#pos')?.focus({ preventScroll: true })
@@ -394,7 +470,7 @@ function rememberForm() {
   }
 }
 async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGuide) {
-  const revise = shot ? rememberForm() : undefined
+  const revise = shot ? rememberForm(scope) : undefined
   panel(
     title,
     '<p id="progress">正在准备输入图…</p><p class="caption">留在此窗口可返回调整。提交后关闭窗口，任务仍会继续，但只保留查看进度和下载结果的入口。</p>',
@@ -403,10 +479,12 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
   const status = $('#progress'),
     stop = $<HTMLButtonElement>('#stop')
   let queued = active.get(scope)
+  if (!shot) queued?.clock.resume()
   let token: Job | undefined
   let finished = false
   let cancelled = false
   const end = () => {
+    queued?.clock.pause()
     cancelled = true
   }
   dialog().addEventListener('close', end, { once: true })
@@ -416,7 +494,15 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
       const body = await payload(f, shot, ref)
       if (!status.isConnected || cancelled) return
       status.textContent = '正在提交本机队列…'
-      queued = { job: call<Job>('comfy/run', body), map: ref?.map }
+      const map = ref?.map ?? (shot.control && shot.guide === 'pose' ? f.guide().doc : undefined)
+      queued = {
+        input: body.source || body.guide,
+        label: body.source ? '3D 构图' : shot.guide === 'pose' ? '骨架图' : '深度图',
+        clock: measureRun(scope, shot),
+        job: call<Job>('comfy/run', body),
+        map,
+        kind: ref ? 'photo' : 'studio',
+      }
       active.set(scope, queued)
     }
     if (!queued) return
@@ -429,8 +515,10 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
         const res = await call<{ cancelled: boolean }>('comfy/cancel', token)
         if (cancelled || !status.isConnected) return
         if (res.cancelled) {
+          queued?.clock.finish('cancelled')
           revise?.(stop)
           status.textContent = '任务已取消'
+          offerMetrics(scope, status)
           if (active.get(scope) === queued) active.delete(scope)
           cancelled = true
           stop.hidden = true
@@ -450,12 +538,15 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
         token,
       )
       if (cancelled || !status.isConnected) return
+      queued.clock.observe(state.phase)
       finished = ['failed', 'cancelled'].includes(state.phase)
       if (state.phase === 'done') break
       if (state.phase === 'failed') throw Error(state.error)
       if (state.phase === 'cancelled') {
         revise?.(stop)
+        queued.clock.finish('cancelled')
         status.textContent = '已取消'
+        offerMetrics(scope, status)
         return
       }
       status.textContent =
@@ -466,6 +557,7 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
     const blob = await call<Blob>('comfy/output', token)
     if (cancelled || !status.isConnected) return
     finished = true
+    const run = queued.clock.finish('done')
     const url = URL.createObjectURL(blob)
     const release = () => {
       URL.revokeObjectURL(url)
@@ -490,13 +582,19 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
             ' 步 · 种子 ' +
             shot.seed +
             '</p>'
-          : ''),
+          : '') +
+        '<p class="caption" id="runTime">' +
+        runSummary(run) +
+        '</p>',
       '<a class="primary" href="' + url + '" download="FrameCue-result.png">保存图片</a>',
       'wide',
     )
-    if (queued.map) bindComparison($('#modal section'), queued.map)
+    offerMetrics(scope, $('#runTime'))
+    if (queued.input) compareInput($('#modal section'), queued.input, queued.label)
+    if (queued.map) bindComparison($('#modal section'), queued.map, queued.kind, blob)
     revise?.($('#modal footer a[download]'), release)
   } catch (e) {
+    if (finished || !token) queued?.clock.finish('failed')
     if (status.isConnected) {
       status.textContent = e instanceof Error ? e.message : '生成失败'
       if (!finished && token) {
@@ -508,6 +606,7 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
         }
         return
       }
+      offerMetrics(scope, status)
       if (revise) revise(stop)
       else stop.insertAdjacentHTML('afterend', btn('local', '返回本地生图', 'RefreshCw', 'secondary'))
     }

@@ -1,3 +1,4 @@
+import { elevatedSupport } from './plan-context.ts'
 import type { Recipe } from './engine.ts'
 import type { Point } from './observations.ts'
 import type { Rig } from './pose3d-rig.ts'
@@ -31,6 +32,7 @@ export function legCue(
   const two = (a: string, b: string) => a + comma + b
   const tall = left.knee[1] > right.knee[1] ? 1 : 0
   const hovering = (i: number) => {
+    if (elevatedSupport(recipe, r, i)) return false
     const l = r.legs[i]
     return l.ankle[1] - r.ground > Math.max(7, 7 * l.shoe[1][1] - 17 * l.shoe[2][1]) + 4
   }

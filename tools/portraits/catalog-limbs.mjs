@@ -39,6 +39,11 @@ for (const dir of dirs) {
     guides.push(guide)
     totals[guide]++
   }
+  assert.deepEqual(
+    rows.map((r) => [r.width, r.height]),
+    pack.cards.map((c) => [c.width, c.height]),
+    pack.tag + ' 画幅与索引不符',
+  )
   const sizes = rows.map((row) => Object.values(row.bytes).reduce((a, n) => a + n, 0))
   if (write) {
     pack.limbs = masks

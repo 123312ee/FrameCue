@@ -13,6 +13,7 @@ import { readPortrait, portraitPart, type Portrait } from './portrait.ts'
 import { readRigEdits, reconcileRig, fingerDials, setDials, type RigEdits } from './rig-edits.ts'
 import { eveningPoses, photoMotion } from './rig-presets.ts'
 import { studyProp } from './study-props.ts'
+import { refitPlan } from './plan-card.ts'
 import { editedMotion } from './rig-motion.ts'
 import { readSavedView, type SavedView } from './saved-view.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
@@ -474,6 +475,7 @@ export function change(r: Recipe, values: Partial<Parts>, locks: Set<Lock> = new
       n,
       actionParts.filter((k) => values[k] !== undefined && !locks.has(k)),
     )
+  refitPlan(r, n)
   if (r.edit && diff(r, n).length) delete n.edit
   return reconcileCloset(r, n)
 }

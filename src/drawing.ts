@@ -5,9 +5,11 @@ import type { Language, Recipe } from './engine.ts'
 import { buildTags } from './tags.ts'
 import { cropRank } from './wardrobe.ts'
 
-export function buildPhrase(index: number, frame: number, back: boolean, lang: Language) {
+export function buildPhrase(index: number, frame: number, back: boolean, lang: Language, head = true) {
   const traits = lang === 'sd' ? buildTags[index] : buildTraits[index]?.[lang]
-  return traits ? describeBuild(traits, frame, back, lang === 'zh' ? '，' : ', ') : ''
+  if (!traits) return ''
+  const visible: typeof traits = head ? traits : ['', '', traits[2], traits[3]]
+  return describeBuild(visible, frame, back, lang === 'zh' ? '，' : ', ')
 }
 
 export function effectiveFrame(recipe: Recipe): number {

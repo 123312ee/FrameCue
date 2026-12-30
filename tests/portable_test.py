@@ -45,6 +45,7 @@ class PortableUpgrade(unittest.TestCase):
             "tools/writer.mjs",
             "tools/comfy-server.mjs",
             "tools/comfy-flow.mjs",
+            "tools/gpu-monitor.mjs",
             "LICENSE",
             "NOTICE.md",
             "licenses/Apache-2.0.txt",
@@ -126,7 +127,12 @@ class PortableUpgrade(unittest.TestCase):
             names = archive.namelist()
             self.assertIsNone(archive.testzip())
             self.assertEqual(len(names), len(set(n.casefold() for n in names)))
-            self.assertEqual(len(names), 167)
+            self.assertEqual(len(names), 170)
+            self.assertIn("service/tools/gpu-monitor-core.mjs", names)
+            for command in ("Monitor-GPU", "Compare-GPU"):
+                body = archive.read(f"Core-{command}.cmd")
+                self.assertIn(b"gpu-monitor-core.mjs", body)
+                self.assertEqual(b"--join" in body, command == "Compare-GPU")
             self.assertIn(b'"launch-core.mjs" verify --core\r\n', archive.read("Core-Verify.cmd"))
             self.assertEqual(sum(n.startswith(PREFIX) for n in names), 122)
             self.assertEqual(sum(n.endswith(".webp") for n in names), 24)

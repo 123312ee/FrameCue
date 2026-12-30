@@ -1323,14 +1323,18 @@ const swatches: Record<string, number> = {
   H12: 0x52342e,
 }
 const natural = [0x744435, 0x553029, 0x26222d, 0x3c2a2f, 0x835135, 0x29212b]
-export function portrait(m: Sculpt, r: Rig, recipe: Recipe) {
+export function portraitTint(recipe: Recipe) {
   const code = recipe.custom.hair?.code
-  const tint =
+  return (
     [
       0x201c22, 0x192235, 0x774a31, 0x643627, 0x42251e, 0xc9aa77, 0xb58969, 0x883928, 0x776965, 0x36272b,
       0xd3c7b2, 0xb9868e,
     ][recipe.portrait?.tint ?? -1] ??
     (code && Object.hasOwn(swatches, code) ? swatches[code] : natural[recipe.parts.hair])
+  )
+}
+export function portrait(m: Sculpt, r: Rig, recipe: Recipe) {
+  const tint = portraitTint(recipe)
   faceModel(m, r, recipe, tint)
   locks(m, r, recipe, tint)
   headwear(m, r, headpiece(recipe), recipe.closet?.pieces.hat)

@@ -58,6 +58,21 @@ def photo_flow(p):
     wrists = p.locator(".rp-wrists select")
     expect(p.locator(".rp-wrists span")).to_contain_text("右腕")
     wrists.select_option("hand")
+    # Narrow and broaden the rows. The detail panel still owns this draft.
+    fit = p.locator('[data-key="rp-fit"]')
+    fit.select_option("腕点复核")
+    expect(p.locator(".rp-stats b")).to_have_text("3 张")
+    fit.select_option("")
+    expect(p.locator(".rp-stats b")).to_have_text("24 张")
+    search = p.locator("#rp-search")
+    search.fill("无此照片XYZ")
+    expect(p.locator(".rp-notice")).to_be_visible()
+    p.locator('.rp-notice [data-rp="clear"]').click()
+    expect(search).to_have_value("")
+    expect(p.locator(".rp-notice")).to_be_hidden()
+    expect(p.locator(".rp-ref")).to_contain_text(photo)
+    expect(area).to_have_value(draft)
+    expect(wrists).to_have_value("hand")
     with p.expect_download() as event:
         op("guide")
     zpath = Path(event.value.path())
@@ -165,6 +180,17 @@ def photo_flow(p):
     p.locator("#create").click()
     expect(p.locator("#snack")).to_contain_text("OpenPose")
     field("control").select_option(control)
+    settings = p.locator("#config .comfy-settings details")
+    settings.locator("summary").click()
+    expect(field("strength")).to_be_visible()
+    expect(field("strength")).to_have_value("0.75")
+    field("strength").fill("1.05")
+    field("controlEnd").fill("0.92")
+    field("control").select_option("")
+    expect(field("strength")).to_be_hidden()
+    field("control").select_option(control)
+    expect(field("strength")).to_have_value("1.05")
+    settings.locator("summary").click()
     with p.expect_download() as workflow:
         p.locator("#flow").click()
     with ZipFile(workflow.value.path()) as z:
@@ -179,12 +205,15 @@ def photo_flow(p):
         assert photo not in z.read("workflow.json").decode()
         graph = loads(z.read("workflow.json"))
         assert any(n["inputs"].get("text")==draft for n in graph.values())
+        control_node = next(n["inputs"] for n in graph.values() if "control_net" in n["inputs"])
+        assert control_node["strength"] == 1.05 and control_node["end_percent"] == 0.92
     with p.expect_response("**/api/comfy/run") as sent:
         p.locator("#create").click()
     assert sent.value.ok, sent.value.text()
     data = sent.value.request.post_data_json
     assert not data["source"]
     assert data["shot"]["positive"] == draft
+    assert data["shot"]["strength"] == 1.05 and data["shot"]["controlEnd"] == 0.92
     assert photo not in sent.value.request.post_data
     assert "edited by user" not in sent.value.request.post_data
     assert base64.b64decode(data["guide"]) == pixels
@@ -208,6 +237,29 @@ def photo_flow(p):
         if result == "finish":
             expect(p.locator("img.result")).to_be_visible()
             expect(p.locator("#modal")).to_contain_text(str(data["shot"]["seed"]))
+            pair=p.locator(".result-pair")
+            preview=pair.locator(":scope > img")
+            expect(preview).to_be_hidden()
+            p.locator('[data-output="1"]').click()
+            expect(preview).to_be_visible()
+            expect(preview).to_have_attribute("alt", "本次提交的骨架图")
+            assert base64.b64decode(preview.get_attribute("src").split(",")[1])==pixels
+            p.locator('[data-output="2"]').click()
+            slider=p.locator(".compare-output input")
+            slider.press("Home")
+            expect(slider).to_have_attribute("aria-valuetext","骨架图占 0%")
+            slider.press("End")
+            expect(slider).to_have_attribute("aria-valuetext","骨架图占 100%")
+            p.locator('[data-output="0"]').click()
+            expect(preview).to_be_hidden()
+            p.locator(".manual-review summary").click()
+            flag=p.get_by_label("服装与鞋子",exact=True)
+            flag.check()
+            with p.expect_download() as report:
+                p.locator("#poseReport").click()
+            assert loads(Path(report.value.path()).read_text(encoding="utf8"))=={"manual_review":{"flagged":["服装与鞋子"]}}
+            flag.uncheck()
+            expect(p.locator("#poseReport")).to_be_hidden()
         else:
             expect(p.locator("#progress")).to_contain_text("Low-VRAM.cmd")
         expect(p.locator("#reviseLocal")).to_have_count(1)
