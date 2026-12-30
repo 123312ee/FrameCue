@@ -28,6 +28,6 @@ Before moving or updating the workbench, export your saved recipes and save imag
 
 在成人专区打开「拍摄方案」。先搜「翻书」，比较 A、B 两个机位，再只换一套衣服。观察手、书和沙发能否正确接触。
 本机绘图和写作服务需使用 Windows 便携包并另备模型。以下链接均指向项目的公开页面。
-https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.5
+https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.6
 https://github.com/123312ee/FrameCue/archive/refs/tags/portrait-selection-v1.zip
 https://github.com/123312ee/FrameCue/archive/refs/tags/shoot-plans-v1.zip
