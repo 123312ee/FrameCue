@@ -21,4 +21,4 @@ Before moving or updating the workbench, export your saved recipes and save imag
 https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1
 
 Windows 本机生图与写词服务需另装便携包。
-https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.1
+https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.2
