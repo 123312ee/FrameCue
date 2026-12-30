@@ -129,6 +129,75 @@ export function guideSource(value: string) {
   ].join('\n')
 }
 
+// Treat anatomical side and position in the frame as independent facts.
+// Only translate explicit, complete clauses. Do not infer a mirror from
+// facing direction, assign an unseen joint or rewrite a free-form source.
+function keepDirections(tags: string, motion: string) {
+  const side = (x: string) => (x === '左' ? 'left' : 'right')
+  const fixed = new Map<string, string>()
+  const add = (part: string, value: string) => {
+    if (fixed.has(part) && fixed.get(part) !== value)
+      throw Error('同一肢体出现了不同的方向或姿势。已保留原稿，请核对动作。')
+    fixed.set(part, value)
+  }
+  for (const x of motion.split(/[，,。；;\n]/).map((t) => t.trim())) {
+    const ext = x.match(
+      /^([左右])(手臂|臂|腿)(?:从[肩身]后|沿(?:平台|地面|台面|床面|肩膀方向))?(?:水平|斜|横)?(?:伸[向到至]|[向往朝])画面([左右])([上下]?)(?:方|侧|边)?(?:斜|横|平)?(?:伸[出长直]?)?$/,
+    )
+    if (ext && x.includes('伸')) {
+      const limb = side(ext[1]) + (ext[2] === '腿' ? ' leg' : ' arm')
+      const vertical = ext[4] === '上' ? 'upper ' : ext[4] === '下' ? 'lower ' : ''
+      add(limb, limb + ' reaching toward the ' + vertical + side(ext[3]) + ' of the frame')
+    }
+    const fold = x.match(/^([左右])腿(在身前)?折叠$/)
+    if (fold) {
+      const limb = side(fold[1]) + ' leg'
+      add(limb, limb + ' folded' + (fold[2] ? ' in front' : ''))
+    }
+    const rest = x.match(
+      /^(?:身体|躯干|上身)?由([左右])侧?臀(腿|部)?[和与]([左右])(?:手)?掌(?:共同|一同)?支撑$/,
+    )
+    if (rest)
+      add(
+        'support',
+        'supported by ' +
+          side(rest[1]) +
+          ' hip' +
+          (rest[2] === '腿' ? ' and thigh' : '') +
+          ' and ' +
+          side(rest[3]) +
+          ' palm',
+      )
+  }
+  if (!fixed.size) return tags
+  const kept = tags.split(', ').filter((t) => {
+    if (
+      fixed.has('support') &&
+      /^(?:body )?(?:supported by|resting on|supported on) (?:the )?(?:left|right) (?:hip|buttock|thigh|palm)/i.test(
+        t,
+      )
+    )
+      return false
+    const m = t.match(
+      /^(?:the |her )?(?:(left|right|both) )?(arms?|legs?)\b (?:is |are )?(?:fold|bend|bent|stretch|reach|extend|straight|cross|point)/i,
+    )
+    if (!m) return true
+    const part = m[2].toLowerCase().replace(/s$/, '')
+    const from = m[1]?.toLowerCase()
+    if (from === 'left' || from === 'right') {
+      if (fixed.has(from + ' ' + part)) return false
+      // A different limb may be correct. Discard a duplicated direction
+      // only if the source explicitly assigns it to the opposite limb.
+      const other = fixed.get((from === 'left' ? 'right ' : 'left ') + part)
+      const dest = t.match(/\b(left|right)(?: side)? of (?:the )?(?:frame|image|picture)\b/i)?.[1]
+      return !dest || !other?.endsWith(dest.toLowerCase() + ' of the frame')
+    }
+    return !fixed.has('left ' + part) && !fixed.has('right ' + part)
+  })
+  kept.splice(1, 0, ...fixed.values())
+  return kept.join(', ')
+}
+
 export function guideTags(fields: Record<string, string>, source = '') {
   const names = ['person', 'wardrobe', 'pose', 'scene', 'camera']
   const lines = names.map((k) => {
@@ -155,7 +224,12 @@ export function guideTags(fields: Record<string, string>, source = '') {
     )
     // Keep physical contacts when the small writer interprets 台面 as
     // furniture or confuses an elbow moving outward with a straight arm.
-    const motion = source.match(/^pose (.+)$/m)?.[1] ?? source
+    const paragraphs = source.split(/\n\s*\n/)
+    const motion =
+      source.match(/^pose (.+)$/m)?.[1] ??
+      (paragraphs.length >= 5 && paragraphs.at(-1)!.includes('按人物自身区分左右')
+        ? paragraphs[2].split('\n')[0]
+        : source)
     if (/平台/.test(motion) && !/桌|餐台|吧台|柜台|操作台|梳妆台/.test(source)) {
       lines[2] = lines[2].replace(/\btable(?:top| surface)?\b/gi, 'platform')
     }
@@ -192,6 +266,7 @@ export function guideTags(fields: Record<string, string>, source = '') {
             !/(?:不|没|未|无).{0,3}(?:承重|重心|负重)/.test(x),
         )
     })
+    if (lines[2]) lines[2] = keepDirections(lines[2], motion)
     if (
       /托.{0,2}(?:下巴|下颏|腮)/.test(source) &&
       /\bneck\b/i.test(lines[2]) &&
@@ -217,7 +292,8 @@ export const guidePanel =
   '<small id="guideStatus" role="status">可直接使用「真人动作参考」导出的姿态 ZIP。</small>' +
   '<div id="guideInfo" hidden><div class="line"><button type="button" class="quiet" id="guideTranslate">本机转英文标签</button>' +
   '<button type="button" class="plain" id="guideRemove">移除姿态包</button></div>' +
-  '<small>只使用重绘骨架和下方文字。SD 1.5 建议用英文。移除会还原选包前的稿件。</small></div></div>'
+  '<small>只使用重绘骨架和下方文字。SD 1.5 建议用英文。移除会还原选包前的稿件。</small></div></div>' +
+  '<details id="guideCompare" hidden><summary></summary><p tabindex="0"></p></details>'
 
 // Keep the pre-import camera, text and 3D controls intact for a one-click
 // return. The photo package exists only while this configuration is open.
@@ -252,7 +328,18 @@ export function bindPoseGuide(
   let cancel: AbortController | undefined
   let zh = ''
   let saved: { original: string; translated: string } | undefined
+  const reference = at<HTMLDetailsElement>('#guideCompare')
   function updateLabel() {
+    const other = zh || (saved?.original === pos.value ? saved.translated : '')
+    reference.hidden = !other
+    if (!other) reference.open = false
+    reference.querySelector('summary')!.textContent =
+      (zh ? '对照转换前的文字' : '对照英文稿') + ' · 仅供查看'
+    const text = reference.querySelector('p')!
+    if (text.textContent !== other) {
+      text.textContent = other
+      text.scrollTop = 0
+    }
     if (!convert.disabled)
       convert.textContent = zh
         ? '恢复转换前的文字'
@@ -313,10 +400,10 @@ export function bindPoseGuide(
       alt.hidden = true
       notice.hidden = false
       status.textContent = initial
-      convert.textContent = '本机转英文标签'
       convert.disabled = false
       zh = ''
       saved = undefined
+      updateLabel()
       active = restore = undefined
     }
     active = ref

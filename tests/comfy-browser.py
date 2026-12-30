@@ -115,7 +115,7 @@ def photo_flow(p):
     expect(p.locator("#pos")).to_have_value(draft)
     expect(p.locator(".guide-pair canvas")).to_have_count(1)
     # Only the text is sent to the writer. Its result remains optional.
-    fields = dict(person="adult woman", pose="seated, right hand on platform",
+    fields = dict(person="adult woman", pose="seated, right hand on platform, legs folded in front, right leg extending to the right side of the frame",
                   wardrobe="white swimsuit", scene="poolside",camera="full body")
     p.route("**/api/writer/run", lambda r: r.fulfill(json={"fields": fields}),times=1)
     with p.expect_request("**/api/writer/run") as writer:
@@ -123,18 +123,41 @@ def photo_flow(p):
     rq = writer.value.post_data_json
     assert "pixels" not in rq and "金色镶饰盘发" in rq["base"] and photo not in rq["base"]
     expect(p.locator("#guideTranslate")).to_contain_text("恢复")
-    assert "seated" in p.locator("#pos").input_value()
-    english = p.locator("#pos").input_value() + ", edited by user"
+    anchored = p.locator("#pos").input_value()
+    assert "seated" in anchored and "right leg folded in front" in anchored
+    assert "left leg reaching toward the right of the frame" in anchored
+    assert "right leg extending" not in anchored
+    read_only = p.locator("#guideCompare")
+    read_only.locator("summary").click()
+    assert read_only.locator("p").inner_text() == draft
+    viewport = p.viewport_size
+    for width in (1366, 390):
+        p.set_viewport_size({"width": width, "height": 810})
+        ref = read_only.bounding_box()
+        target = p.locator("#pos").bounding_box()
+        if width >= 900:
+            assert ref["x"] + ref["width"] <= target["x"]
+            assert abs(ref["y"] - target["y"]) < 50
+        else:
+            assert ref["y"] + ref["height"] <= target["y"]
+            assert ref["x"] + ref["width"] <= width
+    p.set_viewport_size(viewport)
+    english = anchored + ", edited by user"
     p.locator("#pos").fill(english)
     p.locator("#guideTranslate").click()
     expect(p.locator("#pos")).to_have_value(draft)
     expect(p.locator("#guideTranslate")).to_have_text("取回英文稿")
+    assert read_only.locator("p").inner_text() == english
     p.locator("#pos").fill(draft + "新内容")
+    expect(read_only).to_be_hidden()
+    expect(read_only.locator("p")).to_be_empty()
     expect(p.locator("#guideTranslate")).to_have_text("本机转英文标签")
     p.locator("#pos").fill(draft)
     p.locator("#guideTranslate").click()
     expect(p.locator("#pos")).to_have_value(english)
     expect(p.locator("#guideStatus")).to_contain_text("未重新调用")
+    read_only.locator("summary").click()
+    assert read_only.locator("p").inner_text() == draft
     p.locator("#guideTranslate").click()
     expect(p.locator("#pos")).to_have_value(draft)
     control = field("control").input_value()
@@ -163,6 +186,7 @@ def photo_flow(p):
     assert not data["source"]
     assert data["shot"]["positive"] == draft
     assert photo not in sent.value.request.post_data
+    assert "edited by user" not in sent.value.request.post_data
     assert base64.b64decode(data["guide"]) == pixels
     p.locator("#stop").click()
     expect(p.locator("#progress")).to_contain_text("取消")
@@ -263,9 +287,9 @@ try:
             assert field("steps").input_value() == "6"
             assert field("cfg").input_value() == "1.5"
             assert p.locator("#pos").input_value()
-            p.locator("#config summary").click()
+            p.locator("#config .comfy-settings summary").click()
             field("seed").fill("741925")
-            p.locator("#config summary").click()
+            p.locator("#config .comfy-settings summary").click()
             assert field("source").input_value() == "image"
             check_bundle(["input/framecue-source.png", "input/framecue-guide.png"])
             field("source").select_option("text")
@@ -277,14 +301,14 @@ try:
             graph = check_bundle(["input/framecue-guide.png"])
             assert graph["13"]["inputs"]["seed"] == 741925
             if not live:
-                p.locator("#config summary").click()
+                p.locator("#config .comfy-settings summary").click()
                 vae = field("vae").input_value()
                 field("vae").select_option("")
                 expect(p.locator("#samplerNote")).to_contain_text("外置 VAE")
                 p.locator("#create").click()
                 expect(p.locator("#snack")).to_contain_text("外置 VAE")
                 field("vae").select_option(vae)
-                p.locator("#config summary").click()
+                p.locator("#config .comfy-settings summary").click()
                 field("guide").select_option("depth")
                 p.locator("#create").click()
                 expect(p.locator("#snack")).to_contain_text("骨架图")

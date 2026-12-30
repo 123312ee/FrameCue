@@ -119,6 +119,56 @@ test('grounded support words, cropped posture, and incidental camera terms survi
   )
 })
 
+test('the recorded Windows writer output cannot exchange the folded and outstretched legs', () => {
+  // Shortened only outside the pose field. The model confuses subject and frame right.
+  const tags = {
+    person: 'adult woman',
+    pose: 'seated on platform, right palm flat on table surface with fingers pointing left, left upper arm extended outward at a right angle, left hand resting above left thigh, legs folded in front, right leg extending to the right side of the frame, supported by right buttocks,',
+  }
+  for (const original of [prompt, guideSource(prompt), photoPrompt(first, r, source, true, true)]) {
+    const t = guideTags(tags, original)
+    assert.match(t, /right leg folded in front/)
+    assert.match(t, /left leg reaching toward the right of the frame/)
+    assert.match(t, /supported by right hip and thigh and right palm/)
+    assert.match(t, /right palm flat on platform with fingers pointing left/)
+    assert.match(t, /left hand resting above left thigh/)
+    assert.doesNotMatch(t, /right leg extending|legs folded|buttocks|table/)
+  }
+})
+
+test('distinguish screen and anatomical sides, retain other contacts and respect uncertain descriptions', () => {
+  const run = (pose, text) => guideTags({ person: 'one adult', pose }, text)
+  assert.equal(
+    run(
+      'standing, left arm extended to the left of the frame, left hand on hip',
+      '右臂朝画面左下方伸，左手叉腰。',
+    ),
+    'one adult, standing, right arm reaching toward the lower left of the frame, left hand on hip',
+  )
+  assert.equal(
+    run(
+      'seated, legs folded in front, right hand on floor',
+      '左腿在身前折叠，右腿向画面左边伸直，右掌贴地。',
+    ),
+    'one adult, seated, left leg folded in front, right leg reaching toward the left of the frame, right hand on floor',
+  )
+  assert.match(
+    run('standing, left leg bent', '右腿往画面右侧斜伸，左腿弯曲。'),
+    /right leg reaching toward the right of the frame, left leg bent/,
+  )
+  for (const t of [
+    '左腿没有伸向画面右侧。',
+    '左腿伸向画面右侧但被遮挡。',
+    '无法判断右臂伸向画面左侧。',
+    '右手在画面左侧。',
+    '左腿向画面右侧迈开。',
+    '与上一张相比，左腿不再伸向画面右侧。',
+  ])
+    assert.equal(run('seated', t), 'one adult, seated')
+  assert.throws(() => run('seated', '左腿伸向画面右侧，左腿伸向画面左侧。'), /方向/)
+  assert.throws(() => run('', '左腿伸向画面右侧。'), /缺少人物或动作/)
+})
+
 test('photo ZIP imports only the real joints, prose and attribution, never a supplied image', async () => {
   const ready = await readPoseGuide(archive())
   assert.equal(ready.prompt, prompt)
