@@ -4057,19 +4057,10 @@ dialog.real-portraits {
   right: 0;
   top: 4px;
 }
-.pick-about b {
-  padding-right: 61px;
-}
-.pick-about:hover b,
-.pick-about:focus-within b {
-  white-space: normal;
-}
-
 .pick-about > div {
   width: 100%;
   min-width: 0;
 }
-.pick-about b,
 .pick-about small,
 .pick-source a {
   display: block;
@@ -4078,6 +4069,14 @@ dialog.real-portraits {
   white-space: nowrap;
 }
 .pick-about b {
+  /* Keep action buttons in later rows still as focus moves between cards. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  padding-right: 61px;
   font-weight: 610;
   font-size: 13px;
 }
