@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (caramel brown square-neck sweater in rib knit:1.25), (charcoal double-pleat wide trousers in worsted wool:1.13), (crimson square-toe flats in nappa leather:1.13), facing window, left hand on window frame, right index finger tucking hair behind right ear, left foot forward, candid smartphone photo, rear right view, full body, right fingertip behind ear visible, a sheer curtain beside a glass balcony door, dusk skyline and distant city lights, weight on right foot, looking outside slightly to her left, glossy straight hair falling to chest level, natural black hair, tall, long neck, curved waist and hips, long legs, cool twilight mingling with warm indoor light, 1x lens, natural skin texture, eye level, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

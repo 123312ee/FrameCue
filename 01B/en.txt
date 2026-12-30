@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, velvety base, unshaped brows, clear mascara and a faded rose lip stain, chin-length bob curved under the jaw, natural black hair, long side-swept bangs, relaxed brows, softly curved eye corners and a closed smile lifted at both corners, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows, dusty pink fur-lined slides in sherpa fleece, plush turned edges over rounded closed toes, dense clusters of curled fleece.
+
+She sits sideways on the front edge of the sofa, knees and toes angled to her left, right foot flat and left heel resting on the floor. Leaning slightly forward, she supports the spine of the open book with her right palm. Her left thumb and index finger lift the upper outer corner of a page into a slight curve. She looks down at the rising page.
+
+An oatmeal sofa with a peach cushion against one armrest and a vase of small branches nearby, side window light leaving soft leaf shadows on the wall. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Full length from slightly above on her front left, showing the right hand beneath the book and the lifted page corner, face angled toward frame left, angled down about 23°, subject centered, visible silhouette spanning about 50% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, floating props, fingers clipping through objects, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

@@ -1,0 +1,217 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "01A · 沙发侧坐翻书",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 11,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 1,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 7,
+          "right": 11,
+          "legs": 6,
+          "prop": 5
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF002",
+            "name": "晨雾长眸",
+            "zh": "窄鹅蛋脸，下颌线流畅，内双眼皮，眼形偏长，深咖色虹膜，轻柔雾眉，鼻梁柔和，鼻翼窄，嘴角微翘，裸杏色唇彩",
+            "en": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss",
+            "keywords": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss"
+          },
+          "hair": {
+            "code": "FCH013",
+            "name": "齐颌内扣",
+            "zh": "齐颌内扣，波波头发尾向内轻贴下颌",
+            "en": "chin-length bob curved under the jaw",
+            "keywords": "chin-length bob curved under the jaw"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "圆领背心 · 双褶阔腿裤 · 绞花开衫",
+            "zh": "象牙白圆领背心，精梳棉质感，宽肩带顺着肩线，领缘有一圈双针线，绵细哑光，弯折处有浅皱。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括。外搭象牙白绞花开衫，绞花针织质感，两侧各一列绞花，圆领缀奶油扣，交织绳纹投下柔软细影",
+            "en": "ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows",
+            "upperZh": "象牙白圆领背心，精梳棉质感，宽肩带顺着肩线，领缘有一圈双针线，绵细哑光，弯折处有浅皱。外搭象牙白绞花开衫，绞花针织质感，两侧各一列绞花，圆领缀奶油扣，交织绳纹投下柔软细影",
+            "upperEn": "ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows",
+            "cutZh": "象牙白圆领背心，精梳棉质感，宽肩带顺着肩线，领缘有一圈双针线，绵细哑光，弯折处有浅皱。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括。外搭象牙白绞花开衫，绞花针织质感，两侧各一列绞花，圆领缀奶油扣，交织绳纹投下柔软细影",
+            "cutEn": "ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows",
+            "upperCutZh": "象牙白圆领背心，精梳棉质感，宽肩带顺着肩线，领缘有一圈双针线，绵细哑光，弯折处有浅皱。外搭象牙白绞花开衫，绞花针织质感，两侧各一列绞花，圆领缀奶油扣，交织绳纹投下柔软细影",
+            "upperCutEn": "ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows",
+            "backZh": "象牙白圆领背心，精梳棉质感，宽肩带顺着肩线，领缘有一圈双针线，绵细哑光，弯折处有浅皱。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括。外搭象牙白绞花开衫，绞花针织质感，两侧各一列绞花，圆领缀奶油扣，交织绳纹投下柔软细影",
+            "backEn": "ivory scoop tank in combed cotton, broad straps and twin stitching around the neck, fine matte grain and soft creases, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases, layered over it, ivory cable cardigan in cable knit, two cabled sides with cream buttons, twisted cables casting soft shadows",
+            "keywords": "ivory scoop tank in combed cotton, charcoal double-pleat wide trousers in worsted wool, ivory cable cardigan in cable knit",
+            "swatch": "#f3e7ce",
+            "lower": "#43424b",
+            "shape": "coat",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF01",
+            "name": "沙发侧坐翻书",
+            "zh": "坐在座面上",
+            "requires": [
+              "seat"
+            ],
+            "bodyZh": "坐在座面上"
+          },
+          "scene": {
+            "code": "R04",
+            "name": "燕麦沙发",
+            "zh": "燕麦色布沙发，靠近扶手处有一只蜜桃色抱枕，旁边摆细枝瓶花。墙面上是淡淡的树影，窗光从侧面照来",
+            "en": "an oatmeal sofa with a peach cushion against one armrest and a vase of small branches nearby, side window light leaving soft leaf shadows on the wall",
+            "provides": [
+              "sofa",
+              "seat",
+              "bench",
+              "table",
+              "window",
+              "wall",
+              "floor"
+            ],
+            "placeZh": "燕麦色布沙发，靠近扶手处有一只蜜桃色抱枕，旁边摆细枝瓶花",
+            "placeEn": "an oatmeal sofa with a peach cushion against one armrest and a vase of small branches nearby",
+            "ambient": 1
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU007",
+          "mood": "FCM001"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 1,
+          "iris": 0,
+          "brow": 5,
+          "nose": 1,
+          "lips": 2,
+          "lip": 2,
+          "tint": 0,
+          "bangs": 3,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 12,
+            "yaw": 18,
+            "pelvis": 18
+          },
+          "face": {
+            "tilt": 37,
+            "yaw": -5,
+            "gazeY": -15
+          },
+          "rightLeg": {
+            "yaw": 24,
+            "dx": -10.72,
+            "dz": 6.01,
+            "twist": 5.98
+          },
+          "leftLeg": {
+            "tilt": -15,
+            "yaw": 24,
+            "dx": 13.55,
+            "dy": -3.71,
+            "dz": -10.29,
+            "twist": 1.49
+          },
+          "rightArm": {
+            "dx": 0.2,
+            "dy": 6.16,
+            "dz": 6.24,
+            "twist": -8.71
+          },
+          "leftArm": {
+            "shape": 6,
+            "dx": 0.91,
+            "dy": 40.99,
+            "dz": 13.3,
+            "twist": -11.09,
+            "yaw": -15.6,
+            "roll": -25.4,
+            "tilt": 65.51,
+            "lift": -4,
+            "ahead": 7,
+            "thumbYaw": 12.88,
+            "opposition": -0.5
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t01",
+              "color": "#f3e7ce",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b03",
+              "color": "#43424b",
+              "fabric": "wool"
+            },
+            "outer": {
+              "id": "o02",
+              "color": "#f3e7ce",
+              "fabric": "cable"
+            },
+            "shoes": {
+              "id": "f100",
+              "color": "#eab0ac",
+              "fabric": "sherpa"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 75,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

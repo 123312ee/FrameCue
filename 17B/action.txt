@@ -1,0 +1,4 @@
+candid full length photo, left side at eye level, one 22-year-old adult Asian woman, (looking left, right hand holding microphone below chin, left arm relaxed:1.2), ink black long-sleeve mermaid gown, champagne gold fan pleat pumps, airy French bob with loose ends, jazz theater
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

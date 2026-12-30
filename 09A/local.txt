@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (pine green racing swimsuit in lined swim fabric:1.25), right knee slightly forward, left hand gathering wet hair at nape toward right shoulder, right hand wrapping ends in towel, left elbow raised, candid smartphone photo, rear three-quarter view from her right, head to just below knees, indoor pool deck, lifebuoy, right elbow lower, head tilted to right, long deep side-parted black hair tucked behind one ear with a loose wave on the other side, relaxed shoulders, tapered waist, rounded hips, cool window light on water with rippled upward bounce, 1x lens, natural skin texture, eye level, both hands and towel visible, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

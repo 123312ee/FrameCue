@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, tapered cheeks and narrow chin, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, slightly upturned mouth corners, cool under-eye pink blush, taupe brows and deeper berry on inner lips, sleek high ponytail with straight ends, natural black hair, swept back from an open forehead, brows drawing in slightly, cheeks rounding and one corner of a shy smile lifting, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Wine red belted maillot in lined swim fabric, a square neck and small gilt belt buckle, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, a floral open front, wide sleeves and a calf-length hem, dense petals over a fine open net, camel rope sandals in hemp canvas, three cords curving around the heel, coarse irregular fibers and pale abraded edges.
+
+She walks along the shoreline, her left heel just touching down with the toes still slightly raised. Behind her, the right heel lifts as she pushes off the ball of her foot. Her shoulders are loose, right arm swinging forward and left arm back, fingers gently curved. She turns her head a little to her right and gazes into the distance.
+
+Three leaning palms above a white sand cove edged by dense tropical foliage, late sunlight stretching palm shadows across the beach. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level full-length view from her right, with room ahead of her and both points of contact on the sand, face angled toward frame right, subject centered, visible silhouette spanning about 52% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

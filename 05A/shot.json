@@ -1,0 +1,221 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "05A · 扶栏下楼",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 5,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 2,
+          "light": 0,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 10,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF001",
+            "name": "清茶杏眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，唇峰柔和，下唇稍厚，低饱和玫瑰色",
+            "en": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips",
+            "keywords": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "开衩短袖裹裙",
+            "zh": "酒红开衩短袖裹裙，莫代尔质感，短袖，腰侧抽褶，花瓣裙边在膝前交错，细软垂坠，边缘弯卷",
+            "en": "wine red cap-sleeve wrap in modal jersey, cap sleeves and petal edges crossing at the knees, soft drape with a slight curl along edges",
+            "upperZh": "酒红开衩短袖裹裙，莫代尔质感，短袖，细软垂坠，边缘弯卷",
+            "upperEn": "wine red cap-sleeve wrap in modal jersey, soft drape with a slight curl along edges",
+            "cutZh": "酒红开衩短袖裹裙，莫代尔质感，短袖，腰侧抽褶，花瓣裙边在膝前交错，细软垂坠，边缘弯卷",
+            "cutEn": "wine red cap-sleeve wrap in modal jersey, cap sleeves and petal edges crossing at the knees, soft drape with a slight curl along edges",
+            "upperCutZh": "酒红开衩短袖裹裙，莫代尔质感，短袖，细软垂坠，边缘弯卷",
+            "upperCutEn": "wine red cap-sleeve wrap in modal jersey, soft drape with a slight curl along edges",
+            "backZh": "酒红开衩短袖裹裙，莫代尔质感，短袖，腰侧抽褶，细软垂坠，边缘弯卷",
+            "backEn": "wine red cap-sleeve wrap in modal jersey, cap sleeves and petal edges crossing at the knees, soft drape with a slight curl along edges",
+            "keywords": "wine red cap-sleeve wrap in modal jersey",
+            "swatch": "#782435",
+            "lower": "#782435",
+            "shape": "dress",
+            "neck": "wrap",
+            "sleeve": "short"
+          },
+          "pose": {
+            "code": "FC2-ESF05",
+            "name": "扶栏下楼",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "SE023",
+            "name": "石阶坡巷",
+            "zh": "石阶沿两排粉墙向坡顶爬升，细铁扶手旁停着几辆自行车，墙根散放红陶花盆。日光照出墙皮的斑驳和石阶边缘的磨痕",
+            "en": "a hillside stairway between weathered plaster houses with bicycles, iron handrails and terracotta planters, sunshine revealing worn stair edges and patches of old plaster",
+            "provides": [
+              "outside",
+              "wall",
+              "door",
+              "rail",
+              "garden"
+            ],
+            "placeZh": "石阶沿两排粉墙向坡顶爬升，细铁扶手旁停着几辆自行车，墙根散放红陶花盆",
+            "placeEn": "a hillside stairway between weathered plaster houses with bicycles, iron handrails and terracotta planters",
+            "keywords": "hillside lane, stone stairs, bicycles, terracotta planters, late morning sunlight",
+            "ambient": 0
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM002"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 0,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 0,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 5,
+            "yaw": 6,
+            "roll": -2,
+            "sink": 2,
+            "sway": -5,
+            "shift": 4,
+            "pelvis": 7
+          },
+          "face": {
+            "tilt": 24,
+            "yaw": -16,
+            "gazeY": -17
+          },
+          "rightLeg": {
+            "tilt": 19,
+            "yaw": 4,
+            "dx": -0.82,
+            "dy": 6.65,
+            "dz": 21,
+            "twist": -2.32
+          },
+          "leftLeg": {
+            "yaw": 4,
+            "dx": -4.45,
+            "dy": 17,
+            "dz": -17.03,
+            "twist": 4.94
+          },
+          "leftArm": {
+            "shape": 8,
+            "dx": -37.24,
+            "dy": -27.31,
+            "dz": 2.66,
+            "twist": -29.09,
+            "roll": 39,
+            "yaw": 13.82,
+            "tilt": -0.81,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          },
+          "rightArm": {
+            "shape": 6,
+            "touch": 1,
+            "dx": -3.28,
+            "dy": 2.51,
+            "dz": 9.45,
+            "twist": -49.51,
+            "middle": 11,
+            "ring": 11,
+            "little": 11,
+            "tilt": -25.25,
+            "yaw": -26.75,
+            "roll": 22,
+            "thumbYaw": 16.25,
+            "opposition": -12.56
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d44",
+              "color": "#782435",
+              "fabric": "modal"
+            },
+            "shoes": {
+              "id": "f86",
+              "color": "#d7ba85",
+              "fabric": "satin"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 112,
+          "pitch": 8,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

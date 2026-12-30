@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, rounded eyes with downturned corners, tea brown eyes, straight light brows, fine bridge with a soft tip, gently curved Cupid’s bow, sun-kissed tan blush across nose and cheeks, visible skin grain, sheer brick lip, airy French bob with loose ends, tea brown hair, curtain bangs, gently raised inner brows, soft open eyes and a smile with barely parted lips, a dancer’s long neck, open shoulders and lean arms, a smooth line from waist to hips, long, toned legs.
+
+Ink black long-sleeve mermaid gown in silk velvet, boat neck, fitted sleeves and a fishtail train, directional pile shifting between rich tones, champagne gold fan pleat pumps in satin, fine fan pleats radiating from the vamp, broad ribbons of light across deep folds.
+
+She stands with her right foot slightly ahead of her left, shoulders relaxed and left arm hanging at her side. She bends her right elbow, wraps four fingers around the microphone handle and braces it with her thumb on the other side. The grille angles up just below her chin, leaving her lips clear. She turns her head to her left and looks at a point ahead on that side.
+
+A jazz stage from the front row with an upright piano at left, round stool pulled out and heavy drapery right, an amber spot from right catches the keys under a dark ceiling. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a fashion editorial with crisp contours, controlled reflections and tactile fabric, Eye-level full-length view from her left, with room along her sightline and a gap between the microphone and her chin, face angled toward frame left, subject centered, visible silhouette spanning about 36% of image width and 85% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

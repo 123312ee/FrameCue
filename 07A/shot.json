@@ -1,0 +1,204 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "07A · 沿岸步行",
+      "recipe": {
+        "parts": {
+          "face": 5,
+          "hosiery": 0,
+          "shoes": 9,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 3,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 3,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF073",
+            "name": "清梅尖颌",
+            "zh": "瓜子脸，面颊自然内收，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，嘴角微翘，豆沙色柔雾唇",
+            "en": "tapered cheeks and narrow chin, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, slightly upturned mouth corners, soft matte dusty rose lips",
+            "keywords": "tapered cheeks and narrow chin, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, slightly upturned mouth corners, soft matte dusty rose lips"
+          },
+          "hair": {
+            "code": "FCH073",
+            "name": "利落高马尾",
+            "zh": "利落高马尾，马尾扎在后脑上方，长直发自然垂落",
+            "en": "sleek high ponytail with straight ends",
+            "keywords": "sleek high ponytail with straight ends"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "腰带泳装 · 长款罩衫",
+            "zh": "酒红腰带泳装，双层泳布质感，浅方领，腰部装饰带连一枚浅金方扣，密实弹力纱，湿润时仍不透。外搭象牙白长款罩衫，花枝蕾丝质感，小花沿开襟排列，宽袖，长摆至小腿，花瓣密织，花枝之间为小网眼",
+            "en": "wine red belted maillot in lined swim fabric, a square neck and small gilt belt buckle, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, a floral open front, wide sleeves and a calf-length hem, dense petals over a fine open net",
+            "upperZh": "酒红泳装，双层泳布质感，浅方领，密实弹力纱，湿润时仍不透。外搭象牙白外套，花枝蕾丝质感，小花沿开襟排列，宽袖，花瓣密织，花枝之间为小网眼",
+            "upperEn": "wine red belted maillot in lined swim fabric, a square neck and small gilt belt buckle, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, a floral open front, dense petals over a fine open net",
+            "cutZh": "酒红腰带泳装，双层泳布质感，浅方领，腰部装饰带连一枚浅金方扣，密实弹力纱，湿润时仍不透。外搭象牙白长款罩衫，花枝蕾丝质感，小花沿开襟排列，宽袖，长摆至小腿，花瓣密织，花枝之间为小网眼",
+            "cutEn": "wine red belted maillot in lined swim fabric, a square neck and small gilt belt buckle, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, a floral open front, wide sleeves and a calf-length hem, dense petals over a fine open net",
+            "upperCutZh": "酒红泳装，双层泳布质感，浅方领，密实弹力纱，湿润时仍不透。外搭象牙白外套，花枝蕾丝质感，小花沿开襟排列，宽袖，花瓣密织，花枝之间为小网眼",
+            "upperCutEn": "wine red belted maillot in lined swim fabric, a square neck and small gilt belt buckle, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, a floral open front, dense petals over a fine open net",
+            "backZh": "酒红腰带泳装，双层泳布质感，浅方领，腰部装饰带连一枚浅金方扣，密实弹力纱，湿润时仍不透。外搭象牙白长款罩衫，花枝蕾丝质感，小花沿开襟排列，宽袖，长摆至小腿，花瓣密织，花枝之间为小网眼",
+            "backEn": "wine red belted maillot in lined swim fabric, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, wide sleeves and a calf-length hem, dense petals over a fine open net",
+            "keywords": "wine red belted maillot in lined swim fabric, ivory beach cover-up in floral lace",
+            "swatch": "#f3e7ce",
+            "lower": "#782435",
+            "shape": "short",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF07",
+            "name": "沿岸步行",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "SE041",
+            "name": "椰影白沙湾",
+            "zh": "三株椰树朝浅蓝色海湾倾斜，白沙滩在浓绿的林缘弯成一条弧线。傍晚的暖光把细长的椰影铺到沙滩中央",
+            "en": "three leaning palms above a white sand cove edged by dense tropical foliage, late sunlight stretching palm shadows across the beach",
+            "provides": [
+              "outside",
+              "floor"
+            ],
+            "placeZh": "三株椰树朝浅蓝色海湾倾斜，白沙滩在浓绿的林缘弯成一条弧线",
+            "placeEn": "three leaning palms above a white sand cove edged by dense tropical foliage",
+            "keywords": "tropical beach, white sand, leaning palms, turquoise water, golden hour",
+            "ambient": 3
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU018",
+          "mood": "FCM006"
+        },
+        "portrait": {
+          "shape": 6,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 2,
+          "lip": 5,
+          "tint": 0,
+          "bangs": 6,
+          "makeup": 1
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 4,
+            "yaw": 8,
+            "roll": 1,
+            "sink": 2,
+            "sway": 3,
+            "pelvis": -10
+          },
+          "face": {
+            "tilt": -3,
+            "yaw": -21,
+            "gazeX": -3
+          },
+          "rightLeg": {
+            "tilt": 29,
+            "yaw": 3,
+            "dx": -1.82,
+            "dy": 7.36,
+            "dz": -24,
+            "twist": -3.66
+          },
+          "leftLeg": {
+            "tilt": -6,
+            "yaw": -5,
+            "dx": -7.45,
+            "dy": 0.59,
+            "dz": 23.97,
+            "twist": 3
+          },
+          "rightArm": {
+            "shape": 1,
+            "dx": 1.85,
+            "dy": 8.95,
+            "dz": 14.5,
+            "twist": -0.32
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": -1.3,
+            "dy": 9.76,
+            "dz": -16.96,
+            "twist": 45.45
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d193",
+              "color": "#782435",
+              "fabric": "swim"
+            },
+            "outer": {
+              "id": "o09",
+              "color": "#f3e7ce",
+              "fabric": "lace"
+            },
+            "shoes": {
+              "id": "f89",
+              "color": "#c7ac89",
+              "fabric": "hemp"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -79,
+          "pitch": 1,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

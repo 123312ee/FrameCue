@@ -1,0 +1,208 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "17B · 礼服持麦侧望",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 5,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 6,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 3,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF005",
+            "name": "暖棕垂眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，偏圆的下垂眼，茶色瞳孔，平直淡眉，鼻梁纤细，鼻尖柔和，圆弧形唇峰，豆沙色柔雾唇",
+            "en": "a narrow oval face and smooth jaw, rounded eyes with downturned corners, tea brown eyes, straight light brows, fine bridge with a soft tip, gently curved Cupid’s bow, soft matte dusty rose lips",
+            "keywords": "a narrow oval face and smooth jaw, rounded eyes with downturned corners, tea brown eyes, straight light brows, fine bridge with a soft tip, gently curved Cupid’s bow, soft matte dusty rose lips"
+          },
+          "hair": {
+            "code": "FCH014",
+            "name": "法式波波",
+            "zh": "法式波波，短发带松弛弯度，发尾略散",
+            "en": "airy French bob with loose ends",
+            "keywords": "airy French bob with loose ends"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "长袖鱼尾礼服",
+            "zh": "墨黑长袖鱼尾礼服，丝绒质感，船领，贴身长袖，膝下鱼尾摆向后拖地，短绒随方向浮出深浅色带",
+            "en": "ink black long-sleeve mermaid gown in silk velvet, boat neck, fitted sleeves and a fishtail train, directional pile shifting between rich tones",
+            "upperZh": "墨黑长袖鱼尾礼服，丝绒质感，船领，贴身长袖，短绒随方向浮出深浅色带",
+            "upperEn": "ink black dress in silk velvet, boat neck, directional pile shifting between rich tones",
+            "cutZh": "墨黑长袖鱼尾礼服，丝绒质感，船领，贴身长袖，膝下鱼尾摆向后拖地，短绒随方向浮出深浅色带",
+            "cutEn": "ink black long-sleeve mermaid gown in silk velvet, boat neck, fitted sleeves and a fishtail train, directional pile shifting between rich tones",
+            "upperCutZh": "墨黑长袖鱼尾礼服，丝绒质感，船领，贴身长袖，短绒随方向浮出深浅色带",
+            "upperCutEn": "ink black dress in silk velvet, boat neck, directional pile shifting between rich tones",
+            "backZh": "墨黑长袖鱼尾礼服，丝绒质感，船领，贴身长袖，膝下鱼尾摆向后拖地，短绒随方向浮出深浅色带",
+            "backEn": "ink black long-sleeve mermaid gown in silk velvet, boat neck, fitted sleeves and a fishtail train, directional pile shifting between rich tones",
+            "keywords": "ink black long-sleeve mermaid gown in silk velvet",
+            "swatch": "#21232b",
+            "lower": "#21232b",
+            "shape": "dress",
+            "neck": "wide",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF17",
+            "name": "礼服持麦侧望",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "PL092",
+            "name": "爵士小剧场",
+            "zh": "从舞台前排看向侧放的立式钢琴，琴前圆凳稍偏左，厚幕布停在右端。偏右的琥珀聚光落在琴键，高处留暗",
+            "en": "a jazz stage from the front row with an upright piano at left, round stool pulled out and heavy drapery right, an amber spot from right catches the keys under a dark ceiling",
+            "provides": [
+              "floor",
+              "seat",
+              "stool",
+              "lamp",
+              "curtain"
+            ],
+            "placeZh": "从舞台前排看向侧放的立式钢琴，琴前圆凳稍偏左，厚幕布停在右端",
+            "placeEn": "a jazz stage from the front row with an upright piano at left, round stool pulled out and heavy drapery right",
+            "keywords": "jazz theater, upright piano",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU005",
+          "mood": "FCM005"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 4,
+          "iris": 1,
+          "brow": 0,
+          "nose": 4,
+          "lips": 5,
+          "lip": 4,
+          "tint": 2,
+          "bangs": 1,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 1,
+            "roll": 1,
+            "sink": 1.5,
+            "sway": -1,
+            "shift": 3,
+            "pelvis": 6
+          },
+          "face": {
+            "tilt": 2,
+            "yaw": 32,
+            "gazeX": 7
+          },
+          "rightLeg": {
+            "yaw": -2,
+            "dx": -3.58,
+            "dz": 10,
+            "twist": 0.74
+          },
+          "leftLeg": {
+            "yaw": 1,
+            "dx": -5.05,
+            "dz": -12.07,
+            "twist": 2.73
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": 2.18,
+            "dy": 3.93,
+            "dz": -2.49,
+            "twist": 6.41
+          },
+          "rightArm": {
+            "shape": 8,
+            "dx": 20.22,
+            "dy": 51.05,
+            "dz": 17.75,
+            "twist": -31.23,
+            "tilt": -9.47,
+            "yaw": -89.74,
+            "roll": -39,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d21",
+              "color": "#21232b",
+              "fabric": "velvet"
+            },
+            "shoes": {
+              "id": "f86",
+              "color": "#d7ba85",
+              "fabric": "satin"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 78,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

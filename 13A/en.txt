@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, wooden hair stick through a low coiled knot, natural black hair, a petite adult frame with narrow shoulders and a full bust, a defined waist and rounded hips, well-proportioned legs.
+
+Caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with pine green folk-print skirt in batik cotton, mid-calf, fan-shaped panels with continuous printed edges, hairline dye cracks in the reserved motifs, apricot Latin dance sandals in satin, five toe straps and crossed ankle ties, broad ribbons of light across deep folds.
+
+She balances on her slightly bent right leg and traces an arc to her left along the floor with her left toe. Her left hand gathers the left edge of the skirt and sweeps it out to hip height, drawing the fabric into a curve. She extends her right arm to the side, wrist soft and fingers following the line of the arm. She turns her head to her right and looks along her outstretched arm.
+
+A black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand, single diagonal cool beam with a thin curtain rim. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+35mm color film, warm highlights, gently lifted blacks and delicate film grain, Eye-level full-length view from her front left, including the hand lifting the skirt and the outstretched right hand, keep the face out of view, subject centered, visible silhouette spanning about 78% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

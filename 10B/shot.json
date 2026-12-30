@@ -1,0 +1,220 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "10B · 窗边拨发",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 3,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 4,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 1,
+          "right": 10,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF002",
+            "name": "晨雾长眸",
+            "zh": "窄鹅蛋脸，下颌线流畅，内双眼皮，眼形偏长，深咖色虹膜，轻柔雾眉，鼻梁柔和，鼻翼窄，嘴角微翘，裸杏色唇彩",
+            "en": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss",
+            "keywords": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss"
+          },
+          "hair": {
+            "code": "FCH037",
+            "name": "丝缎直发",
+            "zh": "丝缎直发，长直发落至胸前，发片平整有光泽",
+            "en": "glossy straight hair falling to chest level",
+            "keywords": "glossy straight hair falling to chest level"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "方领针织衫 · 双褶阔腿裤",
+            "zh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括",
+            "en": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases",
+            "upperZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，竖向凹凸纹在拉伸处变宽",
+            "upperEn": "caramel brown square-neck sweater in rib knit, vertical ribs spreading under tension",
+            "cutZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括",
+            "cutEn": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases",
+            "upperCutZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，竖向凹凸纹在拉伸处变宽",
+            "upperCutEn": "caramel brown square-neck sweater in rib knit, vertical ribs spreading under tension",
+            "backZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭炭灰双褶阔腿裤，精纺羊毛质感，腰头两道深褶，裤腿顺直垂至鞋面，细密哑光，压褶挺括",
+            "backEn": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases",
+            "keywords": "caramel brown square-neck sweater in rib knit, charcoal double-pleat wide trousers in worsted wool",
+            "swatch": "#a47153",
+            "lower": "#43424b",
+            "shape": "pants",
+            "neck": "wide",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF10",
+            "name": "窗边拨发",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "R07",
+            "name": "蓝调落地窗",
+            "zh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火。冷蓝天光与室内暖光在木地板上交融",
+            "en": "a sheer curtain beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light",
+            "provides": [
+              "glass",
+              "window",
+              "curtain",
+              "wall",
+              "door",
+              "sliding",
+              "rail",
+              "floor"
+            ],
+            "placeZh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火",
+            "placeEn": "a sheer curtain beside a glass balcony door, dusk skyline and distant city lights",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM002"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 1,
+          "iris": 0,
+          "brow": 5,
+          "nose": 1,
+          "lips": 2,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 5,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 4,
+            "yaw": 13,
+            "roll": -3,
+            "sink": 1.5,
+            "sway": 1,
+            "shift": -3
+          },
+          "face": {
+            "tilt": -4,
+            "yaw": 2,
+            "gazeX": 4
+          },
+          "rightLeg": {
+            "dx": -3.4,
+            "dz": -8,
+            "twist": -4.49
+          },
+          "leftLeg": {
+            "dx": -4.5,
+            "dz": 10.9,
+            "twist": -1.61
+          },
+          "rightArm": {
+            "shape": 1,
+            "index": 53.5,
+            "middle": 15,
+            "ring": 37,
+            "little": 45,
+            "dx": -10.06,
+            "dy": -0.5,
+            "dz": -0.72,
+            "twist": -43.4,
+            "tilt": 21.13,
+            "yaw": 17.19,
+            "roll": 21.13
+          },
+          "leftArm": {
+            "shape": 8,
+            "dx": -15.86,
+            "dy": -17.73,
+            "dz": 42.62,
+            "twist": -42.03,
+            "tilt": 51.1,
+            "yaw": -90,
+            "roll": -10.8,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t66",
+              "color": "#a47153",
+              "fabric": "rib"
+            },
+            "bottom": {
+              "id": "b03",
+              "color": "#43424b",
+              "fabric": "wool"
+            },
+            "shoes": {
+              "id": "f15",
+              "color": "#b62838",
+              "fabric": "nappa"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -150,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

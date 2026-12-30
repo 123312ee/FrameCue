@@ -1,0 +1,213 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "16A · 走动整理衣领",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 5,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 2,
+          "light": 0,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 6,
+          "right": 13,
+          "legs": 0,
+          "prop": 7
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF001",
+            "name": "清茶杏眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，唇峰柔和，下唇稍厚，低饱和玫瑰色",
+            "en": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips",
+            "keywords": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "尖领法式衬衣 · 无腰头直筒裤 · 单扣西装",
+            "zh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭藕粉无腰头直筒裤，精纺羊毛质感，腰口干净无外露接缝，侧缝暗扣，细密哑光，压褶挺括。外搭墨黑单扣西装，精纺羊毛质感，窄驳领，一粒包扣，腰部省道略收，细密哑光，压褶挺括",
+            "en": "soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with dusty pink faced-waist trousers in worsted wool, a smooth top edge with concealed side snaps, compact matte surface with sharp pressed creases, layered over it, ink black single-button blazer in worsted wool, narrow lapels and curved darts to one button, compact matte surface with sharp pressed creases",
+            "upperZh": "雪白尖领法式衬衣，棉府绸质感，紧密横纹，硬折边留下一线亮光。外搭墨黑单扣西装，精纺羊毛质感，窄驳领，一粒包扣，细密哑光，压褶挺括",
+            "upperEn": "soft white top in cotton poplin, tight crosswise ribs and luminous crease edges, layered over it, ink black single-button blazer in worsted wool, narrow lapels and curved darts to one button, compact matte surface with sharp pressed creases",
+            "cutZh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭藕粉无腰头直筒裤，精纺羊毛质感，腰口干净无外露接缝，侧缝暗扣，细密哑光，压褶挺括。外搭墨黑单扣西装，精纺羊毛质感，窄驳领，一粒包扣，腰部省道略收，细密哑光，压褶挺括",
+            "cutEn": "soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with dusty pink faced-waist trousers in worsted wool, a smooth top edge with concealed side snaps, compact matte surface with sharp pressed creases, layered over it, ink black single-button blazer in worsted wool, narrow lapels and curved darts to one button, compact matte surface with sharp pressed creases",
+            "upperCutZh": "雪白尖领法式衬衣，棉府绸质感，紧密横纹，硬折边留下一线亮光。外搭墨黑单扣西装，精纺羊毛质感，窄驳领，一粒包扣，细密哑光，压褶挺括",
+            "upperCutEn": "soft white top in cotton poplin, tight crosswise ribs and luminous crease edges, layered over it, ink black single-button blazer in worsted wool, narrow lapels and curved darts to one button, compact matte surface with sharp pressed creases",
+            "backZh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭藕粉无腰头直筒裤，精纺羊毛质感，腰口干净无外露接缝，侧缝暗扣，细密哑光，压褶挺括。外搭墨黑单扣西装，精纺羊毛质感，一粒包扣，腰部省道略收，细密哑光，压褶挺括",
+            "backEn": "soft white French cuff shirt in cotton poplin, tight crosswise ribs and luminous crease edges, paired with dusty pink faced-waist trousers in worsted wool, a smooth top edge with concealed side snaps, compact matte surface with sharp pressed creases, layered over it, ink black single-button blazer in worsted wool, compact matte surface with sharp pressed creases",
+            "keywords": "soft white French cuff shirt in cotton poplin, dusty pink faced-waist trousers in worsted wool, ink black single-button blazer in worsted wool",
+            "swatch": "#21232b",
+            "lower": "#eab0ac",
+            "shape": "coat",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF16",
+            "name": "走动整理衣领",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "SE017",
+            "name": "晴日斑马线",
+            "zh": "宽阔的斑马线横过深灰车道，浅色街楼与两排行道树沿街延伸。正午阳光把楼影的边缘勾得清清楚楚",
+            "en": "a broad zebra crossing on dark asphalt between pale apartment blocks and rows of street trees, crisp building shadows under the midday sun",
+            "provides": [
+              "outside",
+              "road"
+            ],
+            "placeZh": "宽阔的斑马线横过深灰车道，浅色街楼与两排行道树沿街延伸",
+            "placeEn": "a broad zebra crossing on dark asphalt between pale apartment blocks and rows of street trees",
+            "keywords": "city crosswalk, pale apartment blocks, tree lined avenue, midday shadows",
+            "ambient": 0
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM006"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 0,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 0,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 3,
+            "yaw": 11,
+            "roll": -3,
+            "sink": 2,
+            "sway": 1,
+            "pelvis": -8
+          },
+          "face": {
+            "tilt": 22,
+            "yaw": -18,
+            "gazeY": -17,
+            "gazeX": -5
+          },
+          "rightLeg": {
+            "tilt": 24,
+            "yaw": 1,
+            "dx": -2.82,
+            "dy": 6.31,
+            "dz": -21,
+            "twist": -2.38
+          },
+          "leftLeg": {
+            "tilt": -4,
+            "yaw": -3,
+            "dx": -7.45,
+            "dy": 0.4,
+            "dz": 18.97,
+            "twist": 3.12
+          },
+          "rightArm": {
+            "dx": 0.36,
+            "dy": 5.85,
+            "dz": 5.86,
+            "twist": -43.64
+          },
+          "leftArm": {
+            "shape": 6,
+            "touch": 1,
+            "dx": 9.37,
+            "dy": -3.78,
+            "dz": 5.03,
+            "twist": 4.79,
+            "tilt": 27.44,
+            "roll": 3,
+            "yaw": 2.94
+          }
+        },
+        "closet": {
+          "pieces": {
+            "outer": {
+              "id": "o14",
+              "color": "#21232b",
+              "fabric": "wool"
+            },
+            "top": {
+              "id": "t161",
+              "color": "#fffdf6",
+              "fabric": "poplin"
+            },
+            "bottom": {
+              "id": "b94",
+              "color": "#eab0ac",
+              "fabric": "wool"
+            },
+            "shoes": {
+              "id": "f26",
+              "color": "#fffdf6",
+              "fabric": "silk"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -37,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

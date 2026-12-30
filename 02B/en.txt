@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, long straight hair with fine face-framing layers, natural black hair, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Mist blue club-collar shirt in Oxford cloth, rounded collar points above short back darts, two-tone basket weave, paired with crimson ceremonial ankle pants in cotton twill, curved ankle slits with gold pocket edging, diagonal ridges and defined pressed lines, soft white pearl slingbacks in mulberry silk, pearl-trimmed heel straps and kitten heels, pearly light following fluid folds.
+
+She sits on the edge of the bed with her left foot planted and her bent right knee raised, holding her right foot off the floor. She leans forward from the hips and steadies her right shin with her left palm. With her toes already in the shoe, she draws the heel strap up with her right thumb and index finger. She looks down at her right heel.
+
+A low bed with pale rumpled linen, upholstered headboard and a small lamp, sunset stripes from blinds on the terracotta wall. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Full-length profile at seated eye level from her right, emphasizing the raised right foot and the hand lifting the heel strap, keep the face out of view, subject centered, visible silhouette spanning about 85% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

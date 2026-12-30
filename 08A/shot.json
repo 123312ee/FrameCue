@@ -1,0 +1,208 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "08A · 披上罩衫",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 11,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 3,
+          "light": 5,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 13,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF002",
+            "name": "晨雾长眸",
+            "zh": "窄鹅蛋脸，下颌线流畅，内双眼皮，眼形偏长，深咖色虹膜，轻柔雾眉，鼻梁柔和，鼻翼窄，嘴角微翘，裸杏色唇彩",
+            "en": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss",
+            "keywords": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss"
+          },
+          "hair": {
+            "code": "FCH013",
+            "name": "齐颌内扣",
+            "zh": "齐颌内扣，波波头发尾向内轻贴下颌",
+            "en": "chin-length bob curved under the jaw",
+            "keywords": "chin-length bob curved under the jaw"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "方领连体泳衣 · 棉纱防晒衬衫",
+            "zh": "墨黑方领连体泳衣，双层泳布质感，宽肩带连接整片后背，侧腰白色滚条，全长内衬，密实弹力纱，湿润时仍不透。外搭雪白棉纱防晒衬衫，双层棉纱质感，轻薄敞穿，长袖随手卷起，后摆长过前摆，松软纱格压出不规则细皱",
+            "en": "ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, airy open shirt with rolled sleeves and a longer back hem, an airy checked weave with a crinkled surface",
+            "upperZh": "墨黑方领连体泳衣，双层泳布质感，宽肩带连接整片后背，全长内衬，密实弹力纱，湿润时仍不透。外搭雪白棉纱防晒衬衫，双层棉纱质感，轻薄敞穿，长袖随手卷起，松软纱格压出不规则细皱",
+            "upperEn": "ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, an airy checked weave with a crinkled surface",
+            "cutZh": "墨黑方领连体泳衣，双层泳布质感，宽肩带连接整片后背，侧腰白色滚条，全长内衬，密实弹力纱，湿润时仍不透。外搭雪白棉纱防晒衬衫，双层棉纱质感，轻薄敞穿，长袖随手卷起，后摆长过前摆，松软纱格压出不规则细皱",
+            "cutEn": "ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, airy open shirt with rolled sleeves and a longer back hem, an airy checked weave with a crinkled surface",
+            "upperCutZh": "墨黑方领连体泳衣，双层泳布质感，宽肩带连接整片后背，全长内衬，密实弹力纱，湿润时仍不透。外搭雪白棉纱防晒衬衫，双层棉纱质感，轻薄敞穿，长袖随手卷起，松软纱格压出不规则细皱",
+            "upperCutEn": "ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, an airy checked weave with a crinkled surface",
+            "backZh": "墨黑方领连体泳衣，双层泳布质感，宽肩带连接整片后背，侧腰白色滚条，全长内衬，密实弹力纱，湿润时仍不透。外搭雪白棉纱防晒衬衫，双层棉纱质感，轻薄敞穿，长袖随手卷起，松软纱格压出不规则细皱",
+            "backEn": "ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, airy open shirt with rolled sleeves and a longer back hem, an airy checked weave with a crinkled surface",
+            "keywords": "ink black square-neck swimsuit in lined swim fabric, soft white gauze overshirt in double cotton gauze",
+            "swatch": "#fffdf6",
+            "lower": "#21232b",
+            "shape": "short",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF08",
+            "name": "披上罩衫",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "PL150",
+            "name": "日落泳池露台",
+            "zh": "透过泳池旁的高窗望向晚霞，低矮宽椅在画面右下方，近处地砖与水面分界清晰。右后晚霞在池面铺出橙色反光",
+            "en": "a sunset pool lounge facing tall windows, low armchair at lower right and dry tiles meeting water in a crisp edge, rear-right sunset leaves orange reflections on water",
+            "provides": [
+              "floor",
+              "seat",
+              "armchair",
+              "window",
+              "glass"
+            ],
+            "placeZh": "透过泳池旁的高窗望向晚霞，低矮宽椅在画面右下方，近处地砖与水面分界清晰",
+            "placeEn": "a sunset pool lounge facing tall windows, low armchair at lower right and dry tiles meeting water in a crisp edge",
+            "keywords": "sunset pool lounge, deck chair",
+            "ambient": 5
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU007",
+          "mood": "FCM001"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 1,
+          "iris": 0,
+          "brow": 5,
+          "nose": 1,
+          "lips": 2,
+          "lip": 2,
+          "tint": 0,
+          "bangs": 3,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 4,
+            "yaw": -10,
+            "roll": 3,
+            "sink": 1,
+            "sway": 1,
+            "shift": 1
+          },
+          "face": {
+            "tilt": 14,
+            "yaw": -23,
+            "gazeY": -8
+          },
+          "rightLeg": {
+            "dx": -6.82,
+            "dz": -6,
+            "twist": 2.3
+          },
+          "leftLeg": {
+            "dx": -0.45,
+            "dz": 9.97,
+            "twist": -0.92
+          },
+          "rightArm": {
+            "shape": 6,
+            "touch": 1,
+            "lift": 2.5,
+            "dx": -26.18,
+            "dy": 0.85,
+            "dz": 3.2,
+            "twist": -17,
+            "tilt": 39,
+            "yaw": -42,
+            "roll": 28.69,
+            "opposition": 10.58,
+            "thumbYaw": -2.99
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": 28.7,
+            "dy": 19.56,
+            "dz": 5.88,
+            "twist": -56.56
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d30",
+              "color": "#21232b",
+              "fabric": "swim"
+            },
+            "outer": {
+              "id": "day42",
+              "color": "#fffdf6",
+              "fabric": "gauze"
+            },
+            "shoes": {
+              "id": "f28",
+              "color": "#7cbeb9",
+              "fabric": "rubber"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -133,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

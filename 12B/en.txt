@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, petite heart-shaped face, tapered chin, almond eyes with subtly lifted corners, hazel irises, straight light brows, small rounded nose tip, defined lip line and fine Cupid’s bow, soft peach blush swept from cheeks to temples with short tea-brown liner, messy high bun with wispy edges, chestnut hair, curtain bangs, a slight brow lift and relaxed lids with the first upward curl of the lips, a tall frame with a long neck and full bust, a soft curve from waist to hips, long legs.
+
+Soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with dusty pink faced-waist trousers in worsted wool, a smooth top edge with concealed side snaps, compact matte surface with sharp pressed creases, layered over it, dusty pink collarless jacket in tweed, fringed placket and twin upper pockets, flecks of color among rough twisted yarns, champagne gold fan pleat pumps in satin, fine fan pleats radiating from the vamp, broad ribbons of light across deep folds.
+
+She faces the parked car, right foot half a step closer to the open door and left heel slightly lifted behind her. Her right hand rests on the door frame. Her left hand holds the bag by its handle beside her left thigh. She keeps her hips toward the doorway and turns her shoulders slightly left. She looks back over her left shoulder along the way she came.
+
+A zebra crossing at a tree lined intersection with traffic signals on both curbs, amber streetlights and red and green signals streaking across rain soaked asphalt. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level full-length view from her left alongside the car, keeping both knees and shoes clear of the door, subject centered, visible silhouette spanning about 48% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, floating props, fingers clipping through objects, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

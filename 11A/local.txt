@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (olive green strap sundress in flax linen:1.25), (camel jazz slippers in nappa leather:1.13), pivoting right on left forefoot, skirt swinging outward, both hands clear of skirt, head turning right, 35mm color film, rear left view, full body, black-box theater, side curtain, left heel lifted, right foot stepping diagonally forward, shoulders leading hips, arms open, long straight hair with fine face-framing layers, tea brown hair, relaxed shoulders, tapered waist, rounded hips, slender legs, single diagonal cool beam with a thin curtain rim, fine grain, eye level, room for swinging skirt, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

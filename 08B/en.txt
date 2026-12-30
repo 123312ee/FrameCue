@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, velvety base, unshaped brows, clear mascara and a faded rose lip stain, chin-length bob curved under the jaw, natural black hair, long side-swept bangs, relaxed brows, softly curved eye corners and a closed smile lifted at both corners, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist.
+
+Ink black square-neck swimsuit in lined swim fabric, wide straps, pale side piping and a full opaque lining, compact stretch yarns remaining opaque when wet, layered over it, soft white gauze overshirt in double cotton gauze, airy open shirt with rolled sleeves and a longer back hem, an airy checked weave with a crinkled surface.
+
+She stands with her left knee just ahead of her right. Her left arm is already in the sleeve and reaches down and out to let the fabric settle along her forearm. She lifts her right shoulder a little, pinches the right front edge in her right hand and draws it up toward that shoulder. She turns to her right and glances down at the fabric in her hand.
+
+A sunset pool lounge facing tall windows, low armchair at lower right and dry tiles meeting water in a crisp edge, rear-right sunset leaves orange reflections on water. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level three-quarter shot from her right, head to just below the knees, showing where she lifts the fabric, face angled toward frame right, preserve the crop at the bottom edges, subject centered, visible silhouette spanning about 44% of image width and 94% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

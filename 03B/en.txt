@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, chin-length bob curved under the jaw, natural black hair, relaxed shoulders and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Cobalt blue piped lounge shirt in combed cotton, a row of light buttons and relaxed cuffs, fine matte grain and soft creases, paired with ivory drawstring palazzo pants in flax linen, roomy legs with a loose cord knot at the waist, slubs and dry angular creases, apricot padded slippers in quilted down, diamond quilting and cushioned soles, puffed channels meeting at recessed seams.
+
+She faces the window with her left foot planted ahead and her right heel slightly raised behind her. Her left hand grips the left curtain edge at chest height, while her right hand grips the other edge beside her head. She draws the two panels apart, opening her shoulders. She turns her head slightly to her left and looks outside.
+
+A pair of sheer curtains beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Straight rear view at eye level, framing her full figure between the two curtain edges with the window frame visible, keep the face out of view, subject centered, visible silhouette spanning about 61% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

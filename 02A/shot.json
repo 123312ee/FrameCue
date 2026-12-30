@@ -1,0 +1,213 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "02A · 床沿穿鞋",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 5,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 1,
+          "outfit": 0,
+          "scene": 1,
+          "light": 3,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 11,
+          "right": 11,
+          "legs": 5,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF001",
+            "name": "清茶杏眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，唇峰柔和，下唇稍厚，低饱和玫瑰色",
+            "en": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips",
+            "keywords": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "圆角领衬衫 · 礼仪九分裤",
+            "zh": "雾蓝圆角领衬衫，牛津纺质感，圆角小领，两道浅褶在后腰会合，双色纱交成细小方点。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，口袋压一道金线，斜向细棱，压线处阴影稳定",
+            "en": "mist blue club-collar shirt in Oxford cloth, rounded collar points above short back darts, two-tone basket weave, paired with crimson ceremonial ankle pants in cotton twill, curved ankle slits with gold pocket edging, diagonal ridges and defined pressed lines",
+            "upperZh": "雾蓝圆角领衬衫，牛津纺质感，圆角小领，双色纱交成细小方点",
+            "upperEn": "mist blue club-collar shirt in Oxford cloth, rounded collar points above short back darts, two-tone basket weave",
+            "cutZh": "雾蓝圆角领衬衫，牛津纺质感，圆角小领，两道浅褶在后腰会合，双色纱交成细小方点。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，口袋压一道金线，斜向细棱，压线处阴影稳定",
+            "cutEn": "mist blue club-collar shirt in Oxford cloth, rounded collar points above short back darts, two-tone basket weave, paired with crimson ceremonial ankle pants in cotton twill, curved ankle slits with gold pocket edging, diagonal ridges and defined pressed lines",
+            "upperCutZh": "雾蓝圆角领衬衫，牛津纺质感，圆角小领，双色纱交成细小方点",
+            "upperCutEn": "mist blue club-collar shirt in Oxford cloth, rounded collar points above short back darts, two-tone basket weave",
+            "backZh": "雾蓝圆角领衬衫，牛津纺质感，圆角小领，两道浅褶在后腰会合，双色纱交成细小方点。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，斜向细棱，压线处阴影稳定",
+            "backEn": "mist blue club-collar shirt in Oxford cloth, two-tone basket weave, paired with crimson ceremonial ankle pants in cotton twill, diagonal ridges and defined pressed lines",
+            "keywords": "mist blue club-collar shirt in Oxford cloth, crimson ceremonial ankle pants in cotton twill",
+            "swatch": "#b8d2e7",
+            "lower": "#b62838",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF02",
+            "name": "床沿穿鞋",
+            "zh": "坐在座面上",
+            "requires": [
+              "seat"
+            ],
+            "bodyZh": "坐在座面上"
+          },
+          "scene": {
+            "code": "R03",
+            "name": "暖阳床沿",
+            "zh": "米色床头与白色亚麻床单，床沿横过前景，床边放着一只小圆灯。夕阳透过百叶窗，在陶土色墙面留下细长光纹",
+            "en": "a low bed with pale rumpled linen, upholstered headboard and a small lamp, sunset stripes from blinds on the terracotta wall",
+            "provides": [
+              "bed",
+              "window",
+              "lamp",
+              "table",
+              "wall",
+              "floor"
+            ],
+            "placeZh": "米色床头与白色亚麻床单，床沿横过前景，床边放着一只小圆灯",
+            "placeEn": "a low bed with pale rumpled linen, upholstered headboard and a small lamp",
+            "ambient": 3
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM033"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 0,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 0,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 43,
+            "yaw": -14,
+            "roll": -6
+          },
+          "face": {
+            "tilt": 24,
+            "gazeY": -19,
+            "yaw": 16,
+            "gazeX": 5
+          },
+          "rightLeg": {
+            "dx": 1.18,
+            "dy": 25,
+            "dz": 10.77,
+            "twist": 15.45
+          },
+          "leftLeg": {
+            "yaw": -2,
+            "dx": 7.82,
+            "dz": -7.23,
+            "twist": -13.17
+          },
+          "rightArm": {
+            "shape": 6,
+            "touch": 1,
+            "lift": -4,
+            "ahead": 2,
+            "dx": 4.47,
+            "dy": -43.92,
+            "dz": 11.87,
+            "twist": -89.96,
+            "yaw": 24.81,
+            "roll": 12,
+            "tilt": 0.81
+          },
+          "leftArm": {
+            "shape": 8,
+            "dx": -22.19,
+            "dy": -7.1,
+            "dz": 15.82,
+            "twist": 44.93,
+            "yaw": -47.4,
+            "roll": -18.73,
+            "tilt": -6.24
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t162",
+              "color": "#b8d2e7",
+              "fabric": "oxford"
+            },
+            "bottom": {
+              "id": "b98",
+              "color": "#b62838",
+              "fabric": "twill"
+            },
+            "shoes": {
+              "id": "f26",
+              "color": "#fffdf6",
+              "fabric": "silk"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -35,
+          "pitch": -8,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

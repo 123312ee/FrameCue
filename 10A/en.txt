@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, tiny highlights on glabella and lip peaks, gently curled lashes with visible undereye shading, glossy straight hair falling to chest level, natural black hair, center part and fine temple wisps, soft brow tails, lifted lower lids and a small smile held behind pressed lips, a tall frame with a long neck and full bust, a soft curve from waist to hips.
+
+Caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with charcoal double-pleat wide trousers in worsted wool, compact matte surface with sharp pressed creases.
+
+She faces the window, left knee slightly forward and weight on her right leg. She rests her left hand on the window frame, lifts her right elbow out to the side and uses her right index finger to sweep a strand of hair behind her right ear. Her fingertip pauses just behind the ear. She turns her head a little to the left and looks past the window frame into the distance.
+
+A sheer curtain beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level three-quarter shot from her front right by the window, head to just below the knees, with her left hand visible on the frame, face angled toward frame right, preserve the crop at the bottom edges, subject centered, visible silhouette spanning about 70% of image width and 93% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

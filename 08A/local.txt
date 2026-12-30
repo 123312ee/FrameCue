@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (ink black square-neck swimsuit in lined swim fabric:1.25), (soft white gauze overshirt in double cotton gauze:1.13), (lagoon teal pool slides in rubber:1.13), feet apart, left arm through sleeve reaching down and out, right hand drawing loose front edge up to shoulder, left foot forward, candid smartphone photo, rear three-quarter view from her right, full body, sunset pool lounge, deck chair, right shoulder raised, head angled down to right, chin-length bob curved under the jaw, natural black hair, relaxed shoulders, tapered waist, rounded hips, slender legs, rear-right sunset leaves orange reflections on water, 1x lens, natural skin texture, eye level, extended left sleeve, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

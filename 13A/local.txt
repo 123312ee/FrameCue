@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (caramel brown square-neck sweater in rib knit:1.25), (pine green folk-print skirt in batik cotton:1.13), (mid-calf:1.13), weight on bent right leg, left hand lifting left skirt edge to hip, relaxed wrist, left toe tracing outward arc, 35mm color film, full body, apricot Latin dance sandals in satin, black-box theater, side curtain, right arm extended sideways, head turned along right arm, wooden hair stick through a low coiled knot, natural black hair, petite adult, narrow shoulders, full bust, defined waist, rounded hips, balanced legs, single diagonal cool beam with a thin curtain rim, fine grain, front left view at eye level, both hands in frame, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, glossy straight hair falling to chest level, natural black hair, a tall frame with a long neck, a soft curve from waist to hips, long legs.
+
+Caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with charcoal double-pleat wide trousers in worsted wool, two deep waist pleats falling straight to the shoes, compact matte surface with sharp pressed creases, crimson square-toe flats in nappa leather, a low vamp and squared toes, buttery grain with fine creases.
+
+She faces the window with her left foot slightly forward and her weight on her right foot behind her. She rests her left hand on the window frame, lifts her right elbow out to the side and uses her right index finger to sweep a strand of hair behind her right ear. Her fingertip pauses just behind the ear. She turns her head a little to the left and looks past the window frame into the distance.
+
+A sheer curtain beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level full-length view from behind on her right, showing her fingertips tucking the strand behind her right ear, keep the face out of view, subject centered, visible silhouette spanning about 50% of image width and 85% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

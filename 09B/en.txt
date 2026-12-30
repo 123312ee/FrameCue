@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, velvety base, unshaped brows, clear mascara and a faded rose lip stain, long deep side-parted black hair tucked behind one ear with a loose wave on the other side, relaxed brows, softly curved eye corners and a closed smile lifted at both corners, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Pine green racing swimsuit in lined swim fabric, a raised collar, rear zip and knee-length legs, compact stretch yarns remaining opaque when wet, lagoon teal pool slides in rubber, one curved broad band and thick molded soles, flexible matte surface with molded lines.
+
+She stands with her right foot slightly ahead of her left. Her left elbow rises as she reaches behind her neck and gathers her damp hair toward her right shoulder. Her right elbow stays lower as her right hand folds a towel around the ends, leaving a diagonal line of hair from nape to hand. She tilts her head toward her right shoulder and looks slightly down and to her right.
+
+An indoor pool beyond dry deck tiles with a pale bench and lifebuoy at left and windows reflected in water, cool window light on water with rippled upward bounce. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level full-length profile from her right, with her fingers distinct from the towel edge, face angled toward frame right, angled down about 4°, subject centered, visible silhouette spanning about 34% of image width and 85% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

@@ -1,0 +1,229 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "03A · 背向镜头拉窗帘",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 11,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 4,
+          "right": 4,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF002",
+            "name": "晨雾长眸",
+            "zh": "窄鹅蛋脸，下颌线流畅，内双眼皮，眼形偏长，深咖色虹膜，轻柔雾眉，鼻梁柔和，鼻翼窄，嘴角微翘，裸杏色唇彩",
+            "en": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss",
+            "keywords": "a narrow oval face and smooth jaw, long eyes, subtle double folds, deep coffee irises, soft powder brows, soft bridge and narrow nostrils, slightly upturned mouth corners, nude apricot gloss"
+          },
+          "hair": {
+            "code": "FCH013",
+            "name": "齐颌内扣",
+            "zh": "齐颌内扣，波波头发尾向内轻贴下颌",
+            "en": "chin-length bob curved under the jaw",
+            "keywords": "chin-length bob curved under the jaw"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "蓝灰滚边家居衬衫 · 亚麻系带裤",
+            "zh": "钴蓝滚边家居衬衫，精梳棉质感，睡衣翻领围白色细边，一排浅扣延伸至下摆，袖口宽松，绵细哑光，弯折处有浅皱。下搭象牙白亚麻系带裤，宽松裤腿，圆绳在前腰系松结，竹节状粗细经纱，压出自然折痕",
+            "en": "cobalt blue piped lounge shirt in combed cotton, notched sleep collar with slim ivory piping, a row of light buttons and relaxed cuffs, fine matte grain and soft creases, paired with ivory drawstring palazzo pants in flax linen, roomy legs with a loose cord knot at the waist, slubs and dry angular creases",
+            "upperZh": "钴蓝滚边家居衬衫，精梳棉质感，睡衣翻领围白色细边，绵细哑光，弯折处有浅皱",
+            "upperEn": "cobalt blue piped lounge shirt in combed cotton, notched sleep collar with slim ivory piping, fine matte grain and soft creases",
+            "cutZh": "钴蓝滚边家居衬衫，精梳棉质感，睡衣翻领围白色细边，一排浅扣延伸至下摆，袖口宽松，绵细哑光，弯折处有浅皱。下搭象牙白亚麻系带裤，宽松裤腿，圆绳在前腰系松结，竹节状粗细经纱，压出自然折痕",
+            "cutEn": "cobalt blue piped lounge shirt in combed cotton, notched sleep collar with slim ivory piping, a row of light buttons and relaxed cuffs, fine matte grain and soft creases, paired with ivory drawstring palazzo pants in flax linen, roomy legs with a loose cord knot at the waist, slubs and dry angular creases",
+            "upperCutZh": "钴蓝滚边家居衬衫，精梳棉质感，睡衣翻领围白色细边，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "cobalt blue piped lounge shirt in combed cotton, notched sleep collar with slim ivory piping, fine matte grain and soft creases",
+            "backZh": "钴蓝滚边家居衬衫，精梳棉质感，一排浅扣延伸至下摆，袖口宽松，绵细哑光，弯折处有浅皱。下搭象牙白亚麻系带裤，宽松裤腿，竹节状粗细经纱，压出自然折痕",
+            "backEn": "cobalt blue piped lounge shirt in combed cotton, a row of light buttons and relaxed cuffs, fine matte grain and soft creases, paired with ivory drawstring palazzo pants in flax linen, roomy legs with a loose cord knot at the waist, slubs and dry angular creases",
+            "keywords": "cobalt blue piped lounge shirt in combed cotton, ivory drawstring palazzo pants in flax linen",
+            "swatch": "#545770",
+            "lower": "#f3e7ce",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF03",
+            "name": "背向镜头拉窗帘",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "R07",
+            "name": "蓝调落地窗",
+            "zh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火。冷蓝天光与室内暖光在木地板上交融",
+            "en": "a pair of sheer curtains beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light",
+            "provides": [
+              "glass",
+              "window",
+              "curtain",
+              "wall",
+              "door",
+              "sliding",
+              "rail",
+              "floor"
+            ],
+            "placeZh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火",
+            "placeEn": "a sheer curtain beside a glass balcony door, dusk skyline and distant city lights",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU007",
+          "mood": "FCM001"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 1,
+          "iris": 0,
+          "brow": 5,
+          "nose": 1,
+          "lips": 2,
+          "lip": 2,
+          "tint": 0,
+          "bangs": 3,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 6,
+            "yaw": -5,
+            "roll": 5,
+            "sink": 2.5,
+            "sway": 3,
+            "shift": 2,
+            "pelvis": 6
+          },
+          "face": {
+            "tilt": -7,
+            "yaw": 21,
+            "gazeX": 4
+          },
+          "rightLeg": {
+            "tilt": 9,
+            "yaw": -3,
+            "dx": -5.82,
+            "dy": 2.57,
+            "dz": -10,
+            "twist": 3.33
+          },
+          "leftLeg": {
+            "yaw": 1,
+            "dx": -3.45,
+            "dz": 13.97,
+            "twist": 1.91
+          },
+          "rightArm": {
+            "shape": 8,
+            "lift": 3,
+            "dx": -14.12,
+            "dy": 17.68,
+            "dz": 1.68,
+            "twist": 70.8,
+            "tilt": 41.89,
+            "yaw": 20.19,
+            "roll": -39,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          },
+          "leftArm": {
+            "shape": 8,
+            "dx": 13.06,
+            "dy": -16.13,
+            "dz": -2.82,
+            "twist": -29.46,
+            "yaw": -50.47,
+            "roll": 39,
+            "tilt": 21.64,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "eve306",
+              "color": "#545770",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b10",
+              "color": "#f3e7ce",
+              "fabric": "linen"
+            },
+            "shoes": {
+              "id": "f11",
+              "color": "#de9374",
+              "fabric": "puffer"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 145,
+          "pitch": 3,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

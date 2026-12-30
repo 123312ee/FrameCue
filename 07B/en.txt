@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, sleek high ponytail with straight ends, natural black hair, relaxed shoulders and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Wine red belted maillot in lined swim fabric, compact stretch yarns remaining opaque when wet, layered over it, ivory beach cover-up in floral lace, wide sleeves and a calf-length hem, dense petals over a fine open net, camel rope sandals in hemp canvas, three cords curving around the heel, coarse irregular fibers and pale abraded edges.
+
+She walks along the shoreline, her left heel just touching down with the toes still slightly raised. Behind her, the right heel lifts as she pushes off the ball of her foot. Her shoulders are loose, right arm swinging forward and left arm back, fingers gently curved. She turns her head a little to her right and gazes into the distance.
+
+Three leaning palms above a white sand cove edged by dense tropical foliage, late sunlight stretching palm shadows across the beach. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level full-length view from behind on her right, showing the raised right heel and the point where her left foot lands, keep the face out of view, subject centered, visible silhouette spanning about 48% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

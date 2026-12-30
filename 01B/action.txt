@@ -1,0 +1,4 @@
+candid full length photo, slightly elevated front left view, one 22-year-old adult Asian woman, (reading an open hardcover book on her lap, seated sideways on the sofa edge, looking down, right palm under the book, left fingers lifting a page:1.2), ivory scoop tank, charcoal double-pleat wide trousers, ivory cable cardigan, dusty pink fur-lined slides, chin-length bob curved under the jaw, an oatmeal sofa with a peach cushion against one armrest and a vase of small branches nearby
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, floating props, fingers clipping through objects, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

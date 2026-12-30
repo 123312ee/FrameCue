@@ -1,0 +1,4 @@
+candid full length photo, right side at eye level, one 22-year-old adult Asian woman, (walking, left fingers straightening right lapel, bag in right hand, left heel landing first:1.2), soft white French cuff shirt, dusty pink faced-waist trousers, ink black single-button blazer, soft white pearl slingbacks, long straight hair with fine face-framing layers, city crosswalk
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, floating props, fingers clipping through objects, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

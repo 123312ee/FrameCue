@@ -1,0 +1,4 @@
+candid full length photo, slightly elevated front left view, one 22-year-old adult Asian woman, (climbing pool steps, right hand gripping railing, left foot on higher step, looking down:1.2), pine green racing swimsuit, olive green sport sandals, long straight hair with fine face-framing layers, indoor pool deck
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

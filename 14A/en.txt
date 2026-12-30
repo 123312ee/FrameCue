@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, tiny highlights on glabella and lip peaks, gently curled lashes with visible undereye shading, long straight hair with fine face-framing layers, natural black hair, airy fringe, brows drawing in slightly, cheeks rounding and one corner of a shy smile lifting, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist.
+
+Soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with crimson trousers in cotton twill, diagonal ridges and defined pressed lines.
+
+She stands with her shoulders relaxed. She bends her left elbow, holding her forearm across her body just below chest height with her fingers loose. Her right thumb and index finger pinch the cufflink on the outside of her left wrist and turn it gently into line with the cuff edge. She lowers her chin and looks at the cufflink.
+
+A sheer curtain beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Three-quarter shot from slightly above on her front left, head to just below the knees, showing both fingertips on the cufflink, face angled toward frame left, angled down about 14°, preserve the crop at the bottom edges, subject centered, visible silhouette spanning about 59% of image width and 93% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

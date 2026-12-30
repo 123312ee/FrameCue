@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, petite heart-shaped face, tapered chin, almond eyes with subtly lifted corners, hazel irises, straight light brows, small rounded nose tip, defined lip line and fine Cupid’s bow, soft peach blush swept from cheeks to temples with short tea-brown liner, long deep side-parted black hair tucked behind one ear with a loose wave on the other side, a slight brow lift and relaxed lids with the first upward curl of the lips, a tall frame with a long neck and full bust, a soft curve from waist to hips.
+
+Olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases, camel wide-brim sunhat in woven straw, a floppy brim and dark hatband.
+
+She keeps her hips facing forward and turns her shoulders slightly to her right. Her left arm hangs loosely by her thigh. Her right elbow lifts out as she pinches the brim near her right temple between thumb and index finger, one above and one below. She turns toward her right shoulder and looks back from under the brim.
+
+Three leaning palms above a white sand cove edged by dense tropical foliage, late sunlight stretching palm shadows across the beach. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, eye-level view from her right as her face turns toward the camera, top of hat to just below the knees, fingers on the brim visible, preserve the crop at the bottom edges, subject centered, visible silhouette spanning about 50% of image width and 94% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

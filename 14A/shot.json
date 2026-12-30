@@ -1,0 +1,210 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "14A · 靠窗整理袖口",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 6,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 5,
+          "right": 4,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF001",
+            "name": "清茶杏眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，唇峰柔和，下唇稍厚，低饱和玫瑰色",
+            "en": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips",
+            "keywords": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "尖领法式衬衣 · 礼仪九分裤",
+            "zh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，口袋压一道金线，斜向细棱，压线处阴影稳定",
+            "en": "soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with crimson ceremonial ankle pants in cotton twill, curved ankle slits with gold pocket edging, diagonal ridges and defined pressed lines",
+            "upperZh": "雪白尖领法式衬衣，棉府绸质感，紧密横纹，硬折边留下一线亮光",
+            "upperEn": "soft white top in cotton poplin, tight crosswise ribs and luminous crease edges",
+            "cutZh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，口袋压一道金线，斜向细棱，压线处阴影稳定",
+            "cutEn": "soft white French cuff shirt in cotton poplin, long collar points and double cuffs with links, tight crosswise ribs and luminous crease edges, paired with crimson ceremonial ankle pants in cotton twill, curved ankle slits with gold pocket edging, diagonal ridges and defined pressed lines",
+            "upperCutZh": "雪白尖领法式衬衣，棉府绸质感，紧密横纹，硬折边留下一线亮光",
+            "upperCutEn": "soft white top in cotton poplin, tight crosswise ribs and luminous crease edges",
+            "backZh": "雪白尖领法式衬衣，棉府绸质感，长领尖、反折双层袖口和一对袖扣，紧密横纹，硬折边留下一线亮光。下搭朱红礼仪九分裤，棉斜纹质感，裤口开弧形侧衩，斜向细棱，压线处阴影稳定",
+            "backEn": "soft white French cuff shirt in cotton poplin, tight crosswise ribs and luminous crease edges, paired with crimson ceremonial ankle pants in cotton twill, diagonal ridges and defined pressed lines",
+            "keywords": "soft white French cuff shirt in cotton poplin, crimson ceremonial ankle pants in cotton twill",
+            "swatch": "#fffdf6",
+            "lower": "#b62838",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF14",
+            "name": "靠窗整理袖口",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "R07",
+            "name": "蓝调落地窗",
+            "zh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火。冷蓝天光与室内暖光在木地板上交融",
+            "en": "a sheer curtain beside a glass balcony door, dusk skyline and distant city lights, cool twilight mingling with warm indoor light",
+            "provides": [
+              "glass",
+              "window",
+              "curtain",
+              "wall",
+              "door",
+              "sliding",
+              "rail",
+              "floor"
+            ],
+            "placeZh": "阳台玻璃门旁挂着薄纱，远景是傍晚天际线和渐次亮起的城市灯火",
+            "placeEn": "a sheer curtain beside a glass balcony door, dusk skyline and distant city lights",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM006"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 0,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 0,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 5,
+            "yaw": -7,
+            "roll": -2,
+            "sink": 1,
+            "sway": 1,
+            "pelvis": 2
+          },
+          "face": {
+            "tilt": 27,
+            "yaw": 5,
+            "gazeY": -17
+          },
+          "rightLeg": {
+            "dx": -3.82,
+            "dz": 9,
+            "twist": -2.31
+          },
+          "leftLeg": {
+            "dx": -5.45,
+            "dz": -8.03,
+            "twist": 2
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": -15.99,
+            "dy": -31.1,
+            "dz": -7.64,
+            "twist": 12.8,
+            "tilt": 50,
+            "yaw": -34.49,
+            "roll": -30.87
+          },
+          "rightArm": {
+            "shape": 6,
+            "touch": 1,
+            "dx": -6.85,
+            "dy": 9.64,
+            "dz": 13.19,
+            "twist": -48.18,
+            "tilt": 10.5,
+            "roll": -20,
+            "yaw": 18
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t161",
+              "color": "#fffdf6",
+              "fabric": "poplin"
+            },
+            "bottom": {
+              "id": "b98",
+              "color": "#b62838",
+              "fabric": "twill"
+            },
+            "shoes": {
+              "id": "f06",
+              "color": "#a47153",
+              "fabric": "leather"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 20,
+          "pitch": 14,
+          "upper": false,
+          "zoom": 1.386652114330099,
+          "panX": 0,
+          "panY": 0.15779377887611729
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

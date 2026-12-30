@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, a narrow oval face and smooth jaw, rounded almond eyes with level outer corners, deep coffee irises, naturally textured brows, high bridge and slightly raised nose tip, soft Cupid’s bow and fuller lower lip, light freckles from temples to nose bridge, burnt orange blush and fine lashes, long straight hair with fine face-framing layers, tea brown hair, curtain bangs, relaxed brows, softly curved eye corners and a closed smile lifted at both corners, a curvy figure with a full bust and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases, camel jazz slippers in nappa leather, short laces and a flexible arch inset, buttery grain with fine creases.
+
+She raises her left heel slightly, pivots on the ball of that foot and takes a half step forward and to her right with her right foot. Her shoulders turn right first, followed by her hips, and the skirt swings outward a beat later. Her arms open loosely, both hands clear of the skirt. She turns her head with her shoulders and looks into the turn.
+
+A black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand, single diagonal cool beam with a thin curtain rim. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+35mm color film, warm highlights, gently lifted blacks and delicate film grain, full-length view from her right, face turning toward the camera, left forefoot pivot and right step visible, subject centered, visible silhouette spanning about 51% of image width and 86% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

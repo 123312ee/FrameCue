@@ -1,0 +1,199 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "11B · 转身带动裙摆",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 3,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 1,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF003",
+            "name": "星河圆杏",
+            "zh": "窄鹅蛋脸，下颌线流畅，圆杏眼，眼尾平缓，深咖色虹膜，自然野生眉，高鼻梁，鼻尖略翘，唇峰柔和，下唇稍厚，珊瑚粉色水光唇",
+            "en": "a narrow oval face and smooth jaw, rounded almond eyes with level outer corners, deep coffee irises, naturally textured brows, high bridge and slightly raised nose tip, soft Cupid’s bow and fuller lower lip, glossy coral pink lips",
+            "keywords": "a narrow oval face and smooth jaw, rounded almond eyes with level outer corners, deep coffee irises, naturally textured brows, high bridge and slightly raised nose tip, soft Cupid’s bow and fuller lower lip, glossy coral pink lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽肩带伞裙",
+            "zh": "橄榄绿宽肩带伞裙，亚麻质感，梯形领口和宽带，腰下整圈抽褶，竹节状粗细经纱，压出自然折痕",
+            "en": "olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases",
+            "upperZh": "橄榄绿宽肩带伞裙，亚麻质感，梯形领口和宽带，竹节状粗细经纱，压出自然折痕",
+            "upperEn": "olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases",
+            "cutZh": "橄榄绿宽肩带伞裙，亚麻质感，梯形领口和宽带，腰下整圈抽褶，竹节状粗细经纱，压出自然折痕",
+            "cutEn": "olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases",
+            "upperCutZh": "橄榄绿宽肩带伞裙，亚麻质感，梯形领口和宽带，竹节状粗细经纱，压出自然折痕",
+            "upperCutEn": "olive green strap sundress in flax linen, a trapezoid neckline above a fully gathered skirt, slubs and dry angular creases",
+            "backZh": "橄榄绿宽肩带伞裙，亚麻质感，腰下整圈抽褶，竹节状粗细经纱，压出自然折痕",
+            "backEn": "olive green strap sundress in flax linen, slubs and dry angular creases",
+            "keywords": "olive green strap sundress in flax linen",
+            "swatch": "#b5be8c",
+            "lower": "#b5be8c",
+            "shape": "dress",
+            "neck": "crew",
+            "sleeve": "bare"
+          },
+          "pose": {
+            "code": "FC2-ESF11",
+            "name": "转身带动裙摆",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "PL095",
+            "name": "实验剧场侧幕",
+            "zh": "从舞台一侧望向中央圆形表演区，深蓝侧幕垂在近处，另一侧露出灯架底脚。单束冷光斜照舞台，侧幕只有窄窄的亮边",
+            "en": "a black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand, single diagonal cool beam with a thin curtain rim",
+            "provides": [
+              "floor",
+              "lamp",
+              "curtain"
+            ],
+            "placeZh": "从舞台一侧望向中央圆形表演区，深蓝侧幕垂在近处，另一侧露出灯架底脚",
+            "placeEn": "a black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand",
+            "keywords": "black-box theater, side curtain",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU015",
+          "mood": "FCM001"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 2,
+          "iris": 0,
+          "brow": 1,
+          "nose": 2,
+          "lips": 0,
+          "lip": 1,
+          "tint": 2,
+          "bangs": 1,
+          "makeup": 1
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 1,
+            "yaw": -33,
+            "roll": 4,
+            "sink": 2,
+            "sway": 2,
+            "shift": 2,
+            "pelvis": -10
+          },
+          "face": {
+            "tilt": -2,
+            "yaw": -29,
+            "gazeX": -5
+          },
+          "rightLeg": {
+            "yaw": -26,
+            "dx": -10.82,
+            "dz": 18,
+            "twist": 3.25
+          },
+          "leftLeg": {
+            "tilt": 13,
+            "yaw": 3,
+            "dx": -7.45,
+            "dy": 3.64,
+            "dz": -8.03,
+            "twist": 6.19
+          },
+          "rightArm": {
+            "shape": 1,
+            "dx": -36.84,
+            "dy": 32.59,
+            "dz": 3.73,
+            "twist": -41.15
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": 33.13,
+            "dy": 39.84,
+            "dz": 14.45,
+            "twist": -50.78
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d107",
+              "color": "#b5be8c",
+              "fabric": "linen"
+            },
+            "shoes": {
+              "id": "f53",
+              "color": "#c7ac89",
+              "fabric": "nappa"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": -76,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

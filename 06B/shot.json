@@ -1,0 +1,217 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "06B · 坐姿系鞋带",
+      "recipe": {
+        "parts": {
+          "face": 1,
+          "hosiery": 0,
+          "shoes": 1,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 4,
+          "build": 4,
+          "mood": 1,
+          "outfit": 0,
+          "scene": 1,
+          "light": 1,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 11,
+          "right": 11,
+          "legs": 5,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF014",
+            "name": "茶色眼尾",
+            "zh": "小巧心形脸，下巴微收，杏仁眼，眼尾微扬，榛褐色虹膜，平直淡眉，鼻头圆而小，唇线清楚，唇峰精致，淡莓果色",
+            "en": "petite heart-shaped face, tapered chin, almond eyes with subtly lifted corners, hazel irises, straight light brows, small rounded nose tip, defined lip line and fine Cupid’s bow, pale berry lips",
+            "keywords": "petite heart-shaped face, tapered chin, almond eyes with subtly lifted corners, hazel irises, straight light brows, small rounded nose tip, defined lip line and fine Cupid’s bow, pale berry lips"
+          },
+          "hair": {
+            "code": "FCH098",
+            "name": "轻松高丸子",
+            "zh": "轻松高丸子，高丸子头外缘散落细碎发丝",
+            "en": "messy high bun with wispy edges",
+            "keywords": "messy high bun with wispy edges"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "半拉链绒衫 · 高腰瑜伽裤",
+            "zh": "浅紫半拉链绒衫，摇粒绒质感，宽立领内藏撞色拉链，袖口有细松紧，蓬松绒粒吸收大部分光线。下搭鸢尾紫高腰瑜伽裤，弹力布质感，宽V形腰头，裤腿无外侧缝，弯曲处均匀贴合，反光平滑",
+            "en": "lavender half-zip pullover in polar fleece, a contrast zip tucked into a high collar and elastic cuffs, fluffy tufts absorbing most of the light, paired with iris violet yoga leggings in stretch jersey, wide dipped waistband and seamless outer legs, even tension and smooth reflections",
+            "upperZh": "浅紫半拉链绒衫，摇粒绒质感，宽立领内藏撞色拉链，蓬松绒粒吸收大部分光线",
+            "upperEn": "lavender half-zip pullover in polar fleece, fluffy tufts absorbing most of the light",
+            "cutZh": "浅紫半拉链绒衫，摇粒绒质感，宽立领内藏撞色拉链，袖口有细松紧，蓬松绒粒吸收大部分光线。下搭鸢尾紫高腰瑜伽裤，弹力布质感，宽V形腰头，裤腿无外侧缝，弯曲处均匀贴合，反光平滑",
+            "cutEn": "lavender half-zip pullover in polar fleece, a contrast zip tucked into a high collar and elastic cuffs, fluffy tufts absorbing most of the light, paired with iris violet yoga leggings in stretch jersey, wide dipped waistband and seamless outer legs, even tension and smooth reflections",
+            "upperCutZh": "浅紫半拉链绒衫，摇粒绒质感，宽立领内藏撞色拉链，蓬松绒粒吸收大部分光线",
+            "upperCutEn": "lavender half-zip pullover in polar fleece, fluffy tufts absorbing most of the light",
+            "backZh": "浅紫半拉链绒衫，摇粒绒质感，宽立领内藏撞色拉链，袖口有细松紧，蓬松绒粒吸收大部分光线。下搭鸢尾紫高腰瑜伽裤，弹力布质感，宽V形腰头，裤腿无外侧缝，弯曲处均匀贴合，反光平滑",
+            "backEn": "lavender half-zip pullover in polar fleece, fluffy tufts absorbing most of the light, paired with iris violet yoga leggings in stretch jersey, wide dipped waistband and seamless outer legs, even tension and smooth reflections",
+            "keywords": "lavender half-zip pullover in polar fleece, iris violet yoga leggings in stretch jersey",
+            "swatch": "#c8b4d7",
+            "lower": "#856699",
+            "shape": "pants",
+            "neck": "stand",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF06",
+            "name": "坐姿系鞋带",
+            "zh": "坐在座面上",
+            "requires": [
+              "seat"
+            ],
+            "bodyZh": "坐在座面上"
+          },
+          "scene": {
+            "code": "R05",
+            "name": "浅木梳妆桌",
+            "zh": "浅色木质梳妆桌，桌面放小圆镜和几只玻璃香水瓶，桌前有一张圆凳。左侧窗光在玻璃瓶缘留下一线高光",
+            "en": "a pale oak dressing table with a round tabletop mirror, perfume bottles and a small stool, side window light glinting off the glass",
+            "provides": [
+              "seat",
+              "stool",
+              "table",
+              "vanity",
+              "mirror",
+              "wall",
+              "window",
+              "curtain",
+              "floor"
+            ],
+            "placeZh": "浅色木质梳妆桌，桌面放小圆镜和几只玻璃香水瓶，桌前有一张圆凳",
+            "placeEn": "a pale oak dressing table with a round tabletop mirror, perfume bottles and a small stool",
+            "ambient": 1
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU009",
+          "mood": "FCM033"
+        },
+        "portrait": {
+          "shape": 1,
+          "eye": 0,
+          "iris": 3,
+          "brow": 0,
+          "nose": 3,
+          "lips": 1,
+          "lip": 3,
+          "tint": 3,
+          "bangs": 1,
+          "makeup": 1
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 50,
+            "yaw": 9,
+            "pelvis": 2
+          },
+          "face": {
+            "tilt": 23,
+            "yaw": -9,
+            "gazeY": -17
+          },
+          "rightLeg": {
+            "dx": -6.4,
+            "dz": -12.1,
+            "twist": 24.93
+          },
+          "leftLeg": {
+            "yaw": -8,
+            "dx": 3.4,
+            "dy": 17,
+            "dz": 2.9,
+            "twist": -22.6
+          },
+          "rightArm": {
+            "shape": 6,
+            "touch": 1,
+            "lift": -4,
+            "ahead": 4,
+            "dx": 21.16,
+            "dy": -21.54,
+            "dz": 21.4,
+            "twist": -80.11,
+            "yaw": 6.26,
+            "tilt": 2.13
+          },
+          "leftArm": {
+            "shape": 6,
+            "touch": 1,
+            "lift": 5,
+            "ahead": 7,
+            "dx": -2.22,
+            "dy": -36.74,
+            "dz": 22.14,
+            "twist": 120.22,
+            "roll": 18,
+            "yaw": -32.31,
+            "tilt": -1.06
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t53",
+              "color": "#c8b4d7",
+              "fabric": "fleece"
+            },
+            "bottom": {
+              "id": "b103",
+              "color": "#856699",
+              "fabric": "stretch"
+            },
+            "shoes": {
+              "id": "eve353",
+              "color": "#e9e0d4",
+              "fabric": "leather"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 4,
+          "pitch": 28,
+          "upper": false,
+          "zoom": 1.2652027715422653,
+          "panX": 0,
+          "panY": -0.17025939481694202
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

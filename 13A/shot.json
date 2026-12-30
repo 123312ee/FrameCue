@@ -1,0 +1,216 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "13A · 舞蹈甩裙",
+      "recipe": {
+        "parts": {
+          "face": 1,
+          "hosiery": 0,
+          "shoes": 9,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 5,
+          "build": 5,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 1,
+          "light": 2,
+          "style": 1,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF013",
+            "name": "樱粉猫眼",
+            "zh": "小巧心形脸，下巴微收，眼尾向上挑的猫眼，茶色瞳孔，轻柔雾眉，高鼻梁，鼻尖略翘，嘴角微翘，珊瑚粉色水光唇",
+            "en": "petite heart-shaped face, tapered chin, catlike eyes with upswept outer corners, tea brown eyes, soft powder brows, high bridge and slightly raised nose tip, slightly upturned mouth corners, glossy coral pink lips",
+            "keywords": "petite heart-shaped face, tapered chin, catlike eyes with upswept outer corners, tea brown eyes, soft powder brows, high bridge and slightly raised nose tip, slightly upturned mouth corners, glossy coral pink lips"
+          },
+          "hair": {
+            "code": "FCH118",
+            "name": "中式发簪",
+            "zh": "中式发簪，乌木簪固定低髻，发卷在耳后收住",
+            "en": "dark wooden hair stick through a low coiled knot",
+            "keywords": "dark wooden hair stick through a low coiled knot"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "方领针织衫 · 田园印花伞裙",
+            "zh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭松绿田园印花伞裙，蜡染棉质感，至小腿，扇形拼片沿摆缘接出连续印纹，留白处可见蜡裂留下的细纹",
+            "en": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with pine green folk-print skirt in batik cotton, mid-calf, fan-shaped panels with continuous printed edges, hairline dye cracks in the reserved motifs",
+            "upperZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，竖向凹凸纹在拉伸处变宽",
+            "upperEn": "caramel brown square-neck sweater in rib knit, vertical ribs spreading under tension",
+            "cutZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭松绿田园印花伞裙，蜡染棉质感，至小腿，扇形拼片沿摆缘接出连续印纹，留白处可见蜡裂留下的细纹",
+            "cutEn": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with pine green folk-print skirt in batik cotton, mid-calf, fan-shaped panels with continuous printed edges, hairline dye cracks in the reserved motifs",
+            "upperCutZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，竖向凹凸纹在拉伸处变宽",
+            "upperCutEn": "caramel brown square-neck sweater in rib knit, vertical ribs spreading under tension",
+            "backZh": "焦糖棕方领针织衫，罗纹针织质感，方领四角有并针线，袖口较长，竖向凹凸纹在拉伸处变宽。下搭松绿田园印花伞裙，蜡染棉质感，至小腿，扇形拼片沿摆缘接出连续印纹，留白处可见蜡裂留下的细纹",
+            "backEn": "caramel brown square-neck sweater in rib knit, mitred neck corners and elongated cuffs, vertical ribs spreading under tension, paired with pine green folk-print skirt in batik cotton, mid-calf, fan-shaped panels with continuous printed edges, hairline dye cracks in the reserved motifs",
+            "keywords": "caramel brown square-neck sweater in rib knit, pine green folk-print skirt in batik cotton, mid-calf",
+            "swatch": "#a47153",
+            "lower": "#32604b",
+            "shape": "dress",
+            "neck": "wide",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-ESF13",
+            "name": "舞蹈甩裙",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "PL095",
+            "name": "实验剧场侧幕",
+            "zh": "从舞台一侧望向中央圆形表演区，深蓝侧幕垂在近处，另一侧露出灯架底脚。单束冷光斜照舞台，侧幕只有窄窄的亮边",
+            "en": "a black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand, single diagonal cool beam with a thin curtain rim",
+            "provides": [
+              "floor",
+              "lamp",
+              "curtain"
+            ],
+            "placeZh": "从舞台一侧望向中央圆形表演区，深蓝侧幕垂在近处，另一侧露出灯架底脚",
+            "placeEn": "a black-box stage viewed past the blue side curtain toward a round performance area and opposite lamp stand",
+            "keywords": "black-box theater, side curtain",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU021",
+          "mood": "FCM003"
+        },
+        "portrait": {
+          "shape": 1,
+          "eye": 6,
+          "iris": 1,
+          "brow": 5,
+          "nose": 2,
+          "lips": 2,
+          "lip": 3,
+          "tint": 0,
+          "bangs": 6,
+          "makeup": 1
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 1,
+            "yaw": -14,
+            "roll": -7,
+            "sink": 2.8,
+            "shift": -4,
+            "sway": 1,
+            "pelvis": 4
+          },
+          "face": {
+            "tilt": 1,
+            "yaw": -43,
+            "gazeX": -16
+          },
+          "rightLeg": {
+            "yaw": -14,
+            "dx": -6.48,
+            "dz": 3,
+            "twist": -2.97
+          },
+          "leftLeg": {
+            "tilt": 38,
+            "yaw": 38,
+            "dx": 21.2,
+            "dy": 8.98,
+            "dz": -1.92,
+            "twist": -40.14
+          },
+          "rightArm": {
+            "shape": 2,
+            "lift": 1,
+            "dx": -47.24,
+            "dy": 46.71,
+            "dz": 9.63,
+            "twist": -22.47
+          },
+          "leftArm": {
+            "shape": 6,
+            "touch": 1,
+            "dx": 10.46,
+            "dy": 5.9,
+            "dz": 5.25,
+            "twist": 31.59,
+            "yaw": 40.76,
+            "lift": -4,
+            "tilt": -12.67,
+            "middle": 0,
+            "ring": 6,
+            "little": 18,
+            "roll": -26.94,
+            "thumbYaw": 38,
+            "opposition": -19.01
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t66",
+              "color": "#a47153",
+              "fabric": "rib"
+            },
+            "bottom": {
+              "id": "b221",
+              "color": "#32604b",
+              "fabric": "batik",
+              "length": "midi"
+            },
+            "shoes": {
+              "id": "f141",
+              "color": "#de9374",
+              "fabric": "satin"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 37,
+          "pitch": 2,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}

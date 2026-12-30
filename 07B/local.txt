@@ -1,0 +1,4 @@
+one 22-year-old adult Asian woman, (wine red belted maillot in lined swim fabric:1.25), (ivory beach cover-up in floral lace:1.13), (camel rope sandals in hemp canvas:1.13), walking along shore, left heel just landing, candid smartphone photo, rear three-quarter view from her right, full body, tropical beach, white sand, left toes raised, right heel lifting, pushing off right forefoot, right arm forward, left arm back, head turned slightly right, sleek high ponytail with straight ends, natural black hair, relaxed shoulders, tapered waist, rounded hips, slender legs, leaning palms, turquoise water, golden hour, 1x lens, natural skin texture, eye level, heel lift visible, face not visible
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

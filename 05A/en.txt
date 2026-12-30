@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, long straight hair with fine face-framing layers, natural black hair, relaxed shoulders and a gently tapered waist, rounded hips in proportion to the waist, slender legs.
+
+Wine red cap-sleeve wrap in modal jersey, cap sleeves and petal edges crossing at the knees, soft drape with a slight curl along edges, champagne gold fan pleat pumps in satin, fine fan pleats radiating from the vamp, broad ribbons of light across deep folds.
+
+She keeps her weight on her left foot, planted on the upper step. Her left hand rests on the rail as her right thumb and index finger gather a fold of skirt beside her right thigh. With her right knee relaxed, she reaches down and forward until the tip of her shoe hovers just above the next tread. She looks down where her right foot is about to land.
+
+A hillside stairway between weathered plaster houses with bicycles, iron handrails and terracotta planters, sunshine revealing worn stair edges and patches of old plaster. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Full length from slightly above and behind on her left, showing her hand on the rail and her weight on the left foot, keep the face out of view, angled down about 8°, subject centered, visible silhouette spanning about 40% of image width and 85% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

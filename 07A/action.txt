@@ -1,0 +1,4 @@
+candid full length photo, right side at eye level, one 22-year-old adult Asian woman, (walking along shore, left heel landing, right arm forward, head turned slightly right:1.2), wine red belted maillot, ivory beach cover-up, camel rope sandals, sleek high ponytail with straight ends, tropical beach
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

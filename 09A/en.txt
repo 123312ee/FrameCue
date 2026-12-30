@@ -1,0 +1,12 @@
+one 22-year-old adult Asian woman, long deep side-parted black hair tucked behind one ear with a loose wave on the other side, relaxed shoulders and a gently tapered waist, rounded hips in proportion to the waist.
+
+Pine green racing swimsuit in lined swim fabric, rear zip and knee-length legs, compact stretch yarns remaining opaque when wet.
+
+She stands at ease with her right knee slightly forward. Her left elbow rises as she reaches behind her neck and gathers her damp hair toward her right shoulder. Her right elbow stays lower as her right hand folds a towel around the ends, leaving a diagonal line of hair from nape to hand. She tilts her head toward her right shoulder and looks slightly down and to her right.
+
+An indoor pool beyond dry deck tiles with a pale bench and lifebuoy at left and windows reflected in water, cool window light on water with rippled upward bounce. Keep a little environmental context in front, offset background lines from the silhouette and simplify detail with distance.
+
+a candid rear-camera phone photograph at 1×, natural skin texture, flyaway hairs and a hint of sensor grain, Eye-level three-quarter shot from behind on her right, head to just below the knees, following the hair from one hand to the other, keep the face out of view, preserve the crop at the bottom edges, subject centered, visible silhouette spanning about 64% of image width and 93% of height, preserve natural occlusion, without exposing limbs hidden by the body or props, 3:4 aspect ratio, a single image without text, UI or panels.
+
+Negative prompt
+extra people, duplicate limbs, fused fingers, dislocated wrists, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage

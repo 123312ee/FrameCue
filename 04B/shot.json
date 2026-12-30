@@ -1,0 +1,212 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "04B · 泳池扶栏上阶",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 9,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 2,
+          "build": 3,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 3,
+          "light": 2,
+          "style": 0,
+          "frame": 1,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 10,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "face": {
+            "code": "FCF001",
+            "name": "清茶杏眼",
+            "zh": "窄鹅蛋脸，下颌线流畅，杏仁眼，眼尾微扬，茶色瞳孔，平直淡眉，鼻梁清直，鼻尖小巧，唇峰柔和，下唇稍厚，低饱和玫瑰色",
+            "en": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips",
+            "keywords": "a narrow oval face and smooth jaw, almond eyes with subtly lifted corners, tea brown eyes, straight light brows, straight bridge and petite nose tip, soft Cupid’s bow and fuller lower lip, muted rose lips"
+          },
+          "hair": {
+            "code": "FCH038",
+            "name": "轻薄长层次",
+            "zh": "轻薄长层次，两侧贴脸剪出长层次，背后直发柔顺",
+            "en": "long straight hair with fine face-framing layers",
+            "keywords": "long straight hair with fine face-framing layers"
+          },
+          "outfit": {
+            "code": "fc-mix",
+            "name": "立领竞速泳衣",
+            "zh": "松绿立领竞速泳衣，双层泳布质感，短立领，背后拉链，裤腿及膝，密实弹力纱，湿润时仍不透",
+            "en": "pine green racing swimsuit in lined swim fabric, a raised collar, rear zip and knee-length legs, compact stretch yarns remaining opaque when wet",
+            "upperZh": "松绿立领竞速泳衣，双层泳布质感，短立领，背后拉链，密实弹力纱，湿润时仍不透",
+            "upperEn": "pine green racing swimsuit in lined swim fabric, a raised collar, compact stretch yarns remaining opaque when wet",
+            "cutZh": "松绿立领竞速泳衣，双层泳布质感，短立领，背后拉链，裤腿及膝，密实弹力纱，湿润时仍不透",
+            "cutEn": "pine green racing swimsuit in lined swim fabric, a raised collar, rear zip and knee-length legs, compact stretch yarns remaining opaque when wet",
+            "upperCutZh": "松绿立领竞速泳衣，双层泳布质感，短立领，背后拉链，密实弹力纱，湿润时仍不透",
+            "upperCutEn": "pine green racing swimsuit in lined swim fabric, a raised collar, compact stretch yarns remaining opaque when wet",
+            "backZh": "松绿立领竞速泳衣，双层泳布质感，短立领，背后拉链，裤腿及膝，密实弹力纱，湿润时仍不透",
+            "backEn": "pine green racing swimsuit in lined swim fabric, rear zip and knee-length legs, compact stretch yarns remaining opaque when wet",
+            "keywords": "pine green racing swimsuit in lined swim fabric",
+            "swatch": "#32604b",
+            "lower": "#32604b",
+            "shape": "short",
+            "neck": "stand",
+            "sleeve": "bare"
+          },
+          "pose": {
+            "code": "FC2-ESF04",
+            "name": "泳池扶栏上阶",
+            "zh": "站立",
+            "bodyZh": "站立"
+          },
+          "scene": {
+            "code": "PL144",
+            "name": "室内泳池起点",
+            "zh": "隔着池边干燥地砖望向水面，白色长凳与救生圈安放在左侧，窗格映进泳池。冷色窗光铺满池面，水波向上反光",
+            "en": "an indoor pool beyond dry deck tiles with a pale bench and lifebuoy at left and windows reflected in water, cool window light on water with rippled upward bounce",
+            "provides": [
+              "floor",
+              "window",
+              "glass",
+              "seat",
+              "bench"
+            ],
+            "placeZh": "隔着池边干燥地砖望向水面，白色长凳与救生圈安放在左侧，窗格映进泳池",
+            "placeEn": "an indoor pool beyond dry deck tiles with a pale bench and lifebuoy at left and windows reflected in water",
+            "keywords": "indoor pool deck, lifebuoy",
+            "ambient": 2
+          }
+        },
+        "rich": true,
+        "styling": {
+          "makeup": "MU008",
+          "mood": "FCM002"
+        },
+        "portrait": {
+          "shape": 0,
+          "eye": 0,
+          "iris": 1,
+          "brow": 0,
+          "nose": 0,
+          "lips": 0,
+          "lip": 1,
+          "tint": 0,
+          "bangs": 0,
+          "makeup": 4
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "tilt": 10,
+            "yaw": -7,
+            "roll": 2,
+            "sink": 0.5,
+            "sway": 4,
+            "shift": -3,
+            "pelvis": -8
+          },
+          "face": {
+            "tilt": 13,
+            "yaw": 9,
+            "gazeY": -12
+          },
+          "rightLeg": {
+            "tilt": 7,
+            "yaw": -4,
+            "dx": -4.82,
+            "dy": 2.02,
+            "dz": -13,
+            "twist": -3.73
+          },
+          "leftLeg": {
+            "yaw": -4,
+            "dx": -6.45,
+            "dy": 17,
+            "dz": 21.97,
+            "twist": 1.1
+          },
+          "rightArm": {
+            "shape": 8,
+            "dx": 37.63,
+            "dy": -35.04,
+            "dz": 6.93,
+            "twist": 12.19,
+            "tilt": -54.18,
+            "yaw": 25.25,
+            "roll": -39,
+            "thumb": 32,
+            "index": 79,
+            "middle": 89,
+            "ring": 83,
+            "little": 63,
+            "thumbYaw": 18,
+            "opposition": -20
+          },
+          "leftArm": {
+            "shape": 1,
+            "dx": 9.24,
+            "dy": 18.86,
+            "dz": -30.37,
+            "twist": 64.75
+          }
+        },
+        "closet": {
+          "pieces": {
+            "dress": {
+              "id": "d190",
+              "color": "#32604b",
+              "fabric": "swim"
+            },
+            "shoes": {
+              "id": "f95",
+              "color": "#b5be8c",
+              "fabric": "nylon"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "private": true,
+      "language": "zh",
+      "orbit": {
+        "view": {
+          "yaw": 44,
+          "pitch": 17,
+          "upper": false,
+          "zoom": 1,
+          "panX": 0,
+          "panY": 0
+        },
+        "width": 1350,
+        "height": 1800,
+        "follow": true,
+        "references": false
+      }
+    }
+  ]
+}
