@@ -6,4 +6,6 @@
 
 Photographs retain their own terms. For each image the credited author, source and license are linked below. FrameCue preserved the published original and created a transparent subject layer, landmark annotations, skeleton and Chinese pose description. These derivatives carry the same license as that photograph. No endorsement, publicity or privacy rights are implied.
 
-**FC00E79E4D0DA24686** · [Open Make Up For Ever 2013 - Yukiko Inui - 03.jpg](https://commons.wikimedia.org/wiki/File:Open_Make_Up_For_Ever_2013_-_Yukiko_Inui_-_03.jpg) · Pierre-Yves Beaudouin / Wikimedia Commons / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+**FC3A0A611AC2977BF0** · [Ayano-Aikawa1.jpg](https://commons.wikimedia.org/wiki/File:Ayano-Aikawa1.jpg) · ST-Kura / Wikimedia Commons / [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+**FC65783E887DF3F571** · [Park Min-young at the 2010 KBS Drama Acting Awards 562.jpg](https://commons.wikimedia.org/wiki/File:Park_Min-young_at_the_2010_KBS_Drama_Acting_Awards_562.jpg) · KIYOUNG KIM / Wikimedia Commons / [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)

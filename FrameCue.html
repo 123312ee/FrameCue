@@ -974,6 +974,26 @@ summary {
   padding: 10px 12px;
   border-radius: 12px;
 }
+.draft-switch {
+  display: flex;
+  gap: 3px;
+  width: fit-content;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--light);
+  margin-bottom: 8px;
+}
+.draft-switch .quiet {
+  min-height: 30px;
+  padding: 3px 12px;
+  font-size: 13px;
+}
+.draft-switch .quiet[aria-pressed='true'] {
+  color: var(--accent);
+  background: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
 .comfy-settings,
 .comfy-text {
   min-width: 0;
@@ -1238,6 +1258,137 @@ dialog input[type='search'] {
 .importRow {
   padding-bottom: 10px;
 }
+/* Keep input and result at the same scale, with room for two portraits. */
+@media (min-width: 760px) {
+  dialog.wide:has(.result-pair.beside) {
+    width: min(1000px, 94vw);
+  }
+  .result-pair.beside > img,
+  .result-pair.beside .result-stage > * {
+    max-height: min(55dvh, 580px);
+  }
+  .result-pair.beside {
+    column-gap: 14px;
+  }
+}
+.comfy-settings:has([data-key='control'] option[value='']:checked) .control-tuning {
+  display: none;
+}
+.control-tuning {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 8px;
+}
+.control-tuning small {
+  grid-column: 1/-1;
+  color: var(--sub);
+}
+.compare-output {
+  text-align: center;
+  min-width: 0;
+}
+.compare-output .segment {
+  display: inline-flex;
+  margin-bottom: 10px;
+}
+.result-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  align-items: center;
+  position: relative;
+}
+.result-pair > * {
+  min-width: 0;
+  grid-area: 1 / 1;
+}
+.result-pair > img {
+  max-width: 100%;
+  max-height: 49dvh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.result-pair.beside {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.result-pair.beside .result-stage {
+  grid-column: 2;
+}
+.result-pair.reveal .result-stage {
+  clip-path: inset(0 0 0 var(--reveal));
+}
+.result-pair.reveal::after {
+  content: '';
+  width: 2px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--reveal);
+  transform: translateX(-50%);
+  background: #fff;
+  box-shadow: 0 0 3px #0008;
+  pointer-events: none;
+}
+.compare-output input[type='range'] {
+  display: block;
+  width: min(100%, 420px);
+  margin: 10px auto 0;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+.compare-output small,
+.manual-review small {
+  color: var(--sub);
+  display: block;
+  margin-top: 6px;
+}
+.manual-review {
+  margin-top: 8px;
+}
+.manual-review summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--accent);
+  width: fit-content;
+  padding: 5px 0;
+}
+.manual-review div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+}
+.manual-review .extra-pose {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  gap: 3px 10px;
+  align-items: center;
+}
+.extra-pose button {
+  font-size: 13px;
+  padding: 4px 0;
+  color: var(--accent);
+}
+.extra-pose small {
+  margin-top: 0;
+}
+.manual-review label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.manual-review input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  margin: 3px 0;
+}
 .result-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1256,6 +1407,12 @@ dialog input[type='search'] {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+}
+.pose-metrics .pose-warning {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff5df;
+  color: #804112;
 }
 .pose-metrics span {
   flex: 1 0 100%;
@@ -1759,6 +1916,20 @@ dialog input[type='search'] {
 .record-art {
   width: 44px;
   flex-shrink: 0;
+}
+.plan-record {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3/4;
+  border-radius: 8px;
+  background: var(--light);
+  overflow: hidden;
+  color: var(--sub);
+}
+.plan-record canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .record-art .tile {
   aspect-ratio: 1 !important;
@@ -3683,6 +3854,811 @@ dialog.real-portraits {
     display: block;
   }
 }
+
+/* Public contact sheet. Fit each image completely so hands and feet stay in view. */
+.opening-wall > * {
+  visibility: hidden;
+}
+.pick-tabs,
+.pick-filters:not([hidden]),
+.pick-source,
+.pick-about,
+.pick-size,
+.pick-marks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.pick-tabs {
+  justify-content: space-between;
+  padding: 10px 18px 0;
+}
+.pick-tabs .segment {
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 700px) {
+  .pick-tabs .segment {
+    flex: 1 1 0;
+    display: flex;
+    justify-content: space-evenly;
+  }
+  .pick-tabs .segment button[data-wall] {
+    padding-inline: 4px;
+  }
+  .pick-tabs > button[data-pick-folder] {
+    min-height: 32px;
+    padding: 6px;
+    background: var(--light);
+  }
+  .pick-tabs [data-pick-folder] span {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .pick-tabs .segment button[data-wall] {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+}
+.pick-note {
+  display: block;
+  line-height: 1.6;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.pick-note.pending {
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--light);
+  color: var(--ink);
+}
+.rp-scroll > .pick-note {
+  margin-bottom: 12px;
+}
+.pick-tabs .segment button,
+.pick-tabs > button {
+  font-size: 13px;
+}
+.pick-tabs .segment button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.pick-tabs button {
+  flex: none;
+}
+.picking-looks .pk-ideas {
+  display: none;
+}
+.pick-filters {
+  padding: 0 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.pick-filters button {
+  flex: none;
+  font-size: 13px;
+  padding: 4px 11px;
+  min-height: 31px;
+  border-radius: 10px;
+}
+.pick-filters [data-pick-theme][aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.pick-place {
+  font-size: 11px;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.pick-place a {
+  color: inherit;
+  text-decoration: none;
+}
+.pick-place a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.pick-filters select {
+  flex: none;
+  width: auto;
+  min-height: 31px;
+  padding: 3px 8px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background-color: var(--paper);
+  margin-right: 4px;
+}
+.pick-filters [data-pick-group] {
+  margin-left: auto;
+}
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(204px, 100%), 1fr));
+  gap: 23px 16px;
+  padding: 16px 0;
+}
+.pick-card {
+  min-width: 0;
+}
+.pick-visual {
+  position: relative;
+}
+.pick-thumb {
+  padding: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 15px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  transition: border-color 0.16s;
+}
+.pick-thumb:hover {
+  border-color: var(--accent);
+}
+.pick-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pick-file {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  color: var(--sub);
+}
+.pick-size,
+.pick-stack {
+  position: absolute;
+  min-height: 25px;
+  left: 9px;
+  color: white;
+  border-radius: 9px;
+  font-weight: 560;
+  font-size: 11px;
+  line-height: 1.4;
+  backdrop-filter: blur(8px);
+  background: #16151ab0;
+  padding: 4px 8px;
+}
+.pick-size {
+  bottom: 9px;
+}
+.pick-thumb[aria-busy='true'] {
+  cursor: pointer;
+}
+.pick-thumb[aria-busy='true'] .pick-size,
+.pick-stack:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.pick-stack {
+  top: 9px;
+  gap: 5px;
+  min-height: 33px;
+  font-size: 12px;
+}
+.pick-about {
+  padding: 9px 0 4px;
+  position: relative;
+}
+.pick-about .pick-marks {
+  position: absolute;
+  right: 0;
+  top: 4px;
+}
+.pick-about b {
+  padding-right: 61px;
+}
+.pick-about:hover b,
+.pick-about:focus-within b {
+  white-space: normal;
+}
+
+.pick-about > div {
+  width: 100%;
+  min-width: 0;
+}
+.pick-about b,
+.pick-about small,
+.pick-source a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-about b {
+  font-weight: 610;
+  font-size: 13px;
+}
+.pick-about small {
+  font-size: 12px;
+  color: var(--sub);
+}
+.pick-source {
+  gap: 10px;
+  font-size: 11px;
+  color: var(--sub);
+}
+.pick-source a {
+  color: inherit;
+  text-decoration: none;
+}
+.pick-source a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.pick-source a:last-child {
+  flex: none;
+}
+.pick-marks {
+  flex: none;
+  gap: 0;
+}
+.pick-marks button {
+  padding: 0;
+  min-height: 32px;
+  min-width: 30px;
+  font-size: 11px;
+  border-radius: 10px;
+  color: var(--sub);
+}
+.pick-marks button:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+.pick-marks [aria-pressed='true'] {
+  color: var(--accent);
+}
+.pick-marks [data-mark='heart'][aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.rp-ref {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .pick-tabs {
+    padding: 7px 10px 0;
+    flex-wrap: wrap;
+  }
+  .pick-tabs .segment button,
+  .pick-tabs > button {
+    font-size: 12px;
+    padding: 4px 7px;
+    min-height: 30px;
+  }
+  .pick-tabs {
+    gap: 4px;
+  }
+  .pick-filters:not([hidden]) {
+    gap: 3px;
+  }
+  .pick-filters button[type='button'] {
+    padding-inline: 5px;
+  }
+  .pick-filters [data-pick-group] svg {
+    display: none;
+  }
+  .pick-filters {
+    padding: 0 10px;
+  }
+  .pick-filters button {
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+  .pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+    padding-top: 10px;
+  }
+  .pick-about {
+    align-items: flex-start;
+    position: relative;
+    display: block;
+  }
+  .pick-about b {
+    padding-right: 0;
+  }
+  .pick-about .pick-marks {
+    position: absolute;
+    top: -44px;
+    right: 6px;
+    background: var(--paper);
+    border-radius: 10px;
+  }
+  .pick-size {
+    left: 5px;
+    bottom: 7px;
+    font-size: 10px;
+    gap: 2px;
+    padding: 4px 5px;
+    max-width: calc(100% - 76px);
+    white-space: normal;
+  }
+  .pick-size svg {
+    display: none;
+  }
+  .pick-thumb[aria-busy='true'] .pick-size {
+    bottom: 50%;
+    max-width: 94%;
+  }
+  .pick-source {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .picking-looks .pk-results {
+    padding: 0 10px 12px;
+  }
+  .picking-looks .pk-head {
+    padding: 7px 10px;
+    gap: 3px;
+  }
+  .picking-looks .pk-head span {
+    font-size: 11px;
+  }
+  .pick-stack {
+    left: 5px;
+    top: 5px;
+    font-size: 11px;
+    min-height: 29px;
+  }
+  .rp-packs a {
+    white-space: nowrap;
+  }
+}
+
+/* The three panes share one active shot and remain independently scrollable. */
+dialog.shoot-plans {
+  width: min(96vw, 1376px);
+  height: min(94dvh, 934px);
+  max-height: 96dvh;
+}
+.shoot-plans section {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.shoot-plans header {
+  padding-block: 10px;
+}
+.sp-search,
+.sp-search label,
+.sp-tags,
+.sp-angles,
+.sp-buttons,
+.sp-check,
+.sp-shot,
+.sp-lock {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sp-search {
+  padding: 12px 20px;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.sp-search label {
+  background: var(--light);
+  border-radius: 10px;
+  padding-inline: 12px;
+  width: clamp(180px, 20vw, 270px);
+  color: var(--sub);
+}
+.sp-search label:focus-within {
+  outline: 2px solid var(--focus);
+}
+.shoot-plans .sp-search input[type='search'] {
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  height: 36px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+.sp-tags {
+  gap: 4px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.sp-tags button {
+  background: transparent;
+  color: var(--sub);
+  padding: 4px 13px;
+  min-height: 33px;
+  flex: none;
+}
+.sp-tags button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.sp-search > small {
+  margin-left: auto;
+  color: var(--sub);
+}
+.sp-body:not([hidden]) {
+  display: grid;
+  grid-template-columns: clamp(218px, 20vw, 287px) minmax(0, 1fr) clamp(315px, 27vw, 390px);
+  min-height: 0;
+  flex: 1;
+}
+.sp-list,
+.sp-info {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sp-list {
+  padding: 10px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  scrollbar-gutter: stable;
+}
+.sp-list button,
+.sp-angles button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  flex: none;
+  width: 100%;
+  padding: 8px;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.sp-list button:hover,
+.sp-angles button:hover {
+  background: var(--light);
+}
+.sp-list img,
+.sp-angles img {
+  flex: none;
+  display: block;
+  width: 58px;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--line);
+}
+.sp-list button[aria-pressed='true'],
+.sp-angles button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sp-list span,
+.sp-angles span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.sp-list b,
+.sp-angles b {
+  font-weight: 610;
+  letter-spacing: -0.2px;
+}
+.sp-list small,
+.sp-angles small {
+  font-size: 12px;
+  font-weight: 430;
+  color: var(--sub);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.sp-stage {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--background);
+  min-height: 0;
+  min-width: 0;
+}
+.sp-stage .segment {
+  background: var(--line);
+  flex: none;
+}
+.sp-paper {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--sub);
+  position: relative;
+}
+.sp-paper > canvas,
+.sp-paper > img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: var(--float);
+}
+.sp-paper[aria-busy='true'] img {
+  height: 100%;
+  filter: blur(1px);
+}
+.sp-angles {
+  width: min(100%, 490px);
+  justify-content: center;
+  flex: none;
+}
+.sp-angles button {
+  width: calc(50% - 5px);
+  background: var(--paper);
+  font-size: 13px;
+  gap: 10px;
+}
+.sp-angles img {
+  width: 36px;
+  border-radius: 6px;
+}
+.sp-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+.sp-info {
+  padding: clamp(16px, 2vw, 28px);
+  flex: 1;
+}
+.sp-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.sp-kicker span,
+.sp-lock,
+.sp-info dt {
+  color: var(--sub);
+  font-weight: 400;
+}
+.sp-info h3 {
+  font-size: clamp(21px, 1.8vw, 27px);
+  line-height: 1.3;
+  margin: 6px 0 14px;
+  letter-spacing: -0.7px;
+}
+.sp-shot,
+.sp-check,
+.sp-lock {
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sub);
+}
+.sp-shot svg,
+.sp-check svg,
+.sp-lock svg {
+  flex: none;
+  margin-top: 3px;
+}
+.sp-action,
+.sp-full {
+  margin: 19px 0;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.sp-check {
+  padding: 12px 14px;
+  background: var(--tint);
+  border-radius: 13px;
+  color: var(--ink);
+}
+.sp-check svg {
+  color: var(--accent);
+}
+.sp-info dl {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  gap: 9px 12px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 19px 0;
+}
+.sp-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sp-info summary {
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 13px;
+  color: var(--accent);
+  padding: 8px 0;
+}
+.sp-full {
+  white-space: pre-wrap;
+  font-size: 13px;
+  margin: 7px 0;
+}
+.sp-use {
+  padding: 16px 18px 20px;
+  border-top: 1px solid var(--line);
+}
+.sp-parts.segment,
+.sp-buttons {
+  display: flex;
+  width: 100%;
+}
+.sp-parts button,
+.sp-buttons button {
+  flex: 1;
+}
+.sp-buttons {
+  margin-top: 12px;
+}
+.sp-buttons button {
+  padding-inline: 6px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.sp-zero {
+  margin: auto;
+  text-align: center;
+  color: var(--sub);
+}
+@media (max-width: 1050px) {
+  .sp-list img {
+    width: 48px;
+  }
+  .sp-search > small {
+    display: none;
+  }
+  .sp-list button {
+    gap: 8px;
+  }
+  .sp-stage {
+    padding: 10px;
+    gap: 10px;
+  }
+  .sp-angles button {
+    gap: 5px;
+  }
+  .sp-angles img {
+    width: 28px;
+  }
+}
+@media (max-width: 925px) {
+  .sp-body:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(314px, 43%);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sp-list {
+    grid-column: 1/-1;
+    flex-direction: row;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    padding: 6px 10px;
+    scrollbar-gutter: auto;
+  }
+  .sp-list button {
+    width: auto;
+    max-width: 190px;
+    padding: 6px 9px;
+    gap: 8px;
+  }
+  .sp-list img {
+    width: 36px;
+  }
+  .sp-list small:last-child {
+    display: none;
+  }
+  .sp-list b {
+    font-size: 13px;
+  }
+  .sp-search {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .sp-tags button {
+    font-size: 13px;
+    padding: 3px 10px;
+  }
+}
+@media (max-width: 680px) {
+  dialog.shoot-plans {
+    max-height: 98dvh;
+    height: 98dvh;
+    width: 98vw;
+  }
+  .sp-search {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding-bottom: 5px;
+  }
+  .sp-search label {
+    width: auto;
+  }
+  .sp-tags {
+    justify-content: space-between;
+  }
+  .sp-tags button {
+    padding-inline: 8px;
+  }
+  .sp-body:not([hidden]) {
+    display: block;
+    overflow: auto;
+  }
+  .sp-stage {
+    height: clamp(310px, calc(98dvh - 346px), 560px);
+  }
+  .sp-angles button {
+    padding: 6px;
+  }
+  .sp-angles small {
+    font-size: 11px;
+  }
+  .sp-angles img {
+    width: 29px;
+  }
+  .sp-info {
+    overflow: visible;
+  }
+  .sp-info h3 {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .sp-action {
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .sp-use {
+    padding: 9px 12px calc(11px + env(safe-area-inset-bottom));
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+    box-shadow: 0 -6px 16px #202c4c0b;
+    z-index: 1;
+  }
+  .sp-buttons {
+    margin-top: 7px;
+  }
+  .sp-detail {
+    display: contents;
+  }
+  .sp-body {
+    scroll-padding-bottom: 130px;
+  }
+  .sp-list {
+    border-right: 0;
+  }
+}
 </style>
 </head><body>
 <div id="app"><section id="fc-opening" aria-labelledby="folder-name">
@@ -3783,6 +4759,75 @@ Git blob `7b5088a527f720063f044eb928eee315f63b2fc0`.
 Copyright (c) 2021 OpenAI. MIT, [license here](licenses/OpenAI-CLIP.txt).
 The offline estimator follows the CLIP tokenizer, excluding start/end tokens.
 It does not run a neural network. Rebuild with `tools/clip-tokens.mjs`.
+
+<!-- portrait previews -->
+### Portrait preview credits · 真人预览署名
+
+The photographs in `art/portrait-picks.json` keep the licenses below. Each thumbnail was oriented for display, reduced to fit 440 × 520 px without cropping and encoded as WebP. Each derivative is offered under the same terms as its source. The software license does not replace those terms. Photographers and subjects do not endorse the project.
+
+仅作普通摄影参考。下方编号链接到出处。缩略图按原方向显示、等比缩小并转为 WebP，逐张沿用原许可。人物肖像等其他权利另行确认。
+
+| Source | Credit | License | Notes |
+| --- | --- | --- | --- |
+| [FC3A0A611AC2977BF0](<https://commons.wikimedia.org/wiki/File:Ayano-Aikawa1.jpg>) | ST-Kura | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FC8BA51D348DE8D064](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53872603889.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC607F749FBB3728F0](<https://commons.wikimedia.org/wiki/File:Park_Min-young_at_the_2010_KBS_Drama_Acting_Awards_557.jpg>) | KIYOUNG KIM | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC7C76C318A57F6E92](<https://commons.wikimedia.org/wiki/File:Joey_Thye.jpg>) | JayIpoh | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FC3EC3FFD4BE1C8FDA](<https://commons.wikimedia.org/wiki/File:Ellyn_Ngai_20240915_Swimsuit.jpg>) | Will629 | [CC0](<https://creativecommons.org/publicdomain/zero/1.0/deed.en>) |  |
+| [FC4737A8487E2CF6AA](<https://commons.wikimedia.org/wiki/File:IU_at_Arakara_festival,_20_May_2017_07.jpg>) | Yoon Min-hoo | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCF21C05F87ED93107](<https://commons.wikimedia.org/wiki/File:Cloud_Wan_20221210.jpg>) | Tombus20032000 | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FCBD5E0FAB37016479](<https://commons.wikimedia.org/wiki/File:Son_Na-eun_at_Duoback_fansigning_event,_5_March_2016_01.jpg>) | HDPICS | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Commons 文件页已核实原发布站的许可。许可为 CC BY 4.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC282ED8EA3598A53E](<https://commons.wikimedia.org/wiki/File:180722_Apink_%EC%BD%94%EC%97%91%EC%8A%A4_%EB%9D%BC%EC%9D%B4%EB%B8%8C%ED%94%84%EB%9D%BC%EC%9E%90_%ED%8C%AC%EC%8B%B8%EC%9D%B8%ED%9A%8C_(%EB%82%98%EC%9D%80)_2.jpg>) | Explicit | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Commons 原作者自有作品授权。许可为 CC BY-SA 4.0，保留署名与原图链接、许可及修改声明。衍生作品使用相同许可。仅作普通人像摄影编辑参考。 |
+| [FC31717102169AB270](<https://commons.wikimedia.org/wiki/File:160305_%EB%93%80%EC%98%A4%EB%B0%B1_%ED%8C%AC%EC%82%AC%EC%9D%B8%ED%9A%8C_%EC%97%90%EC%9D%B4%ED%95%91%ED%81%AC_%EB%B0%95%EC%B4%88%EB%A1%B1_%EC%A7%81%EC%B0%8D.jpg>) | 2e0lskjaer | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Commons 文件页已核实原发布站的许可。许可为 CC BY 4.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FCE28ADBA17552B82D](<https://commons.wikimedia.org/wiki/File:%E5%90%B3%E5%80%A9%E6%80%A1@AUG_2023.jpg>) | Tonymc52 | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FC18FFFAF9454E4E6F](<https://commons.wikimedia.org/wiki/File:Rain_Tree_Early_Summer_Free_Live_~Your_Place_is_Here~_(55378236529).jpg>) | Dick Thomas Johnson | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FC51917D155127A822](<https://commons.wikimedia.org/wiki/File:Suzy_at_a_fansigning_event,_4_February_2017_01.jpg>) | Yoon Min-hoo | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCE18E47396D6FDC35](<https://commons.wikimedia.org/wiki/File:Son_Na-eun_at_Duoback_fansigning_event,_5_March_2016_03.jpg>) | HDPICS | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Commons 文件页已核实原发布站的许可。许可为 CC BY 4.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC31279E0B2D6B2661](<https://commons.wikimedia.org/wiki/File:Son_Na-eun_at_Duoback_fansigning_event,_5_March_2016_04.jpg>) | HDPICS | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Commons 文件页已核实原发布站的许可。许可为 CC BY 4.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC9A47DF98846BEC0A](<https://commons.wikimedia.org/wiki/File:Moon_Chae-won_in_2011_Korea_LifeStyle_Awards4.jpg>) | KIYOUNG KIM from Seoul, South Korea | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC65783E887DF3F571](<https://commons.wikimedia.org/wiki/File:Park_Min-young_at_the_2010_KBS_Drama_Acting_Awards_562.jpg>) | KIYOUNG KIM | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FCC5AF6AE7D1C9AFF8](<https://commons.wikimedia.org/wiki/File:TOKYO_AUTO_SALON_2017_%EF%BC%88%E6%9D%B1%E4%BA%AC%E3%82%AA%E3%83%BC%E3%83%88%E3%82%B5%E3%83%AD%E3%83%B32017%EF%BC%89-262_(32286293316).jpg>) | TAKA@P.P.R.S | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC1AA07EA8867A30F1](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53831973800.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC1289FA2C56B72198](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54064181512.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC42D82CA00909943A](<https://commons.wikimedia.org/wiki/File:Hannah_Quinlivan_by_%E5%BC%B5%E8%8A%AE.jpg>) | 張芮-塞席爾商米淩有限公司台灣分公司 | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FCF873E6277D57030A](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54005716250.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC963F3030E1D8D587](<https://commons.wikimedia.org/wiki/File:YUS_3625.jpg>) | 雪米糍 | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) |  |
+| [FC850211DA4EAA1330](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54080737212.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCFEBF707D9847E218](<https://commons.wikimedia.org/wiki/File:IU_at_a_fansigning_event_for_%22Palette%22,_Yeongdeungpo_Times_Square,_7_May_2017_05.jpg>) | Yoon Min-hoo | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCF5F5268DAF6934E5](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54004075070.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCE356DDF9B1832033](<https://commons.wikimedia.org/wiki/File:TOKYO_AUTO_SALON_2017_%EF%BC%88%E6%9D%B1%E4%BA%AC%E3%82%AA%E3%83%BC%E3%83%88%E3%82%B5%E3%83%AD%E3%83%B32017%EF%BC%89-45_(32203399271).jpg>) | TAKA@P.P.R.S | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCDA0211164BC1A602](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53881376352.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC911B5AFA62327BC9](<https://commons.wikimedia.org/wiki/File:Moon_Chae-won_in_2011_Korea_LifeStyle_Awards2.jpg>) | KIYOUNG KIM from Seoul, South Korea | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC75B05D624770D24C](<https://commons.wikimedia.org/wiki/File:Suzy_at_a_fansigning_event,_4_February_2017_03.jpg>) | Yoon Min-hoo | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCBBCEBB77CF0FD442](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53849178434.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCB1A8F9FE461A8932](<https://commons.wikimedia.org/wiki/File:Lee_Pa-Ni.jpg>) | KIYOUNG KIM | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) |  |
+| [FC06D329FD7944F6EA](<https://commons.wikimedia.org/wiki/File:TOKYO_AUTO_SALON_2017_%EF%BC%88%E6%9D%B1%E4%BA%AC%E3%82%AA%E3%83%BC%E3%83%88%E3%82%B5%E3%83%AD%E3%83%B32017%EF%BC%89-138_(32324486845).jpg>) | TAKA@P.P.R.S | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC4607B844B04B87B0](<https://commons.wikimedia.org/wiki/File:160213_%EC%84%9C%EB%93%A0%EC%96%B4%ED%83%9D_%ED%8C%AC%EB%AF%B8%ED%8C%85_%EC%97%90%EC%9D%B4%ED%95%91%ED%81%AC_02.jpg>) | Shaq | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Commons 文件页已核实原发布站的许可。许可为 CC BY 4.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FCEC6907E7C3B08A32](<https://commons.wikimedia.org/wiki/File:Sharon@ATVpromotion.jpg>) | Karman mat | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) |  |
+| [FC77B27B570B214AD8](<https://commons.wikimedia.org/wiki/File:Rain_Tree_Early_Summer_Free_Live_~Your_Place_is_Here~_(55378182853).jpg>) | Dick Thomas Johnson | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCCB9C46309C6ABDCD](<https://commons.wikimedia.org/wiki/File:Suzy_at_a_fansigning_event,_4_February_2017_02.jpg>) | Yoon Min-hoo | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) |  |
+| [FCE11AA2E688435ACF](<https://commons.wikimedia.org/wiki/File:Moon_Chae-won_in_2011_Korea_LifeStyle_Awards3.jpg>) | KIYOUNG KIM from Seoul, South Korea | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC5EBE221A821ECFF7](<https://commons.wikimedia.org/wiki/File:Moon_Chae-won_in_2011_Korea_LifeStyle_Awards5.jpg>) | KIYOUNG KIM from Seoul, South Korea | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FCC5C3D80248265DEF](<https://commons.wikimedia.org/wiki/File:Park_Min-young_at_the_2010_KBS_Drama_Acting_Awards_561.jpg>) | KIYOUNG KIM | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Flickr 摄影者原页许可链接与 Commons 复审记录一致。许可为 CC BY 2.0，保留署名与原图链接、许可及修改声明。仅作普通人像摄影编辑参考。 |
+| [FC2F9FB9FEDBE6D2A4](<https://commons.wikimedia.org/wiki/File:TOKYO_AUTO_SALON_2017_%EF%BC%88%E6%9D%B1%E4%BA%AC%E3%82%AA%E3%83%BC%E3%83%88%E3%82%B5%E3%83%AD%E3%83%B32017%EF%BC%89-43_(31512156133).jpg>) | TAKA@P.P.R.S | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCA543C2D4E8179314](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53872668415.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC725A4737D4BB201E](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53904148157.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCDC73EF3924AA9F17](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53936921821.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC0A0D9208658795AA](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53953248960.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC7025B7F9D29794E1](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54017390086.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC3B58ACB61557A9FF](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54038661707.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC15B05E5B8B177E93](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53992995615.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC00E86404F87543C5](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54057536792.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC6D783AE55801EED7](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53966099804.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCA3CFBFA35298C2A7](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_53966222435.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCF666BFA950A6D7F8](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54072416596.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC780FF7F990B0DEC7](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54033040235.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC57F4F0A440B98835](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54072743934.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC97228AF5F2696384](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54080737247.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCCD46CBA305A90715](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54082999114.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FCCE472D0731BDD805](<https://commons.wikimedia.org/wiki/File:%E7%B1%B3%E6%81%A9_-_54083130850.jpg>) | 迷惘的人生 | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) |  |
+| [FC00E79E4D0DA24686](<https://commons.wikimedia.org/wiki/File:Open_Make_Up_For_Ever_2013_-_Yukiko_Inui_-_03.jpg>) | Pierre-Yves Beaudouin | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) |  |
+<!-- /portrait previews -->
 
 
 
@@ -16364,5 +17409,5 @@ express Statement of Purpose.
     retry.hidden = false
     retry.onclick = () => location.reload()
   }
-})([["part-1-3418d7f7103129b53560.js",[["vision/hands.task",10425476]]],["part-2-bc0a00e9fe280b562cf9.js",[["vision/matte.tflite",21829116]]],["part-3-8ff6e9a9335cd72e6ea6.js",[["vision/objects.tflite",6137060]]],["part-4-3ad70e6b05df8075babd.js",[["vision/pose.task",7703664],["vision/vision_wasm_internal.js",429392]]],["part-5-4dd637928d6a08a0ade8.js",[["vision/vision_wasm_internal.wasm",14871492]]],["part-6-b1c43c553241cbf1fd31.js",[["vision/vision_wasm_nosimd_internal.js",429132]]],["part-7-47bbeaf2f1ee87456164.js",[["vision/vision_wasm_nosimd_internal.wasm",13975200]]],["part-8-5aec0674881d83762b0b.js",[["assets/atelier.png",4235824],["assets/clothes.png",3215520],["assets/coast.png",3473052],["assets/editorial.webp",982556]]],["part-9-faf8d49d9f17478c2a22.js",[["assets/evening-looks.webp",1603000],["assets/evening-poses.webp",1569152],["assets/evening.png",2227220],["assets/faces-core.webp",394684],["assets/faces.png",3279096],["assets/gestures.png",3129276]]],["part-10-abe456bacd1f27768ee2.js",[["assets/guide-413.png",2889272],["assets/guide-413.zip",6627632]]],["part-11-982278fd33c47b3baafb.js",[["assets/guide-425.zip",5143416],["assets/guide-430.png",3809904]]],["part-12-52b7f94d0b85c7bc224e.js",[["assets/guide-430.zip",6542216],["assets/guide-park.png",3582440],["assets/hair-core-0.webp",411400],["assets/hair-core-1.webp",375112],["assets/hands-core-0.webp",295720],["assets/hands-core-1.webp",305280]]],["part-13-8b57ea9d7edb14f8ff44.js",[["assets/heads.png",3103084],["assets/interiors.png",3124808],["assets/light-sheet-0.webp",295328],["assets/light-sheet-1.webp",304908],["assets/light-sheet-2.webp",259040],["assets/light-sheet-3.webp",255492],["assets/light-sheet-4.webp",350348],["assets/light-sheet-5.webp",390848],["assets/lounge.png",1395568],["assets/new-looks.webp",195964],["assets/place-sheet-0.webp",506424],["assets/place-sheet-1.webp",596864],["assets/place-sheet-2.webp",531348],["assets/place-sheet-3.webp",541736],["assets/place-sheet-4.webp",537624]]],["part-14-091fdd1a3d23883afcc3.js",[["assets/place-sheet-5.webp",710964],["assets/poses-core-0.webp",532592],["assets/poses-core-1.webp",582736],["assets/ref-0.webp",155296],["assets/ref-1.webp",205848],["assets/ref-10.webp",145056],["assets/ref-100.webp",121600],["assets/ref-101.webp",148212],["assets/ref-102.webp",71240],["assets/ref-103.webp",92392],["assets/ref-104.webp",152584],["assets/ref-105.webp",156016],["assets/ref-106.webp",274772],["assets/ref-107.webp",112664],["assets/ref-108.webp",30376],["assets/ref-109.webp",134896],["assets/ref-11.webp",176992],["assets/ref-110.webp",341788],["assets/ref-111.webp",126440],["assets/ref-112.webp",70184],["assets/ref-113.webp",126292],["assets/ref-114.webp",108692],["assets/ref-115.webp",100340],["assets/ref-116.webp",86120],["assets/ref-117.webp",137092],["assets/ref-118.webp",89600],["assets/ref-119.webp",92992],["assets/ref-12.webp",164224],["assets/ref-120.webp",19016],["assets/ref-121.webp",135060],["assets/ref-122.webp",106844],["assets/ref-123.webp",34248],["assets/ref-124.webp",122728],["assets/ref-125.webp",89376],["assets/ref-126.webp",141572],["assets/ref-127.webp",150784],["assets/ref-128.webp",132968],["assets/ref-129.webp",131112],["assets/ref-13.webp",191536],["assets/ref-130.webp",85836],["assets/ref-131.webp",42184],["assets/ref-14.webp",96112],["assets/ref-15.webp",127600],["assets/ref-16.webp",102224],["assets/ref-17.webp",112672],["assets/ref-18.webp",136060],["assets/ref-19.webp",146860],["assets/ref-2.webp",219504],["assets/ref-20.webp",200592],["assets/ref-21.webp",158184],["assets/ref-22.webp",139232],["assets/ref-23.webp",229592],["assets/ref-24.webp",201816],["assets/ref-25.webp",232612],["assets/ref-26.webp",82592],["assets/ref-27.webp",59876],["assets/ref-28.webp",66424],["assets/ref-29.webp",128444],["assets/ref-3.webp",231248],["assets/ref-30.webp",149152],["assets/ref-31.webp",91288],["assets/ref-32.webp",96824],["assets/ref-33.webp",89232],["assets/ref-34.webp",76388],["assets/ref-35.webp",78388],["assets/ref-36.webp",61016],["assets/ref-37.webp",117620],["assets/ref-38.webp",59308],["assets/ref-39.webp",88312],["assets/ref-4.webp",85300],["assets/ref-40.webp",69740],["assets/ref-41.webp",62528],["assets/ref-42.webp",78160],["assets/ref-43.webp",85008],["assets/ref-44.webp",96144],["assets/ref-45.webp",136280],["assets/ref-46.webp",138632],["assets/ref-47.webp",132320],["assets/ref-48.webp",128264],["assets/ref-49.webp",117648],["assets/ref-5.webp",166040],["assets/ref-50.webp",125696],["assets/ref-51.webp",119560],["assets/ref-52.webp",146876],["assets/ref-53.webp",194004],["assets/ref-54.webp",90504],["assets/ref-55.webp",94968],["assets/ref-56.webp",83292],["assets/ref-57.webp",83168]]],["part-15-1791587de9c29e936bf6.js",[["assets/ref-58.webp",177380],["assets/ref-59.webp",138748],["assets/ref-6.webp",103428],["assets/ref-60.webp",180080],["assets/ref-61.webp",167720],["assets/ref-62.webp",48972],["assets/ref-63.webp",161928],["assets/ref-64.webp",176576],["assets/ref-65.webp",166500],["assets/ref-66.webp",115824],["assets/ref-67.webp",122688],["assets/ref-68.webp",144516],["assets/ref-69.webp",152020],["assets/ref-7.webp",107812],["assets/ref-70.webp",135648],["assets/ref-71.webp",188912],["assets/ref-72.webp",187600],["assets/ref-73.webp",158920],["assets/ref-74.webp",53860],["assets/ref-75.webp",186244],["assets/ref-76.webp",123624],["assets/ref-77.webp",186868],["assets/ref-78.webp",190416],["assets/ref-79.webp",181472],["assets/ref-8.webp",91080],["assets/ref-80.webp",195256],["assets/ref-81.webp",181200],["assets/ref-82.webp",157616],["assets/ref-83.webp",274544],["assets/ref-84.webp",610256],["assets/ref-85.webp",531676],["assets/ref-86.webp",369312],["assets/ref-87.webp",282628],["assets/ref-88.webp",434424],["assets/ref-89.webp",698852],["assets/ref-9.webp",103064],["assets/ref-90.webp",580852],["assets/ref-91.webp",559432],["assets/ref-92.webp",563480],["assets/ref-93.webp",45112],["assets/ref-94.webp",159412],["assets/ref-95.webp",122984],["assets/ref-96.webp",97176],["assets/ref-97.webp",83472],["assets/ref-98.webp",122016],["assets/ref-99.webp",219612],["assets/sc01.jpg",248776],["assets/sc02.jpg",308796],["assets/sc03.jpg",178304],["assets/sc04.jpg",219816],["assets/sc05.jpg",383956],["assets/sc06.jpg",322592],["assets/sc07.jpg",386496],["assets/sc08.jpg",214512],["assets/sc09.jpg",231872]]],["part-16-053887b25f00783d077f.js",[["assets/sc10.jpg",168792],["assets/sc11.jpg",154080],["assets/sc12.jpg",270148],["assets/sc13.jpg",485792],["assets/sc14.jpg",370760],["assets/sc15.jpg",499524],["assets/sc16.jpg",359556],["assets/sc17.jpg",224748],["assets/sc18.jpg",531384],["assets/sc19.jpg",327888],["assets/sc20.jpg",490344],["assets/sc21.jpg",380720],["assets/sc22.jpg",571292],["assets/sc23.jpg",150496],["assets/sc24.jpg",144396],["assets/sc25.jpg",231536],["assets/sc26.jpg",257156],["assets/sc27.jpg",470680],["assets/sc28.jpg",283084],["assets/sc29.jpg",400340],["assets/sc30.jpg",273240],["assets/sc31.jpg",375832],["assets/sc32.jpg",280332],["assets/sc33.jpg",574872],["assets/sc34.jpg",278108],["assets/sc35.jpg",510728],["assets/sc36.jpg",229152],["assets/sc37.jpg",410464],["assets/sc38.jpg",146676],["assets/sc39.jpg",219636],["assets/sc40.jpg",413668]]],["part-17-e754b9e45cf14a02a6c9.js",[["assets/scenes.png",4181732],["assets/stories.png",3673256],["assets/trial-flowers.png",374880],["assets/trial-garnet.png",331188],["assets/trial-sunset.png",331896],["assets/trial-teal.png",344548],["assets/visual-build.webp",160288],["assets/visual-mood.webp",504328]]],["part-18-e4022deac7b19aba01d1.js",[["assets/wardrobe.png",4033616]]]],"app-d0bea5495590f675528f.js")</script>
+})([["part-1-3418d7f7103129b53560.js",[["vision/hands.task",10425476]]],["part-2-bc0a00e9fe280b562cf9.js",[["vision/matte.tflite",21829116]]],["part-3-8ff6e9a9335cd72e6ea6.js",[["vision/objects.tflite",6137060]]],["part-4-3ad70e6b05df8075babd.js",[["vision/pose.task",7703664],["vision/vision_wasm_internal.js",429392]]],["part-5-4dd637928d6a08a0ade8.js",[["vision/vision_wasm_internal.wasm",14871492]]],["part-6-b1c43c553241cbf1fd31.js",[["vision/vision_wasm_nosimd_internal.js",429132]]],["part-7-47bbeaf2f1ee87456164.js",[["vision/vision_wasm_nosimd_internal.wasm",13975200]]],["part-8-5aec0674881d83762b0b.js",[["assets/atelier.png",4235824],["assets/clothes.png",3215520],["assets/coast.png",3473052],["assets/editorial.webp",982556]]],["part-9-faf8d49d9f17478c2a22.js",[["assets/evening-looks.webp",1603000],["assets/evening-poses.webp",1569152],["assets/evening.png",2227220],["assets/faces-core.webp",394684],["assets/faces.png",3279096],["assets/gestures.png",3129276]]],["part-10-abe456bacd1f27768ee2.js",[["assets/guide-413.png",2889272],["assets/guide-413.zip",6627632]]],["part-11-982278fd33c47b3baafb.js",[["assets/guide-425.zip",5143416],["assets/guide-430.png",3809904]]],["part-12-52b7f94d0b85c7bc224e.js",[["assets/guide-430.zip",6542216],["assets/guide-park.png",3582440],["assets/hair-core-0.webp",411400],["assets/hair-core-1.webp",375112],["assets/hands-core-0.webp",295720],["assets/hands-core-1.webp",305280]]],["part-13-8b57ea9d7edb14f8ff44.js",[["assets/heads.png",3103084],["assets/interiors.png",3124808],["assets/light-sheet-0.webp",295328],["assets/light-sheet-1.webp",304908],["assets/light-sheet-2.webp",259040],["assets/light-sheet-3.webp",255492],["assets/light-sheet-4.webp",350348],["assets/light-sheet-5.webp",390848],["assets/lounge.png",1395568],["assets/new-looks.webp",195964],["assets/place-sheet-0.webp",506424],["assets/place-sheet-1.webp",596864],["assets/place-sheet-2.webp",531348],["assets/place-sheet-3.webp",541736],["assets/place-sheet-4.webp",537624]]],["part-14-091fdd1a3d23883afcc3.js",[["assets/place-sheet-5.webp",710964],["assets/poses-core-0.webp",532592],["assets/poses-core-1.webp",582736],["assets/ref-0.webp",155296],["assets/ref-1.webp",205848],["assets/ref-10.webp",145056],["assets/ref-100.webp",121600],["assets/ref-101.webp",148212],["assets/ref-102.webp",71240],["assets/ref-103.webp",92392],["assets/ref-104.webp",152584],["assets/ref-105.webp",156016],["assets/ref-106.webp",274772],["assets/ref-107.webp",112664],["assets/ref-108.webp",30376],["assets/ref-109.webp",134896],["assets/ref-11.webp",176992],["assets/ref-110.webp",341788],["assets/ref-111.webp",126440],["assets/ref-112.webp",70184],["assets/ref-113.webp",126292],["assets/ref-114.webp",108692],["assets/ref-115.webp",100340],["assets/ref-116.webp",86120],["assets/ref-117.webp",137092],["assets/ref-118.webp",89600],["assets/ref-119.webp",92992],["assets/ref-12.webp",164224],["assets/ref-120.webp",19016],["assets/ref-121.webp",135060],["assets/ref-122.webp",106844],["assets/ref-123.webp",34248],["assets/ref-124.webp",122728],["assets/ref-125.webp",89376],["assets/ref-126.webp",141572],["assets/ref-127.webp",150784],["assets/ref-128.webp",132968],["assets/ref-129.webp",131112],["assets/ref-13.webp",191536],["assets/ref-130.webp",85836],["assets/ref-131.webp",42184],["assets/ref-14.webp",96112],["assets/ref-15.webp",127600],["assets/ref-16.webp",102224],["assets/ref-17.webp",112672],["assets/ref-18.webp",136060],["assets/ref-19.webp",146860],["assets/ref-2.webp",219504],["assets/ref-20.webp",200592],["assets/ref-21.webp",158184],["assets/ref-22.webp",139232],["assets/ref-23.webp",229592],["assets/ref-24.webp",201816],["assets/ref-25.webp",232612],["assets/ref-26.webp",82592],["assets/ref-27.webp",59876],["assets/ref-28.webp",66424],["assets/ref-29.webp",128444],["assets/ref-3.webp",231248],["assets/ref-30.webp",149152],["assets/ref-31.webp",91288],["assets/ref-32.webp",96824],["assets/ref-33.webp",89232],["assets/ref-34.webp",76388],["assets/ref-35.webp",78388],["assets/ref-36.webp",61016],["assets/ref-37.webp",117620],["assets/ref-38.webp",59308],["assets/ref-39.webp",88312],["assets/ref-4.webp",85300],["assets/ref-40.webp",69740],["assets/ref-41.webp",62528],["assets/ref-42.webp",78160],["assets/ref-43.webp",85008],["assets/ref-44.webp",96144],["assets/ref-45.webp",136280],["assets/ref-46.webp",138632],["assets/ref-47.webp",132320],["assets/ref-48.webp",128264],["assets/ref-49.webp",117648],["assets/ref-5.webp",166040],["assets/ref-50.webp",125696],["assets/ref-51.webp",119560],["assets/ref-52.webp",146876],["assets/ref-53.webp",194004],["assets/ref-54.webp",90504],["assets/ref-55.webp",94968],["assets/ref-56.webp",83292],["assets/ref-57.webp",83168]]],["part-15-1791587de9c29e936bf6.js",[["assets/ref-58.webp",177380],["assets/ref-59.webp",138748],["assets/ref-6.webp",103428],["assets/ref-60.webp",180080],["assets/ref-61.webp",167720],["assets/ref-62.webp",48972],["assets/ref-63.webp",161928],["assets/ref-64.webp",176576],["assets/ref-65.webp",166500],["assets/ref-66.webp",115824],["assets/ref-67.webp",122688],["assets/ref-68.webp",144516],["assets/ref-69.webp",152020],["assets/ref-7.webp",107812],["assets/ref-70.webp",135648],["assets/ref-71.webp",188912],["assets/ref-72.webp",187600],["assets/ref-73.webp",158920],["assets/ref-74.webp",53860],["assets/ref-75.webp",186244],["assets/ref-76.webp",123624],["assets/ref-77.webp",186868],["assets/ref-78.webp",190416],["assets/ref-79.webp",181472],["assets/ref-8.webp",91080],["assets/ref-80.webp",195256],["assets/ref-81.webp",181200],["assets/ref-82.webp",157616],["assets/ref-83.webp",274544],["assets/ref-84.webp",610256],["assets/ref-85.webp",531676],["assets/ref-86.webp",369312],["assets/ref-87.webp",282628],["assets/ref-88.webp",434424],["assets/ref-89.webp",698852],["assets/ref-9.webp",103064],["assets/ref-90.webp",580852],["assets/ref-91.webp",559432],["assets/ref-92.webp",563480],["assets/ref-93.webp",45112],["assets/ref-94.webp",159412],["assets/ref-95.webp",122984],["assets/ref-96.webp",97176],["assets/ref-97.webp",83472],["assets/ref-98.webp",122016],["assets/ref-99.webp",219612],["assets/sc01.jpg",248776],["assets/sc02.jpg",308796],["assets/sc03.jpg",178304],["assets/sc04.jpg",219816],["assets/sc05.jpg",383956],["assets/sc06.jpg",322592],["assets/sc07.jpg",386496],["assets/sc08.jpg",214512],["assets/sc09.jpg",231872]]],["part-16-053887b25f00783d077f.js",[["assets/sc10.jpg",168792],["assets/sc11.jpg",154080],["assets/sc12.jpg",270148],["assets/sc13.jpg",485792],["assets/sc14.jpg",370760],["assets/sc15.jpg",499524],["assets/sc16.jpg",359556],["assets/sc17.jpg",224748],["assets/sc18.jpg",531384],["assets/sc19.jpg",327888],["assets/sc20.jpg",490344],["assets/sc21.jpg",380720],["assets/sc22.jpg",571292],["assets/sc23.jpg",150496],["assets/sc24.jpg",144396],["assets/sc25.jpg",231536],["assets/sc26.jpg",257156],["assets/sc27.jpg",470680],["assets/sc28.jpg",283084],["assets/sc29.jpg",400340],["assets/sc30.jpg",273240],["assets/sc31.jpg",375832],["assets/sc32.jpg",280332],["assets/sc33.jpg",574872],["assets/sc34.jpg",278108],["assets/sc35.jpg",510728],["assets/sc36.jpg",229152],["assets/sc37.jpg",410464],["assets/sc38.jpg",146676],["assets/sc39.jpg",219636],["assets/sc40.jpg",413668]]],["part-17-e754b9e45cf14a02a6c9.js",[["assets/scenes.png",4181732],["assets/stories.png",3673256],["assets/trial-flowers.png",374880],["assets/trial-garnet.png",331188],["assets/trial-sunset.png",331896],["assets/trial-teal.png",344548],["assets/visual-build.webp",160288],["assets/visual-mood.webp",504328]]],["part-18-e4022deac7b19aba01d1.js",[["assets/wardrobe.png",4033616]]]],"app-b25e4570bdd090ad136c.js")</script>
 </body></html>
