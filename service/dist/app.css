@@ -972,6 +972,18 @@ summary {
   flex-direction: column;
   gap: 12px;
 }
+#guideCompare p {
+  margin: 2px 0;
+  max-height: min(22dvh, 180px);
+  overflow: auto;
+  padding: 8px 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
 .guide-pair {
   display: flex;
   gap: 8px;
@@ -1008,6 +1020,22 @@ summary {
     grid-template-columns: minmax(340px, 4fr) minmax(0, 5fr);
     gap: 22px;
     align-items: start;
+  }
+  #config:has(#guideCompare:not([hidden])) {
+    row-gap: 12px;
+  }
+  #config:has(#guideCompare:not([hidden])) .comfy-text {
+    display: contents;
+  }
+  #config:has(#guideCompare:not([hidden])) .comfy-text > :not(#guideCompare) {
+    grid-column: 2;
+    min-width: 0;
+  }
+  #guideCompare {
+    grid-area: 2 / 1 / span 2;
+  }
+  #guideCompare p {
+    background: var(--light);
   }
   #config:has(#guideInfo:not([hidden])) #pos {
     min-height: clamp(112px, 17dvh, 190px);
