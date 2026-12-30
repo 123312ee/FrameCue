@@ -1,0 +1,188 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync as read } from 'node:fs'
+import { createHash } from 'node:crypto'
+import catalog from '../tools/portraits/packs.json' with { type: 'json' }
+import { direction } from '../src/direction.ts'
+import { firstLook } from '../src/mixes.ts'
+import { readRecipe } from '../src/engine.ts'
+import { poseRig } from '../src/pose3d-rig.ts'
+import { setDials } from '../src/rig-edits.ts'
+import { clearance, chain } from '../src/rig-solve.ts'
+import { gestureLimbs, readGesture } from '../src/rig-import.ts'
+import { portraitGesture, portraitFolders, portraitIndex, searchPortraits } from '../src/portraits.ts'
+import { findPacks, limbLabel } from '../src/portrait-search.mjs'
+import { fitPortrait, suggestedBase, lockedLimbs } from '../src/portrait-pose.ts'
+import { photoControl, photoPrompt, singleFrame, checkedBrief } from '../src/portrait-brief.ts'
+
+const root = new URL('../assets/portraits/', import.meta.url)
+const file = (name) => read(new URL(name, root))
+const rows = portraitIndex(file('index.jsonl').toString()).rows
+function get(id) {
+  const row = rows.find((r) => r.asset_id === id)
+  assert.ok(row)
+  const raw = file(row.files.keypoints)
+  assert.equal(createHash('sha256').update(raw).digest('hex'), row.checksums.keypoints)
+  return { row, pose: portraitGesture(JSON.parse(raw), row), action: file(row.files.action).toString() }
+}
+const seated = get('FC00E79E4D0DA24686'),
+  standing = get('FC7DE71A7AF3B8FDE9')
+const original = firstLook(true)
+test('actual measured limbs agree with catalogue, editor and per-photo combined search', () => {
+  const masks = new Map(
+    catalog.flatMap((p) => {
+      assert.equal(p.limbs.length, p.ids.length)
+      return p.ids.map((id, i) => [id, p.limbs[i]])
+    }),
+  )
+  for (const row of rows) {
+    const { pose } = get(row.asset_id)
+    const mask = gestureLimbs(pose)
+    assert.equal(masks.get(row.asset_id), mask, row.asset_id)
+    if (mask) assert.doesNotThrow(() => readGesture(original, pose))
+    else assert.throws(() => readGesture(original, pose))
+  }
+  const n = (q) => findPacks(catalog, q).reduce((x, m) => x + m.matches.length, 0)
+  assert.equal(n('可导入') + n('仅供参考'), masks.size)
+  assert.equal(n('四肢齐全'), n('双臂可用＋双腿可用'))
+  assert.equal(n('可导入＋仅供参考'), 0)
+  assert.equal(n('泳装＋侧坐＋支撑＋全身＋四肢齐全＋' + seated.row.asset_id), 1)
+  assert.equal(n('R18＋' + seated.row.asset_id), 0)
+  assert.equal(limbLabel(3), '双臂可用')
+  assert.equal(limbLabel(0), '仅供参考')
+  assert.equal(limbLabel(undefined), '')
+  assert.equal(searchPortraits([{ ...seated.row, limbs: 3 }], '双臂可用＋左腿可用').length, 0)
+  assert.equal(searchPortraits([seated.row], '仅供参考').length, 0)
+})
+
+test('a measured side sit retains clothing and setting, uses a seat in three languages and survives a roundtrip', () => {
+  const { pose, row } = seated
+  const start = structuredClone(original),
+    data = structuredClone(pose)
+  const base = suggestedBase(row.action, row.details)
+  assert.equal(base, 'AN01')
+  const next = fitPortrait(start, pose, 15, base)
+  assert.equal(poseRig(next).mode, 'seat')
+  assert.deepEqual(start, original)
+  assert.deepEqual(pose, data)
+  for (const k of ['closet', 'ratio', 'subject', 'portrait']) assert.deepEqual(next[k], start[k])
+  for (const k of ['scene', 'light', 'outfit', 'hair', 'face'])
+    assert.equal(next.parts[k], start.parts[k])
+  const copy = readRecipe(JSON.parse(JSON.stringify(next)))
+  for (const lang of ['zh', 'en', 'sd']) {
+    const text = direction(next, lang, false).motion
+    assert.match(text, lang === 'zh' ? /坐/ : /seat|sitting/i)
+    assert.doesNotMatch(text, /双脚同时离地|airborne/)
+    assert.equal(direction(copy, lang, false).motion, text)
+  }
+})
+test('a supported leg is grounded, airborne and uncertain annotations do not imply contact', () => {
+  const { row, pose } = standing
+  const base = suggestedBase(row.action, row.details)
+  assert.equal(base, 'AA01')
+  const next = fitPortrait(original, pose, 15, base)
+  const rig = poseRig(next)
+  assert.ok(rig.legs.some((leg) => leg.ankle[1] - rig.ground - Math.max(2, clearance(leg.shoe)) <= 2))
+  assert.doesNotMatch(direction(next, 'zh', false).motion, /双脚同时离地/)
+  assert.equal(suggestedBase('空中折叠倒转', ['脚离地', '前一帧站在板上']), '')
+  assert.equal(suggestedBase('水中展臂', ['腿脚和承重点不可见']), '')
+  assert.equal(suggestedBase('仰卧', ['与上一帧相比由站立改为仰卧']), 'EY01')
+  assert.equal(suggestedBase('俯卧右食指抵唇'), 'EZ01')
+  assert.equal(poseRig(fitPortrait(original, pose, 3, 'EZ01')).mode, 'prone')
+})
+test('borrowing one arm keeps all other edits, a pinned leg and incomplete chains are never silently accepted', () => {
+  const { pose } = seated
+  const pinned = { ...original, rig: setDials(original.rig, 'rightLeg', { locked: 1 }) }
+  assert.equal(lockedLimbs(pinned), 4)
+  const next = fitPortrait(pinned, pose, 2)
+  const a = poseRig(pinned),
+    b = poseRig(next)
+  for (const k of ['rightArm', 'rightLeg', 'leftLeg']) assert.deepEqual(chain(b, k), chain(a, k))
+  assert.notDeepEqual(chain(b, 'leftArm'), chain(a, 'leftArm'))
+  assert.equal(lockedLimbs(next), 4)
+  assert.throws(() => fitPortrait(pinned, pose, 4), /脚踝/)
+  assert.throws(() => fitPortrait(pinned, pose, 1, 'AN01'), /脚踝/)
+  assert.throws(() => fitPortrait(original, pose, 3, 'not-a-preset'))
+  const partial = structuredClone(pose),
+    a2 = partial.people[0].pose_keypoints_2d
+  a2[3 * 4 + 2] = 0.54
+  a2[3 * 7] = -1
+  a2.splice(3 * 9, 3, ...a2.slice(3 * 8, 3 * 8 + 3))
+  assert.equal(gestureLimbs(partial), 8)
+  for (const m of [-1, 0, 1, 9, 15, 17, 8.1, NaN]) assert.throws(() => fitPortrait(original, partial, m))
+  assert.doesNotThrow(() => fitPortrait(original, partial, 8))
+})
+
+test('local catalog flags cannot grant fake coverage when a pose checksum fails', async () => {
+  const load = async (damaged, photo) => {
+    const r = { ...seated.row, limbs: 0 }
+    const data = { 'index.jsonl': JSON.stringify(r) }
+    for (const [kind, name] of Object.entries(r.files)) {
+      const bytes = file(name)
+      if ((kind === 'keypoints' && damaged) || (kind === 'original' && photo)) bytes[0] ^= 1
+      data[name] = bytes
+    }
+    return portraitFolders(
+      Object.entries(data).map(([name, bytes]) => {
+        const f = new File([bytes], name.split('/').at(-1))
+        return Object.assign(f, { webkitRelativePath: 'Shots/' + name })
+      }),
+    )
+  }
+  const local = (await load(false)).rows[0]
+  assert.equal(local.limbs, 15)
+  assert.deepEqual(JSON.parse(JSON.stringify(local)), seated.row)
+  assert.equal((await load(true)).rows[0].limbs, 0)
+  assert.equal((await load(false, true)).rows.length, 0)
+})
+
+test('a new editable photo prompt keeps single-frame details, crop, outfit substitutions and no old draft', () => {
+  const { row, action } = seated
+  const from = { ...original, edit: { lang: 'zh', positive: '旧稿不得带出', negative: '' } }
+  const brief = photoPrompt(from, row, action)
+  assert.match(brief, /右掌在右膝外侧平撑台面/)
+  assert.match(brief, /左手指尖与腿面重叠/)
+  assert.ok(brief.includes(row.clothing) && brief.includes(row.scene))
+  assert.doesNotMatch(brief, /上一张|改成|旧稿不得带出|遮挡与画面边界|同时离地/)
+  assert.ok(!brief.includes(row.source.author))
+  const swapped = photoPrompt(from, row, action, true, true)
+  assert.ok(!swapped.includes(row.clothing) && !swapped.includes(row.scene))
+  assert.match(swapped, /右掌在右膝外侧平撑台面/)
+  assert.match(swapped, /横幅单人写真/)
+  assert.equal(
+    singleFrame('托腮。与同组另一张相比，松开右手。\n\n遮挡与画面边界\n右脚在画外。'),
+    '托腮。\n右脚在画外。',
+  )
+  assert.throws(() => checkedBrief('  '))
+  assert.throws(() => checkedBrief('access_token=EXAMPLE'))
+  assert.equal(checkedBrief(' 修改好的一句。 '), '修改好的一句。')
+  assert.equal(from.edit.positive, '旧稿不得带出')
+})
+
+test('portable 2D control comes straight from observed joints, no 3D approximation or empty map', () => {
+  const { pose } = seated,
+    raw = structuredClone(pose)
+  const result = photoControl(pose)
+  assert.equal(Math.max(result.canvas_width, result.canvas_height), 1024)
+  assert.deepEqual(pose, raw)
+  assert.equal(result.people.length, 1)
+  assert.deepEqual(result.people[0].face_keypoints_2d, [])
+  for (const k of ['pose_keypoints_2d', 'hand_left_keypoints_2d', 'hand_right_keypoints_2d']) {
+    const ref = pose.people[0][k],
+      out = result.people[0][k]
+    assert.equal(ref.length, out.length)
+    for (let i = 0; i < out.length; i += 3) {
+      if (ref[i + 2] < 0.55) {
+        assert.deepEqual(out.slice(i, i + 3), [0, 0, 0])
+        continue
+      }
+      assert.ok(Math.abs(out[i] / (result.canvas_width - 1) - ref[i] / (pose.canvas_width - 1)) < 1e-8)
+      assert.ok(
+        Math.abs(out[i + 1] / (result.canvas_height - 1) - ref[i + 1] / (pose.canvas_height - 1)) < 1e-8,
+      )
+      assert.equal(out[i + 2], ref[i + 2])
+    }
+  }
+  raw.people[0].pose_keypoints_2d.fill(0)
+  assert.equal(photoControl(raw), undefined)
+})

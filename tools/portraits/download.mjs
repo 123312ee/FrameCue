@@ -8,14 +8,19 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 import { catalog, install, installed, installMatches, verifiedRows } from './install.mjs'
-import { archiveUrl, findPacks, splitTerms } from '../../src/portrait-search.mjs'
+import { archiveUrl, findPacks, limbLabel, ratingHint, splitTerms } from '../../src/portrait-search.mjs'
 
 export { archiveUrl }
 
 export function packList(query = '') {
   const hits = findPacks(catalog, query)
   const lines = hits.map(({ pack, code, matches }) => {
-    const example = query ? '\n    ' + pack.ids[matches[0]] + ' · ' + pack.cards[matches[0]].action : ''
+    const example = query
+      ? '\n    ' +
+        [pack.ids[matches[0]], pack.cards[matches[0]].action, limbLabel(pack.limbs?.[matches[0]])]
+          .filter(Boolean)
+          .join(' · ')
+      : ''
     return (
       [
         code,
@@ -37,7 +42,7 @@ export function packList(query = '') {
         ' 个分包，整包解压合计约 ' +
         Math.ceil(size / 1024 ** 2) +
         ' MiB。'
-      : '没有匹配的分包，试试减少关键词。',
+      : '没有匹配的分包。' + (ratingHint(query) || '试试减少关键词。'),
     '仅查询本地目录，未下载文件。',
   ].join('\n')
 }

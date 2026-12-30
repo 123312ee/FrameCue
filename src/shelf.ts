@@ -193,7 +193,11 @@ export function cards(ctx: Context): Card[] {
       hint: isStudy(p.id) ? '素人感 手机随拍 ' + casts[castFor(p.id)] : undefined,
       active: s.target === 'all' && matchesRig(r, p),
       art: () => photoThumb(p.id, night) || poseArt(privateShelf, i),
-      take: () => borrow(r, applyRigPreset(change(r, { frame: 1, angle: 0 }), p), s.target),
+      take: () => {
+        // Only the destination owns ankle locks. A donor may supply just an arm or the head.
+        const donor = change({ ...r, rig: undefined }, { frame: 1, angle: 0 })
+        return borrow(r, applyRigPreset(donor, p), s.target)
+      },
     }))
   if (key === 'hands') {
     const chosen = selectedHand(r.rig?.[s.hand] ?? {})?.id

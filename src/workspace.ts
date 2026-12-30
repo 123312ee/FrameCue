@@ -24,6 +24,7 @@ import {
 } from './engine.ts'
 import { shuffled, type Mix } from './mix.ts'
 import { actionParts, type Part } from './catalog.ts'
+import { hasLockedAnkle } from './rig-edits.ts'
 import { unsafeText } from './plan-options.ts'
 import { selectEntry, shuffleWithCards, type Pack } from './packs.ts'
 import { catalog } from './library.ts'
@@ -47,7 +48,11 @@ export function fixed(locks: Locks) {
 const choice = <T>(list: T[], rng: () => number) => list[Math.floor(rng() * list.length)]
 export function surprise(r: Recipe, pack: Pack, night: boolean, locks: Locks, rng = Math.random) {
   if (locks.size === 4) throw Error('先解锁一个分类，再换搭配')
+  const ankleLocked = hasLockedAnkle(r)
+  if (ankleLocked) locks = new Set(locks).add('pose')
   const keys = fixed(locks)
+  // Changing body proportions also moves the ankle even with identical joint offsets.
+  if (ankleLocked) keys.add('build')
   if (!night && rng() < 0.66) {
     const fresh = shuffleWithCards(r, pack, keys, rng)
     if (!locks.has('outfit')) return respectPins(r, fresh)
@@ -74,6 +79,7 @@ export function surprise(r: Recipe, pack: Pack, night: boolean, locks: Locks, rn
 }
 export function nightBatch(r: Recipe, locks: Locks, mode: Mix, rng = Math.random) {
   const pinned = new Set(locks)
+  if (hasLockedAnkle(r)) pinned.add('pose')
   for (const k of ['outfit', 'pose', 'scene'] as const) if (mode !== 'all' && mode !== k) pinned.add(k)
   if (pinned.has('outfit') && pinned.has('pose') && pinned.has('scene')) return []
   const key = (x: Recipe) => prompt({ ...x, edit: undefined }).positive

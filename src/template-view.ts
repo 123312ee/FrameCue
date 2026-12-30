@@ -43,6 +43,7 @@ const display = (r: Template, raw?: boolean) =>
   photoThumb(r.pose.id, r.night, raw) || poseArt(r.night, r.which)
 const pieces = (r: Template, count = 10) =>
   garmentStrip(r.clothing.slice(0, count).map((g) => pieceFor(g.id)))
+const garmentNames = (r: Template) => r.clothing.map((g) => g.name).join(' · ')
 const options = (list: string[]) => Object.fromEntries(list.map((v) => [v, v]))
 const batch = 24
 // Keep the last applied selection while this tab is open. Private and day
@@ -158,11 +159,12 @@ export function openGallery(
         .join('') +
       action('reset', '清空筛选', 'plain', 'RotateCcw')
   }
-  const details = () => {
+  const details = (keepPosition = false) => {
     if (!selected) {
       preview.innerHTML = '<div class="tempty">选一张模板，查看动作和搭配</div>'
       return
     }
+    const scroll = keepPosition && preview.querySelector('.tinfo')?.scrollTop
     const t = selected,
       m = modelAt(t.pose.id, night)
     const original = !!m?.frame && (raw ?? true)
@@ -174,7 +176,7 @@ export function openGallery(
       ? '换装方案'
       : m?.custom
         ? '个人参考'
-        : t.cast >= 0
+        : m && t.cast >= 0
           ? '原创 AI 样片'
           : t.platform !== '原创'
             ? '动作参考 · ' + t.platform
@@ -186,17 +188,15 @@ export function openGallery(
       (t.via ? link(t.via, '动作灵感 · ' + t.platform) : '') +
       (m?.link && m.link !== t.via ? link(m.link, '图片来源') : '')
     const appear = t.cast >= 0 ? casts[t.cast] : p.look.hair
-    const note = m?.custom
-      ? '本机替换的动作参考。'
-      : !m
-        ? '动作示意图'
-        : t.variation
-          ? '原图示意动作，换装请看下方单品。'
-          : m?.name === '同类动作'
-            ? '同类动作参考，手脚位置以动作说明为准。'
-            : t.cast >= 0
-              ? '22 岁亚洲成年女性 · AI 创作'
-              : '图片示意动作，搭配以所选单品为准。'
+    const note = !m
+      ? '动作示意图 · 服装以上方单品为准'
+      : m.custom
+        ? '本机动作参考 · 服装以上方单品为准'
+        : m.name === '同类动作'
+          ? '同类动作参考 · 请以动作说明和上方单品为准'
+          : t.variation || t.cast < 0
+            ? '仅参考图中动作 · 服装以上方单品为准'
+            : '22 岁亚洲成年女性 · AI 创作'
     const show = (cmd: Portion, label: string) =>
       action(cmd, label, cmd === 'all' ? 'primary' : 'secondary', cmd === 'all' ? 'Check' : undefined)
     preview.innerHTML =
@@ -208,22 +208,24 @@ export function openGallery(
       safe(by) +
       '</small>' +
       action('heart', fav(t) ? '已收藏' : '收藏', fav(t) ? 'liked quiet' : 'quiet', 'Heart', fav(t)) +
+      '</div><div class="tname"><h3>' +
+      safe(t.title) +
+      '</h3>' +
+      (night && !related ? action('more', '同动作换装', 'plain', 'Shirt') : '') +
       '</div>' +
-      '<div class="tbanner">' +
+      pieces(t) +
+      '<p class="tfabrics">' +
+      safe(garmentNames(t)) +
+      '</p><div class="tcaption"><span>' +
+      (showFace ? '人像只参考五官和发型' : note) +
+      '</span>' +
+      (canPack ? action('kit', '参考包 ZIP', 'plain', 'Download') : '') +
+      '</div><div class="tbanner">' +
       (face && showFace ? photoThumb('portrait' + t.cast, true) : display(t, original)) +
       (face
         ? action('face', showFace ? '看动作' : '看人像', 'overlay skin', 'UserRound', showFace)
         : '') +
       (m?.frame && !showFace ? action('raw', original ? '看抠图' : '看原景', 'overlay', 'Image') : '') +
-      '</div>' +
-      '<div class="tcaption"><span>' +
-      (showFace ? '人像只参考五官和发型' : note) +
-      '</span>' +
-      (canPack ? action('kit', '参考包 ZIP', 'plain', 'Download') : '') +
-      '</div><div class="tname"><h3>' +
-      safe(t.title) +
-      '</h3>' +
-      (night ? action('more', '同动作换装', 'plain', 'Shirt') : '') +
       '</div><p class="tmeta">' +
       safe([appear, p.look.frame, p.ratio, fields.style[t.style].name].filter(Boolean).join(' · ')) +
       '</p>' +
@@ -236,10 +238,6 @@ export function openGallery(
       ' · ' +
       safe(p.look.angle) +
       '</div></div>' +
-      pieces(t) +
-      '<p class="tfabrics">' +
-      safe(t.clothing.map((d) => d.name).join(' · ')) +
-      '</p>' +
       '<details ' +
       (t.cast >= 0 ? 'open' : '') +
       '><summary>动作说明</summary><p>' +
@@ -261,6 +259,7 @@ export function openGallery(
       show('outfit', '只换衣服') +
       show('all', '整套套用') +
       '</div>'
+    if (scroll) $('#tpreview .tinfo').scrollTop = scroll
   }
   const paint = (prefer?: Template) => {
     const count = Math.ceil(rows.length / batch)
@@ -270,15 +269,16 @@ export function openGallery(
     raw = undefined
     showFace = false
     const poses = new Set(rows.map((t) => t.pose.id)).size
-    const summary = related
-      ? '同一动作 · 1 套原搭配和 9 套换装'
-      : rows.length === total && source.value === initial && night
-        ? '每个动作另有 9 套换装'
-        : star
-          ? '我的收藏'
-          : poses === rows.length
-            ? '共 ' + poses + ' 个动作'
-            : poses + ' 个动作'
+    const summary =
+      related && selected
+        ? '同动作换装 · ' + selected.pose.name
+        : rows.length === total && source.value === initial && night
+          ? '每个动作另有 9 套换装'
+          : star
+            ? '我的收藏'
+            : poses === rows.length
+              ? '共 ' + poses + ' 个动作'
+              : poses + ' 个动作'
     $('#tsummary').innerHTML =
       '<b>' +
       rows.length +
@@ -286,25 +286,34 @@ export function openGallery(
       safe(summary) +
       '</span>' +
       action('reset', '重置', night && !related ? 'plain clear-small' : 'plain')
+    list.classList.toggle('related', !!related)
     list.innerHTML =
       items
         .map((t) => {
-          const kind = t.variation ? presets[t.variation] : t.via ? t.platform : ''
-          const sub = t.variation ? t.clothing[0].name : t.pose.name
+          const outfit = !!related || !!t.variation
+          const kind = outfit ? presets[t.variation] : t.via ? t.platform : ''
+          const scene = t.setting ?? t.scene.data.name
+          const label = outfit ? [garmentNames(t), t.title, scene].join(' · ') : ''
+          const sub = outfit
+            ? t.clothing.length + ' 件 · ' + (related ? scene : t.pose.name)
+            : t.pose.name === t.title
+              ? scene
+              : t.pose.name
           return (
             '<button class="tcard" data-t="pick:' +
             t.id +
             '" aria-pressed="' +
             (t === selected) +
-            '"><span class="tart">' +
-            display(t, t.cast >= 0 ? true : undefined) +
+            '"' +
+            (label ? ' aria-label="' + safe(label) + '"' : '') +
+            '><span class="tart">' +
+            (outfit ? pieces(t, 3) : display(t, t.cast >= 0 ? true : undefined)) +
             (kind ? '<small>' + kind + '</small>' : '') +
             (fav(t) ? '<i class="liked">' + icon('Heart', 14) + '</i>' : '') +
-            (t.variation ? pieces(t, 1) : '') +
             '</span><b>' +
-            safe(t.title) +
+            safe(outfit ? t.clothing[0].name : t.title) +
             '</b><span>' +
-            safe(sub === t.title ? (t.setting ?? t.scene.data.name) : sub) +
+            safe(sub) +
             '</span></button>'
           )
         })
@@ -434,7 +443,7 @@ export function openGallery(
       if (!selected) return
       if (cmd === 'face') {
         showFace = !showFace
-        return details()
+        return details(true)
       }
       if (cmd === 'kit') {
         el.setAttribute('disabled', '')
@@ -445,7 +454,7 @@ export function openGallery(
       }
       if (cmd === 'raw') {
         raw = !(raw ?? true)
-        return details()
+        return details(true)
       }
       if (cmd === 'more') {
         reset()
@@ -460,7 +469,7 @@ export function openGallery(
         if (fav(selected))
           card.insertAdjacentHTML('beforeend', '<i class="liked">' + icon('Heart', 14) + '</i>')
         else card.querySelector('.liked')?.remove()
-        details()
+        details(true)
         if (app.notice) {
           toast(app.notice)
           app.notice = ''

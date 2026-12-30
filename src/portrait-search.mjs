@@ -93,11 +93,37 @@ export function ratingHint(query) {
     ? '仅匹配有来源分级证据的作品。模特成年或穿着泳装不代表作品有成人分级。'
     : ''
 }
-export function matchesPhoto(r, terms, raw, id = r.asset_id) {
+
+// A bit describes a measured, continuous shoulder–elbow–wrist or
+// hip–knee–ankle chain in anatomical COCO order. Unknown is not zero.
+export const limbNames = ['右臂', '左臂', '右腿', '左腿']
+const needs = new Map([
+  ['四肢齐全', 15],
+  ['双臂可用', 3],
+  ['双腿可用', 12],
+  ...limbNames.map((name, i) => [name + '可用', 1 << i]),
+])
+export const fitFilters = ['可导入', ...needs.keys(), '仅供参考']
+export function fits(mask, term) {
+  if (!Number.isInteger(mask) || mask < 0 || mask > 15) return false
+  if (term === '可导入') return mask !== 0
+  if (term === '仅供参考') return mask === 0
+  const need = needs.get(term)
+  return need !== undefined && (mask & need) === need
+}
+export function limbLabel(mask) {
+  if (mask === 0) return '仅供参考'
+  if (!fits(mask, '可导入')) return ''
+  if (mask === 15) return '四肢齐全'
+  const names = limbNames.filter((_, i) => mask & (1 << i))
+  return names.join('、').replace('右臂、左臂', '双臂').replace('右腿、左腿', '双腿') + '可用'
+}
+export function matchesPhoto(r, terms, raw, id = r.asset_id, mask) {
   const text = token(raw)
   const s = shoot(r, id)
   const { angle, elevation, distance } = portraitCamera(r)
   return terms.every((q) => {
+    if (fitFilters.includes(q)) return fits(mask, q)
     if (q === 'r18') return !!rating(s)
     if (q === 'r19') return rating(s) === '19+'
     if (q === '未分级' || q === '未见成人分级') return !!s && !rating(s)
@@ -141,6 +167,7 @@ export function findPacks(catalog, query = '') {
           filters,
           [id, r.series_id, r.action, r.clothing, r.scene, r.view, r.framing, r.terms].join(' '),
           id,
+          pack.limbs?.[i],
         )
       )
         matches.push(i)

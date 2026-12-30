@@ -1,4 +1,8 @@
 import {
+  fitFilters,
+  fits,
+  limbLabel,
+  limbNames,
   matchesPhoto,
   portraitCamera,
   ratingHint,
@@ -7,7 +11,12 @@ import {
   viewGroups,
   distances,
 } from './portrait-search.mjs'
-import { openPackDirectory } from './portraitPacks.ts'
+import { catalogLimbs, openPackDirectory } from './portraitPacks.ts'
+import { gestureLimbs } from './rig-import.ts'
+import { fitPortrait, lockedLimbs, poseBases, suggestedBase } from './portrait-pose.ts'
+import { checkedBrief, photoControl, photoPrompt, savePhotoGuide } from './portrait-brief.ts'
+import type { Recipe } from './engine.ts'
+import type { Target } from './mixes.ts'
 import { scanBitmap } from './scan-preview.mjs'
 import { safe, standalone } from './assets.ts'
 import { $, copy, dialog, icon, panel, select, toast, type Icon } from './ui.ts'
@@ -24,6 +33,7 @@ const parts = Object.keys(attachments) as Part[]
 const layers = { original: '原片', cutout: '抠图', skeleton: '骨架', overlay: '叠加' }
 type Layer = keyof typeof layers
 type RecordRow = {
+  limbs?: number
   asset_id: string
   series_id: string
   frame_index: number | null
@@ -147,6 +157,8 @@ function parseIndex(text: string, files: Map<string, File> | undefined, merging:
         })
       )
         throw Error()
+      // Never trust a suitability flag in a third-party index.
+      delete r.limbs
       rows.push(r)
       seen.add(r.asset_id)
     } catch {
@@ -170,7 +182,7 @@ function folder(s: string) {
   )
 }
 
-async function hashPhoto(file: File) {
+async function hashPhoto(file: Blob) {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
@@ -259,6 +271,7 @@ export async function portraitFolders(
   const copies = new Map<string, RecordRow[]>()
   let duplicates = 0
   for (const { row, prefix } of records) {
+    signal?.throwIfAborted()
     const sha = digests.get(row)
     if (globalThis.crypto?.subtle && !sha) continue
     if (conflicts.has(row.asset_id)) {
@@ -280,6 +293,15 @@ export async function portraitFolders(
       continue
     }
     if (sha) primary.set(sha, row)
+    const poseFile = entries.get(prefix + row.files.keypoints)!
+    let measured = 0
+    try {
+      measured = gestureLimbs(await checkedGesture(row, poseFile))
+    } catch {
+      // Preserve the photo and caption for review even with unusable joints.
+    }
+    // This is a session hint, never an addition to a user's original manifest.
+    Object.defineProperty(row, 'limbs', { value: measured })
     rows.push(row)
     for (const k of parts) files.set(row.files[k], entries.get(prefix + row.files[k])!)
   }
@@ -320,6 +342,8 @@ export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<s
       ]
         .flat()
         .join(' '),
+      r.asset_id,
+      r.limbs,
     )
   })
 }
@@ -378,6 +402,17 @@ export function portraitGesture(input: unknown, row?: RecordRow) {
   return { canvas_width, canvas_height, people: [person] }
 }
 
+async function checkedGesture(r: RecordRow, file: Blob) {
+  if (file.size > 2 * 1024 ** 2) throw Error('关键点文件过大，请检查格式。')
+  if (
+    globalThis.crypto?.subtle &&
+    r.checksums?.keypoints &&
+    (await hashPhoto(file)) !== r.checksums.keypoints.toLowerCase()
+  )
+    throw Error('关键点文件摘要不符，请核对标注。')
+  return portraitGesture(JSON.parse(await file.text()), r)
+}
+
 const control = (op: string, label: string, symbol?: Icon, cls = '') =>
   '<button type="button" data-rp="' +
   safe(op) +
@@ -415,7 +450,12 @@ type Album = {
   urls: Map<string, string>
 }
 
-export function openPortraits(prepare: (pose: unknown) => () => void) {
+export function openPortraits(
+  recipe: Recipe,
+  locked: boolean,
+  targetParts: Target,
+  importRecipe: (next: Recipe, sourceBase: string, parts: string[]) => void,
+) {
   panel(
     '真人动作参考',
     '<div class="rp-tools"><label class="rp-query">' +
@@ -508,8 +548,8 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       URL.revokeObjectURL(preview)
     }
   }
-  async function read(file: string) {
-    if (album.files) return album.files.get(file)!.text()
+  async function readFile(file: string): Promise<Blob> {
+    if (album.files) return album.files.get(file)!
     const res = await fetch(href(file), {
       mode: 'same-origin',
       redirect: 'error',
@@ -517,7 +557,10 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       signal: controller.signal,
     })
     if (!res.ok) throw Error('无法读取 ' + file)
-    return res.text()
+    return res.blob()
+  }
+  async function read(file: string) {
+    return (await readFile(file)).text()
   }
   function message(title: string, body: string) {
     root.classList.remove('show-photo')
@@ -574,11 +617,19 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
             .join(' · ')
         : pickHint
       all = library.rows
+      if (!local) for (const r of all) r.limbs = catalogLimbs(r.asset_id)
       invalid = local ? 0 : library.invalid
       $('.rp-filters').innerHTML =
         choices(all, 'theme_zh', '全部题材') +
         choices(all, 'view', '全部机位') +
-        choices(all, 'framing', '全部景别')
+        choices(all, 'framing', '全部景别') +
+        select(
+          'rp-fit',
+          '可用部位',
+          Object.fromEntries(['', ...fitFilters].map((f) => [f, f || '可用部位'])),
+          '',
+          'inline',
+        )
       query.value = ''
       layer = 'original'
       const requested = local?.aliases.get(target ?? '') ?? target
@@ -613,24 +664,157 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       if (row.occlusion && value.includes(row.occlusion))
         for (const note of detail.querySelectorAll('.rp-occlusion')) note.remove()
       $<HTMLButtonElement>('[data-rp="copy"]').disabled = false
+      $<HTMLButtonElement>('[data-rp="compose"]').disabled = false
+      updateBrief()
     } catch {
       if (p.isConnected) p.textContent = '无法读取动作文字，请核对当前目录。'
     }
   }
-  // Run the editor's actual fit check once. A close-up can be a useful
-  // reference even when it contains no complete arm or leg to import.
+  // Local to the open dialog. A change of photograph or substitution must
+  // never silently replace a hand-edited draft or send it to a service.
+  const drafts = new WeakMap<RecordRow, Map<string, string>>()
+  let composing = false,
+    swapOutfit = false,
+    swapScene = false
+  let controlMap: ReturnType<typeof photoControl>
+  const choiceKey = () => Number(swapOutfit) + ':' + Number(swapScene)
+  function updateBrief() {
+    const r = rows[at],
+      box = $('.rp-brief'),
+      raw = $('.rp-action')
+    const show = composing && !$<HTMLButtonElement>('[data-rp="compose"]').disabled
+    box.hidden = !show
+    raw.hidden = show
+    for (const el of root.querySelectorAll<HTMLButtonElement>('.rp-tabs [data-rp]'))
+      el.ariaPressed = String((el.dataset.rp === 'compose') === show)
+    if (!show) return
+    const text = $<HTMLTextAreaElement>('.rp-brief textarea')
+    const switches = box.querySelectorAll<HTMLInputElement>('input')
+    switches[0].checked = swapOutfit
+    switches[1].checked = swapScene
+    for (const field of switches)
+      field.onchange = () => {
+        swapOutfit = switches[0].checked
+        swapScene = switches[1].checked
+        updateBrief()
+      }
+    const key = choiceKey()
+    const saved = drafts.get(r)?.get(key)
+    const refresh = $<HTMLButtonElement>('[data-rp="redraft"]')
+    refresh.disabled = saved === undefined
+    text.oninput = () => {
+      if (!drafts.has(r)) drafts.set(r, new Map())
+      drafts.get(r)!.set(key, text.value)
+      refresh.disabled = false
+    }
+    try {
+      text.value = saved ?? photoPrompt(recipe, r, raw.textContent || '', swapOutfit, swapScene)
+    } catch {
+      text.value = saved ?? ''
+      text.placeholder = '无法组合此条说明，可直接输入提示词。'
+    }
+    updateGuide()
+  }
+  function updateGuide() {
+    const download = $<HTMLButtonElement>('[data-rp="guide"]')
+    download.disabled = !controlMap
+    $('.rp-brief small').textContent = controlMap
+      ? '按照片取景，含提示词、黑底骨架、OpenPose JSON 和署名。' +
+        controlMap.canvas_width +
+        ' × ' +
+        controlMap.canvas_height +
+        '，不含原片。'
+      : '没有可绘制的身体连线，仍可编辑和复制提示词。'
+  }
+  // Body chains are independently selectable. Camera and support presets
+  // are a separate choice: borrowing an arm must not silently move the legs.
   let apply: (() => void) | undefined
   async function checkPose(row: RecordRow) {
     const button = $<HTMLButtonElement>('[data-rp="apply"]')
     const info = $('.rp-use small')
     button.disabled = true
     apply = undefined
+    controlMap = undefined
     try {
-      const data = await read(row.files.keypoints)
+      const pose = await checkedGesture(row, await readFile(row.files.keypoints))
       if (!current() || !button.isConnected) return
-      apply = prepare(portraitGesture(JSON.parse(data), row))
-      button.disabled = false
-      info.textContent = '只拟合可见四肢，保留当前造型。'
+      controlMap = photoControl(pose)
+      updateGuide()
+      const measured = gestureLimbs(pose),
+        pinned = lockedLimbs(recipe)
+      const possible = measured & ~pinned
+      if (!measured)
+        throw Error(
+          controlMap
+            ? '只检出局部关节。可以在「绘图提示词」里导出平面姿态包。'
+            : '没有完整的肩肘腕或髋膝踝。可参考原片或编辑提示词。',
+        )
+      if (locked) throw Error('请先在工作台解锁动作。')
+      if (!possible) throw Error('可用的腿已固定。请先在工作台解锁脚踝。')
+      const suggested = pinned ? '' : suggestedBase(row.action, row.details)
+      const wanted =
+        targetParts === 'all'
+          ? possible
+          : (['rightArm', 'leftArm', 'rightLeg', 'leftLeg'] as const).reduce(
+              (n, key, i) =>
+                (Array.isArray(targetParts) ? targetParts : [targetParts]).includes(key)
+                  ? n | (1 << i)
+                  : n,
+              0,
+            ) & possible
+      const choices = $('.rp-chain')
+      choices.innerHTML =
+        '<div role="group" aria-label="按人物自身左右选择导入部位">' +
+        limbNames
+          .map((label, i) => {
+            const bit = 1 << i
+            const reason = !(measured & bit) ? '关节不全' : pinned & bit ? '脚踝已锁定' : ''
+            return (
+              '<label' +
+              (reason ? ' title="' + reason + '"' : '') +
+              '><input type="checkbox" value="' +
+              bit +
+              '"' +
+              (wanted & bit ? ' checked' : '') +
+              (reason ? ' disabled' : '') +
+              '>' +
+              label +
+              '</label>'
+            )
+          })
+          .join('') +
+        '</div>' +
+        (pinned ? '' : select('rp-base', '基础姿势', poseBases, targetParts === 'all' ? suggested : ''))
+      const pick = choices.querySelector('select')
+      function update() {
+        const selected = [...choices.querySelectorAll<HTMLInputElement>('input:checked')].reduce(
+          (n, e) => n | Number(e.value),
+          0,
+        )
+        const base = pick?.value ?? ''
+        apply = undefined
+        button.disabled = true
+        try {
+          if (!selected) throw Error('请勾选要导入的手臂或腿。头部和躯干无法单独拟合。')
+          const next = fitPortrait(recipe, pose, selected, base)
+          const labels = limbNames.filter((_, i) => selected & (1 << i))
+          apply = () => importRecipe(next, base, labels)
+          button.disabled = false
+          info.textContent = base
+            ? '未选部位沿用「' + poseBases[base] + '」预设。保留人物、衣服和场景。'
+            : pinned
+              ? '已保留固定脚踝和其他未选部位。'
+              : '保留当前姿势，只拟合勾选部位。左右以人物自身为准。'
+        } catch (err) {
+          info.textContent = err instanceof Error ? err.message : '无法拟合所选部位。'
+        }
+      }
+      choices.onchange = (event) => {
+        event.stopPropagation()
+        if (pick && event.target instanceof HTMLInputElement) pick.value = ''
+        update()
+      }
+      update()
     } catch (error) {
       if (!current() || !button.isConnected) return
       button.textContent = '仅供参考'
@@ -783,10 +967,20 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       safe([r.view, r.framing, r.scene, shootLabel(r)].filter(Boolean).join(' · ')) +
       '</p>' +
       sequence(r) +
-      '<div class="line"><b>动作说明</b>' +
+      '<div class="line"><div class="rp-tabs segment" role="group" aria-label="文字内容">' +
+      control('description', '动作说明') +
+      control('compose', '绘图提示词') +
+      '</div>' +
       control('copy', '复制', 'Copy', 'plain') +
       '</div>' +
       '<p class="rp-action" aria-live="polite">正在读取…</p>' +
+      '<div class="rp-brief" hidden><div><label><input type="checkbox">用我的穿搭</label>' +
+      '<label><input type="checkbox">用我的场景</label></div>' +
+      '<textarea aria-label="单张照片绘图提示词" rows="10" spellcheck="false"></textarea>' +
+      '<div>' +
+      control('guide', '导出姿态包', 'Download', 'quiet') +
+      control('redraft', '恢复自动稿', undefined, 'plain') +
+      '</div><small></small></div>' +
       '<dl class="rp-notes">' +
       (r.clothing ? '<dt>穿搭</dt><dd>' + safe(r.clothing) + '</dd>' : '') +
       (r.occlusion
@@ -822,10 +1016,13 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       '<b>下载文件</b><div class="rp-downloads">' +
       links +
       '</div></div>' +
-      '<div class="rp-use">' +
+      '<div class="rp-use"><div class="rp-chain"></div>' +
       control('apply', '导入姿态', 'PersonStanding', 'primary') +
       '<small aria-live="polite">正在检查可用关节…</small></div></div>'
     $<HTMLButtonElement>('[data-rp="copy"]').disabled = true
+    $<HTMLButtonElement>('[data-rp="compose"]').disabled = true
+    $<HTMLButtonElement>('[data-rp="description"]').ariaPressed = 'true'
+    $<HTMLButtonElement>('[data-rp="guide"]').disabled = true
     detail.scrollTop = 0
     void viewer()
     void caption(r, $('.rp-action'))
@@ -860,7 +1057,11 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
           safe(r.title) +
           '</b><small>' +
           safe([r.action === r.title ? r.framing : r.action, r.view].filter(Boolean).join(' · ')) +
-          '</small></button>',
+          '</small>' +
+          (limbLabel(r.limbs)
+            ? '<small class="rp-fit" data-ready="' + !!r.limbs + '">' + limbLabel(r.limbs) + '</small>'
+            : '') +
+          '</button>',
       )
       .join('')
     const scans = list.querySelectorAll<HTMLImageElement>('img[data-scan]')
@@ -901,8 +1102,11 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
     rows = searchPortraits(series ? portraitSeries(all, series) : all, query.value, album.copies)
     for (const el of root.querySelectorAll<HTMLSelectElement>('.rp-filters select')) {
       if (clear) el.value = ''
-      const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing'
-      if (el.value) rows = rows.filter((r) => cameraChoice(r, field, el.value))
+      const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing' | 'fit'
+      if (el.value)
+        rows = rows.filter((r) =>
+          field === 'fit' ? fits(r.limbs, el.value) : cameraChoice(r, field, el.value),
+        )
     }
     if (!rows.length) {
       if (all.length)
@@ -979,8 +1183,33 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
         box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2
         return
       }
+      case 'compose':
+      case 'description':
+        composing = kind === 'compose'
+        return updateBrief()
+      case 'redraft':
+        drafts.get(rows[at])?.delete(choiceKey())
+        return updateBrief()
+      case 'guide':
+        if (controlMap) {
+          b.disabled = true
+          try {
+            await savePhotoGuide(
+              rows[at],
+              controlMap,
+              $<HTMLTextAreaElement>('.rp-brief textarea').value,
+            )
+          } finally {
+            if (b.isConnected) b.disabled = false
+          }
+        }
+        return
       case 'copy':
-        return copy($('.rp-action').textContent || '')
+        return copy(
+          composing
+            ? checkedBrief($<HTMLTextAreaElement>('.rp-brief textarea').value)
+            : $('.rp-action').textContent || '',
+        )
       case 'link':
         return copy(
           location.origin + location.pathname + '#portraits=' + encodeURIComponent(rows[at].asset_id),
@@ -1002,7 +1231,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
   }
   root.onchange = (e) => {
     e.stopPropagation()
-    if (e.target instanceof HTMLSelectElement) filter()
+    if (e.target instanceof HTMLSelectElement && e.target.closest('.rp-filters')) filter()
   }
   let timer = 0
   query.oninput = () => {

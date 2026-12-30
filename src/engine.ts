@@ -38,6 +38,7 @@ import {
   type Client,
 } from './plan-options.ts'
 import { keywords, poseTags, cameraTags } from './tags.ts'
+import { placeLightTag } from './places.ts'
 import { outfitText, cropRank, isDetail } from './wardrobe.ts'
 import { studioJoints, effectiveFrame, buildPhrase, eyesOutOfView } from './drawing.ts'
 import { warning, need, type Context } from './support.ts'
@@ -1262,6 +1263,14 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
     lighting || cast,
     notesFor(r, lang, 'fill'),
   )
+  if (tags && natural) {
+    // Older saved paragraph edits match the scene before its light tag was added.
+    const script = r.script
+    const manual =
+      script?.lang === 'sd' && script.edits.scene != null && script.source.scene === scene.text
+    const tag = placeLightTag(env)
+    if (tag && !manual) scene.text += ', ' + tag
+  }
   const shoot =
     !r.styling?.camera &&
     custom?.shot === p.frame &&

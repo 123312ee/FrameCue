@@ -77,6 +77,12 @@ export const isArm = (section: RigPart): section is 'leftArm' | 'rightArm' =>
   section === 'leftArm' || section === 'rightArm'
 export const isLeg = (section: RigPart): section is 'leftLeg' | 'rightLeg' =>
   section === 'leftLeg' || section === 'rightLeg'
+export function hasLockedAnkle(r: Recipe) {
+  return !!(r.rig?.leftLeg?.locked || r.rig?.rightLeg?.locked)
+}
+export function requireFreeAnkles(r: Recipe) {
+  if (hasLockedAnkle(r)) throw Error('请先解锁脚踝，再套用全身动作')
+}
 export const sideIndex = (key: Limb) => (key === 'leftLeg' || key === 'leftArm' ? 1 : 0)
 const limbKeys = ['dx', 'dy', 'dz', 'twist', 'yaw', 'tilt', 'roll'] as const
 export const fingerDials = [...digits, 'splay', 'thumbYaw', 'opposition', 'touch'] as const

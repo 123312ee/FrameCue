@@ -16,7 +16,7 @@ import { canvasFor, guideImages } from './shot-guide.ts'
 import { detailInput, extendPrompt } from './brief.ts'
 import { $, dialog, select, btn, panel, toast } from './ui.ts'
 import { type Language } from './engine.ts'
-import { localTags } from './direction.ts'
+import { localDraft } from './generation-draft.ts'
 import { ratios } from './catalog.ts'
 
 const loopback =
@@ -151,15 +151,12 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
       seed: crypto.getRandomValues(new Uint32Array(1))[0],
     })
     const control = previewPoseModel(models, base.checkpoint)
-    const tags = (lang === 'zh' || lang === 'sd') && f.work.recipe.edit?.lang !== lang
-    const text = f.text(tags ? 'sd' : lang)
+    const text = localDraft(f, lang)
     panel(
       title,
       '<div id="config" class="controls"><p class="caption">' +
         safe(device) +
-        ' · 单张低显存预设' +
-        (tags ? ' · SD 英文标签，优先还原穿搭' : '') +
-        '</p>' +
+        ' · 单张低显存预设</p>' +
         select('checkpoint', '基础模型', options(models.checkpoint, false), base.checkpoint) +
         select(
           'quality',
@@ -189,8 +186,11 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
         numberField('seed', '种子', base.seed) +
         numberField('denoise', '重绘强度', base.denoise) +
         '</details>' +
+        '<p class="caption">' +
+        safe(text.notice) +
+        '生成和导出工作流均使用下方可编辑的正面、负面提示词。</p>' +
         '<label>正面提示词<textarea id="pos" rows="4">' +
-        safe(tags ? localTags(text) : text.positive) +
+        safe(text.positive) +
         '</textarea></label><label>负面提示词<textarea id="neg" rows="2">' +
         safe(text.negative) +
         '</textarea></label></div>',

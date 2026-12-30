@@ -6,7 +6,14 @@ import regularPoses from '../art/stances.json' with { type: 'json' }
 // Targets are based on anatomical landmarks, not fixed pixel coordinates.
 import type { Recipe, Custom, Language } from './engine.ts'
 import { axes, apply } from './rig-vectors.ts'
-import { sections, dials, readRigEdits, type Dials, type RigEdits } from './rig-edits.ts'
+import {
+  sections,
+  dials,
+  readRigEdits,
+  requireFreeAnkles,
+  type Dials,
+  type RigEdits,
+} from './rig-edits.ts'
 import { handPresets } from './rig-hand-presets.ts'
 import { editedMotion } from './rig-motion.ts'
 export { handPresets, applyHandPreset, type HandPreset } from './rig-hand-presets.ts'
@@ -228,6 +235,7 @@ export function matchesRig(r: Recipe, p: RigPreset) {
   )
 }
 export function applyRigPreset(recipe: Recipe, preset: RigPreset, caption = true): Recipe {
+  requireFreeAnkles(recipe)
   const out: Recipe = {
     ...recipe,
     parts: { ...recipe.parts, ...preset.parts },

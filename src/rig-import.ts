@@ -77,7 +77,11 @@ const chains: [Limb, number][] = [
   ['rightLeg', 8],
   ['leftLeg', 11],
 ]
-function fitPose(r: Recipe, p: Point[], aspect: number): Recipe {
+function usableChain(p: Point[], i: number) {
+  const [a, b, c] = p.slice(i, i + 3)
+  return [a, b, c].every(readable) && (a.x !== b.x || a.y !== b.y) && (b.x !== c.x || b.y !== c.y)
+}
+function fitPose(r: Recipe, p: Point[], aspect: number, selected = 15): Recipe {
   if (p.length !== 18 || !Number.isFinite(aspect) || aspect < 0.05 || aspect > 20)
     throw Error('需要有画幅尺寸的 COCO-18 骨架。')
   const base = poseRig(r)
@@ -126,8 +130,8 @@ function fitPose(r: Recipe, p: Point[], aspect: number): Recipe {
   }
   let result = r,
     count = 0
-  for (const [key, i] of chains) {
-    if (r.rig?.[key]?.locked || ![p[i], p[i + 1], p[i + 2]].every(readable)) continue
+  for (const [bit, [key, i]] of chains.entries()) {
+    if (!(selected & (1 << bit)) || r.rig?.[key]?.locked || !usableChain(p, i)) continue
     const [a, b, c] = chain(base, key)
     const [ba, cb] = [sub(b, a), sub(c, b)]
     const aim = (j: number) => add(sensor(a), mul(sub(observed(j), observed(i)), scale))
@@ -160,7 +164,11 @@ export function importObservedPose(r: Recipe, points: Point[], aspect?: number) 
 }
 const obj = (x: unknown): x is Record<string, unknown> =>
   !!x && typeof x === 'object' && !Array.isArray(x)
-export function readGesture(r: Recipe, input: unknown): { recipe: Recipe; estimated: boolean } {
+export function readGesture(
+  r: Recipe,
+  input: unknown,
+  selected = 15,
+): { recipe: Recipe; estimated: boolean } {
   if (!obj(input)) throw Error('无法读取动作文件。')
   if (input.format === 'framecue-gesture/1' && obj(input.parts)) {
     const parts = { ...r.parts }
@@ -188,6 +196,12 @@ export function readGesture(r: Recipe, input: unknown): { recipe: Recipe; estima
     gestureFile(next)
     return { recipe: next, estimated: false }
   }
+  const { points, aspect } = openPosePoints(input)
+  return { recipe: fitPose(r, points, aspect, selected), estimated: true }
+}
+
+function openPosePoints(input: unknown) {
+  if (!obj(input)) throw Error('无法读取动作文件。')
   const { canvas_width: w, canvas_height: h, people } = input
   if (Array.isArray(people) && people.length > 1)
     throw Error('动作编辑器一次导入一人。请先在读图页选择要编辑的人物。')
@@ -195,8 +209,12 @@ export function readGesture(r: Recipe, input: unknown): { recipe: Recipe; estima
   if (
     typeof w !== 'number' ||
     typeof h !== 'number' ||
+    !Number.isFinite(w) ||
+    !Number.isFinite(h) ||
     w <= 0 ||
     h <= 0 ||
+    w / h < 0.05 ||
+    w / h > 20 ||
     !Array.isArray(list) ||
     list.length !== 54 ||
     !list.every(Number.isFinite)
@@ -207,5 +225,12 @@ export function readGesture(r: Recipe, input: unknown): { recipe: Recipe; estima
     y: list[3 * i + 1] / Math.max(1, h - 1),
     v: list[3 * i + 2],
   }))
-  return { recipe: fitPose(r, points, w / h), estimated: true }
+  return { points, aspect: w / h }
+}
+
+// COCO anatomical order, shared with the fitter. A missing joint must never
+// become a usable limb via a title, clothing tag or guessed hidden coordinate.
+export function gestureLimbs(input: unknown) {
+  const { points } = openPosePoints(input)
+  return chains.reduce((mask, [, i], bit) => (usableChain(points, i) ? mask | (1 << bit) : mask), 0)
 }

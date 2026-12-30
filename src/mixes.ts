@@ -17,7 +17,7 @@ import { applyRigPreset, eveningPoses, rigPresets } from './rig-presets.ts'
 import { catalog } from './library.ts'
 import { placeEntries } from './places.ts'
 import { selectEntry } from './packs.ts'
-import { sections, resetPart, setDials, isArm, type RigPart } from './rig-edits.ts'
+import { sections, resetPart, setDials, isArm, requireFreeAnkles, type RigPart } from './rig-edits.ts'
 import { withEdits, baseline } from './rig-import.ts'
 import { poseRig, type V, dot, add, sub, apply } from './pose3d-rig.ts'
 import { chain, moveEnd, setPole } from './rig-solve.ts'
@@ -47,7 +47,10 @@ export function restricted(r: Recipe) {
 // Pose offsets refer to different neutral stances. Transfer a limb in its
 // shoulder/hip frame, then solve its elbow/knee around the new reach axis.
 export function borrow(current: Recipe, source: Recipe, part: Target): Recipe {
-  if (part === 'all') return source
+  if (part === 'all') {
+    requireFreeAnkles(current)
+    return source
+  }
   if (Array.isArray(part)) {
     if (!part.length) throw Error('请至少选择一个部位')
     // Set torso axes first, before solving the arms, regardless of click order.

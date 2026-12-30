@@ -30,6 +30,22 @@ export const placeEntries: Entry[] = places.map((s, i) => ({
     aspect: 3 / 4,
   },
 }))
+const indexByCode = new Map(places.map((p, i) => [p.code, i]))
+
+// Saved scenes already carry the bilingual description, but their short SD
+// keywords omit the light. Imported cards can reuse a public location ID.
+export function placeLightTag(scene: Entry['data']) {
+  const i = indexByCode.get(scene.code)
+  if (i === undefined) return ''
+  const source = placeEntries[i].data
+  return scene.zh === source.zh &&
+    scene.en === source.en &&
+    scene.keywords === source.keywords &&
+    scene.ambient === source.ambient
+    ? places[i].lightEn
+    : ''
+}
+
 /** Include generated art without changing pack sizes, image-path checks,
  * preset numbers, or the identity of any existing recipe or add-on entry. */
 export function withPlaces(pack: Pack): Pack {

@@ -25,11 +25,10 @@ import {
 } from './engine.ts'
 import { currentCloset, lockSlot, changeCloset, type Piece, type ClosetSlot } from './closet.ts'
 import { slotNames } from './closet-catalog.ts'
+import { imageDraft } from './generation-draft.ts'
 import {
-  imageText,
   imageRoutes,
   instruction,
-  pixels,
   serializeTask,
   requireModel,
   qwenConfig,
@@ -53,7 +52,7 @@ import {
   type Zone,
   type Target,
 } from './mixes.ts'
-import { type RigPart, type Dial, mirrorEdits, resetPart } from './rig-edits.ts'
+import { type RigPart, type Dial, mirrorEdits, resetPart, hasLockedAnkle } from './rig-edits.ts'
 import { withEdits, clearAdjustments, readGesture, gestureFile } from './rig-import.ts'
 import { editPiece, tune } from './tune.ts'
 import {
@@ -576,7 +575,7 @@ function draftEditor() {
 let variations: Shot[] = []
 async function vary(k: Mix = 'all') {
   const { r, pack, night, locks } = app
-  const locked = locks.has('pose') || k === 'scene' || k === 'outfit'
+  const locked = locks.has('pose') || hasLockedAnkle(r) || k === 'scene' || k === 'outfit'
   const choices = night ? nightBatch(r, locks, k) : batch(r, pack, fixed(locks), randomSeed(), k).list
   variations = choices.map((c) => ({
     recipe: night ? c : respectPins(r, c),
@@ -918,7 +917,7 @@ async function act(input: string): Promise<void> {
       return apply({ recipe }, false, true)
     }
     case 'shuffle':
-      return use(surprise(r, app.pack, night, app.locks), !app.locks.has('pose'))
+      return use(surprise(r, app.pack, night, app.locks), !app.locks.has('pose') && !hasLockedAnkle(r))
     case 'pane':
       mobilePane = arg
       return head()
@@ -939,17 +938,13 @@ async function act(input: string): Promise<void> {
       return
     case 'portraits':
       if (!night) return run('gate:portraits')
-      return openPortraits((pose) => {
-        if (app.locks.has('pose')) throw Error('请先解锁动作')
-        const { recipe } = readGesture(app.r, pose)
-        return () => {
-          mode = 'bones'
-          originalFrame = undefined
-          scenic = false
-          use(recipe, true)
-          modal.close()
-          toast('已拟合可见四肢，仅导入姿态')
-        }
+      return openPortraits(app.r, app.locks.has('pose'), app.s.target, (recipe, base, parts) => {
+        mode = 'bones'
+        originalFrame = undefined
+        scenic = false
+        use(recipe, !!base)
+        modal.close()
+        toast('已拟合' + parts.join('、') + '。请核对支点和遮挡。')
       })
     case 'templates':
       return browse(arg)
@@ -1563,9 +1558,7 @@ function pickFile(kind: string) {
   input.click()
 }
 function agentPanel() {
-  const { lang, r } = app
-  const d = frame.text(lang)
-  const sizes = [pixels(r.ratio, false), pixels(r.ratio, true)]
+  const { sizes, prompt, notice } = imageDraft(frame, app.lang)
   panel(
     '千问与万相',
     select(
@@ -1574,6 +1567,7 @@ function agentPanel() {
       Object.fromEntries(imageRoutes.map((m) => [m.id, m.label])),
       imageRoutes[0].id,
     ) +
+      (notice ? plain(notice) : '') +
       select(
         'resolution',
         '输出尺寸',
@@ -1582,7 +1576,7 @@ function agentPanel() {
       ) +
       select('client', '接收工具', { qwen: 'Qwen Code', codex: 'Codex' }, 'qwen') +
       '<label>待发送的文字 · 可修改<textarea id="payload" rows="7">' +
-      safe(imageText(d.positive, d.negative, lang)) +
+      safe(prompt) +
       '</textarea></label>' +
       plain(
         '只复制指令或下载文件。粘贴到已配置的工具并执行后，文字会发送给百炼并消耗额度。请先检查隐私信息。',

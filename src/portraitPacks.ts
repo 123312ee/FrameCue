@@ -1,11 +1,22 @@
 import catalog from '../tools/portraits/packs.json' with { type: 'json' }
-import { archiveUrl, findPacks, ratingHint, shootLabel } from './portrait-search.mjs'
+import {
+  archiveUrl,
+  findPacks,
+  limbLabel,
+  ratingHint,
+  shootLabel,
+  splitTerms,
+} from './portrait-search.mjs'
 import { safe } from './assets.ts'
 import { icon } from './ui.ts'
 
 const mib = (b: number) => Math.ceil(b / 1024 ** 2) + ' MiB'
 const external = 'target="_blank" rel="noopener noreferrer"'
 const ideas = ['私房写真', '泳装＋侧坐', '沙发＋交腿', '礼服＋全身', '背面＋仰拍']
+const availableLimbs = new Map(catalog.flatMap((p) => p.ids.map((id, i) => [id, p.limbs?.[i]] as const)))
+export function catalogLimbs(id: string) {
+  return availableLimbs.get(id)
+}
 
 // Search only the bundled public catalogue. Navigating away is always a
 // deliberate click and the URL never includes a query or local folder name.
@@ -27,7 +38,8 @@ export function openPackDirectory(
     icon('Search') +
     '<input type="search" id="rp-pack-search" aria-label="检索全部公开分包" placeholder="动作＋穿搭＋场景，或输入包号" maxlength="256"></label>' +
     '<button type="button" class="plain" data-pk-query="">清空</button></div>' +
-    '<div class="pk-ideas">' +
+    '<div class="pk-ideas"><button class="quiet" type="button" data-pk-fit="可导入" aria-pressed="false">可导入</button>' +
+    '<button class="quiet" type="button" data-pk-fit="四肢齐全" aria-pressed="false">四肢齐全</button>' +
     ideas
       .map((q) => '<button class="quiet" type="button" data-pk-query="' + q + '">' + q + '</button>')
       .join('') +
@@ -77,6 +89,10 @@ export function openPackDirectory(
     { signal },
   )
   function render() {
+    const terms = splitTerms(query.value)
+    for (const button of host.querySelectorAll<HTMLButtonElement>('[data-pk-fit]')) {
+      button.ariaPressed = String(terms.includes(button.dataset.pkFit!))
+    }
     const groups = findPacks(catalog, query.value)
     const n = groups.reduce((sum, p) => sum + p.matches.length, 0)
     status.textContent = n ? n + ' 张 · ' + groups.length + ' 个分包' : '没有找到匹配的照片'
@@ -148,7 +164,11 @@ export function openPackDirectory(
               '</b><small>' +
               safe([r.clothing, r.scene].filter(Boolean).join(' · ')) +
               '</small><small>' +
-              safe([r.view, r.framing, shootLabel(r, id), id].filter(Boolean).join(' · ')) +
+              safe(
+                [limbLabel(pack.limbs?.[j]), r.view, r.framing, shootLabel(r, id), id]
+                  .filter(Boolean)
+                  .join(' · '),
+              ) +
               '</small></div>' +
               (available(id)
                 ? '<button type="button" class="plain" data-pk-id="' + safe(id) + '">直接查看</button>'
@@ -171,6 +191,18 @@ export function openPackDirectory(
       const button = (e.target as Element).closest('button')
       if (!button) return
       if (button.hasAttribute('data-pk-back')) return close()
+      if (button.dataset.pkFit) {
+        const terms = splitTerms(query.value),
+          choice = button.dataset.pkFit
+        const next = terms.filter((t) => !['可导入', '四肢齐全', '仅供参考'].includes(t))
+        if (!terms.includes(choice)) next.push(choice)
+        query.value = next
+          .map((t) => (/^(?:fc[\da-f]{16}|r1[89])$/.test(t) ? t.toUpperCase() : t))
+          .join('＋')
+        clearTimeout(timer)
+        render()
+        return
+      }
       const { pkId, pkQuery } = button.dataset
       if (pkId && available(pkId)) return close(pkId)
       if (pkQuery !== undefined) {

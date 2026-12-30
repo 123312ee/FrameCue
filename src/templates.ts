@@ -16,6 +16,7 @@ import {
 } from './phone.ts'
 import { fromPreset, change, type Recipe } from './engine.ts'
 import { eveningPoses, rigPresets, applyRigPreset } from './rig-presets.ts'
+import { hasLockedAnkle } from './rig-edits.ts'
 import { designsById, slotNames } from './closet-catalog.ts'
 import { changeCloset, emptyCloset, pieceFor } from './closet.ts'
 import { colorName, fabric } from './closet-materials.ts'
@@ -301,7 +302,19 @@ export function templateShot(
     for (const g of c.clothing) closet.pieces[g.slot] = pieceFor(g.id)
     r = respectPins(shot.recipe, changeCloset(r, closet))
   }
-  if (edit('face')) r = identity(r, c)
+  if (edit('face')) {
+    r = identity(r, c)
+    // Leg length and hip width define the pinned ankle's coordinate system.
+    const old = shot.recipe
+    if (!edit('pose') && hasLockedAnkle(old)) {
+      r.parts.build = old.parts.build
+      if (old.styling?.build) r.styling = { ...r.styling, build: old.styling.build }
+      for (const key of ['shoulder', 'waist', 'legs', 'height'] as const) {
+        const value = old.portrait?.[key]
+        if (value != null) (r.portrait ??= {})[key] = value
+      }
+    }
+  }
   if (edit('scene')) {
     delete r.environment
     delete r.accents

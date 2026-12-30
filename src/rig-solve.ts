@@ -176,7 +176,7 @@ function lowerCore(r: Rig, ed: RigEdits, report: (s: string) => void): Core {
 
 // Approximate sole in local shoe space. Match original contact height when
 // the shoe pitches or banks. Airborne feet retain their authored clearance.
-function clearance(shoe: Axes) {
+export function clearance(shoe: Axes) {
   return Math.max(...[-6, 17].flatMap((z) => [-3.4, 3.4].map((x) => -apply(shoe, [x, -7, z])[1])))
 }
 

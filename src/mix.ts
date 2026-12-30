@@ -2,6 +2,7 @@ import { actionParts, type Part } from './catalog.ts'
 import { option, problems, prompt, fixSome, type Lock, type Recipe } from './engine.ts'
 import { compatible } from './support.ts'
 import { details } from './wardrobe.ts'
+import { hasLockedAnkle } from './rig-edits.ts'
 import { selectEntry, selectLook, type Pack } from './packs.ts'
 
 export const mixes = {
@@ -61,6 +62,8 @@ export function batch(
           (mode !== 'personal' || x.pose.source === 'import'),
       )
   const seen = new Set([keyOf(r)])
+  const ankleLocked = hasLockedAnkle(r)
+  if (ankleLocked) locks = new Set<Lock>([...locks, ...actionParts, 'frame', 'angle', 'build'])
   const lockPose = actionParts.some((k) => locks.has(k))
   const unchanged = new Set<Lock>(locks)
   if (single) for (const k of details) unchanged.add(k)
@@ -77,7 +80,9 @@ export function batch(
     } else {
       if (locks.has('scene') && item.scene.data.zh !== option(r, 'scene').zh) continue
       if (locks.has('outfit') && item.outfit.data.zh !== option(r, 'outfit').zh) continue
-      if (lockPose && r.custom.pose && r.custom.pose.code !== item.pose.data.code) continue
+      // An ankle pin keeps the live rig, even when its ID is absent from the outfit book.
+      if (lockPose && !ankleLocked && r.custom.pose && r.custom.pose.code !== item.pose.data.code)
+        continue
       n = selectLook(r, item, locks)
     }
     n = fixSome(n, unchanged)
