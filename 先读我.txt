@@ -1,0 +1,24 @@
+﻿FrameCue 镜语 · 离线文件夹版
+
+完整解压 ZIP 后，在桌面浏览器中打开 FrameCue.html。
+请保留旁边的 FrameCue-data 文件夹。请勿从 ZIP 预览页直接打开。
+打开「搭配册」搜 #007，点选卡片。试试「动作」中的「自选多个部位」。
+
+第一次使用可点右上角问号查看帮助。如果提示文件不全，请重新解压到空文件夹。
+离线版可以选款、保存和解析图片。使用本地 Qwen 或 ComfyUI 需要从 Windows 启动器进入工作台。
+移动工作台、换版本或更换浏览器之前，先从「我的方案」导出全部。图片和临时改稿请另行保存。
+只使用来源可信的文件。不要把私人文件夹部署到公共网站。
+
+Unzip the whole folder. Open FrameCue.html in a desktop browser and keep FrameCue-data next to it.
+Before moving or updating the workbench, export your saved recipes and save images separately.
+
+使用真人动作参考
+
+1. 在成人专区选择「真人动作参考」。
+2. 点「本机目录」，选择解压后的 FrameCue-Example 文件夹，试搜 动作=侧坐＋场景=池畔。
+3. 在「绘图提示词」中可换用工作台服装和场景，再导出二维姿态包。
+4. 第 000 包内含同一照片。按需获取其他照片和逐图授权说明。
+https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1
+
+Windows 本机生图与写词服务需另装便携包。
+https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.1
