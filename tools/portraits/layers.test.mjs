@@ -81,6 +81,38 @@ test('local matte edits keep the exact whole-canvas pixel grid including corners
   }
 })
 
+test('a reviewed patch may use a second model only on the same source canvas', async (t) => {
+  const { dir, doc, hash } = await setup(t)
+  const { width, height } = doc
+  const alternate = Buffer.alloc(width * height, 240)
+  alternate[width * 56 + 67] = 18
+  const file = join(dir, hash + '-modnet.png')
+  const save = (h) =>
+    sharp(alternate, { raw: { width, height: h, channels: 1 } })
+      .toColourspace('b-w')
+      .png()
+      .toFile(file)
+  await save(height)
+  const polygon = [
+    [54, 35],
+    [95, 35],
+    [95, 79],
+    [54, 79],
+  ]
+  const patch = { mode: 'remask', model: 'modnet', polygon }
+  const run = (p = {}, sha256 = hash) => readMask(dir, doc, { sha256, patches: [{ ...patch, ...p }] })
+  const actual = await run()
+  assert.equal(actual[width * 56 + 67], 0)
+  assert.equal(actual[width * 56 + 68], 255)
+  assert.equal(actual[width * 56 + 41], 0)
+  assert(actual[width * 56 + 54] > 0 && actual[width * 56 + 54] < 255)
+  await assert.rejects(run({}, 'wrong'), /another photo/)
+  for (const p of [{ model: 'isnet' }, { model: '../x' }, { mode: 'erase' }, { levels: [5, 6] }])
+    await assert.rejects(run(p), /Invalid alternate mask/)
+  await save(height - 1)
+  await assert.rejects(run(), /Wrong alternate mask dimensions/)
+})
+
 test('a light photographer signature can be retained without restoring the entire background', async (t) => {
   const { dir, doc, hash, src } = await setup(t)
   const patch = {

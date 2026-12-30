@@ -1,4 +1,5 @@
-import { findPacks, packCard } from '../src/portrait-search.mjs'
+import { findPacks, packCard, ratingHint, shootLabel, splitTerms } from '../src/portrait-search.mjs'
+import collections from '../src/portrait-collections.json' with { type: 'json' }
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fromPreset } from '../src/engine.ts'
@@ -78,6 +79,69 @@ function fixture(asset_id = 'T01', frame_index = 1, series_id = 'TEST-A') {
     },
   }
 }
+test('age, filenames, source titles and tags cannot supply a missing adult rating', () => {
+  const [set] = collections
+  const reference = {
+    ...fixture(set.ids[0]),
+    series_id: set.series_id,
+    tags: ['R18', '18+', '模特已成年', '19禁', '棚拍', '日本', '未见成人分级'],
+  }
+  const other = { ...reference, asset_id: 'FC1819' }
+  const mismatch = { ...reference, series_id: 'other-series' }
+  const wrongHash = { ...reference, sha256: 'a'.repeat(64) }
+  const catalog = [
+    {
+      tag: 'portrait-pack-333',
+      cards: [reference, other].map(packCard),
+      ids: [reference.asset_id, other.asset_id],
+    },
+  ]
+  assert.equal(shootLabel(reference), '台湾拍摄 · 未见成人分级')
+  assert.equal(shootLabel(wrongHash), '')
+  for (const phrase of [
+    '18+',
+    '１８＋',
+    'r-18',
+    'R18',
+    '18禁',
+    '19禁',
+    '19+',
+    'R18＋中国',
+    '《R18》',
+    '＜Ｒ１８＞',
+    '〈18+〉',
+    '中国R18',
+    '日本19+',
+  ]) {
+    assert.deepEqual(searchPortraits([reference, other], phrase), [])
+    assert.deepEqual(findPacks(catalog, phrase), [])
+    assert.match(ratingHint(phrase), /分级证据/)
+  }
+  assert.deepEqual(splitTerms('19+＋韩国＋侧坐'), ['r19', '韩国', '侧坐'])
+  assert.deepEqual(splitTerms('018＋训练'), ['018', '训练'])
+  assert.deepEqual(searchPortraits([reference, other], '日本'), [])
+  for (const phrase of [
+    '中国＋私房写真',
+    '台湾棚拍＋未分级',
+    '中国台湾＋扶帽',
+    '〈中国〉',
+    '未见成人分级',
+    shootLabel(reference),
+  ]) {
+    assert.deepEqual(searchPortraits([reference, other, mismatch, wrongHash], phrase), [reference])
+    assert.deepEqual(
+      findPacks(catalog, phrase).map((x) => x.matches),
+      [[0]],
+    )
+  }
+  const ids = collections.flatMap((s) => s.ids)
+  assert.equal(new Set(ids).size, ids.length)
+  for (const series of collections) {
+    assert.match(series.source, /^https:\/\//)
+    if (series.rating) assert.match(series.rating.source, /^https:\/\//)
+  }
+})
+
 test('camera and framing filters ignore labels derived from body parts and previous frames', () => {
   const rows = [
     {

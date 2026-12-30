@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
-import { catalog, install, installed } from './install.mjs'
-import { archiveUrl, findPacks } from '../../src/portrait-search.mjs'
+import { catalog, install, installed, installMatches, verifiedRows } from './install.mjs'
+import { archiveUrl, findPacks, splitTerms } from '../../src/portrait-search.mjs'
 
 export { archiveUrl }
 
@@ -43,7 +43,7 @@ export function packList(query = '') {
 }
 
 export function select(names) {
-  assert(names.length, '用法 npm run portraits:download -- all 或 npm run portraits:download -- 001 002')
+  assert(names.length, '用法 npm run portraits:download -- 后加 all、001 002 或 --only 关键词')
   if (names.length === 1 && names[0] === 'all') return catalog
   return [
     ...new Set(
@@ -56,21 +56,36 @@ export function select(names) {
   ]
 }
 
-async function receive(response, pack) {
+const indexLimit = 64 * 1024 * 1024
+
+async function receive(url, limit, request) {
+  const response = await request(url, {
+    redirect: 'error',
+    credentials: 'omit',
+    signal: AbortSignal.timeout(1800000),
+  })
+  assert(!response.redirected && (!response.url || response.url === url), '不允许重定向')
   assert(response.ok && response.body, 'GitHub 下载失败 HTTP ' + response.status)
-  // GitHub can re-compress tag archives. Only the extracted content has stable hashes.
-  const limit = Math.min(1024 ** 3, Math.ceil(pack.bytes * 1.2 + 1024 ** 2))
-  const length = Number(response.headers.get('content-length'))
-  assert(length <= limit && length >= 0, '下载大小异常')
-  const zip = new Uint8Array(length || limit)
+  // Fetch decodes compressed text, so count the resulting bytes in all cases.
+  const length = response.headers.get('content-encoding')
+    ? 0
+    : Number(response.headers.get('content-length'))
+  assert(Number.isSafeInteger(length) && length <= limit && length >= 0, '下载大小异常')
+  const data = new Uint8Array(length || limit)
   let used = 0
   for await (const part of response.body) {
-    assert(used + part.length <= zip.length, '压缩包超出大小限制')
-    zip.set(part, used)
+    assert(used + part.length <= data.length, '下载超出大小限制')
+    data.set(part, used)
     used += part.length
   }
   assert(used && (!length || length === used), '下载不完整')
-  return zip.subarray(0, used)
+  return data.subarray(0, used)
+}
+
+async function stageFile(dest, rel, bytes) {
+  const p = join(dest, rel)
+  await mkdir(dirname(p), { recursive: true })
+  await writeFile(p, bytes, { flag: 'wx' })
 }
 
 // Decode only the exact paths in the locally pinned JSONL, never extract filenames
@@ -98,32 +113,15 @@ export async function unpack(data, pack, dest) {
     return files
   }
   const manifest = prefix + 'index.jsonl'
-  const raw = take(new Map([[manifest, 64 * 1024 * 1024]]))[manifest]
-  assert.equal(createHash('sha256').update(raw).digest('hex'), pack.index_sha256, '分包索引摘要不符')
-  const rows = new TextDecoder('utf-8', { fatal: true })
-    .decode(raw)
-    .trim()
-    .split(/\r?\n/)
-    .map((s) => JSON.parse(s))
-  assert.deepEqual(
-    rows.map((r) => r.asset_id),
-    pack.ids,
-    '分包编号不符',
-  )
+  const raw = take(new Map([[manifest, indexLimit]]))[manifest]
+  const rows = verifiedRows(raw, pack)
   const expected = new Map()
-  let bytes = raw.length
   for (const row of rows) {
     for (const [k, rel] of Object.entries(row.files)) {
-      assert(
-        /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,109}\/FC[A-F0-9]{16}\/(original\.(jpe?g|png|webp|tiff?)|cutout\.png|action_zh\.txt|skeleton\.png|keypoints\.json)$/i.test(
-          rel,
-        ),
-      )
       expected.set(prefix + rel, row.bytes[k])
-      bytes += row.bytes[k]
     }
   }
-  assert(expected.size === pack.count * 5 && bytes <= pack.expanded)
+  assert.equal(expected.size, pack.count * 5)
   const files = take(expected)
   for (const row of rows) {
     for (const [key, rel] of Object.entries(row.files)) {
@@ -133,9 +131,7 @@ export async function unpack(data, pack, dest) {
           createHash('sha256').update(b).digest('hex') === row.checksums[key],
         '素材校验失败 ' + rel,
       )
-      const p = join(dest, rel)
-      await mkdir(dirname(p), { recursive: true })
-      await writeFile(p, b, { flag: 'wx' })
+      await stageFile(dest, rel, b)
     }
   }
   await writeFile(join(dest, 'index.jsonl'), raw, { flag: 'wx' })
@@ -147,16 +143,48 @@ export async function download(pack, dest = 'assets/portraits', request = fetch)
     return { added: 0, repaired: 0, unchanged: pack.count, files: 0, skipped: true }
   const temp = await mkdtemp(join(tmpdir(), 'framecue-import-'))
   try {
-    const response = await request(archiveUrl(pack), {
-      redirect: 'error',
-      credentials: 'omit',
-      signal: AbortSignal.timeout(1800000),
-    })
-    await unpack(await receive(response, pack), pack, temp)
+    // GitHub can re-compress tag archives. Only the extracted content has stable hashes.
+    const limit = Math.min(1024 ** 3, Math.ceil(pack.bytes * 1.2 + 1024 ** 2))
+    await unpack(await receive(archiveUrl(pack), limit, request), pack, temp)
     return await install([temp], dest)
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
+}
+
+export async function downloadOnly(query, dest = 'assets/portraits', request = fetch) {
+  const totals = { added: 0, repaired: 0, unchanged: 0, files: 0 }
+  if (!query || !splitTerms(query).length) return totals
+  for (const hit of findPacks(catalog, query)) {
+    const { pack, matches } = hit
+    if (await installed(pack, dest, matches)) {
+      totals.unchanged += matches.length
+      continue
+    }
+    assert(catalog.includes(pack) && /^[0-9a-f]{40}$/.test(pack.commit), '未登记的提交')
+    const base = 'https://raw.githubusercontent.com/123312ee/FrameCue/' + pack.commit + '/'
+    const raw = await receive(base + 'index.jsonl', indexLimit, request)
+    const temp = await mkdtemp(join(tmpdir(), 'framecue-import-'))
+    try {
+      const result = await installMatches(hit, raw, temp, dest, async (rel, bytes) => {
+        await stageFile(temp, rel, await receive(base + rel, bytes, request))
+      })
+      for (const key of Object.keys(totals)) totals[key] += result[key]
+    } finally {
+      await rm(temp, { recursive: true, force: true })
+    }
+  }
+  return totals
+}
+
+function report(result) {
+  console.log(
+    '新增 %d，补齐 %d，保持 %d，写入 %d 个文件',
+    result.added,
+    result.repaired,
+    result.unchanged,
+    result.files,
+  )
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -165,24 +193,29 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(packList(args.slice(1).join(' ')))
   } else {
     if (process.env.HTTPS_PROXY || process.env.https_proxy) http.setGlobalProxyFromEnv?.()
-    for (const pack of select(args)) {
-      console.log(pack.tag, pack.count + ' 套，约 ' + Math.ceil(pack.bytes / 1024 ** 2) + ' MiB')
+    if (args[0] === '--only') {
       try {
-        const result = await download(pack)
-        console.log(
-          '新增 %d，补齐 %d，保持 %d，写入 %d 个文件',
-          result.added,
-          result.repaired,
-          result.unchanged,
-          result.files,
-        )
+        const result = await downloadOnly(args.slice(1).join(' '))
+        if (result.added || result.repaired || result.unchanged) report(result)
+        else console.log('没有匹配的照片，请检查关键词。未下载文件。')
       } catch (error) {
         console.error(error.message, error.cause?.message || '')
-        console.error(
-          '可重新运行，或手动下载后解压并执行 npm run portraits:install -- <目录>\n' + archiveUrl(pack),
-        )
         process.exitCode = 1
-        break
+      }
+    } else {
+      for (const pack of select(args)) {
+        console.log(pack.tag, pack.count + ' 套，约 ' + Math.ceil(pack.bytes / 1024 ** 2) + ' MiB')
+        try {
+          report(await download(pack))
+        } catch (error) {
+          console.error(error.message, error.cause?.message || '')
+          console.error(
+            '可重新运行，或手动下载后解压并执行 npm run portraits:install -- <目录>\n' +
+              archiveUrl(pack),
+          )
+          process.exitCode = 1
+          break
+        }
       }
     }
   }

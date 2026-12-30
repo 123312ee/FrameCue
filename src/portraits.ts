@@ -1,4 +1,12 @@
-import { matchesPhoto, portraitCamera, splitTerms, viewGroups, distances } from './portrait-search.mjs'
+import {
+  matchesPhoto,
+  portraitCamera,
+  ratingHint,
+  shootLabel,
+  splitTerms,
+  viewGroups,
+  distances,
+} from './portrait-search.mjs'
 import { openPackDirectory } from './portraitPacks.ts'
 import { scanBitmap } from './scan-preview.mjs'
 import { safe, standalone } from './assets.ts'
@@ -772,7 +780,7 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       '<h3>' +
       safe(r.title) +
       '</h3><p class="rp-meta">' +
-      safe([r.view, r.framing, r.scene].filter(Boolean).join(' · ')) +
+      safe([r.view, r.framing, r.scene, shootLabel(r)].filter(Boolean).join(' · ')) +
       '</p>' +
       sequence(r) +
       '<div class="line"><b>动作说明</b>' +
@@ -897,7 +905,8 @@ export function openPortraits(prepare: (pose: unknown) => () => void) {
       if (el.value) rows = rows.filter((r) => cameraChoice(r, field, el.value))
     }
     if (!rows.length) {
-      if (all.length) message('没有匹配的写真', '减少一个关键词，或清除题材和机位限制。')
+      if (all.length)
+        message('没有匹配的写真', ratingHint(query.value) || '减少一个关键词，或清除题材和机位限制。')
       return
     }
     const chosen = preferred ? rows.findIndex((r) => r.asset_id === preferred) : 0

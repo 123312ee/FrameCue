@@ -24,6 +24,20 @@ npm run portraits:download -- --list
 npm run portraits:download -- --list 沙发 交腿 话筒
 ```
 
+用 `中国＋私房写真＋俯卧` 查找台湾棚拍组中俯卧的照片。地区以作品来源记载的拍摄地为准，未从人物外貌推断国籍。`未分级` 只匹配已核过来源、未见成人分级的组照。`R18` 和 `18+` 要求原站分级证据，`19+` 要求原站标为 19 岁以上。普通标题、照片编号、服装和模特年龄都不会触发这些分级条件。当前文档示例这组作品没有可核的成人分级。
+
+## 只取匹配的照片
+
+使用源码时，先用 `--list` 核对结果，再用 `--only` 和相同关键词下载。也可以把关键词换成单张照片编号。
+
+```sh
+npm run portraits:download -- --list "中国＋私房写真＋俯卧"
+npm run portraits:download -- --only "中国＋私房写真＋俯卧"
+npm run portraits:download -- --only FC3B58ACB61557A9FF
+```
+
+筛选在本机完成，关键词不发给 GitHub。命中后从分包登记的提交读取索引并核验 SHA-256，只请求命中照片缺少的文件。已安装部分分包时，重跑可能读取小索引核对清单。空查询或零命中不发起请求。遇到与本地标注不一致的文件，导入会停止并保留原文件。安装后执行 `npm run build` 更新内置照片，或直接用「本机目录」选择 `assets/portraits`。
+
 ## 下载和补齐官方素材包
 
 [打开分包下载页](https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1)直接点表格里的 ZIP。每个压缩包都有一个顶层文件夹。把这些文件夹并排放在一个目录中，工作台的「本机目录」可以一次读取。浏览器将读取各包的索引，核对文件是否齐全，并在支持 Web Crypto 时按原片的 SHA-256 合并重复照片。关闭窗口后要重新选择。素材包 000 和内置示例相同。
@@ -122,5 +136,7 @@ node --experimental-strip-types tools/portraits/assemble.mjs reviewed.json work 
 node tools/portraits/distribute.mjs assets/portraits
 npm run verify:portraits
 ```
+
+如果同一张原片有多份分割结果，可在 `mask.patches` 中指定 `mode` 为 `remask`，并把 `model` 设为另一个已运行的分割模型。多边形坐标以正常显示后的原片像素为准。工具只接受同一原片哈希、相同画布尺寸的单通道蒙版，在局部按羽化权重混合 Alpha。使用过的补充分割模型记录在 `matte.local_models`。必须在黑、白和棋盘底复查实际效果。
 
 每个原片哈希只登记一次。已有记录与新文件不一致时停止该条导入，保留旧文件。同源重跑只补能够按原摘要重建的缺项。文字或文件不同的近似照片不合并。构建脚本检查全部文件路径、大小和 SHA-256，仅复制已验收条目。

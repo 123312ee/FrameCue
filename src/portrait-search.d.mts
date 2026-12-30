@@ -19,10 +19,16 @@ export type PhotoPack = {
 export const distances: string[]
 export const viewGroups: string[]
 export function splitTerms(query: string): string[]
+export function ratingHint(query: string): string
+export function shootLabel(
+  row: { series_id: string; asset_id?: string; sha256?: string },
+  id?: string,
+): string
 export function matchesPhoto(
-  r: Pick<PackCard, 'view' | 'framing'>,
+  r: Pick<PackCard, 'view' | 'framing'> & { series_id?: string; asset_id?: string; sha256?: string },
   terms: string[],
   raw: string,
+  id?: string,
 ): boolean
 export function portraitCamera(row: Partial<Pick<PackCard, 'view' | 'framing'>>): {
   angle: string

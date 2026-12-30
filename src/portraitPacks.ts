@@ -1,11 +1,11 @@
 import catalog from '../tools/portraits/packs.json' with { type: 'json' }
-import { archiveUrl, findPacks } from './portrait-search.mjs'
+import { archiveUrl, findPacks, ratingHint, shootLabel } from './portrait-search.mjs'
 import { safe } from './assets.ts'
 import { icon } from './ui.ts'
 
 const mib = (b: number) => Math.ceil(b / 1024 ** 2) + ' MiB'
 const external = 'target="_blank" rel="noopener noreferrer"'
-const ideas = ['泳装＋侧坐', '沙发＋交腿', '礼服＋全身', '背面＋仰拍']
+const ideas = ['私房写真', '泳装＋侧坐', '沙发＋交腿', '礼服＋全身', '背面＋仰拍']
 
 // Search only the bundled public catalogue. Navigating away is always a
 // deliberate click and the URL never includes a query or local folder name.
@@ -119,7 +119,13 @@ export function openPackDirectory(
             '</a></div>'
           )
         })
-        .join('') || '<p>所有关键词都要出现在同一张照片中。可以少填一个条件，或试试上方的组合。</p>'
+        .join('') ||
+      '<p>' +
+        safe(
+          ratingHint(query.value) ||
+            '所有关键词都要出现在同一张照片中。可以少填一个条件，或试试上方的组合。',
+        ) +
+        '</p>'
     results.querySelectorAll('details').forEach((d, i) => {
       const { pack, matches } = groups[i]
       const shots = d.querySelector<HTMLElement>('.pk-shots')!
@@ -142,7 +148,7 @@ export function openPackDirectory(
               '</b><small>' +
               safe([r.clothing, r.scene].filter(Boolean).join(' · ')) +
               '</small><small>' +
-              safe([r.view, r.framing, id].join(' · ')) +
+              safe([r.view, r.framing, shootLabel(r, id), id].filter(Boolean).join(' · ')) +
               '</small></div>' +
               (available(id)
                 ? '<button type="button" class="plain" data-pk-id="' + safe(id) + '">直接查看</button>'

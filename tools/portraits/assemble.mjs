@@ -213,6 +213,13 @@ export async function create(row, dir, settings, id) {
     },
     matte: {
       model: settings.mask?.model || 'isnet',
+      ...(settings.mask?.patches?.some((p) => p.mode === 'remask')
+        ? {
+            local_models: [
+              ...new Set(settings.mask.patches.filter((p) => p.mode === 'remask').map((p) => p.model)),
+            ],
+          }
+        : {}),
       alpha_only_corrections:
         (settings.mask?.patches?.length || 0) + (settings.mask?.backdrop?.length || 0),
     },

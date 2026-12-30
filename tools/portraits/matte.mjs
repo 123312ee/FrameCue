@@ -29,6 +29,8 @@ const spec = specs[kind]
 if (!spec || !model || sha(readFileSync(model)) !== spec.sha256)
   throw Error('Verify the ONNX model version and digest')
 const network = await ort.InferenceSession.create(model, {
+  // Keep BiRefNet's large intermediate tensors out of the long-lived CPU arena.
+  ...(kind === 'biref' ? { enableCpuMemArena: false, enableMemPattern: false } : {}),
   intraOpNumThreads: 2,
   interOpNumThreads: 1,
   executionProviders: ['cpu'],

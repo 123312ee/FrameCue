@@ -1,3 +1,25 @@
+import collections from './portrait-collections.json' with { type: 'json' }
+
+// This directory describes photo shoots, never the subject's ethnicity, occupation
+// or nationality. Require the reviewed photo ID as well as the exact series.
+const shoots = new Map(collections.flatMap((s) => s.ids.map((id) => [id, s])))
+const areas = new Set(['中国', '中国台湾', '台湾', '日本', '韩国', '越南'])
+function shoot(row, id) {
+  const s = shoots.get(id)
+  if (!s || s.series_id !== row.series_id) return
+  if (row.sha256 && 'FC' + row.sha256.slice(0, 16).toUpperCase() !== id) return
+  return s
+}
+function rating(s) {
+  const mark = s?.rating
+  if (!mark || !/^https:\/\//.test(mark.source)) return ''
+  return ['R18', '18+', '19+'].includes(mark.label) ? mark.label : ''
+}
+export function shootLabel(row, id = row.asset_id) {
+  const s = shoot(row, id)
+  return s ? [s.area + '拍摄', rating(s) || '未见成人分级'].join(' · ') : ''
+}
+
 // Authors use many descriptions of the same camera setup. Never infer the
 // camera from a body part, an occlusion or the comparison with a previous frame.
 const directions = ['正面', '斜前方', '侧面', '斜后方', '背面']
@@ -55,14 +77,32 @@ export function portraitCamera(row) {
 
 const token = (s) => s.normalize('NFKC').toLowerCase()
 export function splitTerms(query) {
-  return token(query)
-    .split(/[\s+,、]+/)
-    .filter(Boolean)
+  return (
+    token(query)
+      .replace(/[<>「」『』《》〈〉【】()[\]“”"'·]/g, ' ')
+      .replace(/(中国台湾|台湾|中国|韩国|日本|越南)拍摄/g, '$1 ')
+      // Preserve the rating before treating plus signs as AND separators.
+      .replace(/(?<![a-z0-9_])(?:r[- ]?)?(18|19)(?:\s*\+|禁)/g, ' r$1 ')
+      .replace(/(?<![a-z0-9_])r[- ]?(18|19)(?![a-z0-9_])/g, ' r$1 ')
+      .split(/[\s+,、]+/)
+      .filter(Boolean)
+  )
 }
-export function matchesPhoto(r, terms, raw) {
+export function ratingHint(query) {
+  return splitTerms(query).some((term) => term === 'r18' || term === 'r19')
+    ? '仅匹配有来源分级证据的作品。模特成年或穿着泳装不代表作品有成人分级。'
+    : ''
+}
+export function matchesPhoto(r, terms, raw, id = r.asset_id) {
   const text = token(raw)
+  const s = shoot(r, id)
   const { angle, elevation, distance } = portraitCamera(r)
   return terms.every((q) => {
+    if (q === 'r18') return !!rating(s)
+    if (q === 'r19') return rating(s) === '19+'
+    if (q === '未分级' || q === '未见成人分级') return !!s && !rating(s)
+    if (areas.has(q)) return !!s && (q === s.area || s.keywords.includes(q))
+    if (s && (q === s.area || s.keywords.includes(q))) return true
     const term = cameraAliases.get(q) ?? q
     if (cameraTerms.has(term)) return term === angle || term === elevation || term === distance
     return text.includes(q)
@@ -100,6 +140,7 @@ export function findPacks(catalog, query = '') {
           r,
           filters,
           [id, r.series_id, r.action, r.clothing, r.scene, r.view, r.framing, r.terms].join(' '),
+          id,
         )
       )
         matches.push(i)

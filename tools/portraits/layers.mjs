@@ -272,12 +272,36 @@ export async function readMask(dir, doc, config = {}, source) {
       throw Error('Invalid chroma recovery')
     const recovery = chroma && levels(chroma.min, chroma.max)
     const ramp = local ? levels(...local) : null
+    // A second segmentation of this exact frame can separate fingers from a prop
+    // where the main mask fails. Never read a caller-supplied file or rescale it.
+    let alternate
+    if (mode === 'remask' || patch.model !== undefined) {
+      if (
+        mode !== 'remask' ||
+        !['biref', 'modnet', 'isnet'].includes(patch.model) ||
+        patch.model === name ||
+        local ||
+        chroma ||
+        alphaRange
+      )
+        throw Error('Invalid alternate mask')
+      const other = sharp(join(dir, key + '-' + patch.model + '.png'))
+      const meta = await other.metadata()
+      if (meta.width !== width || meta.height !== height || meta.channels !== 1)
+        throw Error('Wrong alternate mask dimensions')
+      alternate = await other
+        .extract({ left: x0, top: y0, width: pw, height: ph })
+        .greyscale()
+        .raw()
+        .toBuffer()
+    }
     if (layer.length !== pw * ph) throw Error('Invalid matte patch size')
     for (let y = y0, i = 0; y < y1; y++) {
       const end = y * width + x1
       for (let k = y * width + x0; k < end; k++, i++) {
         if (!layer[i]) continue
         let next = ramp ? ramp[raw[k]] : mode === 'retain' ? 255 : 0
+        if (alternate) next = curve[alternate[i]]
         // Bound the existing alpha in a measured strip of sheer fabric without
         // painting the source or changing the rest of its folds.
         if (alphaRange) next = Math.max(alphaRange[0], Math.min(alphaRange[1], data[k]))
