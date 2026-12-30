@@ -487,6 +487,21 @@ def curation(b):
         expect(heading).to_contain_text("精选 19 张")
         expect(p.locator('[data-pref="load"]')).to_have_count(1)
         expect(p.locator('[data-pref="save"]')).to_have_count(1)
+        # Blurring a long title must not move the next row between mouse down and up.
+        marks = p.locator(".pick-card [data-mark=hide]")
+        assert marks.count() > 2
+        shifted = marks.evaluate_all(
+            """buttons => {
+              const tops = () => buttons.map(b => b.getBoundingClientRect().top)
+              const before = tops()
+              for (const b of buttons) {
+                b.focus({ preventScroll: true })
+                if (tops().some((y, i) => Math.abs(y - before[i]) > 0.5)) return b.dataset.id
+              }
+              return null
+            }"""
+        )
+        assert shifted is None, (width, "focus moved photo controls", shifted)
         check = p.locator("[data-pick-quality]")
         check.select_option("无提示")
         expect(heading).to_contain_text("精选 11 张")
