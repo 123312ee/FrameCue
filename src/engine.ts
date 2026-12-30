@@ -215,7 +215,10 @@ export function readCustom(obj: unknown): Custom {
   )
     throw Error('图卡信息不完整')
   const c: Custom = { code: obj.code, name: clean(obj.name, 36), zh: clean(obj.zh, 600) }
-  if (clean(obj.en)) c.en = clean(obj.en, 900)
+  // Full rig descriptions include both feet after the hands. Preserve the last
+  // joint when restoring a saved pose, without expanding unrelated card fields.
+  const descriptionLimit = obj.code.startsWith('FC2-') || obj.code === 'RIG-EDIT' ? 2048 : 900
+  if (clean(obj.en)) c.en = clean(obj.en, descriptionLimit)
   if (clean(obj.supportZh)) c.supportZh = clean(obj.supportZh, 90)
   for (const key of ['requires', 'provides'] as const) {
     const tags = obj[key]
@@ -265,7 +268,10 @@ export function readCustom(obj: unknown): Custom {
     'closeKeywords',
     ...cropKeys,
   ] as const)
-    if (clean(obj[k])) c[k] = clean(obj[k], k.endsWith('En') ? 900 : 600)
+    if (clean(obj[k])) {
+      const limit = k === 'bodyEn' ? descriptionLimit : k.endsWith('En') ? 900 : 600
+      c[k] = clean(obj[k], limit)
+    }
   if (bounded(obj.shot, fields.frame.length)) c.shot = obj.shot
   if (bounded(obj.poseMood, fields.mood.length)) c.poseMood = obj.poseMood
   if (obj.mirror === 'reflection' || obj.mirror === 'edge' || obj.mirror === 'outside')

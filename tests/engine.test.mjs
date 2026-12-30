@@ -129,6 +129,24 @@ test('seeded random mixes keep locks and never mutate the source', () => {
     assert.deepEqual(readRecipe(b), b)
   }
 })
+test('long English rig descriptions survive backup without lifting other card limits', () => {
+  const en = 'finger and wrist, '.repeat(64) + 'left foot pointing out'
+  const card = { name: '手脚', zh: '左脚尖向外', en, bodyEn: en, gazeEn: en }
+  for (const code of ['FC2-EP08', 'RIG-EDIT']) {
+    const recipe = fresh()
+    recipe.custom.pose = { ...card, code }
+    const [saved] = readSaved(JSON.parse(exportSaved([{ title: code, recipe }])))
+    const pose = saved.recipe.custom.pose
+    assert.equal(pose.en, en)
+    assert.equal(pose.bodyEn, en)
+    assert.equal(pose.gazeEn.length, 900)
+    const long = readCustom({ ...card, code, en: en.repeat(3), bodyEn: en.repeat(3) })
+    assert.equal(long.en.length, 2048)
+    assert.equal(long.bodyEn.length, 2048)
+  }
+  assert.equal(readCustom({ ...card, code: 'A1' }).en.length, 900)
+})
+
 test('custom cards are portable text and discard markup-bearing metadata', () => {
   const r = fresh()
   const custom = readCustom({

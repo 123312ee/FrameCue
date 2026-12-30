@@ -97,7 +97,10 @@ test('gallery search accepts common action terms and intersects garment filters'
 
 test('all 3500 templates resolve, retain their scope and generate clean prompts in all languages', () => {
   for (const t of [...day, ...night]) {
-    const r = readRecipe(templateShot(t).recipe)
+    const source = templateShot(t).recipe
+    const r = readRecipe(source)
+    assert.equal(r.custom.pose.en, source.custom.pose.en, t.id)
+    assert.equal(r.custom.pose.bodyEn, source.custom.pose.bodyEn, t.id)
     assert.equal(restricted(r), t.night, t.id)
     assert.equal(r.custom.pose.code, 'FC2-' + t.pose.id)
     assert.deepEqual(problems(r), [], t.id)
