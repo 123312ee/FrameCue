@@ -3,7 +3,8 @@ import { preservePlanView } from './shoot-plans.ts'
 import { openPlans, planAnchor, savedPlanArt, showSavedPlans } from './shoot-plan-view.ts'
 import { openGallery } from './template-view.ts'
 import { casts, castFor, isStudy } from './phone.ts'
-import { drawModel, loadPictures, modelAt, photoKey, photoThumb } from './model-photo.ts'
+import { drawModel, loadPictures, modelAt, photoKey } from './model-photo.ts'
+import { mismatchedReference } from './template-order.ts'
 import { cutout } from './cutout.ts'
 import { withCast } from './cast.ts'
 import { withPlaces } from './places.ts'
@@ -87,7 +88,12 @@ const regular = new Studio(false)
 let privateSession: Studio | undefined
 let app = regular
 const reference = () => modelAt(photoKey(app.r), app.night)
+function defaultReference(ref = reference()) {
+  return ref && !mismatchedReference(photoKey(app.r), ref) ? 'cut' : 'model'
+}
 const still = () => mode === 'photo' || mode === 'cut'
+// A user-selected working view takes precedence over automatic photo previews.
+const workingViews = new WeakMap<Studio, Mode>()
 let scenic = false,
   originalFrame: boolean | undefined
 let mode: Mode | 'cut' = 'photo',
@@ -187,7 +193,7 @@ function viewbar() {
   const { r, s } = app
   const photo = exampleFor(app.work, app.pack)
   const person = reference()
-  if (mode === 'photo' && !photo) mode = person ? 'cut' : 'model'
+  if (mode === 'photo' && !photo) mode = defaultReference(person)
   if (mode === 'cut' && !person) mode = photo ? 'photo' : 'model'
   const modes = {
     ...(photo && { photo: '样片' }),
@@ -421,29 +427,54 @@ function prepare(work = app.work, quick = false) {
     quick ? 380 : Math.min(1120, Math.max(820, Math.round(innerHeight * devicePixelRatio))),
   )
 }
-function apply(shot: Shot, keepEdit = false, photo = false) {
+// Camera, clothes, gesture and other visual edits can leave the reference ID
+// untouched. Ignore prompt edits and garment locks when deciding what to show.
+function appearance({ recipe: r, orbit }: Shot) {
+  return JSON.stringify([
+    r.parts,
+    r.custom,
+    r.rig,
+    r.closet?.pieces,
+    r.portrait,
+    r.styling,
+    r.environment,
+    r.accents,
+    r.ratio,
+    orbit,
+  ])
+}
+type Preview = 'photo' | 'model'
+function updatePreview(before: Shot, preview?: Preview) {
+  const changedPose = photoKey(before.recipe) !== photoKey(app.r)
+  if (changedPose) originalFrame = undefined
+  if (preview === 'photo') app.s.showPins = false
+  if (workingViews.has(app) || app.s.showPins) return
+  if (preview === 'model') {
+    if (still()) mode = 'model'
+    return
+  }
+  if (
+    still() &&
+    !changedPose &&
+    !exampleFor(app.work, app.pack) &&
+    appearance(before) !== appearance(app.work)
+  )
+    mode = 'model'
+  else if (preview === 'photo') mode = 'photo'
+  else if (changedPose && (mode === 'cut' || mode === 'model') && reference()) mode = defaultReference()
+}
+function apply(shot: Shot, keepEdit = false, preview?: Preview) {
   const updated = prepare(shot)
   const previous = app.r.edit
-  const oldPose = photoKey(app.r)
+  const before = app.work
   const changed = app.commit(shot, keepEdit)
   if (changed && previous && !keepEdit) toast('已按新搭配更新提示词，撤销可找回手动稿')
   frame = keepEdit || !shot.recipe.edit ? updated : prepare()
-  if (photo) {
-    mode = reference() && !exampleFor(app.work, app.pack) ? 'cut' : 'photo'
-    app.s.showPins = false
-  }
-  if (oldPose !== photoKey(app.r)) originalFrame = undefined
-  if (
-    oldPose !== photoKey(app.r) &&
-    reference() &&
-    !app.s.showPins &&
-    !['bones', 'depth'].includes(mode)
-  )
-    mode = 'cut'
+  updatePreview(before, preview)
   render()
 }
-function use(r: Recipe, resetLens = false, keepEdit = false) {
-  apply({ recipe: r, orbit: resetLens ? undefined : preservePlanView(app.work, r) }, keepEdit)
+function use(r: Recipe, resetLens = false, keepEdit = false, preview?: Preview) {
+  apply({ recipe: r, orbit: resetLens ? undefined : preservePlanView(app.work, r) }, keepEdit, preview)
 }
 function resetFilters(s: Shelf) {
   s.page = 0
@@ -485,7 +516,7 @@ function switchWorkspace(night: boolean) {
   app = night ? privateSession! : regular
   frame = prepare()
   mobilePane = 'choose'
-  mode = app.s.showPins ? 'model' : 'photo'
+  mode = app.s.showPins ? 'model' : (workingViews.get(app) ?? 'photo')
   scenic = false
   originalFrame = undefined
   if (night) restorePictures()
@@ -504,7 +535,7 @@ function selectSample(i: number) {
   } else {
     const ex = pack.examples[i - presets.length]
     const recipe = { ...(ex?.recipe ?? fromPreset(i)), rich: r.rich }
-    apply({ recipe, orbit: ex?.orbit }, true, true)
+    apply({ recipe, orbit: ex?.orbit }, true, 'photo')
   }
 }
 function slider(key: string, title: string, v: number, lo: number, hi: number) {
@@ -612,14 +643,13 @@ async function vary(k: Mix = 'all') {
   for (const [i, b] of [...dialog().querySelectorAll('.variant')].entries()) {
     await new Promise(requestAnimationFrame)
     if (!b.isConnected) return
-    const r = variations[i].recipe
-    const photo = photoThumb(photoKey(r), night)
-    if (photo) {
-      b.insertAdjacentHTML('afterbegin', photo + garmentStrip(Object.values(currentCloset(r).pieces)))
-      continue
-    }
+    // A pose reference can be identical across all six outfits or scenes.
+    // Render the actual candidate with the same framing used on acceptance.
+    const candidate = variations[i]
+    if (candidate.recipe.closet)
+      b.insertAdjacentHTML('afterbegin', garmentStrip(Object.values(candidate.recipe.closet.pieces)))
     try {
-      const c = await paint(compose(variations[i], pack, 380), 'model', false, true)
+      const c = await paint(compose(candidate, pack, 380), 'model', false, true)
       if (c) b.prepend(c)
     } catch {
       b.remove()
@@ -636,7 +666,7 @@ function browse(which = '') {
         originalFrame = undefined
         scenic = false
       }
-      apply(work, false, part !== 'outfit')
+      apply(work, false, part !== 'outfit' ? 'photo' : undefined)
       $('#promptBody').scrollTop = 0
       if (part === 'outfit' && mode === 'cut') toast('单品和提示词已更新，模特照保留原衣服')
       else if (part === 'pose') toast('动作已套用，保留当前人物、服装和场景')
@@ -896,6 +926,7 @@ async function act(input: string): Promise<void> {
       return selectSample(i)
     case 'cutout':
       return cutout(photoKey(r), night, poseName(r), () => {
+        workingViews.delete(app)
         mode = reference() ? 'cut' : 'photo'
         s.showPins = false
         render()
@@ -909,8 +940,11 @@ async function act(input: string): Promise<void> {
       viewbar()
       return redraw()
     case 'mode':
-      mode = arg as Mode
-      if (still()) s.showPins = false
+      mode = arg as Mode | 'cut'
+      if (mode === 'photo' || mode === 'cut') {
+        workingViews.delete(app)
+        s.showPins = false
+      } else workingViews.set(app, mode)
       viewbar()
       return redraw()
     case 'lock':
@@ -926,10 +960,15 @@ async function act(input: string): Promise<void> {
       const next = options[Math.floor(Math.random() * options.length)]
       const keep = new Set(app.locks).add('face').add('outfit')
       const recipe = applyCapsule(r, next, keep)
-      return apply({ recipe }, false, true)
+      return apply({ recipe }, false, 'photo')
     }
     case 'shuffle':
-      return use(surprise(r, app.pack, night, app.locks), !app.locks.has('pose') && !hasLockedAnkle(r))
+      return use(
+        surprise(r, app.pack, night, app.locks),
+        !app.locks.has('pose') && !hasLockedAnkle(r),
+        false,
+        'model',
+      )
     case 'pane':
       mobilePane = arg
       return head()
@@ -973,7 +1012,7 @@ async function act(input: string): Promise<void> {
             originalFrame = undefined
             scenic = false
           }
-          apply(work, false, part !== 'outfit')
+          apply(work, false, part !== 'outfit' ? 'photo' : undefined)
           if (part === 'pose') toast('已套用动作和机位，保留当前人物、穿搭和场景。')
           $('#promptBody').scrollTop = 0
         },
@@ -1011,16 +1050,18 @@ async function act(input: string): Promise<void> {
     case 'close':
       return modal.close()
     case 'undo':
-    case 'redo':
+    case 'redo': {
+      const before = app.work
       app.history(key === 'undo')
       frame = prepare()
-      if (
-        !s.showPins &&
-        (exampleFor(app.work, app.pack) || reference()) &&
-        !['bones', 'depth'].includes(mode)
+      updatePreview(
+        before,
+        !s.showPins && !['bones', 'depth'].includes(mode) && exampleFor(app.work, app.pack)
+          ? 'photo'
+          : undefined,
       )
-        mode = 'photo'
       return render()
+    }
     case 'camera':
       if (still()) {
         mode = 'model'
@@ -1139,12 +1180,12 @@ async function act(input: string): Promise<void> {
       return vary(arg as Mix)
     case 'accept':
       modal.close()
-      return apply(variations[i])
+      return apply(variations[i], false, 'model')
     case 'open': {
       app.open(app.saved[i])
       modal.close()
       frame = prepare()
-      mode = 'photo'
+      mode = workingViews.get(app) ?? 'photo'
       return render()
     }
     case 'look': {
@@ -1157,7 +1198,7 @@ async function act(input: string): Promise<void> {
         builtInBook: openedBook.addon?.recipeBook ? undefined : true,
         rich: r.rich,
       }
-      apply({ recipe, orbit: saved.orbit }, true, true)
+      apply({ recipe, orbit: saved.orbit }, true, 'photo')
       return
     }
     case 'del':
@@ -1411,7 +1452,7 @@ function restorePictures() {
   void loadPictures(who.night)
     .then((found) => {
       if (!found || app !== who) return
-      if (reference()?.custom && !who.s.showPins) mode = 'cut'
+      if (reference()?.custom && !who.s.showPins && !workingViews.has(who)) mode = 'cut'
       render()
     })
     .catch(() => {})
@@ -1579,7 +1620,7 @@ function pickFile(kind: string) {
       if (list.length === 1) {
         app.open(list[0])
         frame = prepare()
-        mode = 'photo'
+        mode = workingViews.get(app) ?? 'photo'
         dialog().close()
         render()
       } else {

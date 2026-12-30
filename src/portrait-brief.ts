@@ -4,7 +4,7 @@ import { buildPhrase } from './drawing.ts'
 import { stylePhrase } from './styling.ts'
 import { portraitPart } from './portrait.ts'
 import { direction } from './direction.ts'
-import { portraitCamera } from './portrait-search.mjs'
+import { pickEdit, portraitCamera, shotNumber } from './portrait-search.mjs'
 import { gestureLimbs } from './rig-import.ts'
 import { edges, renderSkeleton, type PoseDocument } from './skeleton.ts'
 import { unsafeText } from './plan-options.ts'
@@ -12,6 +12,7 @@ import { saveData } from './assets.ts'
 
 type Photo = {
   asset_id: string
+  sha256?: string
   width: number
   height: number
   view: string
@@ -30,23 +31,26 @@ type Photo = {
 }
 type Pose = { canvas_width: unknown; canvas_height: unknown; people: Record<string, unknown>[] }
 
-// Captions often end with editorial frame comparisons. They describe a
-// second pose and can produce a diptych if sent to an image model.
+// A comparison can span several sentences at the end of the motion block.
+// The separately labelled occlusions still describe the selected frame.
+const comparison =
+  /^(与|和|较|相比|对比|相较|比|对照|同组|跟|不同于|本张与|本帧与|这一张与|变化).{0,22}(?:同组|前一|后一|上[张帧幅一]|下[张帧幅一]|另一张|邻帧|首张|首帧|相比|对照|比较)|^(上一[张幅帧]|前一[张幅帧]|同组[的源底另第])/
 export function singleFrame(description: string) {
   const [motion, hidden] = description.replaceAll('\r', '').split(/\n\s*遮挡与画面边界\s*\n/)
-  const clean = (text: string) =>
-    text
-      .split(/(?<=[。！？])|\n+/)
-      .map((s) => s.trim())
-      .filter(
-        (s) =>
-          s &&
-          !/^(与|和|较|相比|对比|相较|比|对照|同组|跟|不同于|本张与|本帧与|这一张与|变化).{0,22}(?:同组|前一|后一|上[张帧幅一]|下[张帧幅一]|另一张|邻帧|首张|首帧|相比|对照|比较)|^(上一[张幅帧]|前一[张幅帧]|同组[的源底另第])/.test(
-            s,
-          ),
-      )
-      .join('')
-  return [clean(motion), hidden ? clean(hidden) : ''].filter(Boolean).join('\n')
+  function clean(text: string) {
+    const kept = []
+    for (const part of text.split(/(?<=[。！？])|\n+/)) {
+      const s = part.trim()
+      if (!s) continue
+      if (comparison.test(s)) {
+        if (kept.length) break
+        continue
+      }
+      kept.push(s)
+    }
+    return kept.join('')
+  }
+  return [clean(motion), clean(hidden ?? '')].filter(Boolean).join('\n')
 }
 function sentence(s?: string) {
   const value = s?.trim()
@@ -57,10 +61,12 @@ function sentence(s?: string) {
 // default. Never invent a new support for a pose or rewrite the source TXT.
 const hairStyle =
   /[长短卷直湿披束盘编寸]发|[发盘]髻|马尾|丸子头|刘海|辫|发型|发尾齐|头发(?:高束|盘|扎|挽|束)/
+const barefoot = /赤足|赤脚|裸足|光脚|光着脚|赤着脚/
+const bareContact = new RegExp('(?:' + barefoot.source + ')(前掌|脚|站|走|踩|坐|跑|跪|踏|蹲|迈)?', 'g')
 const garmentAnchors = [
   /裙摆|裙边|裙身|裙面|裙褶|裙角|裙料|裙侧|长裙|短裙|裙子|裙下|裙腰/,
   /裤腰|裤袋|裤脚|裤线|裤管|长裤|短裤|裤腿/,
-  /袖口|衣袖|长袖|短袖/,
+  /袖口|衣袖|长袖|短袖|宽袖/,
   /领带|领结/,
   /衣领|领口|翻领/,
   /口袋|衣袋/,
@@ -68,23 +74,38 @@ const garmentAnchors = [
   /手套/,
   /墨镜|眼镜/,
   /帽檐|帽子|礼帽/,
-  /手提包|手袋|提包|背带包/,
+  /肩带|泳装系带|吊带/,
+  /腕表|手表|手链|表链/,
   /冰鞋|冰刀/,
   /高跟鞋|细跟/,
+  barefoot,
 ]
 const sceneAnchors = [
   /水面|池水|池壁|水下|泳池|岸边/,
   /冰面|冰场/,
   /椅背|椅面|凳面|座椅|长椅|长凳/,
-  /沙发/,
+  /沙发|卡座/,
   /床沿|床边|床面/,
+  /榻榻米|席边|席面/,
+  /软垫|靠垫|小垫|坐垫|垫子|垫面|贴垫/,
+  /石沿|石面/,
   /台阶|楼梯|阶梯/,
   /扶手|栏杆|护栏/,
   /窗台|窗帘|窗沿/,
   /桌面|桌沿|桌角|桌边|桌子/,
   /平台|台面|台沿|吧台/,
   /车门|车座/,
-  /话筒|麦克风/,
+  /瓷瓶|托盘|器皿/,
+  /灯罩|亮灯/,
+]
+// These may be part of either the outfit or the set. Keep visible
+// obstructions too, without assuming the subject is holding them.
+const propAnchors = [
+  /手提包|手袋|提包|背带包|手包(?!住|裹|覆|着)|拿包/,
+  /话筒杆|话筒|麦克风/,
+  /枫叶|红叶|叶片|叶柄/,
+  /手机/,
+  /圆柄|短柄/,
 ]
 
 function pairedMotion(action: string, scene: boolean) {
@@ -98,21 +119,69 @@ function pairedMotion(action: string, scene: boolean) {
     : action
 }
 
-export function photoDependencies(raw: string, text: string, outfit: boolean, scene: boolean) {
-  if (!outfit && !scene) return []
-  const movement = pairedMotion(singleFrame(raw), scene)
-  const matches = [...(outfit ? garmentAnchors : []), ...(scene ? sceneAnchors : [])]
-  const refs = matches.flatMap((re) => {
-    const match = movement.match(re)?.[0]
-    return match && text.includes(match) ? [match] : []
-  })
-  return [...new Set(refs)]
+// "手和话筒都在画外" is not a prompt to supply a microphone. Check
+// independent clauses so a cropped hand cannot cancel a visible support.
+function visibleCues(text: string) {
+  return text
+    .split(/[，。！？；,;\n]/)
+    .filter(
+      (s) =>
+        !/画外|出画|出框|画(?:面|框)外|取景之外|没入画面|不在(?:画|镜|取景)|(?:未|不|没有)(?:入画|入镜|拍到|拍下)|是否|没法|无法|不能|没有|并未|不再|未见|看不[出清到见]|不确定/.test(
+          s,
+        ),
+    )
+    .join('。')
 }
 
-// A new photo composition is independent of the old camera, expression,
-// animation, and free-text draft. Reuse only the chosen character and layers.
-export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = false, scene = false) {
-  const action = pairedMotion(singleFrame(raw), scene)
+export function photoDependencies(raw: string, text: string, outfit: boolean, scene: boolean) {
+  if (!outfit && !scene) return []
+  const movement = visibleCues(pairedMotion(singleFrame(raw), scene))
+  const draft = visibleCues(text)
+  const matches = [...(outfit ? garmentAnchors : []), ...(scene ? sceneAnchors : []), ...propAnchors]
+  const refs = new Set<string>()
+  for (const re of matches) {
+    for (const [cue] of movement.matchAll(new RegExp(re, 'g'))) {
+      if (!draft.includes(cue)) continue
+      refs.add(cue)
+      break
+    }
+  }
+  return [...refs]
+}
+
+// Neutralise an explicit barefoot qualifier only when the replacement
+// actually specifies footwear. Keep the contact point and crop intact.
+function withFootwear(action: string, dress: string) {
+  if (!/鞋|靴|布履|高跟|细跟/.test(dress) || barefoot.test(dress) || dress.includes('不穿鞋'))
+    return action
+  return action.replace(bareContact, (_, part) => (part === '前掌' ? '前脚掌' : part || '脚'))
+}
+
+// Keep the saved TXT verbatim. Only add observations to the drawing draft
+// when the source digest matches the reviewed photograph.
+export function referenceStyling(photo: Photo) {
+  if (!photo.sha256 || 'FC' + photo.sha256.slice(0, 16).toUpperCase() !== photo.asset_id) return
+  const notes = pickEdit(photo.asset_id)
+  return notes?.hair ? notes : undefined
+}
+
+export function photoPrompt(
+  recipe: Recipe,
+  photo: Photo,
+  raw: string,
+  outfit = false,
+  scene = false,
+  myHair = false,
+) {
+  const notes = referenceStyling(photo)
+  const number = notes && shotNumber(photo.asset_id)
+  let action = pairedMotion(singleFrame(raw), scene)
+  if (number === 836) action = action.replace('脚跟相抵', '两脚在画面中靠近')
+  if (number === 854) action = action.replace('以指节抵住下巴', '指节靠近下巴')
+  if (number === 29)
+    action = action
+      .replace('，没法确认手里是否仍握着道具', '')
+      .replace('双手及话筒没入画面下方', '双手在画面下方出画')
   if (!action) throw Error('没有可用的单帧动作说明。')
   const { angle, distance } = portraitCamera(photo)
   const rear =
@@ -128,11 +197,13 @@ export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = 
   }
   const id = portraitPart(r, 'zh', !rear, !rear && !/闭眼|闭目|双眼闭/.test(action))
   const build = stylePhrase(r, 'build', 'zh', frame, rear)
-  const priorHair = hairStyle.test(action) || (!outfit && hairStyle.test(photo.clothing))
+  const sourceHair = myHair ? '' : (notes?.hair ?? '')
+  const priorHair = sourceHair || hairStyle.test(action) || (!outfit && hairStyle.test(photo.clothing))
   const who = [
     subjectFor(r, 'zh'),
     rear || id.featureOverride ? '' : option(r, 'face').zh,
     id.features,
+    sourceHair,
     priorHair ? '' : id.withoutColor(option(r, 'hair').zh),
     priorHair ? '' : id.hair,
     build || (id.bodyOverride ? '' : buildPhrase(r.parts.build, frame, rear, 'zh')),
@@ -143,13 +214,15 @@ export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = 
     .join('，')
   const selected = outfit || scene ? direction(r, 'zh', false).look : undefined
   const dress = outfit && selected ? selected.wardrobe : photo.clothing
-  const environment = scene && selected ? selected.setting : photo.scene
+  const setting = number === 29 ? photo.scene.replace('、黑柄银头话筒', '') : photo.scene
+  const environment =
+    scene && selected ? selected.setting : [setting, notes?.light].filter(Boolean).join('。')
   const format = photo.width === photo.height ? '方形' : photo.width > photo.height ? '横幅' : '竖幅'
   const lens = [format + '单人写真', photo.view, photo.framing].filter(Boolean).join('，')
   return [
     sentence(who),
     sentence(dress),
-    sentence(action),
+    sentence(outfit ? withFootwear(action, dress) : action),
     sentence(environment),
     scene || outfit
       ? '保留动作需要的支撑物和接触位置。衣物和背景按本次搭配，布料褶皱跟随关节弯曲。'
@@ -320,7 +393,13 @@ export async function savePhotoGuide(
   text: string,
   wrist: WristMode = 'source',
 ) {
-  const { prompt, credit } = preparePhotoGuide(photo, control, text, wrist)
+  return savePoseZip(photo.asset_id, preparePhotoGuide(photo, control, text, wrist))
+}
+
+export async function savePoseZip(
+  id: string,
+  { map: control, prompt, credit }: { map: PoseDocument; prompt: string; credit: string },
+) {
   const blob = await new Promise<Blob | null>((resolve) =>
     renderSkeleton(control).toBlob(resolve, 'image/png'),
   )
@@ -331,9 +410,5 @@ export async function savePhotoGuide(
     'openpose.png': new Uint8Array(await blob.arrayBuffer()),
     'ATTRIBUTION.txt': strToU8(credit + '\n'),
   }
-  saveData(
-    new Blob([zipSync(files, { level: 1 })]),
-    'application/zip',
-    'FrameCue-' + photo.asset_id + '-pose.zip',
-  )
+  saveData(new Blob([zipSync(files, { level: 1 })]), 'application/zip', 'FrameCue-' + id + '-pose.zip')
 }

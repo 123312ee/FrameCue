@@ -1,8 +1,15 @@
 import { safe } from './assets.ts'
 import { $, dialog, icon, panel, select, toast, copy, type Icon } from './ui.ts'
-import { direction } from './direction.ts'
 import { fields } from './catalog.ts'
-import { portrait, saveKit } from './template-kit.ts'
+import { portrait, saveKit, templateFrame, templateGuide } from './template-kit.ts'
+import { templateDiagram } from './template-diagram.ts'
+import { savePoseZip } from './portrait-brief.ts'
+import {
+  featuredTemplates,
+  repeatedReferences,
+  mismatchedReference,
+  similarStill,
+} from './template-order.ts'
 import { casts } from './phone.ts'
 import { modelAt, photoThumb, saveModel } from './model-photo.ts'
 import { garmentStrip, poseArt, tile } from './shelf.ts'
@@ -44,6 +51,30 @@ const display = (r: Template, raw?: boolean) =>
 const pieces = (r: Template, count = 10) =>
   garmentStrip(r.clothing.slice(0, count).map((g) => pieceFor(g.id)))
 const garmentNames = (r: Template) => r.clothing.map((g) => g.name).join(' · ')
+const draftReader = (t: Template, app: Studio) => {
+  const p = templateFrame(t, app.pack).text('zh')
+  const sections = p.positive
+    .split('\n\n')
+    .filter((text) => text && text !== p.motion)
+    .map((text) => {
+      const name = p.blocks.find((b) => b.text && text.startsWith(b.text))?.name
+      return '<h4>' + safe(name || '细节') + '</h4><p>' + safe(text) + '</p>'
+    })
+  return (
+    '<article class="treader" aria-label="模板中文稿"><div><strong>中文绘图稿</strong>' +
+    action('copyZh', '复制中文稿', 'plain', 'Copy') +
+    '</div>' +
+    (p.motion
+      ? '<div><h4>动作</h4>' +
+        action('motion', '只复制动作', 'plain') +
+        '</div><p>' +
+        safe(p.motion).replace(/。(?=人物[左右][肘膝])/g, '。<br>') +
+        '</p>'
+      : '') +
+    sections.join('') +
+    '</article>'
+  )
+}
 const options = (list: string[]) => Object.fromEntries(list.map((v) => [v, v]))
 const batch = 24
 // Keep the last applied selection while this tab is open. Private and day
@@ -60,6 +91,7 @@ const lastBrowse = new WeakMap<
     scroll: number
     related: string
     star: boolean
+    showRepeats: boolean
   }
 >()
 
@@ -87,10 +119,14 @@ export function openGallery(
   let rows: Template[] = [],
     selected: Template | undefined,
     raw: boolean | undefined,
+    compareOld = false,
+    showDiagram = false,
     showFace = false
+  let diagram: { id: string; canvas: HTMLCanvasElement } | undefined
   const previous = !start && initialCast < 0 ? lastBrowse.get(app) : undefined
   let actor = previous?.actor ?? initialCast,
     star = !!previous?.star,
+    showRepeats = !!previous?.showRepeats,
     page = 0,
     related = previous?.related ?? ''
   panel(
@@ -165,13 +201,18 @@ export function openGallery(
       return
     }
     const scroll = keepPosition && preview.querySelector('.tinfo')?.scrollTop
-    const t = selected,
-      m = modelAt(t.pose.id, night)
+    const t = selected
+    const sourceImage = modelAt(t.pose.id, night)
+    const mismatch = mismatchedReference(t.pose.id, sourceImage)
+    const similar =
+      !compareOld && night && similarStill(t.pose.id, sourceImage, (id) => modelAt(id, true))
+    const m = similar ? modelAt(similar, night) : mismatch && !compareOld ? undefined : sourceImage
+    const draw = !showFace && (!m || showDiagram)
     const original = !!m?.frame && (raw ?? true)
     const face = night ? portrait(t.cast) : undefined
-    const canPack = face && m?.frame && !m.custom && !m.link
-    const shot = templateShot(t),
-      p = direction(shot.recipe, 'zh', false)
+    const canPack = face && !face.custom && m?.frame && !m.custom && !m.link && !mismatch && !similar
+    const frame = templateFrame(t, app.pack),
+      p = frame.text('zh')
     const by = t.variation
       ? '换装方案'
       : m?.custom
@@ -188,15 +229,15 @@ export function openGallery(
       (t.via ? link(t.via, '动作灵感 · ' + t.platform) : '') +
       (m?.link && m.link !== t.via ? link(m.link, '图片来源') : '')
     const appear = t.cast >= 0 ? casts[t.cast] : p.look.hair
-    const note = !m
-      ? '动作示意图 · 服装以上方单品为准'
-      : m.custom
-        ? '本机动作参考 · 服装以上方单品为准'
-        : m.name === '同类动作'
-          ? '同类动作参考 · 请以动作说明和上方单品为准'
-          : t.variation || t.cast < 0
-            ? '仅参考图中动作 · 服装以上方单品为准'
-            : '22 岁亚洲成年女性 · AI 创作'
+    const note = () => {
+      if (draw) return mismatch ? '旧图动作不符，已换成所选姿态' : '模板投影 · 手指与遮挡请对照文字'
+      if (similar) return (mismatch ? '旧图动作不符 · ' : '') + '近似侧望 · 手指位置见动作说明'
+      if (mismatch) return '这张旧图和所选动作不符，仅供对照'
+      if (m?.custom) return '本机动作参考 · 服装以上方单品为准'
+      if (m?.name === '同类动作') return '同类动作参考 · 请以动作说明和上方单品为准'
+      if (t.variation || t.cast < 0) return '仅参考图中动作 · 服装以上方单品为准'
+      return '22 岁亚洲成年女性 · AI 创作'
+    }
     const show = (cmd: Portion, label: string) =>
       action(cmd, label, cmd === 'all' ? 'primary' : 'secondary', cmd === 'all' ? 'Check' : undefined)
     preview.innerHTML =
@@ -217,15 +258,30 @@ export function openGallery(
       '<p class="tfabrics">' +
       safe(garmentNames(t)) +
       '</p><div class="tcaption"><span>' +
-      (showFace ? '人像只参考五官和发型' : note) +
+      (showFace ? '人像只参考五官和发型' : note()) +
       '</span>' +
+      (mismatch && !showFace
+        ? action('compareOld', compareOld ? '看所选动作' : '对照旧图', 'plain', undefined, compareOld)
+        : '') +
       (canPack ? action('kit', '参考包 ZIP', 'plain', 'Download') : '') +
       '</div><div class="tbanner">' +
-      (face && showFace ? photoThumb('portrait' + t.cast, true) : display(t, original)) +
+      (face && showFace
+        ? photoThumb('portrait' + t.cast, true)
+        : draw
+          ? '<div class="tdiagram"><span>正在投影关节…</span></div>'
+          : photoThumb(similar || t.pose.id, night, original)) +
       (face
         ? action('face', showFace ? '看动作' : '看人像', 'overlay skin', 'UserRound', showFace)
         : '') +
-      (m?.frame && !showFace ? action('raw', original ? '看抠图' : '看原景', 'overlay', 'Image') : '') +
+      (m?.frame && !showFace && !draw
+        ? action('raw', original ? '看抠图' : '看原景', 'overlay', 'Image')
+        : '') +
+      '</div><div class="tcontrol">' +
+      (draw ? '<small><i></i>人物右侧<i></i>人物左侧</small>' : '') +
+      (m && !showFace
+        ? action('diagram', draw ? '看参考图' : '看姿态图', 'plain', undefined, draw)
+        : '') +
+      action('posezip', '导出姿态包', 'plain', 'Download') +
       '</div><p class="tmeta">' +
       safe([appear, p.look.frame, p.ratio, fields.style[t.style].name].filter(Boolean).join(' · ')) +
       '</p>' +
@@ -234,12 +290,12 @@ export function openGallery(
       '<div><b>' +
       safe(t.pose.name) +
       '</b><br>' +
-      safe(shot.recipe.custom.scene?.name ?? t.scene.data.name) +
+      safe(frame.work.recipe.custom.scene?.name ?? t.scene.data.name) +
       ' · ' +
       safe(p.look.angle) +
       '</div></div>' +
       '<details ' +
-      (t.cast >= 0 ? 'open' : '') +
+      (t.cast >= 0 || draw || similar ? 'open' : '') +
       '><summary>动作说明</summary><p>' +
       safe(p.motion) +
       '</p></details>' +
@@ -250,8 +306,8 @@ export function openGallery(
         ? '<a download="FrameCue-' + t.id + '-face.webp" href="' + safe(face.url) + '">下载人像</a>'
         : '') +
       action('copy', '复制提示词', 'plain', 'Copy') +
-      (m?.frame ? action('frame', '原景', 'plain', 'Download') : '') +
-      (m && !m.original ? action('png', '透明 PNG', 'plain', 'Download') : '') +
+      (m?.frame && !similar && !draw ? action('frame', '原景', 'plain', 'Download') : '') +
+      (m && !m.original && !similar && !draw ? action('png', '透明 PNG', 'plain', 'Download') : '') +
       '</div></div>' +
       '<div class="tuse">' +
       (locks.length ? '<small>保留' + safe(locks.join('、')) + '</small>' : '') +
@@ -259,15 +315,26 @@ export function openGallery(
       show('outfit', '只换衣服') +
       show('all', '整套套用') +
       '</div>'
+    const slot = preview.querySelector('.tdiagram')
+    if (slot)
+      requestAnimationFrame(() => {
+        if (!slot.isConnected) return
+        try {
+          if (diagram?.id !== t.id) diagram = { id: t.id, canvas: templateDiagram(t, app.pack) }
+          slot.replaceChildren(diagram.canvas)
+        } catch {
+          slot.textContent = '暂时无法绘制关节，请查看下方动作说明。'
+        }
+      })
     if (scroll) $('#tpreview .tinfo').scrollTop = scroll
   }
-  const paint = (prefer?: Template) => {
+  const paint = (prefer?: Template, thumbnailsOnly = false) => {
     const count = Math.ceil(rows.length / batch)
     page = Math.min(Math.max(0, count - 1), Math.max(page, 0))
     const items = rows.slice(page * batch, page * batch + batch)
     selected = prefer && items.includes(prefer) ? prefer : items[0]
-    raw = undefined
-    showFace = false
+    const repeats = night && !related ? repeatedReferences(items, (id) => modelAt(id, night)) : undefined
+    const scroll = thumbnailsOnly ? list.scrollTop : 0
     const poses = new Set(rows.map((t) => t.pose.id)).size
     const summary =
       related && selected
@@ -285,15 +352,32 @@ export function openGallery(
       ' 套</b><span>' +
       safe(summary) +
       '</span>' +
+      (repeats?.size
+        ? action(
+            'references',
+            showRepeats ? '精简参考图' : '看全部参考图',
+            'plain',
+            undefined,
+            showRepeats,
+          )
+        : '') +
       action('reset', '重置', night && !related ? 'plain clear-small' : 'plain')
     list.classList.toggle('related', !!related)
+    list.classList.toggle('solo', rows.length === 1)
     list.innerHTML =
       items
         .map((t) => {
           const outfit = !!related || !!t.variation
-          const kind = outfit ? presets[t.variation] : t.via ? t.platform : ''
+          const shared = !showRepeats && repeats?.has(t.id)
+          const cutout =
+            rows.length === 1 && t.cast >= 0 && !outfit && !shared && !!modelAt(t.pose.id, night)?.frame
+          const kind = shared ? '动作见详情' : outfit ? presets[t.variation] : t.via ? t.platform : ''
           const scene = t.setting ?? t.scene.data.name
-          const label = outfit ? [garmentNames(t), t.title, scene].join(' · ') : ''
+          const label = shared
+            ? [t.title, t.pose.name, garmentNames(t), kind].join(' · ')
+            : outfit
+              ? [garmentNames(t), t.title, scene].join(' · ')
+              : ''
           const sub = outfit
             ? t.clothing.length + ' 件 · ' + (related ? scene : t.pose.name)
             : t.pose.name === t.title
@@ -307,8 +391,8 @@ export function openGallery(
             '"' +
             (label ? ' aria-label="' + safe(label) + '"' : '') +
             '><span class="tart">' +
-            (outfit ? pieces(t, 3) : display(t, t.cast >= 0 ? true : undefined)) +
-            (kind ? '<small>' + kind + '</small>' : '') +
+            (outfit || shared ? pieces(t, 3) : display(t, t.cast >= 0 ? !cutout : undefined)) +
+            (kind || cutout ? '<small>' + (cutout ? '抠图' : kind) + '</small>' : '') +
             (fav(t) ? '<i class="liked">' + icon('Heart', 14) + '</i>' : '') +
             '</span><b>' +
             safe(outfit ? t.clothing[0].name : t.title) +
@@ -322,6 +406,7 @@ export function openGallery(
         (star ? '这个筛选里还没有收藏。' : '没有找到对应模板。可以减少一个关键词，或扩大搜索范围。') +
         action('reset', '查看全部基础款', 'secondary') +
         '</div>'
+    if (rows.length === 1) list.insertAdjacentHTML('beforeend', draftReader(rows[0], app))
     $('#tpage').innerHTML =
       count > 1
         ? '<button data-t="prev" aria-label="上一页" ' +
@@ -338,7 +423,12 @@ export function openGallery(
           icon('ChevronRight') +
           '</button>'
         : ''
-    list.scrollTop = 0
+    list.scrollTop = scroll
+    if (thumbnailsOnly) return
+    raw = undefined
+    compareOld = false
+    showDiagram = false
+    showFace = false
     details()
   }
   const filter = (preferred?: Template) => {
@@ -371,6 +461,17 @@ export function openGallery(
       }),
       q,
     )
+    if (
+      night &&
+      (scope === initial || scope === '三人精选') &&
+      !q &&
+      !related &&
+      !star &&
+      actor < 0 &&
+      !group.value &&
+      !stance.value
+    )
+      rows = featuredTemplates(rows)
     page = preferred ? Math.max(0, Math.floor(rows.indexOf(preferred) / batch)) : 0
     body.classList.remove('detail')
     const favorite = $('[data-t="fav"]')
@@ -384,6 +485,7 @@ export function openGallery(
     source.value = initial
     actor = -1
     star = false
+    showRepeats = false
   }
   query.oninput = () => {
     related = ''
@@ -413,6 +515,8 @@ export function openGallery(
         list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
         el.setAttribute('aria-pressed', 'true')
         raw = undefined
+        compareOld = false
+        showDiagram = false
         showFace = false
         body.classList.add('detail')
         details()
@@ -421,6 +525,12 @@ export function openGallery(
       if (cmd === 'next' || cmd === 'prev') {
         page += cmd === 'next' ? 1 : -1
         return paint()
+      }
+      if (cmd === 'references') {
+        showRepeats = !showRepeats
+        paint(selected, true)
+        $('[data-t="references"]').focus({ preventScroll: true })
+        return
       }
       if (cmd === 'reset') {
         lastBrowse.delete(app)
@@ -445,12 +555,33 @@ export function openGallery(
         showFace = !showFace
         return details(true)
       }
+      if (cmd === 'posezip') {
+        const guide = templateGuide(selected, app.pack)
+        el.setAttribute('disabled', '')
+        void savePoseZip(selected.id, guide)
+          .catch(toast)
+          .finally(() => el.removeAttribute('disabled'))
+        return
+      }
       if (cmd === 'kit') {
         el.setAttribute('disabled', '')
         void saveKit(selected, app.pack)
           .catch(toast)
           .finally(() => el.removeAttribute('disabled'))
         return
+      }
+      if (cmd === 'compareOld' || cmd === 'diagram') {
+        if (cmd === 'compareOld') {
+          compareOld = !compareOld
+          showDiagram = false
+        } else {
+          showDiagram = !showDiagram
+          compareOld = false
+        }
+        details(true)
+        return preview
+          .querySelector<HTMLButtonElement>('[data-t="' + cmd + '"]')
+          ?.focus({ preventScroll: true })
       }
       if (cmd === 'raw') {
         raw = !(raw ?? true)
@@ -481,8 +612,9 @@ export function openGallery(
         if (model) void saveModel(model, selected.pose.id, cmd === 'frame').catch(toast)
         return
       }
-      if (cmd === 'copy') {
-        void copy(direction(templateShot(selected).recipe, app.lang, false).positive)
+      if (cmd === 'copy' || cmd === 'copyZh' || cmd === 'motion') {
+        const p = templateFrame(selected, app.pack).text(cmd === 'copy' ? app.lang : 'zh')
+        void copy(cmd === 'motion' ? p.motion : p.positive)
         return
       }
       if (cmd === 'pose' || cmd === 'outfit' || cmd === 'all') {
@@ -490,6 +622,7 @@ export function openGallery(
         lastBrowse.set(app, {
           actor,
           star,
+          showRepeats,
           related,
           selected,
           stance: stance.value,

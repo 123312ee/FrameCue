@@ -1,5 +1,6 @@
 import { casts, castFor, isStudy } from './phone.ts'
 import { photoThumb, modelAt } from './model-photo.ts'
+import { mismatchedReference } from './template-order.ts'
 import { asset, safe, tileStyle, type Tile } from './assets.ts'
 import { selectEntry, type Pack } from './packs.ts'
 import { isSelected, favoriteKey, matches } from './library.ts'
@@ -125,7 +126,7 @@ export function garmentStrip(pieces: Piece[], edit = false) {
 export function lookArt(night: boolean, i: number) {
   const look = (night ? eveningLooks : dayLooks)[i],
     ref = modelAt(look.pose, night)
-  if (ref)
+  if (ref && !mismatchedReference(look.pose, ref))
     return (
       photoThumb(look.pose, night) +
       (ref.frame && isStudy(look.pose) && !ref.custom
@@ -193,7 +194,9 @@ export function cards(ctx: Context): Card[] {
       group: p.group,
       hint: isStudy(p.id) ? '素人感 手机随拍 ' + casts[castFor(p.id)] : undefined,
       active: s.target === 'all' && matchesRig(r, p),
-      art: () => photoThumb(p.id, night) || poseArt(privateShelf, i),
+      art: () =>
+        (!mismatchedReference(p.id, modelAt(p.id, night)) && photoThumb(p.id, night)) ||
+        poseArt(privateShelf, i),
       take: () => {
         // Only the destination owns ankle locks. A donor may supply just an arm or the head.
         const donor = change({ ...r, rig: undefined }, { frame: 1, angle: 0 })

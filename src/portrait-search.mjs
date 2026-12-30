@@ -1,6 +1,32 @@
 import picks from '../tools/portraits/picks.json' with { type: 'json' }
 import annotations from '../tools/portraits/review.json' with { type: 'json' }
 import collections from './portrait-collections.json' with { type: 'json' }
+import catalog from '../tools/portraits/packs.json' with { type: 'json' }
+import lineup from './portrait-lineup.json' with { type: 'json' }
+
+// The original review sheets numbered the first 834 public photos and
+// then the local supplement. Pack names and user folder order are unrelated.
+const published = catalog.flatMap((pack) => pack.ids)
+const numbered = [...published.slice(0, 834), ...lineup.local]
+const numbers = new Map(numbered.map((id, i) => [id, i + 1]))
+export const shotNumber = (id) => numbers.get(id)
+export function numberedId(term) {
+  if (!/^#\d{1,6}$/.test(term)) return
+  return numbered[Number(term.slice(1)) - 1]
+}
+const sequence = new Map()
+for (const scope of ['focus', 'reserve', 'archive', 'unknown']) {
+  for (const [id, label, reason, words = '', hair = '', light = ''] of lineup[scope]) {
+    sequence.set(id, { scope, label, reason, words, hair, light, rank: sequence.size })
+  }
+}
+export const pickEdit = (id) => sequence.get(id)
+const ranges = new Map([
+  ['精选', 'focus'],
+  ['更多参考', 'reserve'],
+  ['已移出', 'archive'],
+  ['旧版精选', 'all'],
+])
 
 // This directory describes photo shoots, never the subject's ethnicity, occupation
 // or nationality. Require the reviewed photo ID as well as the exact series.
@@ -102,7 +128,7 @@ export function splitTerms(query) {
       .replace(/(动作|穿搭|服装|场景)\s*[:=]\s*/g, '$1=')
       .replace(/(中国台湾|中国香港|香港|台湾|中国|韩国|日本|越南)拍摄/g, '$1 ')
       // Preserve the rating before treating plus signs as AND separators.
-      .replace(/(?<![a-z0-9_])(?:r[- ]?)?(18|19)(?:\s*\+|禁)/g, ' r$1 ')
+      .replace(/(?<![a-z0-9_#])(?:r[- ]?)?(18|19)(?:\s*\+|禁)/g, ' r$1 ')
       .replace(/(?<![a-z0-9_])r[- ]?(18|19)(?![a-z0-9_])/g, ' r$1 ')
       .split(/[\s+,、]+/)
       .filter(Boolean)
@@ -153,10 +179,13 @@ export function limbLabel(mask, guide) {
   return names.join('、').replace('右臂、左臂', '双臂').replace('右腿、左腿', '双腿') + '可用'
 }
 export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
-  const text = token(raw)
+  const verified = !r.sha256 || 'FC' + r.sha256.slice(0, 16).toUpperCase() === id
+  const edit = verified && pickEdit(id)
+  const text = token(edit ? [raw, edit.label, edit.words, edit.hair, edit.light].join(' ') : raw)
   const s = shoot(r, id)
   const { angle, elevation, distance } = portraitCamera(r)
   return terms.every((q) => {
+    if (q.startsWith('#') && /^#\d+$/.test(q)) return !!id && verified && numberedId(q) === id
     // Scoped search is deliberately limited to the selected field. A
     // garment name, occlusion note or previous-frame comparison is not an action.
     const scoped = /^(动作|穿搭|服装|场景)=(.*)$/.exec(q)
@@ -166,10 +195,12 @@ export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
       const value = field === '动作' ? r.action : field === '场景' ? r.scene : r.clothing
       return typeof value === 'string' && token(value).includes(word)
     }
-    if (q === '精选' || q === '待复核' || categories.has(q)) {
+    if (ranges.has(q) || q === '待复核' || categories.has(q)) {
       const group = pickCategory(r, id)
       if (q === '待复核') return !!group && !!pickReview(id)?.pending
-      return q === '精选' ? !!group && !pickReview(id)?.pending : q === group
+      const range = ranges.get(q)
+      if (range) return !!group && !pickReview(id)?.pending && (range === 'all' || edit?.scope === range)
+      return q === group
     }
     if (q === '无提示' || q === '有提示' || q === '优先复核') {
       if (!pickCategory(r, id)) return false

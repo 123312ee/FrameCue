@@ -2,6 +2,8 @@ import { strFromU8, unzipSync } from 'fflate'
 import { controlFrame } from './pose-check.ts'
 import { checkedBrief, photoControl } from './portrait-brief.ts'
 import { renderSkeleton, type PoseDocument } from './skeleton.ts'
+import { matchingTemplateTags } from './template-kit.ts'
+import type { Pack } from './packs.ts'
 
 export type PoseGuide = { map: PoseDocument; prompt: string; credit: string }
 
@@ -15,7 +17,7 @@ export type GalleryTransfer = {
 // Never forward an image supplied by a ZIP. Re-draw the skeleton from the
 // detected coordinates, exactly as in the gallery. Keep attribution local.
 export async function readPoseGuide(file: Blob): Promise<PoseGuide> {
-  const invalid = '请选择「真人动作参考 → 绘图提示词 → 导出姿态包」保存的 ZIP。'
+  const invalid = '请选择从模板详情或真人动作参考中点「导出姿态包」保存的 ZIP。'
   if (!file.size || file.size > 4 * 1024 ** 2) throw Error(invalid)
   const keys = new Set(['prompt-zh.txt', 'openpose.json', 'ATTRIBUTION.txt', 'openpose.png'])
   try {
@@ -62,7 +64,7 @@ export function checkGuideModel(name: string) {
       name,
     )
   )
-    throw Error('写真姿态包需要匹配的 OpenPose 控制模型。请在「姿势控制」中选择，或移除姿态包。')
+    throw Error('姿态包需要匹配的 OpenPose 控制模型。请在「姿势控制」中选择，或移除姿态包。')
 }
 
 // Keep one framing and give the smaller CPU writer the actual picture
@@ -288,8 +290,8 @@ export function guideTags(fields: Record<string, string>, source = '') {
 export const guidePanel =
   '<div class="guide-file">' +
   '<input type="file" accept=".zip,application/zip" id="guideFile" hidden>' +
-  '<button type="button" class="quiet" id="guideLoad">选用写真姿态包</button>' +
-  '<small id="guideStatus" role="status">可直接使用「真人动作参考」导出的姿态 ZIP。</small>' +
+  '<button type="button" class="quiet" id="guideLoad">选用姿态包</button>' +
+  '<small id="guideStatus" role="status">可载入模板详情或真人动作参考导出的姿态 ZIP。</small>' +
   '<div id="guideInfo" hidden><div class="line"><button type="button" class="quiet" id="guideTranslate">本机转英文标签</button>' +
   '<button type="button" class="plain" id="guideRemove">移除姿态包</button></div>' +
   '<small>只使用重绘骨架和下方文字。SD 1.5 建议用英文。移除会还原选包前的稿件。</small></div></div>' +
@@ -303,6 +305,7 @@ export function bindPoseGuide(
   sizes: (aspect: number) => string[],
   defaultModel: () => string,
   translate: (text: string, signal: AbortSignal) => Promise<string>,
+  pack: Pack,
   gallery?: GalleryTransfer,
 ) {
   const at = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!
@@ -327,7 +330,7 @@ export function bindPoseGuide(
     working = false
   let cancel: AbortController | undefined
   let zh = ''
-  let saved: { original: string; translated: string } | undefined
+  let saved: { original: string; translated: string; template?: boolean } | undefined
   const reference = at<HTMLDetailsElement>('#guideCompare')
   function updateLabel() {
     const other = zh || (saved?.original === pos.value ? saved.translated : '')
@@ -344,7 +347,9 @@ export function bindPoseGuide(
       convert.textContent = zh
         ? '恢复转换前的文字'
         : saved?.original === pos.value
-          ? '取回英文稿'
+          ? saved.template
+            ? '用模板英文标签'
+            : '取回英文稿'
           : '本机转英文标签'
   }
   pos.addEventListener('input', updateLabel)
@@ -410,13 +415,21 @@ export function bindPoseGuide(
     alt.before(pair)
     alt.hidden = false
     load.hidden = notice.hidden = true
+    const tags = matchingTemplateTags(ref, pack)
     status.textContent =
-      '写真姿态 · ' + ref.map.canvas_width + ' × ' + ref.map.canvas_height + ' · 文生图 + OpenPose'
+      (tags ? '模板投影' : '姿态控制') +
+      ' · ' +
+      ref.map.canvas_width +
+      ' × ' +
+      ref.map.canvas_height +
+      ' · 文生图 + OpenPose'
     source.value = 'text'
     guide.value = 'pose'
     source.disabled = guide.disabled = true
     control.value = defaultModel() || control.value
     pos.value = ref.prompt
+    if (tags) saved = { original: ref.prompt, translated: tags, template: true }
+    updateLabel()
     labels(ref.map.canvas_width / ref.map.canvas_height)
   }
   if (gallery) {
@@ -440,7 +453,9 @@ export function bindPoseGuide(
     if (saved?.original === pos.value) {
       zh = saved.original
       pos.value = saved.translated
-      status.textContent = '已取回英文稿，未重新调用模型。'
+      status.textContent = saved.template
+        ? '已使用本套模板的 SD 英文标签，无需写词模型。'
+        : '已取回英文稿，未重新调用模型。'
       updateLabel()
       return
     }

@@ -326,12 +326,13 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
             lang: 'sd',
             keys,
             base: guideSource(base),
-            request: '保留人物自身的左右和画面方向。只翻译这张照片已有的要点，服装、动作和支点优先。',
+            request: '保留人物自身的左右和画面方向。只翻译稿件已有的要点，服装、动作和支点优先。',
           },
           signal,
         )
         return guideTags(fields, base)
       },
+      f.pack,
       gallery,
     )
     const pick = () => {

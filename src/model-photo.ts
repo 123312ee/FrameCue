@@ -48,6 +48,7 @@ export function modelAt(pose: string, night: boolean) {
   const name = ref.near ? '同类动作' : link ? '原帖参考' : 'AI 样片'
   return {
     url: asset('assets/fig-' + ref.id + '.webp'),
+    sourceId: ref.id,
     name,
     custom: false,
     link,

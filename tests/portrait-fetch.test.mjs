@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { unzipSync } from 'fflate'
+import { unzipSync, zipSync } from 'fflate'
 import packs from '../tools/portraits/packs.json' with { type: 'json' }
 import { publicShot, photoArchive } from '../src/portrait-fetch.ts'
 import { portraitFolders } from '../src/portraits.ts'
@@ -45,6 +45,10 @@ test('one requested public set makes six bounded reads and extracts to the exist
   )
   for (const p of packs) assert.equal(p.ids.length, p.shotBytes.length)
   const zip = await photoArchive(set)
+  const direct = await portraitFolders(zip)
+  assert.deepEqual(direct.rows, [row])
+  assert.equal(direct.invalid, 0)
+  assert.equal(direct.files.size, 5)
   const stored = unzipSync(new Uint8Array(await zip.arrayBuffer()))
   const prefix = 'FrameCue-' + row.asset_id + '/'
   assert.equal(Object.keys(stored).length, 7)
@@ -61,6 +65,35 @@ test('one requested public set makes six bounded reads and extracts to the exist
   )
   assert.equal(imported.invalid, 0)
   assert.deepEqual(imported.rows, [row])
+})
+test('photo ZIP import accepts compressed top-level albums and checks all five files before switching', async () => {
+  const data = { 'index.jsonl': Buffer.from(JSON.stringify(row) + '\n') }
+  for (const path of Object.values(row.files)) data[path] = read(path)
+  const pack = (d, level = 0) => new Blob([zipSync(d, { level })])
+  const zip = pack(data, 1)
+  let progress = 0
+  const opened = await portraitFolders(zip, undefined, (i, n) => {
+    if (!n) progress = i
+  })
+  assert.equal(progress, 100)
+  assert.deepEqual(opened.rows, [row])
+  for (const [part, path] of Object.entries(row.files)) {
+    assert.equal(sha(Buffer.from(await opened.files.get(path).arrayBuffer())), row.checksums[part])
+    const modified = Buffer.from(data[path])
+    modified[modified.length - 1] ^= 1
+    await assert.rejects(portraitFolders(pack({ ...data, [path]: modified })), /校验失败/)
+  }
+  for (const bad of [
+    zip.slice(0, -20),
+    pack({ 'FrameCue.json': Buffer.from('[]') }),
+    pack({ ...data, '../other/index.jsonl': data['index.jsonl'] }),
+  ])
+    await assert.rejects(portraitFolders(bad), /ZIP/)
+  const cancel = new AbortController()
+  await assert.rejects(
+    portraitFolders(zip, cancel.signal, () => cancel.abort()),
+    { name: 'AbortError' },
+  )
 })
 test('unknown IDs, pre-cancelled clicks and wrong bytes cannot produce a gallery entry', async () => {
   const { fetch, calls } = source()

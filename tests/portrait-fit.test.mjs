@@ -7,12 +7,15 @@ import { direction } from '../src/direction.ts'
 import { firstLook } from '../src/mixes.ts'
 import { readRecipe } from '../src/engine.ts'
 import { poseRig } from '../src/pose3d-rig.ts'
+import { articulated } from '../src/rig-language.ts'
 import { setDials } from '../src/rig-edits.ts'
 import { clearance, chain } from '../src/rig-solve.ts'
+import { dot, len, sub } from '../src/rig-vectors.ts'
+import { applyRigPreset, rigPresets } from '../src/rig-presets.ts'
 import { gestureLimbs, readGesture } from '../src/rig-import.ts'
 import { portraitGesture, portraitFolders, portraitIndex, searchPortraits } from '../src/portraits.ts'
 import { findPacks, limbLabel } from '../src/portrait-search.mjs'
-import { fitPortrait, suggestedBase, lockedLimbs } from '../src/portrait-pose.ts'
+import { fitPortrait, suggestedBase, suggestedDoubleSupport, lockedLimbs } from '../src/portrait-pose.ts'
 import {
   photoControl,
   photoGuideStatus,
@@ -34,6 +37,112 @@ function get(id) {
 const seated = get('FC00E79E4D0DA24686'),
   standing = get('FC7DE71A7AF3B8FDE9')
 const original = firstLook(true)
+
+function observed(joints) {
+  const points = Array(54).fill(0)
+  for (const [i, [x, y]] of Object.entries(joints)) points.splice(3 * Number(i), 3, x, y, 1)
+  return { canvas_width: 401, canvas_height: 601, people: [{ pose_keypoints_2d: points }] }
+}
+
+test('frontal photo wrists prefer a visible solution, ambiguous views keep the original depth prior', () => {
+  const torso = {
+    0: [200, 70],
+    2: [120, 180],
+    3: [115, 340],
+    4: [100, 440],
+    5: [280, 185],
+    6: [325, 350],
+    7: [265, 430],
+    8: [140, 470],
+    11: [240, 470],
+  }
+  const pose = observed({ ...torso, 14: [180, 50], 15: [220, 50] })
+  const before = structuredClone(pose)
+  const depth = (rig) => rig.arms.map((arm) => dot(sub(arm.wrist, arm.shoulder), rig.body[2]))
+  assert.ok(depth(poseRig(readGesture(original, pose, 3).recipe))[0] < -10)
+  assert.ok(depth(poseRig(fitPortrait(original, pose, 3))).every((x) => x > 0))
+  assert.deepEqual(pose, before)
+  for (const eyes of [{}, { 14: [220, 50], 15: [180, 50] }]) {
+    const ambiguous = observed({ ...torso, ...eyes })
+    assert.deepEqual(fitPortrait(original, ambiguous, 3), readGesture(original, ambiguous, 3).recipe)
+  }
+})
+
+test('raised knees need a floor cue to suggest a mat and feet stay grounded without ankle locks', () => {
+  assert.equal(suggestedBase('抱膝坐', ['坐在草地上']), 'AO06')
+  assert.equal(suggestedBase('并膝坐', ['双膝屈起', '臀部落在席面']), 'AO06')
+  assert.equal(suggestedBase('屈膝坐在椅上', ['并非席地']), 'AM03')
+  assert.equal(suggestedBase('席地侧坐'), 'AO08')
+  const pose = observed({
+    0: [200, 140],
+    2: [150, 205],
+    3: [125, 315],
+    4: [120, 210],
+    5: [290, 170],
+    6: [240, 240],
+    7: [235, 130],
+    8: [180, 415],
+    9: [145, 280],
+    10: [120, 475],
+    11: [260, 420],
+    12: [200, 285],
+    13: [180, 480],
+    14: [180, 130],
+    15: [220, 110],
+  })
+  for (const angle of [0, 3]) {
+    const start = { ...original, parts: { ...original.parts, angle } }
+    const next = fitPortrait(start, pose, 15, 'AO06')
+    const rig = poseRig(next)
+    assert.equal(next.parts.angle, angle)
+    assert.equal(lockedLimbs(next), 0)
+    assert.equal(rig.mode, 'mat')
+    for (const leg of rig.legs) {
+      assert.ok(leg.knee[1] > leg.hip[1])
+      assert.ok(Math.abs(leg.ankle[1] - rig.ground - clearance(leg.shoe)) < 0.1)
+    }
+  }
+})
+
+test('prone elbow and palm clear the support while a raised wrist stays raised', () => {
+  const pose = observed({
+    0: [170, 240],
+    2: [125, 310],
+    3: [130, 480],
+    4: [140, 340],
+    5: [330, 305],
+    6: [290, 475],
+    7: [145, 495],
+    14: [150, 220],
+    15: [200, 220],
+  })
+  const recipe = fitPortrait(original, pose, 3, 'EZ01')
+  const rig = poseRig(recipe)
+  for (const arm of rig.arms) {
+    for (const point of [arm.elbow, arm.wrist, arm.palm]) assert.ok(point[1] >= rig.ground)
+  }
+  assert.ok(rig.arms[0].wrist[1] > rig.ground + 15)
+  assert.ok(rig.arms[1].wrist[1] < rig.ground + 8)
+  const points = Array.from({ length: 18 }, (_, i) => ({ x: 0.5, y: 0.5, v: i === 7 ? 1 : 0 }))
+  const describe = (lang) =>
+    articulated(
+      recipe,
+      rig,
+      points,
+      lang,
+      '',
+      () => '',
+      () => 'center',
+    )
+  assert.match(describe('zh'), /左手靠近支撑面/)
+  assert.doesNotMatch(describe('zh'), /掌心|与脸同高|身后/)
+  assert.match(describe('en'), /near the supporting surface/)
+  assert.doesNotMatch(describe('en'), /palm |face height|behind her back/)
+  rig.arms[1].adjusted = { ...rig.arms[1].adjusted, roll: 20 }
+  assert.match(describe('zh'), /掌心/)
+  assert.match(describe('en'), /palm /)
+})
+
 test('actual measured limbs agree with catalogue, editor and per-photo combined search', () => {
   const masks = new Map(
     catalog.flatMap((p) => {
@@ -120,6 +229,71 @@ test('a supported leg is grounded, airborne and uncertain annotations do not imp
   assert.equal(suggestedBase('俯卧右食指抵唇'), 'EZ01')
   assert.equal(poseRig(fitPortrait(original, pose, 3, 'EZ01')).mode, 'prone')
 })
+
+const upright = {
+  2: [130, 120],
+  5: [270, 120],
+  8: [170, 305],
+  9: [174, 425],
+  10: [181, 535],
+  11: [230, 305],
+  12: [226, 425],
+  13: [219, 535],
+}
+const soleGap = (rig, leg) => leg.ankle[1] - rig.ground - clearance(leg.shoe)
+
+test('double support keeps stance height and bone lengths and can be switched off', () => {
+  const pose = observed(upright)
+  const preset = applyRigPreset(
+    original,
+    rigPresets.find((p) => p.id === 'AA01'),
+    false,
+  )
+  const base = poseRig(preset)
+  assert.equal(suggestedDoubleSupport(pose, 12, 'AA01'), true)
+  const fitted = fitPortrait(original, pose, 12, 'AA01')
+  const rig = poseRig(fitted)
+  assert.equal(lockedLimbs(fitted), 0)
+  assert.deepEqual(rig.root, base.root)
+  for (const [i, leg] of rig.legs.entries()) {
+    assert.ok(Math.abs(soleGap(rig, leg)) < 0.01)
+    assert.ok(Math.abs(leg.knee[0] - leg.hip[0]) < 4)
+    const lengths = (l) => [len(sub(l.knee, l.hip)), len(sub(l.ankle, l.knee))]
+    const before = lengths(base.legs[i])
+    lengths(leg).forEach((n, j) => assert.ok(Math.abs(n - before[j]) < 1e-6))
+  }
+  const free = poseRig(fitPortrait(original, pose, 12, 'AA01', false))
+  assert.equal(free.legs.filter((leg) => soleGap(free, leg) < 1).length, 1)
+  assert.deepEqual(pose, observed(upright))
+})
+
+test('standing knee correction preserves one-leg imports, raised feet and ordinary OpenPose', () => {
+  const pose = observed(upright)
+  const preset = applyRigPreset(
+    original,
+    rigPresets.find((p) => p.id === 'AA01'),
+    false,
+  )
+  const generic = poseRig(readGesture(preset, pose, 4).recipe)
+  const single = poseRig(fitPortrait(original, pose, 4, 'AA01', true))
+  assert.deepEqual(single.legs[1], poseRig(preset).legs[1])
+  assert.deepEqual(single.legs[0].ankle, generic.legs[0].ankle)
+  assert.ok(Math.abs(single.legs[0].knee[0] - single.legs[0].hip[0]) < 4)
+  assert.ok(Math.abs(generic.legs[0].knee[0] - generic.legs[0].hip[0]) > 20)
+  assert.equal(suggestedDoubleSupport(pose, 4, 'AA01'), false)
+  assert.equal(suggestedDoubleSupport(pose, 12, 'AG01'), false)
+  assert.equal(suggestedDoubleSupport({}, 12, 'AA01'), false)
+  const crossed = observed({ ...upright, 10: [211, 535], 13: [189, 535] })
+  assert.equal(suggestedDoubleSupport(crossed, 12, 'AA01'), false)
+  const raised = observed({ ...upright, 12: [255, 397], 13: [244, 439] })
+  assert.equal(suggestedDoubleSupport(raised, 12, 'AA01'), false)
+  const step = poseRig(fitPortrait(original, raised, 12, 'AA01', true))
+  assert.ok(soleGap(step, step.legs[0]) < 1)
+  assert.ok(soleGap(step, step.legs[1]) > 10)
+  const pinned = { ...original, rig: setDials(original.rig, 'leftLeg', { locked: 1 }) }
+  assert.throws(() => fitPortrait(pinned, pose, 12, 'AA01', true), /脚踝/)
+})
+
 test('borrowing one arm keeps all other edits, a pinned leg and incomplete chains are never silently accepted', () => {
   const { pose } = seated
   const pinned = { ...original, rig: setDials(original.rig, 'rightLeg', { locked: 1 }) }

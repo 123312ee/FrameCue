@@ -43,6 +43,7 @@ export function openPackDirectory(
   show: (id: string) => void,
   inspect: (shot: PublicShot) => () => void,
   board: PickBoard,
+  leave: () => void,
 ) {
   const root = host.parentElement!
   const modal = host.closest('dialog')!
@@ -54,7 +55,7 @@ export function openPackDirectory(
     '返回</button><label class="rp-query">' +
     icon('Search') +
     '<input type="search" id="rp-pack-search" aria-label="检索全部公开分包" placeholder="动作＋穿搭＋场景，或输入包号" maxlength="256"></label>' +
-    '<button type="button" class="plain" data-pk-query="">清空</button></div>' +
+    '<button type="button" class="plain" data-pk-query="">清空筛选</button></div>' +
     '<div class="pk-ideas">' +
     ['有控制图', '仅二维', '可导入', '四肢齐全', '腕点复核']
       .map(
@@ -70,7 +71,7 @@ export function openPackDirectory(
       .map((q) => '<button class="quiet" type="button" data-pk-query="' + q + '">' + q + '</button>')
       .join('') +
     '</div><div class="pk-head"><strong role="status"></strong>' +
-    '<span>「打开本张」仅从 GitHub 读取所选照片和配套文件。整包 ZIP 解压后可用「本机目录」打开。</span></div>' +
+    '<span>「打开本张」仅从 GitHub 读取所选照片和配套文件。完整写真包可点「打开 ZIP」载入。</span></div>' +
     '<div class="pk-one" hidden></div>' +
     '<div class="pk-results" role="region" aria-label="匹配分包" tabindex="0"></div>'
   const query = host.querySelector<HTMLInputElement>('#rp-pack-search')!
@@ -86,27 +87,45 @@ export function openPackDirectory(
   let lastShot: PublicShot | undefined
   let back: (() => void) | undefined
   const wall = mountPicks(host, board, render, signal)
+  let marksChanged = false
+  function refreshWall() {
+    // Do not interrupt a requested download or replace an open detail/draft.
+    if (!marksChanged || loading || back || signal.aborted) return
+    marksChanged = false
+    wall.remember()
+    render()
+  }
+  window.addEventListener(
+    'storage',
+    (e) => {
+      if (!host.isConnected || !board.prefs.refresh(e.key)) return
+      board.onMarksChanged?.()
+      if (board.state.mode !== 'catalog') {
+        marksChanged = true
+        refreshWall()
+      }
+    },
+    { signal },
+  )
   function cancel() {
     loading?.abort()
     loading = undefined
   }
-  function close(next = '', dismiss = false) {
+  function close(dismiss = false) {
     if (signal.aborted) return
     cancel()
-    if (back && modal.open) {
-      back()
-      return
-    }
-    if (!next && !dismiss && modal.open && wall.leaveSeries()) return
-    if (next) wall.remember()
+    if (back && modal.open && !dismiss) return back()
+    if (!dismiss && modal.open && wall.leaveSeries()) return
     lastShot = undefined
     lifetime.abort()
     window.clearTimeout(timer)
     host.hidden = true
     host.replaceChildren()
-    root.classList.remove('picking-packs')
-    if (next) show(next)
-    else opener.focus()
+    root.classList.remove('picking-packs', 'inspect-shot')
+    if (modal.open && host.isConnected) {
+      leave()
+      opener.focus()
+    }
   }
   // A nonempty search input consumes Escape before a dialog's cancel event.
   host.addEventListener(
@@ -122,6 +141,7 @@ export function openPackDirectory(
   modal.addEventListener(
     'cancel',
     (e) => {
+      if (!host.isConnected) return
       e.preventDefault()
       close()
     },
@@ -152,51 +172,7 @@ export function openPackDirectory(
               progress.textContent = s + ' · 取消'
             })
       if (signal.aborted || job.signal.aborted || !button.isConnected) return
-      const scroll = results.scrollTop
-      const before = board.prefs.get(id)
-      const restore = inspect(shot)
-      lastShot = shot
-      host.parentElement!.classList.replace('picking-packs', 'inspect-shot')
-      bar.hidden = false
-      bar.innerHTML =
-        '<button type="button" class="quiet" data-pk-back>' +
-        icon('ChevronLeft', 16) +
-        (board.state.mode === 'catalog' ? '返回分包' : '返回选片') +
-        '</button>' +
-        '<span>本张五项已校验 · 仅在当前窗口</span><button type="button" class="quiet">' +
-        icon('Download', 16) +
-        '保存本张 ZIP</button>'
-      const [ret, save] = bar.querySelectorAll('button')
-      save.onclick = async () => {
-        save.disabled = true
-        try {
-          const data = await photoArchive(shot)
-          if (save.isConnected && modal.open)
-            saveData(data, 'application/zip', 'FrameCue-' + id + '.zip')
-        } catch {
-          toast('打包失败。可从照片详情逐项下载。')
-        } finally {
-          save.disabled = false
-        }
-      }
-      back = () => {
-        back = undefined
-        restore()
-        bar.hidden = true
-        bar.replaceChildren()
-        root.classList.replace('inspect-shot', 'picking-packs')
-        const mark = board.prefs.get(id)
-        if (board.state.mode !== 'catalog' && mark !== before) {
-          wall.remember()
-          render()
-          const next = results.querySelector<HTMLButtonElement>('[data-pk-open="' + id + '"]')
-          ;(next ?? query).focus({ preventScroll: true })
-        } else {
-          results.scrollTop = scroll
-          button.focus({ preventScroll: true })
-        }
-      }
-      ret.focus()
+      preview(button, id, shot)
     } catch (e) {
       if (!signal.aborted && loading === job)
         toast(job.signal.aborted ? '读取超时，请重试或下载整包。' : e)
@@ -205,11 +181,78 @@ export function openPackDirectory(
       if (loading === job) loading = undefined
       button.removeAttribute('aria-busy')
       progress.textContent = label
+      refreshWall()
     }
   }
+  // Keep the wall mounted so Back and Escape retain the exact filters, open
+  // packs, loaded thumbnails and scroll position for both kinds of photo.
+  function preview(button: HTMLButtonElement, id: string, shot?: PublicShot) {
+    if (back) return
+    if (!shot) cancel()
+    clearTimeout(timer)
+    wall.remember()
+    const scroll = results.scrollTop
+    const before = board.prefs.backup()
+    const restore = shot ? inspect(shot) : undefined
+    if (shot) lastShot = shot
+    else show(id)
+    root.classList.replace('picking-packs', 'inspect-shot')
+    bar.hidden = false
+    bar.innerHTML =
+      '<button type="button" class="quiet" data-pk-back>' +
+      icon('ChevronLeft', 16) +
+      (board.state.mode === 'catalog' ? '返回分包' : '返回选片') +
+      '</button>' +
+      (shot
+        ? '<span>本张五项已校验 · 仅在当前窗口</span><button type="button" class="quiet">' +
+          icon('Download', 16) +
+          '保存本张 ZIP</button>'
+        : '<button type="button" class="quiet">在目录中查看</button>')
+    const [ret, action] = bar.querySelectorAll('button')
+    if (shot) {
+      action.onclick = async () => {
+        action.disabled = true
+        try {
+          const data = await photoArchive(shot)
+          if (action.isConnected && modal.open)
+            saveData(data, 'application/zip', 'FrameCue-' + id + '.zip')
+        } catch {
+          toast('打包失败。可从照片详情逐项下载。')
+        } finally {
+          action.disabled = false
+        }
+      }
+    } else {
+      action.onclick = () => {
+        close(true)
+        root.querySelector<HTMLButtonElement>('.rp-stage button[aria-pressed="true"]')?.focus()
+      }
+    }
+    back = () => {
+      back = undefined
+      restore?.()
+      bar.hidden = true
+      bar.replaceChildren()
+      root.classList.replace('inspect-shot', 'picking-packs')
+      if (marksChanged || board.prefs.backup() !== before) {
+        if (board.state.mode === 'catalog') wall.update()
+        else render()
+      }
+      results.scrollTop = scroll
+      const next = button.isConnected
+        ? button
+        : results.querySelector<HTMLButtonElement>(
+            '[data-pk-id="' + id + '"],[data-pk-open="' + id + '"]',
+          )
+      ;(next ?? query).focus({ preventScroll: true })
+    }
+    ret.focus()
+  }
   function render() {
+    marksChanged = false
     cancel()
     clearTimeout(timer)
+    results.inert = false
     const terms = splitTerms(query.value)
     for (const button of host.querySelectorAll<HTMLButtonElement>('[data-pk-fit]')) {
       button.ariaPressed = String(terms.includes(button.dataset.pkFit!))
@@ -363,9 +406,10 @@ export function openPackDirectory(
         return
       }
       const { pkId, pkQuery } = button.dataset
-      if (pkId && available(pkId)) return close(pkId)
+      if (pkId && available(pkId)) return preview(button, pkId)
       if (pkQuery !== undefined) {
-        query.value = pkQuery
+        if (!pkQuery) wall.clearFilters()
+        else query.value = pkQuery
         clearTimeout(timer)
         render()
         query.focus()
@@ -376,8 +420,12 @@ export function openPackDirectory(
   query.oninput = () => {
     cancel()
     clearTimeout(timer)
+    // Keep the previous row out of reach while the new query is pending.
+    // A fast click on an old card could otherwise open the wrong photograph.
+    results.inert = true
     timer = window.setTimeout(render, 110)
   }
+  if (board.prefs.refresh()) board.onMarksChanged?.()
   render()
   if (board.state.mode === 'catalog') {
     query.focus()
@@ -387,5 +435,5 @@ export function openPackDirectory(
       .querySelector<HTMLButtonElement>('[data-wall][aria-pressed=true]')
       ?.focus({ preventScroll: true })
   }
-  return () => close('', true)
+  return () => close(true)
 }

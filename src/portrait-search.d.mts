@@ -21,6 +21,20 @@ export type PhotoPack = {
   cards: PackCard[]
 }
 export const distances: string[]
+export type PickScope = 'focus' | 'reserve' | 'archive' | 'unknown' | 'all'
+export function shotNumber(id: string): number | undefined
+export function numberedId(term: string): string | undefined
+export function pickEdit(id: string):
+  | {
+      scope: Exclude<PickScope, 'all'>
+      rank: number
+      label: string
+      reason: string
+      words: string
+      hair: string
+      light: string
+    }
+  | undefined
 export const viewGroups: string[]
 export const limbNames: string[]
 export const fitFilters: string[]

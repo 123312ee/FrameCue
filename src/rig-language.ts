@@ -174,6 +174,25 @@ export function gaze(r: Rig, zh: boolean, closed: boolean, viewer?: V) {
   return words
 }
 
+const reclining = (r: Rig) => r.mode === 'prone' || r.mode === 'supine' || r.mode === 'side'
+
+// A forearm extended along a mat points toward the head in torso space
+// even if the wrist is resting well below the face. Compare actual heights.
+function recliningHand(r: Rig, a: Arm, zh: boolean) {
+  const y = a.palm[1]
+  if (Math.abs(y - r.ground) <= 6) return zh ? '靠近支撑面' : 'near the supporting surface'
+  if (y - r.head[1] > 10) return zh ? '抬到脸部上方' : 'raised above face level'
+  if (Math.abs(y - r.head[1]) <= 6) return zh ? '与脸同高' : 'at face height'
+  if (Math.abs(y - a.shoulder[1]) <= 6) return zh ? '接近肩高' : 'at shoulder height'
+  return y < a.shoulder[1]
+    ? zh
+      ? '低于肩部'
+      : 'below the shoulder'
+    : zh
+      ? '高于肩部'
+      : 'above the shoulder'
+}
+
 function describeHand(r: Rig, a: Arm, zh: boolean) {
   const delta = sub(a.wrist, r.root)
   // Body-relative height follows the torso when it bends. A hand at the
@@ -181,6 +200,7 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
   // distance for foot contact, including a lifted leg and crossed hands.
   const ankle = r.legs.some((l) => len(sub(a.palm, l.ankle)) < 14)
   const height = dot(delta, r.body[1])
+  const lying = reclining(r)
   const near = len(sub(a.palm, r.head)) <= 16
   const section = near
     ? 0
@@ -202,28 +222,30 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
       ? zh
         ? '靠近脚踝'
         : 'near the ankle'
-      : zh
-        ? [
-            '靠近脸侧',
-            '举过头顶',
-            '与脸同高',
-            '接近肩高',
-            '与胸口同高',
-            '与腰同高',
-            '与胯同高',
-            '落在胯部下方',
-          ][section]
-        : [
-            'beside the face',
-            'overhead',
-            'at face height',
-            'at shoulder height',
-            'at chest height',
-            'at waist height',
-            'at hip height',
-            'below hip level',
-          ][section]
-  const relation = dot(delta, r.body[2])
+      : lying && !near
+        ? recliningHand(r, a, zh)
+        : zh
+          ? [
+              '靠近脸侧',
+              '举过头顶',
+              '与脸同高',
+              '接近肩高',
+              '与胸口同高',
+              '与腰同高',
+              '与胯同高',
+              '落在胯部下方',
+            ][section]
+          : [
+              'beside the face',
+              'overhead',
+              'at face height',
+              'at shoulder height',
+              'at chest height',
+              'at waist height',
+              'at hip height',
+              'below hip level',
+            ][section]
+  const relation = lying ? 0 : dot(delta, r.body[2])
   const contact =
     relation > 17
       ? zh
@@ -234,7 +256,7 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
           ? '放在身后'
           : 'behind her back'
         : ''
-  const palm = dot(a.inside, r.body[1]),
+  const palm = lying ? a.inside[1] : dot(a.inside, r.body[1]),
     front = dot(a.inside, r.body[2])
   const axis =
     palm > 0.65
@@ -255,6 +277,9 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
   const held =
     !r.study && r.prop && [6, 7, 14].includes(a.hand) ? (zh ? '持物' : 'holding the prop') : ''
   const still = len([d.dx || 0, d.dy || 0, d.dz || 0]) < 7
+  // Moving a wrist alone (including fitting a 2D chain) transports the old
+  // palm basis. Its direction is ambiguous until the user turns the hand.
+  const specified = still || d.tilt || d.yaw || d.roll
   const other = r.arms[a.side < 0 ? 1 : 0]
   const target =
     !r.study && !a.gesture && still && a.hand === 2 && height < 25
@@ -299,7 +324,7 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
       ? '手腕' + (d.tilt > 0 ? '内屈' : '后伸') + '约' + nearest(d.tilt) + '°'
       : 'wrist ' + (d.tilt > 0 ? 'flexed' : 'extended') + ' about ' + nearest(d.tilt) + '°'
     : ''
-  return [target || where, contact, turn, wrist, fingers(d, zh), held]
+  return [target || where, contact, specified ? turn : '', wrist, fingers(d, zh), held]
     .filter(Boolean)
     .join(zh ? '，' : ', ')
 }
@@ -316,7 +341,7 @@ export function croppedArm(r: Rig, i: number, p: Point[], zh: boolean) {
   const dir = sub(u, middle.v ? arm.elbow : arm.shoulder)
   const n = len(dir)
   const lateral = dot(dir, r.body[0]) * arm.side
-  const rise = dot(dir, r.body[1])
+  const rise = reclining(r) ? dir[1] : dot(dir, r.body[1])
   const depth = dot(dir, r.body[2])
   const prefix = middle.v ? places(zh, i, '前臂', 'forearm') : places(zh, i, '上臂', 'upper arm')
   const words = zh
@@ -331,6 +356,17 @@ export function croppedArm(r: Rig, i: number, p: Point[], zh: boolean) {
       ]
   if (rise > 0.61 * n) return prefix + words[0]
   if (rise < -0.61 * n) return prefix + words[1]
+  if (reclining(r) && Math.abs(dot(dir, r.body[1])) > Math.abs(lateral))
+    return (
+      prefix +
+      (dot(dir, r.body[1]) > 0
+        ? zh
+          ? '向头侧伸展'
+          : 'extended toward her head'
+        : zh
+          ? '向脚侧伸展'
+          : 'extended toward her feet')
+    )
   if (Math.abs(depth) > Math.abs(lateral)) return prefix + words[depth > 0 ? 2 : 3]
   return prefix + words[lateral > 0 ? 4 : 5]
 }

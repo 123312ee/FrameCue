@@ -2,10 +2,12 @@ import { strToU8, zipSync } from 'fflate'
 import { saveData } from './assets.ts'
 import { modelAt, transparentPng } from './model-photo.ts'
 import { exportSaved, snapshot } from './engine.ts'
-import { direction } from './direction.ts'
+import { direction, localTags } from './direction.ts'
 import { gestureFile } from './rig-import.ts'
-import { type Template, templateShot } from './templates.ts'
-import { compose } from './stage.ts'
+import { type Template, templateById, templateShot } from './templates.ts'
+import { correctedTemplateFrame as templateFrame } from './template-camera.ts'
+import { checkedBrief, photoControl } from './portrait-brief.ts'
+import { mismatchedReference } from './template-order.ts'
 import type { Pack } from './packs.ts'
 
 export const portrait = (cast: number) =>
@@ -30,6 +32,42 @@ export function kitText(t: Template) {
   }
   return docs
 }
+export { templateFrame }
+
+export function templateGuide(t: Template, pack: Pack) {
+  const frame = templateFrame(t, pack)
+  const map = photoControl(frame.guide().doc)
+  if (!map) throw Error('这个机位的关节不足，请调整机位后再导出。')
+  return {
+    map,
+    prompt: checkedBrief(frame.text('zh').positive),
+    credit: [
+      'FrameCue · ' + t.id + ' · ' + t.pose.name,
+      '来自模板关节与机位的二维投影。没有使用真人测量数据、参考照片或工作台的个人草稿。',
+      'openpose.png 和 openpose.json 共用画幅。请使用兼容的 OpenPose 控制模型，关闭再次检测骨架的预处理器。',
+      '手指接触点、视线和道具以中文稿为准。导入后请核对遮挡和身体支点。',
+    ].join('\n'),
+  }
+}
+
+// Resolve only an unchanged, re-opened guide. A name in a downloaded ZIP
+// alone is never sufficient to select a template or override the user's text.
+export function matchingTemplateTags(guide: ReturnType<typeof templateGuide>, pack: Pack) {
+  const id = /^FrameCue · ([DN]\d{4}) · /.exec(guide.credit)?.[1]
+  const t = id && templateById(id)
+  if (!t) return
+  try {
+    const frame = templateFrame(t, pack)
+    if (frame.text('zh').positive.trim() !== guide.prompt) return
+    const original = photoControl(frame.guide().doc)
+    if (!original || JSON.stringify(photoControl(original)) !== JSON.stringify(guide.map)) return
+    return checkedBrief(localTags(frame.text('sd')))
+  } catch {
+    // A different revision/pack can still use the generic OpenPose import.
+    return undefined
+  }
+}
+
 async function localAsset(url: string) {
   const response = await fetch(url)
   if (!response.ok) throw Error('参考图未加载完整，请重新打开模板')
@@ -40,7 +78,15 @@ async function localAsset(url: string) {
 export async function saveKit(t: Template, pack: Pack) {
   const face = portrait(t.cast),
     pose = modelAt(t.pose.id, t.night)
-  if (!t.night || !face || face.custom || !pose?.frame || pose.custom || pose.link)
+  if (
+    !t.night ||
+    !face ||
+    face.custom ||
+    !pose?.frame ||
+    pose.custom ||
+    pose.link ||
+    mismatchedReference(t.pose.id, pose)
+  )
     throw Error('此模板没有成套的原创参考图')
   const [a, b, c] = await Promise.all([
     localAsset(face.url),
@@ -51,7 +97,7 @@ export async function saveKit(t: Template, pack: Pack) {
     '01-face.webp': a,
     '02-pose.webp': b,
     'cutout.png': new Uint8Array(await c.arrayBuffer()),
-    'openpose.json': strToU8(JSON.stringify(compose(templateShot(t), pack, 1200).guide().doc)),
+    'openpose.json': strToU8(JSON.stringify(templateFrame(t, pack, 1200).guide().doc)),
   }
   for (const [name, text] of Object.entries(kitText(t))) files[name] = strToU8(text)
   saveData(new Blob([zipSync(files, { level: 1 })]), 'application/zip', 'FrameCue-' + t.id + '.zip')

@@ -1,17 +1,23 @@
 import { safe, saveData } from './assets.ts'
-import { icon, toast } from './ui.ts'
+import { copy, icon, toast } from './ui.ts'
 import {
   limbLabel,
+  numberedId,
+  pickEdit,
   pickReview,
   portraitCamera,
   ratingHint,
+  shotNumber,
   shootLocation,
   shootLabel,
+  splitTerms,
+  type PickScope,
 } from './portrait-search.mjs'
 import {
   groupChoices,
   chapter,
   groupId,
+  readPickView,
   visibleChoices,
   themes,
   type Choice,
@@ -28,6 +34,8 @@ export type WallState = {
   quality: string
   series: string
   grouped: boolean
+  scope: PickScope
+  view?: string[]
   query: string
   top: number
 }
@@ -37,7 +45,9 @@ export const newWall = (): WallState => ({
   area: '',
   quality: '',
   series: '',
-  grouped: true,
+  grouped: false,
+  scope: 'focus',
+  view: undefined,
   query: '',
   top: 0,
 })
@@ -47,19 +57,34 @@ export type PickBoard = {
   choices: Choice[]
   files?: Map<string, File>
   folder: () => void
+  archive: () => void
   loaded: number
+  onMarksChanged?: () => void
 }
 const walls = { picks: '精选', heart: '喜欢', hide: '已隐藏', review: '待复核', catalog: '全部分包' }
-export function photoHint(id: string) {
+const scopes = {
+  focus: '首选',
+  reserve: '更多参考',
+  archive: '已移出',
+  unknown: '地点未核',
+  all: '旧版全部',
+}
+export function photoHint(id: string, tile = false) {
   const review = pickReview(id)
-  if (!review) return ''
+  const edit = pickEdit(id)
+  const reason =
+    edit && (!tile || edit.scope === 'archive' || edit.scope === 'focus')
+      ? '<small class="pick-note pick-reason">' + safe(edit.reason) + '</small>'
+      : ''
+  if (!review) return reason
   return (
-    '<small class="pick-note' +
-    (review.pending ? ' pending' : '') +
-    '">' +
-    (review.pending ? (review.priority ? '优先复核 · ' : '待复核 · ') : '') +
-    safe(review.note) +
-    '</small>'
+    reason +
+    ('<small class="pick-note' +
+      (review.pending ? ' pending' : '') +
+      '">' +
+      (review.pending ? (review.priority ? '优先复核 · ' : '待复核 · ') : '') +
+      safe(review.note) +
+      '</small>')
   )
 }
 export const markTools = (id: string, prefs: Picks) => {
@@ -124,6 +149,8 @@ function creditLine(pic: NonNullable<Choice['credit']>) {
 }
 function tile(group: Choice[], prefs: Picks) {
   const [{ id, credit, local, countBytes, card, limbs, guide }] = group
+  const number = shotNumber(id)
+  const edit = pickEdit(id)
   const image = credit
     ? '<img loading="lazy" decoding="async" alt="" width="' +
       credit.width +
@@ -175,6 +202,17 @@ function tile(group: Choice[], prefs: Picks) {
     '<span data-progress>' +
     size +
     '</span></span></button>' +
+    (number
+      ? '<button type="button" class="pick-id" data-copy-id="' +
+        id +
+        '" aria-label="复制 #' +
+        number +
+        ' 的完整编号" title="复制 ' +
+        id +
+        '">#' +
+        number +
+        '</button>'
+      : '') +
     (group.length > 1
       ? '<button class="pick-stack" data-stack="' +
         safe(groupId(card)) +
@@ -189,7 +227,7 @@ function tile(group: Choice[], prefs: Picks) {
     '</div><div class="pick-about"><div><b title="' +
     safe(card.action) +
     '">' +
-    safe(card.action) +
+    safe(edit?.label || card.action) +
     '</b><small>' +
     safe(info || card.framing || id) +
     '</small></div>' +
@@ -204,7 +242,7 @@ function tile(group: Choice[], prefs: Picks) {
       : credit
         ? '<div class="pick-place">地点未核 · 未见成人分级</div>'
         : '') +
-    photoHint(id) +
+    photoHint(id, true) +
     (credit
       ? creditLine(credit)
       : '<small class="pick-source">' +
@@ -212,6 +250,30 @@ function tile(group: Choice[], prefs: Picks) {
         '</small>') +
     '</article>'
   )
+}
+// Keep the whole frame, including fingers at the edges. A landscape shot
+// gets more width in a full row instead of sitting between two large bands.
+function sheet(groups: Choice[][], prefs: Picks, featured: boolean) {
+  const tiles = groups.map((group) => tile(group, prefs))
+  if (!featured || groups.length % 4 !== 0) return tiles.join('')
+  const markup = []
+  for (let i = 0; i < groups.length; i += 4) {
+    const widths = groups.slice(i, i + 4).map(([{ card }]) => {
+      const ratio = card.width && card.height ? card.width / card.height : 0.8
+      return Math.max(0.76, Math.min(1.5, ratio)).toFixed(3)
+    })
+    markup.push(
+      '<div class="pick-run" style="--widths:' +
+        widths.join('fr ') +
+        'fr">' +
+        tiles
+          .slice(i, i + 4)
+          .map((html, j) => '<div style="--ratio:' + widths[j] + '">' + html + '</div>')
+          .join('') +
+        '</div>',
+    )
+  }
+  return markup.join('')
 }
 export function mountPicks(
   host: HTMLElement,
@@ -248,7 +310,10 @@ export function mountPicks(
       if (file.size > 1024 * 1024) throw Error('偏好文件过大，请选用镜语导出的 JSON。')
       const raw = await file.text()
       if (signal.aborted) return
+      const ids = readPickView(raw)
+      if (ids) return loadView(ids)
       const { added, stored } = prefs.merge(raw)
+      board.onMarksChanged?.()
       render()
       toast('已合并 ' + added + ' 条偏好，保留已有标记。' + (stored ? '' : '本次窗口关闭后不保留。'))
     } catch (e) {
@@ -262,6 +327,23 @@ export function mountPicks(
     s.top = 0
   }
   const searches = new Map<WallState['mode'], string>()
+  let viewIds: string[] = []
+  function clearFilters() {
+    reset()
+    if (s.mode === 'picks') s.view = undefined
+    query.value = s.query = s.area = s.quality = ''
+    searches.delete(s.mode)
+  }
+  function loadView(ids: string[]) {
+    if (s.mode !== 'picks') searches.set(s.mode, query.value)
+    s.mode = 'picks'
+    clearFilters()
+    s.scope = 'focus'
+    s.view = ids
+    s.grouped = false
+    render()
+    toast('仅本次按清单查看。点「退出清单」恢复，喜欢与隐藏不变。')
+  }
   function select(mode: WallState['mode']) {
     if (s.mode === mode) {
       if (s.series) leaveSeries()
@@ -291,7 +373,9 @@ export function mountPicks(
             '">' +
             label +
             (key === 'hide' || key === 'heart'
-              ? ' ' + choices.filter((c) => prefs.get(c.id) === key).length
+              ? '<span class="pick-tally"> ' +
+                choices.filter((c) => prefs.get(c.id) === key).length +
+                '</span>'
               : '') +
             '</button>',
         )
@@ -299,11 +383,16 @@ export function mountPicks(
       '</div>' +
       '<button type="button" data-pick-folder class="quiet" title="打开本机目录" aria-label="本机目录">' +
       icon('FolderOpen', 16) +
-      '<span>本机目录</span></button>'
+      '<span>本机目录</span></button><button type="button" data-pick-archive class="quiet" aria-label="打开写真 ZIP"><span>打开 </span>ZIP</button>'
     back.innerHTML =
       icon('ChevronLeft', 16) +
       (s.series ? '返回分组' : board.loaded ? '已载入 ' + board.loaded + ' 张' : '返回目录')
-    query.placeholder = on ? '在' + walls[s.mode] + '搜动作、服装或机位' : '动作＋穿搭＋场景，或输入包号'
+    back.ariaLabel = s.series
+      ? '返回分组'
+      : board.loaded
+        ? '返回目录，已载入 ' + board.loaded + ' 张'
+        : '返回目录'
+    query.placeholder = on ? '搜 #编号、动作或穿搭' : '动作＋穿搭＋场景，或输入包号'
     query.ariaLabel = on ? '检索' + walls[s.mode] : '检索全部公开分包'
     hint.textContent = fullHint
     filters.hidden = !on
@@ -312,22 +401,29 @@ export function mountPicks(
       s.top = 0
     }
     if (s.mode === 'catalog') return false
-    const matches = visibleChoices(
-      choices,
-      prefs,
-      s.mode,
-      [s.query, s.area, s.quality].filter(Boolean).join(' '),
-      s.category,
-      s.series,
-    )
+    const picking = s.mode === 'picks'
+    const view = picking ? s.view : undefined
+    const scope = view ?? s.scope
+    const visible = visibleChoices(choices, prefs, s.mode, '', '', '', scope)
+    const filtersText = [s.query, s.area, s.quality].filter(Boolean).join(' ')
+    const matches = visibleChoices(choices, prefs, s.mode, filtersText, s.category, s.series, scope)
     if (!matches.length && s.series) {
       s.series = ''
       return update()
     }
     const grouped = !s.series && s.grouped && s.mode !== 'review'
     const groups = groupChoices(matches, grouped)
-    const shown = s.series ? chapter(matches[0].card) || '同组' : walls[s.mode]
-    const activeThemes = new Set(visibleChoices(choices, prefs, s.mode).map((row) => row.category))
+    viewIds = picking ? matches.map((m) => m.id) : []
+    const featured = picking && (s.scope === 'focus' || !!view) && groups.length <= 8
+    results.classList.toggle('pick-featured', featured)
+    const shown = s.series
+      ? chapter(matches[0].card) || '同组'
+      : view
+        ? '当前清单'
+        : picking && s.scope !== 'focus'
+          ? scopes[s.scope]
+          : walls[s.mode]
+    const activeThemes = new Set(visible.map((row) => row.category))
     const tags =
       s.mode === 'picks' || s.mode === 'review'
         ? ['', ...themes.filter((t) => activeThemes.has(t) || s.category === t)]
@@ -343,7 +439,35 @@ export function mountPicks(
       '四肢齐全',
       'R18',
     ]
+    const scopeSelector =
+      !s.series && picking
+        ? view
+          ? '<button type="button" class="quiet" data-exit-view>退出清单 ' + icon('X', 14) + '</button>'
+          : '<select aria-label="精选范围" data-pick-scope>' +
+            Object.entries(scopes)
+              .map(
+                ([key, name]) =>
+                  '<option value="' +
+                  key +
+                  '"' +
+                  (key === s.scope ? ' selected' : '') +
+                  '>' +
+                  name +
+                  ' · ' +
+                  visibleChoices(choices, prefs, 'picks', '', '', '', key as PickScope).length +
+                  '</option>',
+              )
+              .join('') +
+            '</select>'
+        : ''
+    const old = !view && picking && !s.series && prefs.oldFilter()
     filters.innerHTML =
+      scopeSelector +
+      (old
+        ? '<button type="button" class="quiet" data-restore-list>撤回旧清单的 ' +
+          (32 - old.length) +
+          ' 项隐藏</button>'
+        : '') +
       (!s.series && tags.length
         ? '<select aria-label="按已核拍摄地筛选" data-pick-area title="按照片的拍摄地点筛选，与人物国籍无关">' +
           areas
@@ -354,7 +478,7 @@ export function mountPicks(
                 '"' +
                 (s.area === a ? ' selected' : '') +
                 '>' +
-                (a || '全部拍摄地') +
+                (a || '拍摄地') +
                 '</option>',
             )
             .join('') +
@@ -401,36 +525,86 @@ export function mountPicks(
             (s.grouped ? '逐张浏览' : '按组浏览') +
             '</button>') +
       (s.mode !== 'review' && !s.series
-        ? '<button type="button" class="quiet" data-pref="save" title="仅保存喜欢、隐藏与编号">导出偏好</button>' +
-          '<button type="button" class="quiet" data-pref="load" title="合并新标记，保留本机已有选择">导入偏好</button>'
+        ? '<div class="pick-actions">' +
+          (viewIds.length
+            ? '<button type="button" class="quiet" data-pref="view" title="保存当前匹配的全部照片编号，导入后可随时退出">导出清单</button>'
+            : '') +
+          '<button type="button" class="quiet" data-pref="save" title="仅保存喜欢、隐藏与编号">导出偏好</button>' +
+          '<button type="button" class="quiet" data-pref="load" title="临时查看清单，或合并新偏好并保留本机已有选择">导入清单或偏好</button></div>'
         : '')
     head.querySelector('strong')!.textContent =
       shown + ' ' + matches.length + ' 张' + (grouped ? ' · ' + groups.length + ' 组' : '')
-    hint.textContent =
-      s.mode === 'hide'
+    hint.textContent = view
+      ? '清单 ' +
+        view.length +
+        ' 张，可查看 ' +
+        visible.length +
+        ' 张。' +
+        (visible.length < view.length ? '其余未载入、已隐藏或待复核。' : '未改变个人标记。')
+      : s.mode === 'hide'
         ? '仅从精选移出，原片和编号均保留。'
         : s.mode === 'review'
           ? '这组照片仅供对照原片。建议先核对所列问题，确认后再使用对应图层。'
           : s.mode === 'heart'
             ? '偏好文件只含照片编号和标记，可带到另一台设备。导入保留已有选择。'
-            : '通用摄影 · 点击带下载标识的照片，从 GitHub 读取本张五项文件。缩略图沿用原许可。'
-    const empty =
-      s.query || s.area || s.quality
-        ? ratingHint(s.query + ' ' + s.quality) ||
-          '没有符合全部条件的照片，请减少关键词或切换到全部分包。'
-        : s.mode === 'heart'
-          ? '点照片下方的爱心，把常用的动作保存在这里。'
-          : s.mode === 'hide'
-            ? '还没有隐藏的照片。'
-            : '暂无照片，可切换风格或在「已隐藏」中恢复。'
+            : s.scope === 'archive'
+              ? '移出首选的原因写在照片下方。点爱心可放回首选，原片和配套文件保留。'
+              : s.scope === 'reserve'
+                ? '适合参考局部动作、服装或同组变化。点爱心可加入首选。'
+                : s.scope === 'unknown'
+                  ? '拍摄地点待核。点开原片可查看来源和许可。'
+                  : '点编号复制完整 ID。带下载标识的照片需从 GitHub 读取五项文件。'
+    const number = splitTerms(s.query).map(numberedId).find(Boolean)
+    const missing = !!number && !choices.some((choice) => choice.id === number)
+    const alt =
+      picking && !matches.length && number && !missing && !visible.some((c) => c.id === number)
+        ? prefs.get(number) === 'hide'
+          ? 'hide'
+          : pickReview(number)?.pending
+            ? 'review'
+            : pickEdit(number)?.scope
+        : undefined
+    const more =
+      picking && scope === 'focus' && !matches.length && !number && (filtersText || s.category)
+        ? visibleChoices(choices, prefs, 'picks', filtersText, s.category, '', 'reserve').length
+        : 0
+    const empty = more
+      ? '首选里没有匹配的照片。「更多参考」有 ' + more + ' 张符合当前条件。'
+      : missing
+        ? '#' + shotNumber(number!) + ' 尚未载入，请打开含这张照片的本机目录。'
+        : alt
+          ? '这张照片在「' + (alt === 'hide' || alt === 'review' ? walls[alt] : scopes[alt]) + '」里。'
+          : s.query || s.area || s.quality || s.category
+            ? ratingHint(s.query + ' ' + s.quality) ||
+              '没有符合全部条件的照片，请减少关键词或切换到全部分包。'
+            : s.mode === 'heart'
+              ? '点照片下方的爱心，把常用的动作保存在这里。'
+              : s.mode === 'hide'
+                ? '还没有隐藏的照片。'
+                : '暂无照片，可切换风格或在「已隐藏」中恢复。'
     results.innerHTML = groups.length
-      ? '<div class="pick-grid">' + groups.map((group) => tile(group, prefs)).join('') + '</div>'
+      ? '<div class="pick-grid">' + sheet(groups, prefs, featured) + '</div>'
       : '<p>' +
         safe(empty) +
         '</p>' +
-        (s.mode === 'picks' && (s.query || s.area || s.quality)
-          ? '<button type="button" class="secondary" data-widen>在全部分包中查找（不限风格）</button>'
-          : '')
+        (more
+          ? '<button type="button" class="secondary" data-find-more>保留筛选，查看这 ' +
+            more +
+            ' 张</button>'
+          : '') +
+        (missing || (view && !visible.length && !alt)
+          ? '<button type="button" class="secondary" data-pick-folder>打开本机目录</button>'
+          : alt
+            ? '<button type="button" class="secondary" data-find-range="' +
+              alt +
+              '" data-number="' +
+              shotNumber(number!) +
+              '">查看 #' +
+              shotNumber(number!) +
+              '</button>'
+            : s.mode === 'picks' && (s.query || s.area || s.quality)
+              ? '<button type="button" class="secondary" data-widen>在全部分包中查找（不限风格）</button>'
+              : '')
     thumbs.show(results, board.files)
     results.scrollTop = s.top
     return true
@@ -453,6 +627,13 @@ export function mountPicks(
     'change',
     (e) => {
       if (!(e.target instanceof HTMLSelectElement)) return
+      if (e.target.hasAttribute('data-pick-scope')) {
+        s.scope = e.target.value as PickScope
+        clearFilters()
+        render()
+        filters.querySelector<HTMLSelectElement>('[data-pick-scope]')?.focus()
+        return
+      }
       const key = e.target.hasAttribute('data-pick-area')
         ? 'area'
         : e.target.hasAttribute('data-pick-quality')
@@ -472,8 +653,55 @@ export function mountPicks(
       const b = (e.target as Element).closest('button')
       if (!b || !host.contains(b)) return
       const { wall, stack, mark, pickTheme } = b.dataset
-      if (b.dataset.pref === 'save')
-        return saveData(prefs.backup(), 'application/json', 'FrameCue-picks.json')
+      if (b.dataset.copyId) return void copy(b.dataset.copyId)
+      if (b.hasAttribute('data-exit-view')) {
+        clearFilters()
+        render()
+        return query.focus()
+      }
+      if (b.hasAttribute('data-restore-list')) {
+        const result = prefs.restoreFilter()
+        if (result) {
+          board.onMarksChanged?.()
+          loadView(result.view)
+          toast(
+            result.stored
+              ? '已撤回旧清单的批量隐藏。退出清单即可浏览其他照片。'
+              : '仅在当前窗口内恢复。',
+          )
+        }
+        return
+      }
+      if (b.hasAttribute('data-find-more')) {
+        s.scope = 'reserve'
+        s.top = 0
+        render()
+        return query.focus()
+      }
+      const range = b.dataset.findRange
+      if (range) {
+        clearFilters()
+        if (range === 'hide' || range === 'review') s.mode = range
+        else s.scope = range as PickScope
+        query.value = '#' + b.dataset.number
+        render()
+        return query.focus()
+      }
+      if (b.dataset.pref === 'view' || b.dataset.pref === 'save') {
+        // The export button is outside the inert results during search debounce.
+        // Flush input and edits from other tabs before taking the snapshot.
+        const changed = prefs.refresh()
+        if (changed) board.onMarksChanged?.()
+        if (changed || query.value !== s.query) render()
+        if (b.dataset.pref === 'save')
+          return saveData(prefs.backup(), 'application/json', 'FrameCue-picks.json')
+        if (!viewIds.length) return
+        return saveData(
+          JSON.stringify({ format: 'framecue-view/1', ids: viewIds }, null, 2) + '\n',
+          'application/json',
+          'FrameCue-View-' + viewIds.length + '.json',
+        )
+      }
       if (b.dataset.pref === 'load') return picker.click()
       if (b.hasAttribute('data-widen')) {
         searches.set('catalog', [query.value, s.area, s.quality].filter(Boolean).join(' '))
@@ -485,6 +713,7 @@ export function mountPicks(
         select(wall as WallState['mode'])
         tabs.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
       } else if (b.hasAttribute('data-pick-folder')) board.folder()
+      else if (b.hasAttribute('data-pick-archive')) board.archive()
       else if (pickTheme !== undefined) {
         reset()
         s.category = pickTheme
@@ -506,6 +735,7 @@ export function mountPicks(
         const i = card ? Array.from(results.querySelectorAll('article')).indexOf(card) : 0
         remember()
         changeMark(b, prefs)
+        board.onMarksChanged?.()
         render()
         const buttons = results.querySelectorAll<HTMLButtonElement>('[data-mark="' + mark + '"]')
         ;(buttons[Math.min(i, buttons.length - 1)] ?? query).focus({ preventScroll: true })
@@ -513,5 +743,5 @@ export function mountPicks(
     },
     { signal },
   )
-  return { update, remember, leaveSeries }
+  return { update, remember, leaveSeries, clearFilters }
 }

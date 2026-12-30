@@ -2329,6 +2329,56 @@ dialog.gallery {
   padding: 4px 18px 18px 20px;
   flex: 1;
 }
+.treader {
+  display: none;
+}
+@media (min-width: 761px) {
+  #trows.solo {
+    grid-template-columns: clamp(127px, 15vw, 230px) minmax(0, 1fr);
+    column-gap: clamp(16px, 2vw, 32px);
+  }
+  #trows.solo .tcard {
+    position: sticky;
+    top: 0;
+  }
+  .treader {
+    display: block;
+    min-width: 0;
+    user-select: text;
+    line-height: 1.75;
+    font-size: 13px;
+    padding: 0 6px 12px 0;
+  }
+  .treader div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .treader strong {
+    font-size: 16px;
+  }
+  .treader .plain {
+    padding: 0;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .treader div:first-child {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .treader h4 {
+    font-size: 13px;
+    margin: 0;
+    color: var(--accent);
+  }
+  .treader p {
+    margin: 4px 0 15px;
+    overflow-wrap: anywhere;
+  }
+}
 .tcard {
   display: block;
   height: max-content;
@@ -2482,6 +2532,57 @@ dialog.gallery {
 }
 .tbanner {
   position: relative;
+}
+.tdiagram {
+  display: grid;
+  place-items: center;
+  height: clamp(215px, 32dvh, 330px);
+  border-radius: 14px;
+  border: 1px solid #34283913;
+  color: #694d5f;
+  background:
+    linear-gradient(#4a315009 1px, transparent 1px) center/24px 24px,
+    linear-gradient(to right, #4a315009 1px, transparent 1px) center/24px 24px,
+    radial-gradient(ellipse, #fff 10%, #f1edf0 100%);
+  overflow: hidden;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.tdiagram canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.tcontrol,
+.tcontrol small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 5px;
+  color: var(--sub);
+}
+.tcontrol {
+  margin-top: 4px;
+  gap: 0 9px;
+}
+.tcontrol .plain {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 0;
+}
+.tcontrol button:last-child {
+  margin-left: auto;
+}
+.tcontrol i {
+  background: #ac2954;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff8c;
+}
+.tcontrol i + i {
+  background: #006b75;
+  margin-left: 5px;
 }
 .tbanner .human {
   height: clamp(210px, 31dvh, 315px);
@@ -3308,6 +3409,7 @@ dialog.real-portraits {
   flex: 1;
 }
 .rp-list button {
+  position: relative;
   display: block;
   text-align: left;
   padding: 0 0 5px;
@@ -3613,11 +3715,26 @@ dialog.real-portraits {
   cursor: default;
 }
 .rp-brief [type='checkbox'],
-.rp-chain [type='checkbox'] {
+.rp-use [type='checkbox'] {
   accent-color: var(--accent);
   width: 15px;
   height: 15px;
   margin: 0;
+}
+.rp-support {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rp-support span {
+  color: var(--sub);
+  font-size: 11px;
+  white-space: normal;
+  text-align: left;
 }
 .rp-chain .choose {
   display: flex;
@@ -3636,6 +3753,17 @@ dialog.real-portraits {
 .rp-use button {
   width: 100%;
   min-height: 38px;
+}
+.rp-transfer {
+  display: flex;
+  gap: 8px;
+}
+.rp-transfer button {
+  padding-inline: 5px;
+  font-size: 13px;
+}
+.rp-transfer:has([data-rp='flat']:not([hidden])) [data-rp='apply']:disabled {
+  display: none;
 }
 .rp-use button:disabled {
   color: var(--sub);
@@ -3866,6 +3994,7 @@ dialog.real-portraits {
   padding: 10px 18px 0;
 }
 .pick-tabs .segment {
+  margin-right: auto;
   max-width: 100%;
   min-width: 0;
   overflow: auto;
@@ -3880,16 +4009,19 @@ dialog.real-portraits {
   .pick-tabs .segment button[data-wall] {
     padding-inline: 4px;
   }
-  .pick-tabs > button[data-pick-folder] {
+  .pick-tabs > button:is([data-pick-folder], [data-pick-archive]) {
     min-height: 32px;
     padding: 6px;
     background: var(--light);
   }
-  .pick-tabs [data-pick-folder] span {
+  .pick-tabs :is([data-pick-folder], [data-pick-archive]) span {
     display: none;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 385px) {
+  .pick-tabs .pick-tally {
+    display: none;
+  }
   .pick-tabs .segment button[data-wall] {
     font-size: 11px;
     padding-inline: 3px;
@@ -3929,6 +4061,8 @@ dialog.real-portraits {
   padding: 0 18px;
   overflow: auto;
   scrollbar-width: thin;
+  flex-wrap: wrap;
+  max-height: max(96px, 22dvh);
 }
 .pick-filters button {
   flex: none;
@@ -3969,6 +4103,46 @@ dialog.real-portraits {
 .pick-filters [data-pick-group] {
   margin-left: auto;
 }
+.pick-filters select[data-pick-scope],
+.pick-filters [data-exit-view] {
+  font-weight: 610;
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+}
+.pick-filters select[data-pick-scope] option {
+  color: var(--ink);
+  background: var(--paper);
+}
+.pick-reason {
+  color: var(--ink);
+  margin-block: 4px;
+}
+.pick-id {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 620;
+  color: #fff;
+  min-height: 28px;
+  background: #16151aaf;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+}
+.pick-id:hover {
+  color: #fff;
+  background: var(--accent);
+}
+.picking-looks .pk-results > button {
+  display: flex;
+  margin: auto;
+}
+.picking-looks .pk-results > button + button {
+  margin-top: 12px;
+}
 .pick-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(204px, 100%), 1fr));
@@ -3977,6 +4151,45 @@ dialog.real-portraits {
 }
 .pick-card {
   min-width: 0;
+}
+.pick-run {
+  display: contents;
+}
+.pick-run > div {
+  min-width: 0;
+}
+@media (min-width: 1040px) {
+  .pick-run {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: var(--widths);
+    gap: 20px;
+  }
+  .pick-run .pick-thumb {
+    aspect-ratio: var(--ratio);
+  }
+  .pick-featured .pick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+  .pick-featured .pick-about b {
+    font-size: 15px;
+  }
+  .pick-featured .pick-reason {
+    line-height: 1.55;
+    margin: 5px 0;
+    font-size: 13px;
+  }
+}
+.pick-featured .pick-about small {
+  white-space: normal;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+@media (min-width: 701px) {
+  .pick-featured .pick-about small {
+    padding-right: 60px;
+  }
 }
 .pick-visual {
   position: relative;
@@ -4001,6 +4214,33 @@ dialog.real-portraits {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.rp-list img[data-thumbnail]:not([src]):not([alt='缩略图不可用']) {
+  visibility: hidden;
+}
+.rp-list button:has(img[data-thumbnail]:not([src]):not([alt='缩略图不可用']))::before,
+.pick-thumb:has(img[data-thumbnail][alt='']:not([src]))::before {
+  content: '正在读取预览…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--sub);
+}
+.rp-list button::before {
+  width: 100%;
+  aspect-ratio: 4/5;
+  bottom: auto;
+  border-radius: 12px;
+  background: var(--light);
+}
+.pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .pick-file {
   display: grid;
@@ -4133,8 +4373,27 @@ dialog.real-portraits {
   .pick-filters:not([hidden]) {
     gap: 3px;
   }
+  .pick-filters select {
+    min-width: 0;
+    flex: 1 1 25%;
+    font-size: 12px;
+    padding-inline: 4px;
+    margin: 0;
+  }
+  .pick-filters select[data-pick-scope] {
+    flex-basis: 32%;
+  }
+  .pick-filters [data-pick-group] {
+    margin-left: 0;
+  }
+  .pick-filters .pick-actions {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    gap: 0;
+  }
   .pick-filters button[type='button'] {
-    padding-inline: 5px;
+    padding-inline: 4px;
   }
   .pick-filters [data-pick-group] svg {
     display: none;
@@ -4152,19 +4411,39 @@ dialog.real-portraits {
     padding-top: 10px;
   }
   .pick-about {
-    align-items: flex-start;
-    position: relative;
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 3px;
+    gap: 0;
+  }
+  .pick-about > div {
+    display: contents;
   }
   .pick-about b {
     padding-right: 0;
   }
   .pick-about .pick-marks {
-    position: absolute;
-    top: -44px;
-    right: 6px;
-    background: var(--paper);
-    border-radius: 10px;
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pick-about small,
+  .pick-featured .pick-about small {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+  .pick-featured .pick-note.pick-reason {
+    display: none;
+  }
+  .pick-id {
+    top: 5px;
+    right: 5px;
+    padding-inline: 5px;
+    font-size: 11px;
+    min-height: 24px;
   }
   .pick-size {
     left: 5px;
@@ -4172,7 +4451,7 @@ dialog.real-portraits {
     font-size: 10px;
     gap: 2px;
     padding: 4px 5px;
-    max-width: calc(100% - 76px);
+    max-width: calc(100% - 12px);
     white-space: normal;
   }
   .pick-size svg {
@@ -4204,6 +4483,25 @@ dialog.real-portraits {
   }
   .rp-packs a {
     white-space: nowrap;
+  }
+}
+@media (max-width: 520px) {
+  .rp-catalog .rp-tools [data-pk-back] {
+    font-size: 0;
+    width: 30px;
+    gap: 0;
+    padding: 0;
+  }
+  .pick-grid .pick-stack {
+    max-width: calc(100% - 57px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    padding-inline: 4px;
+  }
+  .pick-stack svg {
+    display: none;
   }
 }
 

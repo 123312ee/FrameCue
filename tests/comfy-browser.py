@@ -2,6 +2,7 @@
 
 from json import loads
 import os
+import re
 from pathlib import Path
 from shutil import which
 from subprocess import PIPE, Popen
@@ -28,6 +29,42 @@ def png_size(bits):
     return [int.from_bytes(bits[i : i + 4], "big") for i in (16, 20)]
 
 
+def template_flow(p):
+    """Use a real template ZIP in the local panel, with no writer installed."""
+    writers = []
+    p.on("request", lambda req: writers.append(req.url) if "/api/writer/" in req.url else None)
+    p.goto(origin + "/#private-templates")
+    p.locator('[data-act^="enter:"]').first.click()
+    p.locator("#tq").fill("N0008")
+    expect(p.locator(".tkicker")).to_contain_text("N0008")
+    with p.expect_download() as item:
+        p.locator("[data-t=posezip]").click()
+    path = item.value.path()
+    with ZipFile(path) as z:
+        prompt = z.read("prompt-zh.txt").decode().strip()
+    p.goto(origin + "/index.html")
+    p.locator('[data-act="local"]:visible').first.click()
+    pos, toggle = p.locator("#pos"), p.locator("#guideTranslate")
+    initial = pos.input_value()
+    p.locator("#guideFile").set_input_files(path)
+    expect(pos).to_have_value(prompt)
+    expect(toggle).to_have_text("用模板英文标签")
+    pos.fill(prompt + " 清晨。")
+    expect(toggle).to_have_text("本机转英文标签")
+    pos.fill(prompt)
+    toggle.click()
+    expect(pos).to_have_value(re.compile(".*open book.*"))
+    assert "prone" in pos.input_value()
+    expect(p.locator("#guideStatus")).to_contain_text("无需写词模型")
+    toggle.click()
+    expect(pos).to_have_value(prompt)
+    p.locator("#guideRemove").click()
+    expect(pos).to_have_value(initial)
+    assert not writers
+    item.value.delete()
+    print("OK template guide, built-in SD tags, edits and restore")
+
+
 def photo_flow(p):
     """Real photo + measured pose, mocked Comfy engine. No external traffic."""
     import base64
@@ -48,7 +85,7 @@ def photo_flow(p):
     area = p.locator(".rp-brief textarea")
     assert "金色镶饰盘发" in area.input_value()
     assert "巧克力色长卷发" not in area.input_value()
-    scenes = p.locator(".rp-brief [type=checkbox]").last
+    scenes = p.get_by_role("checkbox", name="用我的场景")
     scenes.check()
     p.locator(".rp-match button").first.click()
     assert area.evaluate("a=>a.value.slice(a.selectionStart,a.selectionEnd)") == "平台"
@@ -421,6 +458,7 @@ try:
             )
             if not live:
                 photo_flow(p)
+                template_flow(p)
             assert not errors, errors
         except Exception:
             print(

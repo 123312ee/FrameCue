@@ -148,6 +148,9 @@ test('age, filenames, source titles and tags cannot supply a missing adult ratin
   }
   assert.deepEqual(splitTerms('19+＋韩国＋侧坐'), ['r19', '韩国', '侧坐'])
   assert.deepEqual(splitTerms('018＋训练'), ['018', '训练'])
+  assert.deepEqual(splitTerms('＃１８＋短发'), ['#18', '短发'])
+  assert.deepEqual(splitTerms('#19+短发＋R 18'), ['#19', '短发', 'r18'])
+  assert.equal(ratingHint('#18 + 侧身'), '')
   assert.deepEqual(searchPortraits([reference, other], '日本'), [])
   for (const phrase of [
     '中国＋私房写真',
