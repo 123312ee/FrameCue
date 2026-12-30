@@ -6,6 +6,9 @@
 
 第一次使用可点右上角问号查看帮助。如果提示文件不全，请重新解压到空文件夹。
 离线版可以选款、保存和解析图片。使用本地 Qwen 或 ComfyUI 需要从 Windows 启动器进入工作台。
+在模板里输入编号可单独查看整套中文稿。「导出姿态包」包含模板关节投影、控制图、文字和说明。
+「真人动作参考」可先按编号或动作筛选。离线查看原片可点「打开 ZIP」，或用「本机目录」载入含 index.jsonl 的完整文件夹。
+「导出清单」只保存当前筛选出的编号。导入清单不改动原有爱心与隐藏标记。
 移动工作台、换版本或更换浏览器之前，先从「我的方案」导出全部。图片和临时改稿请另行保存。
 只使用来源可信的文件。不要把私人文件夹部署到公共网站。
 
@@ -16,7 +19,7 @@ Before moving or updating the workbench, export your saved recipes and save imag
 
 看真人参考
 
-1. 打开成人专区的「真人动作参考」。精选首页展示普通摄影，来源分级与软件的年龄开关分开记录。
+1. 打开成人专区的「真人动作参考」。精选先看 4 张，搜 #029 看短发侧望。「更多参考」「已移出」可找回其他示例。这里展示普通摄影，来源分级与软件的年龄开关分开记录。
 2. 点「本机目录」，载入同目录下的 FrameCue-Example。两张样片分别是「托腮」和「手包」。托腮可练习局部构图，手包照片可导入双臂姿态。
 3. 切换原片、抠图、骨架和叠加。拍摄地、长边和可导入部位支持组合检索。未配网络时请用本机素材目录。
 4. 隐藏只改变个人浏览范围，原片仍保留。换浏览器可在「喜欢」或「已隐藏」里导出、导入偏好。
@@ -25,6 +28,6 @@ Before moving or updating the workbench, export your saved recipes and save imag
 
 在成人专区打开「拍摄方案」。先搜「翻书」，比较 A、B 两个机位，再只换一套衣服。观察手、书和沙发能否正确接触。
 本机绘图和写作服务需使用 Windows 便携包并另备模型。以下链接均指向项目的公开页面。
-https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.3
+https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.5
 https://github.com/123312ee/FrameCue/archive/refs/tags/portrait-selection-v1.zip
 https://github.com/123312ee/FrameCue/archive/refs/tags/shoot-plans-v1.zip
