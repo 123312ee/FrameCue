@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { mkdir, readFile, writeFile, rename, rm, mkdtemp } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -70,12 +70,43 @@ if (win)
     stopChild()
     process.exit(0)
   })
-const gpuFound = () => existsSync(python) && existsSync(join(gpu, 'ComfyUI/main.py'))
+const gpuFiles = [
+  'python_embeded/python.exe',
+  'python_embeded/Lib/site-packages/torch/lib/torch_cuda.dll',
+  'ComfyUI/main.py',
+]
+function installed(path) {
+  const info = statSync(path, { throwIfNoEntry: false })
+  return info?.isFile() && info.size > 0
+}
+const gpuFound = () => gpuFiles.every((name) => installed(join(gpu, name)))
+function checkInterface(core) {
+  const files = core
+    ? [
+        'core.html',
+        'core.css',
+        'core.js',
+        'assets/atelier.png',
+        'vision/pose.task',
+        'vision/matte.tflite',
+      ]
+    : ['index.html', 'app.css', 'app.js']
+  const missing = files.filter((name) => !installed(resolve(service, 'dist', name)))
+  if (!missing.length) return
+  const action = core
+    ? '请先解压完整的 2.0 程序和界面包，再将并行升级包解压到含 Full.cmd 的目录。'
+    : '请完整解压安装包。使用 2.0 双包版时，将 FrameCue-Windows-ui.zip 和 FrameCue-Windows-kit.zip 解压到同一位置，合并 FrameCue 文件夹。'
+  throw Error('工作台界面文件缺失或为空：service/dist/' + missing.join('、') + '。' + action)
+}
 async function checkWriter() {
   const folder = resolve(runtime, 'writer')
   if (!win) return !!wExe && existsSync(wExe)
-  const rows = JSON.parse(await readFile(join(runtime, 'writer-lock.json'), 'utf8'))
+  const rows = await readFile(join(runtime, 'writer-lock.json'), 'utf8')
+    .then(JSON.parse)
+    .catch(() => null)
   if (
+    !Array.isArray(rows) ||
+    rows.some((x) => typeof x?.name !== 'string') ||
     !rows.some((x) => x.name === 'llama-server.exe') ||
     !rows.some((x) => x.name === 'llama-server-impl.dll')
   )
@@ -99,13 +130,8 @@ async function extract() {
       'ComfyUI 解压失败，请核对路径长度、空间和压缩包。',
     )
     const extracted = join(stage, 'ComfyUI_windows_portable')
-    for (const name of [
-      'python_embeded/python.exe',
-      'python_embeded/Lib/site-packages/torch/lib/torch_cuda.dll',
-      'ComfyUI/main.py',
-    ]) {
-      if (!existsSync(join(extracted, name))) throw Error('ComfyUI 解压不完整。')
-    }
+    for (const name of gpuFiles)
+      if (!installed(join(extracted, name))) throw Error('ComfyUI 解压不完整。')
     await rename(extracted, gpu)
   } finally {
     await rm(stage, { force: true, recursive: true, maxRetries: 3 }).catch(() => {})
@@ -153,7 +179,7 @@ async function runComfy() {
     }
     await wait(650)
   }
-  log('ComfyUI 仍在准备。进入工作台后可在本地生图窗口点重新连接。')
+  log('ComfyUI 仍在准备。连接就绪后，请在「本地生图」窗口点「重试」。')
 }
 async function oldCamera(args) {
   const py = resolve(runtime, 'python/python.exe')
@@ -231,14 +257,19 @@ async function audit(rows) {
     )
     log(driver.stdout?.trim() || '没有读取到 NVIDIA 驱动，请用 NVIDIA App 检查更新。')
   }
-  log('提示词引擎 ' + ((await checkWriter()) ? '文件正常' : '需要重新解压'))
-  log('ComfyUI ' + (gpuFound() ? '已经解压' : '首次执行 Full.cmd 时解压'))
+  const writerReady = await checkWriter()
+  const partial = existsSync(gpu) && !gpuFound()
+  log('提示词引擎 ' + (writerReady ? '文件正常' : '需要重新解压程序包'))
+  log('ComfyUI ' + (partial ? '解压不完整' : gpuFound() ? '已经解压' : '首次执行 Full.cmd 时解压'))
   const bad = []
   for (const row of rows) if (!(await matches(local(root, row.path), row))) bad.push(row.path)
-  if (bad.length) {
-    log(bad.join('\n'))
-    throw Error('以上文件缺失或校验失败。可运行 Download-Models.cmd 补齐。')
-  }
+  const issues = []
+  if (!writerReady || bad.includes('runtime/7za.exe')) issues.push('运行库不完整，请重新解压程序包。')
+  if (partial) issues.push('请将 runtime\\gpu 目录另存后再启动。')
+  if (bad.some((name) => name !== 'runtime/7za.exe'))
+    issues.push('运行 Download-Models.cmd 补齐模型和绘图组件。')
+  if (bad.length) log(bad.join('\n'))
+  if (issues.length) throw Error('校验未通过。' + issues.join(''))
   log('校验完成，共 ' + rows.length + ' 个组件或模型文件。性能和显存需要启动后实测。')
 }
 async function main() {
@@ -260,6 +291,8 @@ async function main() {
     ].includes(mode)
   )
     throw Error('未知启动方式。')
+  const core = process.argv.includes('--core')
+  if (!['reuse', 'download', 'download-writer', 'upgrade-writer'].includes(mode)) checkInterface(core)
   const groups = groupsFor(mode, light)
   const all = await inventory()
   const rows = all.filter((row) => groups.includes(row.kind))
@@ -292,9 +325,6 @@ async function main() {
         '.cmd。',
     )
   }
-  const core = process.argv.includes('--core')
-  if (core && !['html', 'css', 'js'].every((ext) => existsSync(resolve(service, 'dist/core.' + ext))))
-    throw Error('精简版文件不完整。请将升级包全部解压到含 Full.cmd 的文件夹。')
   if (!(await free(appPort)))
     throw Error('工作台端口 ' + appPort + ' 已占用。请先在原窗口按 Ctrl+C 退出。')
   const args = ['--host', '127.0.0.1', '--port', String(appPort), '--comfy-port', String(paintPort)]
@@ -308,7 +338,8 @@ async function main() {
   }
   const writer = rows.filter((f) => f.kind.startsWith('writer'))
   if (writer.length) {
-    if (!bad.has(writer[0].kind) && (await checkWriter())) {
+    if (!(await checkWriter())) log('提示词运行库不完整。请重新解压程序包，当前仍可使用工作台。')
+    else if (!bad.has(writer[0].kind)) {
       args.push(
         '--writer',
         wExe,
@@ -333,7 +364,9 @@ async function main() {
     if (bad.size) throw Error('试拍所需文件不完整，运行 Download-Models.cmd 后再试。')
     await oldCamera(args)
   } else if (['full', 'low', 'writer4'].includes(mode)) {
-    if (['paint', 'comfy', 'extractor'].some((k) => bad.has(k)))
+    if (bad.has('extractor'))
+      log('缺少解压组件 runtime\\7za.exe。请重新解压程序包，当前仍可使用工作台。')
+    else if (['paint', 'comfy'].some((k) => bad.has(k)))
       log('绘图组件不完整。可运行 Download-Models.cmd 后重试，现先打开创作台。')
     else
       try {

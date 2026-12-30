@@ -14,6 +14,7 @@ export type PhotoPack = {
   expanded: number
   ids: string[]
   limbs?: number[]
+  guides?: string[]
   count: number
   cards: PackCard[]
 }
@@ -21,8 +22,8 @@ export const distances: string[]
 export const viewGroups: string[]
 export const limbNames: string[]
 export const fitFilters: string[]
-export function fits(mask: number | undefined, term: string): boolean
-export function limbLabel(mask?: number): string
+export function fits(mask: number | undefined, term: string, guide?: string): boolean
+export function limbLabel(mask?: number, guide?: string): string
 export function splitTerms(query: string): string[]
 export function ratingHint(query: string): string
 export function shootLabel(
@@ -30,11 +31,17 @@ export function shootLabel(
   id?: string,
 ): string
 export function matchesPhoto(
-  r: Pick<PackCard, 'view' | 'framing'> & { series_id?: string; asset_id?: string; sha256?: string },
+  r: Pick<PackCard, 'view' | 'framing'> &
+    Partial<Pick<PackCard, 'action' | 'clothing' | 'scene'>> & {
+      series_id?: string
+      asset_id?: string
+      sha256?: string
+    },
   terms: string[],
   raw: string,
   id?: string,
   mask?: number,
+  guide?: string,
 ): boolean
 export function portraitCamera(row: Partial<Pick<PackCard, 'view' | 'framing'>>): {
   angle: string

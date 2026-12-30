@@ -17,7 +17,11 @@ export function packList(query = '') {
   const lines = hits.map(({ pack, code, matches }) => {
     const example = query
       ? '\n    ' +
-        [pack.ids[matches[0]], pack.cards[matches[0]].action, limbLabel(pack.limbs?.[matches[0]])]
+        [
+          pack.ids[matches[0]],
+          pack.cards[matches[0]].action,
+          limbLabel(pack.limbs?.[matches[0]], pack.guides?.[matches[0]]),
+        ]
           .filter(Boolean)
           .join(' · ')
       : ''

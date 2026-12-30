@@ -1,16 +1,19 @@
-"""Build the light, public, offline-capable Windows front end from local inputs.
-No user directory, environment file, model weights or prior build is searched.
-Requires Python 3.11+, a clean npm build, and the files in docs/windows.md.
+"""Build the public Windows front end from a clean npm build using Python 3.11+.
+
+--core-only creates a separate 2.1 upgrade ZIP and prints its SHA-256.
+Optional --base checks a 2.0 layout for missing paths and collisions without
+copying any files from it. No personal library or generation models are bundled.
 """
 
 import argparse
 import hashlib
 import json
 import os
+import subprocess
 from pathlib import Path
 from shutil import copyfile, copytree
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "node-v22.24.0-win-x64"
@@ -167,52 +170,212 @@ def assemble(src, dest):
         )
 
 
-def core_zip(destination):
-    """Add a separate front end to 2.0. All filenames are new and no private data is included."""
-    dist = ROOT / "dist"
-    html = (dist / "index.html").read_text("utf8")
-    if html != (ROOT / "src/index.html").read_text("utf8"):
-        raise ValueError("Use a clean build from npm run build")
-    if "framecue.core.v1." not in (dist / "app.js").read_text("utf8"):
-        raise ValueError("Please rebuild the app first")
-    html = html.replace("./app.", "./core.")
-    server = (ROOT / "tools/serve.mjs").read_text("utf8")
-    server = server.replace("index.html", "core.html").replace(
-        "./writer.mjs", "./writer-core.mjs"
-    )
-    readme = """FrameCue 2.1 · 并行升级包
-先在旧启动窗口按 Ctrl+C。将本包解压到 2.0 目录，让 Core.cmd 和 Full.cmd 在同一层。
-双击 Core-Start.cmd 可直接搭配。Core.cmd 同时启动旧目录中的本机模型，显存紧张时用 Core-Low-VRAM.cmd。
-没有自动打开浏览器时，请访问 http://127.0.0.1:17382/core.html
-在「我的方案」里可以读取旧版记录。请使用原浏览器和同一网址，保留原数据并提前导出备份。
-成人专区独立保存，不自动保存草稿。18+ 确认与内容分区不提供密码保护。
-此包不含个人数据，沿用已安装的素材、模型与授权。需要原界面时，先关闭启动窗口，再运行原来的 Full.cmd。
+# New public files in 2.1, relative to the unmodified 2.0 Windows release.
+# Match exact filenames. Local builds can contain private figures and user albums.
+CORE_ART = [
+    "evening-looks",
+    "evening-poses",
+    "faces-core",
+    "new-looks",
+    "visual-build",
+    "visual-mood",
+    *(f"{part}-core-{n}" for part in ("hair", "hands", "poses") for n in range(2)),
+    *(f"{part}-sheet-{n}" for part in ("light", "place") for n in range(6)),
+]
+# Release pins: only the 24 approved sets and their published credits. The
+# index itself pins all 120 original/layer files by size and SHA-256.
+PORTRAIT_INDEX = "1deaeb7be3a55ecc49624cf7626179d9c9f94180c37ca53d6cfb51d41a84d3c3"
+PORTRAIT_CREDITS = "552c3b55fe729cef8afa3f68d7e8edd4083957337cc180f13e257eba20d4f574"
+MATTE = "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+CORE_README = r"""FrameCue 2.1 · 公开版并行升级包
+
+需要已完整解压的 FrameCue 2.0 Windows x64。先导出旧版方案备份，在旧窗口按 Ctrl+C 关闭服务。
+若使用双包版，请先把 FrameCue-Windows-ui.zip 和 FrameCue-Windows-kit.zip 解压到同一位置，合并 FrameCue 目录。
+把本包解压到有 Full.cmd、runtime 和 service 的目录，确认 Core-Start.cmd 和 Full.cmd 在同一层。
+只增加文件。如果系统提示替换已有文件，请先取消，备份旧目录后用干净的 2.0 目录重试。
+
+双击 Core-Start.cmd 直接搭配。浏览器未打开时访问 http://127.0.0.1:17382/core.html
+需要本机模型时用 Core.cmd，显存紧张时用 Core-Low-VRAM.cmd。
+需要检查配套模型和运行库时用 Core-Verify.cmd。只使用工作台无需安装绘图模型。
+只启动写词服务用 Core-Writer.cmd，连接已有 ComfyUI 用 Core-External-Comfy.cmd。
+在原浏览器的「我的方案」中选择「导入旧版记录」，核对后另存新版备份。
+返回旧版时在新版启动窗口按 Ctrl+C，再运行原来的 Start.cmd 或 Full.cmd。两版共用端口。
+
+本包不含个人图库、账户密钥和生成模型，沿用原目录已有的运行库、素材与本机模型。
+在「真人动作参考」搜索时只读内置目录。点「打开本张」从 GitHub 下载所选公开照片和配套文件。
+成人专区独立保存，离开前请主动保存。年龄确认与内容分区不提供密码保护。
+24 套公开摄影及配套文件各按原许可分发，请保留逐图作者、来源、改动与许可说明。
+详见 service\dist\core\portraits\ATTRIBUTION.md、index.jsonl 及 service\dist\Core-NOTICE.md。
+新增的浏览器分割组件为 Google MediaPipe SelfieMulticlass 256×256，采用 Apache-2.0 许可。
 """
-    with (
-        TemporaryDirectory() as tmp,
-        ZipFile(destination, "x", ZIP_DEFLATED, compresslevel=9) as out,
+
+
+def public_bytes(path, checksum=None):
+    """Read a specific ordinary file only. Never follow a linked parent or file."""
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError("Expected an ordinary public build file: " + str(path))
+    data = path.read_bytes()
+    if checksum and hashlib.sha256(data).hexdigest() != checksum:
+        raise ValueError("SHA-256 mismatch: " + path.name)
+    return data
+
+
+def browser_bundle():
+    # Use the exact same esbuild settings as npm run build, without ever
+    # rebuilding dist or relying on marker strings in a prebuilt app.js.
+    return subprocess.check_output(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            "import { browserBundle } from './tools/browser-bundle.mjs';"
+            "process.stdout.write(await browserBundle())",
+        ],
+        cwd=ROOT,
+    )
+
+
+def swap(data, old, new, count=1):
+    if data.count(old) != count:
+        raise ValueError("Check the 2.1 upgrade path: " + old.decode())
+    return data.replace(old, new)
+
+
+def core_photos(dist):
+    base = dist / "assets/portraits"
+    index = public_bytes(base / "index.jsonl", PORTRAIT_INDEX)
+    credits = public_bytes(base / "ATTRIBUTION.md", PORTRAIT_CREDITS)
+    rows = [json.loads(line) for line in index.splitlines()]
+    if len(rows) != 24 or any(row["status"] != "accepted" for row in rows):
+        raise ValueError("Expected the 24 approved public portrait sets")
+    target = "service/dist/core/portraits/"
+    yield target + "ATTRIBUTION.md", credits
+    yield target + "index.jsonl", index
+    for row in rows:
+        for part in ("original", "cutout", "skeleton", "keypoints", "action"):
+            name = row["files"][part]
+            # The locked index is also the path allow-list. Do not enumerate
+            # this folder: a local installation can have unrelated files.
+            data = public_bytes(base / name, row["checksums"][part])
+            if len(data) != row["bytes"][part]:
+                raise ValueError("Unexpected file length: " + name)
+            yield target + name, data
+
+
+def core_files():
+    dist = ROOT / "dist"
+    if (dist / "collection").exists() or (dist / "photo-credits.txt").exists():
+        raise ValueError("Use a clean public build from npm run build")
+    html = public_bytes(dist / "index.html")
+    css = public_bytes(dist / "app.css")
+    js = public_bytes(dist / "app.js")
+    if (
+        html != public_bytes(ROOT / "src/index.html")
+        or css != public_bytes(ROOT / "src/style.css")
+        or js != browser_bundle()
     ):
-        folder = Path(tmp)
-        for key in ("Full", "Start", "Low-VRAM", "External-Comfy", "Writer"):
+        raise ValueError("Stale or modified application. Run npm run build first")
+    html = swap(html, b"./app.css", b"./core.css")
+    html = swap(html, b"./app.js", b"./core.js")
+    js = swap(js, b"./assets/portraits/", b"./core/portraits/")
+    server = public_bytes(ROOT / "tools/serve.mjs")
+    server = swap(server, b"index.html", b"core.html", 2)
+    server = swap(server, b"./writer.mjs", b"./writer-core.mjs")
+    server = swap(server, b"./comfy-server.mjs", b"./comfy-server-core.mjs")
+    bridge = public_bytes(ROOT / "tools/comfy-server.mjs")
+    bridge = swap(bridge, b"./comfy-flow.mjs", b"./comfy-flow-core.mjs")
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp).resolve()
+        for key in ("Full", "Start", "Low-VRAM", "External-Comfy", "Writer", "Verify"):
             name = "Core" if key == "Full" else "Core-" + key
-            command(folder, name, '"launch-core.mjs" ' + COMMANDS[key] + " --core")
-            out.write(folder / (name + ".cmd"), name + ".cmd")
-        out.writestr(
-            "Core-Readme.txt", readme.replace("\n", "\r\n").encode("utf-8-sig")
+            command(folder, name, '"launch-core.mjs" ' + COMMANDS[key] + " --core", key == "Verify")
+            yield name + ".cmd", (folder / (name + ".cmd")).read_bytes()
+    yield "Core-Readme.txt", CORE_README.replace("\n", "\r\n").encode("utf-8-sig")
+    yield "launch-core.mjs", public_bytes(ROOT / "desktop/launch.mjs")
+    yield "service/tools/serve-core.mjs", server
+    yield "service/tools/writer-core.mjs", public_bytes(ROOT / "tools/writer.mjs")
+    yield "service/tools/comfy-server-core.mjs", bridge
+    yield (
+        "service/tools/comfy-flow-core.mjs",
+        public_bytes(ROOT / "tools/comfy-flow.mjs"),
+    )
+    yield "service/dist/core.html", html
+    yield "service/dist/core.css", css
+    yield "service/dist/core.js", js
+    notice = public_bytes(ROOT / "NOTICE.md").replace(
+        b"assets/portraits/", b"core/portraits/"
+    )
+    notice += (
+        b"\n## Windows 2.1 upgrade\n\n"
+        b"vision/matte.tflite is the unmodified Google MediaPipe SelfieMulticlass "
+        b"256x256 float32 v1 image segmenter. [Apache-2.0](core/licenses/Apache-2.0.txt). "
+        b"[Model card](https://huggingface.co/litert-community/"
+        b"MediaPipe-ImageSegmenter-Selfie-Multiclass).\n"
+    )
+    yield "service/dist/Core-NOTICE.md", notice
+    yield "service/dist/core/LICENSE", public_bytes(ROOT / "LICENSE")
+    for license_name in ("Apache-2.0.txt", "Fflate.txt", "Lucide.txt"):
+        yield (
+            "service/dist/core/licenses/" + license_name,
+            public_bytes(ROOT / "licenses" / license_name),
         )
-        out.write(ROOT / "desktop/launch.mjs", "launch-core.mjs")
-        out.writestr("service/tools/serve-core.mjs", server)
-        out.write(ROOT / "tools/writer.mjs", "service/tools/writer-core.mjs")
-        out.writestr("service/dist/core.html", html)
-        out.write(dist / "vision/matte.tflite", "service/dist/vision/matte.tflite")
-        out.write(dist / "NOTICE.md", "service/dist/Core-NOTICE.md")
-        for ext in ("css", "js"):
-            out.write(dist / ("app." + ext), "service/dist/core." + ext)
-        for path in sorted((dist / "assets").glob("*.webp")):
-            if "-core" in path.stem or path.name.startswith(
-                ("evening-", "new-looks", "visual-", "light-sheet-", "place-sheet-")
-            ):
-                out.write(path, "service/dist/assets/" + path.name)
+    yield (
+        "service/dist/vision/matte.tflite",
+        public_bytes(dist / "vision/matte.tflite", MATTE),
+    )
+    for stem in sorted(CORE_ART):
+        name = "assets/" + stem + ".webp"
+        data = public_bytes(dist / name)
+        if data != public_bytes(ROOT / name):
+            raise ValueError("Stale or modified artwork: " + name)
+        yield "service/dist/" + name, data
+    yield from core_photos(dist)
+
+
+def core_zip(destination, base=None):
+    """Create a reproducible side-by-side update. Never read files from an old installation."""
+    destination = destination.parent.resolve() / destination.name
+    if destination.is_relative_to(ROOT):
+        raise ValueError("Choose a new output ZIP outside the repository")
+    if base is not None:
+        base = base.resolve()
+        for name in (
+            "Full.cmd",
+            "Start.cmd",
+            "runtime/node.exe",
+            "components.mjs",
+            "binaries.json",
+            "service/dist/index.html",
+            "service/dist/app.js",
+            "service/dist/app.css",
+            "service/tools/collection-files.mjs",
+            "service/renderer/models.lock.json",
+        ):
+            if not (base / name).is_file() or not (base / name).stat().st_size:
+                raise ValueError("Missing 2.0 prerequisite: " + name)
+        if destination.is_relative_to(base):
+            raise ValueError("Keep the output ZIP outside the old installation")
+    # Reserve a new path exclusively. Remove only our own partial archive if
+    # a later file, license, or collision check fails.
+    output = destination.open("xb")
+    try:
+        with output, ZipFile(output, "w") as out:
+            used = set()
+            for name, data in core_files():
+                if name.casefold() in used:
+                    raise ValueError("Duplicate upgrade path: " + name)
+                used.add(name.casefold())
+                if base and ((base / name).exists() or (base / name).is_symlink()):
+                    raise ValueError("Would overwrite an existing 2.0 file: " + name)
+                # Fixed timestamps and attributes keep ZIPs independent of the
+                # checkout, build time, and host platform.
+                info = ZipInfo(name)
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                out.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=6)
+    except BaseException:
+        destination.unlink(missing_ok=True)
+        raise
 
 
 if __name__ == "__main__":
@@ -222,6 +385,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Build a side-by-side ZIP for an existing 2.0 installation",
     )
+    parser.add_argument(
+        "--base",
+        type=Path,
+        help="Check the layout of this extracted 2.0 directory and reject path conflicts",
+    )
     parser.add_argument("dependencies", type=Path, nargs="?")
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
@@ -229,8 +397,11 @@ if __name__ == "__main__":
     if args.core_only:
         if args.dependencies:
             parser.error("Use --core-only with only the output ZIP path")
-        core_zip(args.destination.resolve())
+        core_zip(args.destination, args.base)
+        print(digest(args.destination) + "  " + args.destination.name)
     else:
+        if args.base:
+            parser.error("--base only applies to --core-only")
         if not args.dependencies:
             parser.error("Specify dependencies and destination for a full build")
         assemble(args.dependencies.resolve(), args.destination.resolve())

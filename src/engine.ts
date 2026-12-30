@@ -10,8 +10,9 @@ import {
   type Script,
 } from './brief.ts'
 import { readPortrait, portraitPart, type Portrait } from './portrait.ts'
-import { readRigEdits, reconcileRig, type RigEdits } from './rig-edits.ts'
-import { photoMotion } from './rig-presets.ts'
+import { readRigEdits, reconcileRig, fingerDials, setDials, type RigEdits } from './rig-edits.ts'
+import { eveningPoses, photoMotion } from './rig-presets.ts'
+import { studyProp } from './study-props.ts'
 import { editedMotion } from './rig-motion.ts'
 import { readSavedView, type SavedView } from './saved-view.ts'
 import { stillInFrame } from './pose3d-still-view.ts'
@@ -495,6 +496,9 @@ export function applyPose(r: Recipe, i: number, locks = new Set<Lock>()) {
   return c
 }
 export function useProp(r: Recipe, i: number, locks = new Set<Lock>()) {
+  // Re-selecting a study's registered item keeps its original contact and finger controls.
+  const study = studyProp(r)
+  if (i && study?.prop === i) return r
   const grip = (v: number) => [6, 7, 14].includes(v)
   const [a, b] = propArms[i]
   const next = change(
@@ -506,6 +510,20 @@ export function useProp(r: Recipe, i: number, locks = new Set<Lock>()) {
     },
     locks,
   )
+  // A different prop can require a new reach. Carry user-edited fingers
+  // through the switch, but leave the stock grip behind with the old item.
+  if (study && r.rig) {
+    const stock = eveningPoses.find((p) => p.id === study.id)!.rig
+    const controls = ['shape', ...fingerDials] as const
+    for (const arm of ['rightArm', 'leftArm'] as const) {
+      if (next.rig?.[arm]) continue
+      const source = r.rig[arm]
+      const original = stock[r.rig.mirror ? (arm === 'leftArm' ? 'rightArm' : 'leftArm') : arm]
+      if (!source || controls.every((key) => source[key] === original?.[key])) continue
+      const hand = Object.fromEntries(controls.map((key) => [key, source[key]]))
+      next.rig = setDials(next.rig, arm, hand)
+    }
+  }
   if (!locks.has('frame') && !locks.has('prop')) {
     if (i === 14) next.parts.frame = 1
     else if ([7, 11, 15].includes(i) && cropRank[next.parts.frame] < 3) next.parts.frame = 2

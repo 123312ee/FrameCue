@@ -1,3 +1,4 @@
+import { drawStudyProp } from './pose3d-study.ts'
 import { stillLife } from './pose3d-still.ts'
 import type { Recipe } from './engine.ts'
 import { axes, add, local, mul, poseRig, type Rig, type V } from './pose3d-rig.ts'
@@ -526,8 +527,9 @@ export function poseScene(recipe: Recipe, draft: boolean | 'interaction' = false
   const model =
     draft === 'interaction' ? new InteractiveSketch() : draft ? new MotionSketch() : new Sculpt()
   figure(model, rig, recipe)
-  heldObject(model, rig)
+  if (!rig.study) heldObject(model, rig)
   carriedBag(model, rig, recipe)
+  if (rig.study) drawStudyProp(model, rig)
   model.endActor()
   supports(model, rig, recipe)
   stillLife(model, rig, recipe)

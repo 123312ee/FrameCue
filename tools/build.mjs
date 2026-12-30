@@ -1,8 +1,7 @@
 import { attachReferences } from './reference-book.mjs'
 import { notices } from './notices.mjs'
 import { distribute } from './portraits/distribute.mjs'
-import { build } from 'esbuild'
-import { gzipSync } from 'node:zlib'
+import { browserBundle } from './browser-bundle.mjs'
 import { prepare, models, root } from './prepare.mjs'
 import { readFile, writeFile, copyFile, cp, mkdir, rm, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -27,43 +26,7 @@ for (const name of await readdir(mp)) {
 for (const [name] of models) await copyFile(join('.cache/models', name), join(dist, 'vision', name))
 const shell = await readFile('src/index.html', 'utf8')
 const html = process.argv.includes('--private-references') ? await attachReferences(shell, dist) : shell
-const js = (
-  await build({
-    entryPoints: ['src/app.ts'],
-    format: 'iife',
-    bundle: true,
-    platform: 'browser',
-    target: 'es2022',
-    loader: { '.md': 'text', '.yaml': 'text' },
-    write: false,
-    minify: true,
-    charset: 'utf8',
-    // Compress only the bilingual catalogue data. Leave sources readable,
-    // avoid a second HTTP request and keep file:// exports self-contained.
-    plugins: [
-      {
-        name: 'gallery-data',
-        setup(b) {
-          b.onLoad({ filter: /[\\/]art[\\/].*\.json$/ }, async ({ path }) => {
-            const data = await readFile(path)
-            if (data.length < 10240) return
-            const encoded = gzipSync(data, { level: 9 }).toString('base64')
-            return {
-              loader: 'js',
-              contents:
-                "import {gunzipSync,strFromU8} from 'fflate';" +
-                "const bytes=Uint8Array.from(atob('" +
-                encoded +
-                "'),c=>c.charCodeAt(0));" +
-                'export default JSON.parse(strFromU8(gunzipSync(bytes)))',
-            }
-          })
-        },
-      },
-    ],
-    legalComments: 'inline',
-  })
-).outputFiles[0].text
+const js = await browserBundle()
 const css = await readFile('src/style.css', 'utf8')
 await writeFile('dist/app.js', js)
 await writeFile('dist/app.css', css)

@@ -53,10 +53,66 @@ function sentence(s?: string) {
   return !value ? '' : /[。！？.]$/.test(value) ? value : value + '。'
 }
 
+// The photographed contact is more important than a generic styling
+// default. Never invent a new support for a pose or rewrite the source TXT.
+const hairStyle =
+  /[长短卷直湿披束盘编寸]发|[发盘]髻|马尾|丸子头|刘海|辫|发型|发尾齐|头发(?:高束|盘|扎|挽|束)/
+const garmentAnchors = [
+  /裙摆|裙边|裙身|裙面|裙褶|裙角|裙料|裙侧|长裙|短裙|裙子|裙下|裙腰/,
+  /裤腰|裤袋|裤脚|裤线|裤管|长裤|短裤|裤腿/,
+  /袖口|衣袖|长袖|短袖/,
+  /领带|领结/,
+  /衣领|领口|翻领/,
+  /口袋|衣袋/,
+  /腰带|束带/,
+  /手套/,
+  /墨镜|眼镜/,
+  /帽檐|帽子|礼帽/,
+  /手提包|手袋|提包|背带包/,
+  /冰鞋|冰刀/,
+  /高跟鞋|细跟/,
+]
+const sceneAnchors = [
+  /水面|池水|池壁|水下|泳池|岸边/,
+  /冰面|冰场/,
+  /椅背|椅面|凳面|座椅|长椅|长凳/,
+  /沙发/,
+  /床沿|床边|床面/,
+  /台阶|楼梯|阶梯/,
+  /扶手|栏杆|护栏/,
+  /窗台|窗帘|窗沿/,
+  /桌面|桌沿|桌角|桌边|桌子/,
+  /平台|台面|台沿|吧台/,
+  /车门|车座/,
+  /话筒|麦克风/,
+]
+
+function pairedMotion(action: string, scene: boolean) {
+  // A red carpet or poolside qualifier can follow the old photograph
+  // into a studio shot. Keep the support itself and all contact points.
+  return scene
+    ? action
+        .replace(/(?:泳池边|池畔|池边)平台/g, '平台')
+        .replace(/(?:红毯|(?:深色|浅色)?地毯)/g, '地面')
+        .replace(/舞台(?:前沿|边缘)/g, '平台边缘')
+    : action
+}
+
+export function photoDependencies(raw: string, text: string, outfit: boolean, scene: boolean) {
+  if (!outfit && !scene) return []
+  const movement = pairedMotion(singleFrame(raw), scene)
+  const matches = [...(outfit ? garmentAnchors : []), ...(scene ? sceneAnchors : [])]
+  const refs = matches.flatMap((re) => {
+    const match = movement.match(re)?.[0]
+    return match && text.includes(match) ? [match] : []
+  })
+  return [...new Set(refs)]
+}
+
 // A new photo composition is independent of the old camera, expression,
 // animation, and free-text draft. Reuse only the chosen character and layers.
 export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = false, scene = false) {
-  const action = singleFrame(raw)
+  const action = pairedMotion(singleFrame(raw), scene)
   if (!action) throw Error('没有可用的单帧动作说明。')
   const { angle, distance } = portraitCamera(photo)
   const rear =
@@ -72,12 +128,13 @@ export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = 
   }
   const id = portraitPart(r, 'zh', !rear, !rear && !/闭眼|闭目|双眼闭/.test(action))
   const build = stylePhrase(r, 'build', 'zh', frame, rear)
+  const priorHair = hairStyle.test(action) || (!outfit && hairStyle.test(photo.clothing))
   const who = [
     subjectFor(r, 'zh'),
     rear || id.featureOverride ? '' : option(r, 'face').zh,
     id.features,
-    id.withoutColor(option(r, 'hair').zh),
-    id.hair,
+    priorHair ? '' : id.withoutColor(option(r, 'hair').zh),
+    priorHair ? '' : id.hair,
     build || (id.bodyOverride ? '' : buildPhrase(r.parts.build, frame, rear, 'zh')),
     build ? '' : id.proportion,
   ]
@@ -106,7 +163,7 @@ export function photoPrompt(recipe: Recipe, photo: Photo, raw: string, outfit = 
 
 // Draw a separate, portable control at the source aspect. Do not project
 // through the 3D editor, restore hidden joints or embed facial landmarks.
-export function photoControl(input: unknown): PoseDocument | undefined {
+function photoJoints(input: unknown): PoseDocument | undefined {
   gestureLimbs(input)
   const pose = input as Pose
   const w = Number(pose.canvas_width),
@@ -136,15 +193,6 @@ export function photoControl(input: unknown): PoseDocument | undefined {
     return out
   }
   const body = points('pose_keypoints_2d', 18)
-  if (
-    !edges.some(
-      ([a, b]) =>
-        body[3 * a + 2] &&
-        body[3 * b + 2] &&
-        (body[3 * a] !== body[3 * b] || body[3 * a + 1] !== body[3 * b + 1]),
-    )
-  )
-    return
   return {
     version: 1.3,
     canvas_width: width,
@@ -160,6 +208,72 @@ export function photoControl(input: unknown): PoseDocument | undefined {
   }
 }
 
+function hasControlEdge(map: PoseDocument) {
+  const body = map.people[0].pose_keypoints_2d
+  return edges.some(
+    ([a, b]) =>
+      body[3 * a + 2] &&
+      body[3 * b + 2] &&
+      (body[3 * a] !== body[3 * b] || body[3 * a + 1] !== body[3 * b + 1]),
+  )
+}
+export function photoControl(input: unknown) {
+  const map = photoJoints(input)
+  return map && hasControlEdge(map) ? map : undefined
+}
+
+export type WristMode = 'source' | 'hand' | 'body'
+// Some photos have two measured wrist locations. Keep the source intact.
+// Only the disposable OpenPose export may opt into one detector's location.
+export function controlWrists(map: PoseDocument, mode: WristMode = 'source') {
+  const p = map.people[0]
+  const pose = p.pose_keypoints_2d.slice()
+  const drift: string[] = []
+  let hands = 0,
+    paired = 0
+  for (const [name, wrist, hand] of [
+    ['右', 4, p.hand_right_keypoints_2d],
+    ['左', 7, p.hand_left_keypoints_2d],
+  ] as const) {
+    if (!hand?.length || !hand.some((c, i) => i % 3 === 2 && c > 0)) continue
+    hands++
+    const i = wrist * 3
+    if (!pose[i + 2] || !hand[2]) continue
+    paired++
+    const gap =
+      Math.hypot(hand[0] - pose[i], hand[1] - pose[i + 1]) /
+      Math.min(map.canvas_width, map.canvas_height)
+    if (gap > 0.04) drift.push(name + '腕相差约 ' + (100 * gap).toFixed(1) + '%')
+    if (mode === 'hand') pose.splice(i, 3, ...hand.slice(0, 3))
+  }
+  const adjusted =
+    mode === 'source'
+      ? map
+      : {
+          ...map,
+          people: [
+            {
+              ...p,
+              pose_keypoints_2d: pose,
+              ...(mode === 'body' ? { hand_left_keypoints_2d: [], hand_right_keypoints_2d: [] } : {}),
+            },
+          ],
+        }
+  return { map: adjusted, hands, paired, drift }
+}
+
+// A 2D guide only needs a drawable segment. A limb imported into the 3D
+// editor requires a complete three-joint chain, checked separately.
+export function photoGuideStatus(pose: unknown) {
+  const map = photoJoints(pose)
+  if (!map) return 'none'
+  const warning = !!controlWrists(map).drift.length
+  // An isolated wrist can disagree with the hand detector even when there
+  // is no reliable pair of body joints to draw (e.g. a very tight crop).
+  if (!hasControlEdge(map)) return warning ? 'isolated' : 'none'
+  return warning ? 'wrist' : 'pose'
+}
+
 export function checkedBrief(text: string) {
   const value = text.trim()
   if (!value) throw Error('请先填写绘图提示词。')
@@ -167,7 +281,12 @@ export function checkedBrief(text: string) {
   return value
 }
 
-export async function savePhotoGuide(photo: Photo, control: PoseDocument, text: string) {
+export function preparePhotoGuide(
+  photo: Photo,
+  control: PoseDocument,
+  text: string,
+  wrist: WristMode = 'source',
+) {
   const prompt = checkedBrief(text)
   const { author, page, license, license_url, attribution, notice, changes } = photo.source
   const credit = [
@@ -180,6 +299,11 @@ export async function savePhotoGuide(photo: Photo, control: PoseDocument, text: 
     changes,
     notice,
     '衍生处理保留原片的平面姿态和画幅比例，按标注的许可条款使用。仅输出可见的身体和手部关节。未检出点在 OpenPose 兼容副本中为零置信度。',
+    wrist === 'body'
+      ? '此副本只保留身体骨架，未导出手指。'
+      : wrist === 'hand'
+        ? '此副本使用同侧手部检测器已测得的腕点替换身体腕点，不填补缺失关节。'
+        : '此副本保留身体和手部检测器各自测得的腕点。',
     'openpose.png 是已经画好的黑底控制图。请选兼容的 OpenPose 控制模型，关闭再次检测骨架的预处理器。保持画幅比例。',
     'openpose.json 与控制图共用坐标系。原片、抠图、透明骨架和原尺寸关键点可从写真详情单独下载。',
     '提示词可以编辑。使用个人补充内容或分享前请检查授权。',
@@ -187,6 +311,16 @@ export async function savePhotoGuide(photo: Photo, control: PoseDocument, text: 
     .filter(Boolean)
     .join('\n')
   if (unsafeText(credit)) throw Error('来源资料可能包含密钥，请检查后再导出。')
+  return { map: control, prompt, credit }
+}
+
+export async function savePhotoGuide(
+  photo: Photo,
+  control: PoseDocument,
+  text: string,
+  wrist: WristMode = 'source',
+) {
+  const { prompt, credit } = preparePhotoGuide(photo, control, text, wrist)
   const blob = await new Promise<Blob | null>((resolve) =>
     renderSkeleton(control).toBlob(resolve, 'image/png'),
   )

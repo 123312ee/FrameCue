@@ -6,6 +6,7 @@ import { isSelected, favoriteKey, matches } from './library.ts'
 import { referenceCode, viewCount, views } from './shisei.ts'
 import { type Recipe, useProp, change } from './engine.ts'
 import { fields } from './catalog.ts'
+import { studyProp } from './study-props.ts'
 import { traitNames, traits } from './portrait.ts'
 import { photoRecipes } from './photo-album.ts'
 import { useStyle, styleCards } from './styling.ts'
@@ -216,14 +217,26 @@ export function cards(ctx: Context): Card[] {
       take: () => applyHandPreset(r, s.hand, h),
     }))
   }
-  if (key === 'prop')
-    return fields.prop.map((item, i) => ({
+  if (key === 'prop') {
+    const study = studyProp(r)
+    const list: Card[] = fields.prop.map((item, i) => ({
       id: 'object-' + i,
       name: item.name,
       group: '手持物品',
-      active: r.parts.prop === i,
+      hint: study?.prop === i && i ? study.name : undefined,
+      active: study ? !!i && study.prop === i : r.parts.prop === i,
       take: () => useProp(r, i),
     }))
+    if (study && !study.prop)
+      list.unshift({
+        id: 'study-' + study.id,
+        name: study.name,
+        group: '动作自带',
+        active: true,
+        take: () => r,
+      })
+    return list
+  }
   if (key === 'accent')
     return accents.map((x) => ({
       id: x.code,

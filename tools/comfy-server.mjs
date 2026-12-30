@@ -155,7 +155,9 @@ function historyIssue(item) {
     return '任务已在 ComfyUI 中停止。'
   const data = String(error?.exception_type) + ' ' + String(error?.exception_message)
   if (/out of memory|OutOfMemory|CUDA error: memory allocation|allocation on device/i.test(data))
-    return '显存不足。可点「降低配置」切换到 512 档，或关闭其他占用显存的软件。'
+    return '显存不足。请关闭占用显存的软件，在「本地生图」选择最低分辨率。Windows 便携版可退出后用 Low-VRAM.cmd 重启，并行升级版用 Core-Low-VRAM.cmd。'
+  if (/VAE is invalid|does not contain a valid VAE/i.test(data))
+    return '基础模型没有可用的 VAE。请在「采样与权重」选择匹配的外置 VAE，或改用含 VAE 的基础模型。'
   if (/no kernel image|unsupported gpu architecture|sm_120/i.test(data))
     return '当前 PyTorch 未适配此显卡。RTX 5060 需使用支持 Blackwell 的 CUDA 12.8 或更新版本构建。'
   if (/size mismatch|must match|cannot be multiplied|shapes|channels/i.test(data))
@@ -223,7 +225,14 @@ export function createComfyBridge({ host = '127.0.0.1', port = 8188 } = {}) {
   const jobs = new Map()
   const endpoint = 'http://127.0.0.1:' + port
   let modern = false
-  const unreachable = '未连接到本机 ComfyUI（' + port + '）。请先启动引擎，完成后点「重新检测」。'
+  const unreachable =
+    '未连接到本机 ComfyUI（' +
+    port +
+    '）。' +
+    (port === 18188
+      ? '请检查启动窗口。便携版请先用 Download-Models.cmd 补齐模型，再用 Full.cmd 启动，并行升级版用 Core.cmd。'
+      : '请检查本机引擎是否已启动，端口是否正确。') +
+    '连接就绪后点「重试」。'
   async function call(path, body, optional = false, kind = 'json') {
     const multipart = body instanceof FormData
     let res

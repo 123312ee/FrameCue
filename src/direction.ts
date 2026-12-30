@@ -1,5 +1,5 @@
 import { matchesRig, rigPresets, eveningPoses } from './rig-presets.ts'
-import { stillInFrame } from './pose3d-still-view.ts'
+import { stillInFrame, studyInShot } from './pose3d-still-view.ts'
 import {
   type Recipe,
   type Language,
@@ -38,6 +38,11 @@ export function shotChecks(r: Recipe, orbit?: Orbit) {
     ...problems(r).map((f) => f.body),
     ...reviewNotes(r, stillInFrame(r, orbit), orbit?.frame),
   ]
+  const study = studyInShot(orbit ? r : studioFrame(r), orbit)
+  if (study?.studyHidden)
+    tips.push('「' + study.study?.name + '」' + study.studyHidden + '，自动动作描述已略过。')
+  else if (study?.study?.id === 'EQ10')
+    tips.push('3D 只示意衣架和裙子，另一只手与衣柜门的接触请按文字核对。')
   if ([1, 2, 4].includes(orbit?.frame ?? effectiveFrame(r))) {
     const note = drapeWarning(r, orbit?.guide.rig)
     if (note) tips.push(note)
@@ -84,6 +89,7 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
   const plain = (name: string) => p.blocks.find((x) => x.name === name)?.text ?? ''
   const details = activeAccents(source, source.parts.frame, still)
   const motion = plain('动作')
+  const item = studyInShot(orbit ? r : source, orbit)
   const rear =
     (orbit ? !orbit.face : source.custom.pose?.view === 'back' || eyesOutOfView(source)) || silhouette
   const changed = fabricRule(source.parts).active
@@ -128,6 +134,7 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
     material,
     motion,
     details,
+    ...(item?.study && !item.studyHidden ? { poseProp: item.study.name } : {}),
     blocks: p.blocks,
     look: {
       subject: subjectFor(r, lang),

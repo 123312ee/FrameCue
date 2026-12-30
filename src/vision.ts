@@ -47,6 +47,24 @@ function landmarks(pose: PoseLandmarker, input: HTMLCanvasElement): Point[][] {
     .detect(input)
     .landmarks.map((row) => row.map(({ x, y, visibility }) => ({ x, y, v: visibility ?? 1 })))
 }
+// The result check needs only the local body model. Do not start the
+// accessory detector or send the photo to a model server.
+export async function measureResult(image: HTMLImageElement) {
+  await image.decode()
+  const k = Math.min(1, 1440 / Math.max(image.naturalWidth, image.naturalHeight))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * k))
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * k))
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const pose = await openPose(await resources())
+  try {
+    return pose
+      .detect(canvas)
+      .landmarks.map((row) => row.map(({ x, y, visibility }) => ({ x, y, v: visibility ?? 0 })))
+  } finally {
+    pose.close()
+  }
+}
 async function openModels(progress: (text: string) => void) {
   const files = await resources()
   const { wasm, opts } = files

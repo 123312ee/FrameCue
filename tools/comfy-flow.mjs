@@ -49,22 +49,23 @@ const fieldDefaults = {
   controlEnd: 0.85,
   upscale: '',
 }
-// Only pair the no-VAE checkpoint with the known files from the Windows kit.
-// Do not infer that an arbitrary checkpoint or the first LoRA is LCM-capable.
+const kitCheckpoint = 'realistic_vision_v6.0_nv_b1_fp16.safetensors'
+const basename = (name) => name.split(/[\\/]/).pop().toLowerCase()
+// Portable model directories expose their files at the root of each category.
+// Generic Diffusers basenames under a user directory may belong to another model.
 export function kitModels(models) {
-  const named = (list, ...names) => {
-    for (const name of names) {
-      const exact = list.find((m) => m.toLowerCase() === name)
-      if (exact) return exact
-      const matches = list.filter((m) => m.split(/[\\/]/).pop().toLowerCase() === name)
-      if (matches.length === 1) return matches[0]
-    }
-    return ''
+  const named = (list, name, portable) => {
+    const exact = list.find((m) => m.toLowerCase() === name)
+    if (exact) return exact
+    const matches = list.filter((m) => basename(m) === name)
+    if (matches.length === 1) return matches[0]
+    return list.find((m) => m.toLowerCase() === portable) || ''
   }
-  const checkpoint = named(models.checkpoint, 'realistic_vision_v6.0_nv_b1_fp16.safetensors')
+  const checkpoint = named(models.checkpoint, kitCheckpoint)
   if (!checkpoint) return
   const vae = named(models.vae, 'framecue-vae.safetensors', 'diffusion_pytorch_model.safetensors')
-  const lora = named(models.lora, 'framecue-lcm15.safetensors', 'pytorch_lora_weights.safetensors')
+  const lora =
+    vae && named(models.lora, 'framecue-lcm15.safetensors', 'pytorch_lora_weights.safetensors')
   return { checkpoint, vae, lora }
 }
 // Use only the known SD 1.5 kit and an unambiguous matching pose control.
@@ -183,6 +184,15 @@ export function checkShot(x, models) {
     if (models && !models[field]?.includes(x[field]))
       throw Error('本机未找到所选' + label + '。请刷新模型列表并重新选择。')
   }
+  if (basename(x.checkpoint) === kitCheckpoint && !x.vae)
+    throw Error(
+      '此 Realistic Vision 模型需要外置 VAE。请在「采样与权重」选择配套 VAE，或改用含 VAE 的基础模型。便携版可运行 Download-Models.cmd 补齐。',
+    )
+  if (
+    x.guide === 'depth' &&
+    /^(framecue-openpose|control_v11p_sd15_openpose(?:_fp16)?)\.safetensors$/.test(basename(x.control))
+  )
+    throw Error('OpenPose 需要骨架图。请将「控制图」切回骨架图，或选择对应的深度控制模型。')
   return x
 }
 const tile = { tile_size: 512, overlap: 64, temporal_size: 64, temporal_overlap: 8 }

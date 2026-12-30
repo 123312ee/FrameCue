@@ -9,20 +9,30 @@ const web = await fixture({ kit: true, cuda: true, initial: 'pending' }, async (
     res.end(JSON.stringify(x))
   }
   if (name === '/submitted') return send(web.prompts)
-  if (name === '/finish') {
-    web.phases.set(web.latest(), 'done')
+  if (name === '/finish' || name === '/fail') {
+    web.phases.set(web.latest(), name === '/finish' ? 'done' : 'failed')
     return send({ ok: true })
   }
-  const file = /^\/(?:index\.html|app\.js|app\.css|assets\/[-\w]+\.(?:png|jpg|webp))$/.test(name)
-    ? await readFile('dist' + name).catch(() => null)
-    : null
+  const portraits =
+    /^\/assets\/portraits\/(?:index\.jsonl|[A-Za-z0-9_-]+\/FC[A-Z0-9]+\/[\w-]+\.(?:jpg|png|json|txt))$/.test(
+      name,
+    )
+  const file =
+    portraits || /^\/(?:index\.html|app\.js|app\.css|assets\/[-\w]+\.(?:png|jpg|webp))$/.test(name)
+      ? await readFile('dist' + name).catch(() => null)
+      : null
   if (!file) res.statusCode = 404
   else
     res.setHeader(
       'Content-Type',
-      { html: 'text/html;charset=utf-8', js: 'application/javascript', css: 'text/css' }[
-        name.split('.').pop()
-      ] || 'image/' + name.split('.').pop(),
+      {
+        jsonl: 'application/x-ndjson',
+        json: 'application/json',
+        txt: 'text/plain;charset=utf-8',
+        html: 'text/html;charset=utf-8',
+        js: 'application/javascript',
+        css: 'text/css',
+      }[name.split('.').pop()] || 'image/' + name.split('.').pop(),
     )
   res.end(file)
 })

@@ -2,20 +2,33 @@ import catalog from '../tools/portraits/packs.json' with { type: 'json' }
 import {
   archiveUrl,
   findPacks,
+  fits,
   limbLabel,
   ratingHint,
   shootLabel,
   splitTerms,
 } from './portrait-search.mjs'
-import { safe } from './assets.ts'
-import { icon } from './ui.ts'
+import { safe, saveData } from './assets.ts'
+import { icon, toast } from './ui.ts'
+import { photoArchive, publicShot, type PublicShot } from './portrait-fetch.ts'
 
 const mib = (b: number) => Math.ceil(b / 1024 ** 2) + ' MiB'
 const external = 'target="_blank" rel="noopener noreferrer"'
-const ideas = ['私房写真', '泳装＋侧坐', '沙发＋交腿', '礼服＋全身', '背面＋仰拍']
-const availableLimbs = new Map(catalog.flatMap((p) => p.ids.map((id, i) => [id, p.limbs?.[i]] as const)))
-export function catalogLimbs(id: string) {
-  return availableLimbs.get(id)
+const ideas = [
+  '私房写真',
+  '泳装＋侧坐',
+  '沙发＋交腿',
+  '礼服＋全身',
+  '背面＋仰拍',
+  '动作=侧坐＋场景=池畔',
+]
+const poseFlags = new Map(
+  catalog.flatMap((p) =>
+    p.ids.map((id, i) => [id, { limbs: p.limbs?.[i], guide: p.guides?.[i] }] as const),
+  ),
+)
+export function catalogPose(id: string) {
+  return poseFlags.get(id)
 }
 
 // Search only the bundled public catalogue. Navigating away is always a
@@ -26,6 +39,7 @@ export function openPackDirectory(
   initial: string,
   available: (id: string) => boolean,
   show: (id: string) => void,
+  inspect: (shot: PublicShot) => () => void,
 ) {
   const root = host.parentElement!
   const modal = host.closest('dialog')!
@@ -38,13 +52,23 @@ export function openPackDirectory(
     icon('Search') +
     '<input type="search" id="rp-pack-search" aria-label="检索全部公开分包" placeholder="动作＋穿搭＋场景，或输入包号" maxlength="256"></label>' +
     '<button type="button" class="plain" data-pk-query="">清空</button></div>' +
-    '<div class="pk-ideas"><button class="quiet" type="button" data-pk-fit="可导入" aria-pressed="false">可导入</button>' +
-    '<button class="quiet" type="button" data-pk-fit="四肢齐全" aria-pressed="false">四肢齐全</button>' +
+    '<div class="pk-ideas">' +
+    ['有控制图', '仅二维', '可导入', '四肢齐全', '腕点复核']
+      .map(
+        (f) =>
+          '<button class="quiet" type="button" data-pk-fit="' +
+          f +
+          '" aria-pressed="false">' +
+          (f === '可导入' ? '可导入 3D' : f) +
+          '</button>',
+      )
+      .join('') +
     ideas
       .map((q) => '<button class="quiet" type="button" data-pk-query="' + q + '">' + q + '</button>')
       .join('') +
     '</div><div class="pk-head"><strong role="status"></strong>' +
-    '<span>按整包下载。解压后，在「本机目录」选择一个包或多个包的上级目录。</span></div>' +
+    '<span>「打开本张」仅从 GitHub 读取所选照片和配套文件。整包 ZIP 解压后可用「本机目录」打开。</span></div>' +
+    '<div class="pk-one" hidden></div>' +
     '<div class="pk-results" role="region" aria-label="匹配分包" tabindex="0"></div>'
   const query = host.querySelector<HTMLInputElement>('#rp-pack-search')!
   const status = host.querySelector<HTMLElement>('[role="status"]')!
@@ -53,7 +77,19 @@ export function openPackDirectory(
   let timer = 0
   const lifetime = new AbortController()
   const signal = lifetime.signal
+  const bar = host.querySelector<HTMLElement>('.pk-one')!
+  let loading: AbortController | undefined
+  let back: (() => void) | undefined
+  function cancel() {
+    loading?.abort()
+    loading = undefined
+  }
   function close(next = '') {
+    cancel()
+    if (back && modal.open) {
+      back()
+      return
+    }
     lifetime.abort()
     window.clearTimeout(timer)
     host.hidden = true
@@ -88,14 +124,86 @@ export function openPackDirectory(
     },
     { signal },
   )
+  async function load(button: HTMLButtonElement, id: string) {
+    if (back) return
+    if (loading && button.hasAttribute('aria-busy')) return cancel()
+    cancel()
+    const job = (loading = new AbortController())
+    const label = button.textContent
+    button.setAttribute('aria-busy', 'true')
+    const timeout = window.setTimeout(() => job.abort(), 120000)
+    try {
+      const shot = await publicShot(id, job.signal, (s) => {
+        button.textContent = s + ' · 取消'
+      })
+      if (signal.aborted || job.signal.aborted || !button.isConnected) return
+      const scroll = results.scrollTop
+      const restore = inspect(shot)
+      host.parentElement!.classList.replace('picking-packs', 'inspect-shot')
+      bar.hidden = false
+      bar.innerHTML =
+        '<button type="button" class="quiet" data-pk-back>' +
+        icon('ChevronLeft', 16) +
+        '返回分包</button>' +
+        '<span>本张五项已校验 · 仅在当前窗口</span><button type="button" class="quiet">' +
+        icon('Download', 16) +
+        '保存本张 ZIP</button>'
+      const [ret, save] = bar.querySelectorAll('button')
+      save.onclick = async () => {
+        save.disabled = true
+        try {
+          const data = await photoArchive(shot)
+          if (save.isConnected && modal.open)
+            saveData(data, 'application/zip', 'FrameCue-' + id + '.zip')
+        } catch {
+          toast('打包失败。可从照片详情逐项下载。')
+        } finally {
+          save.disabled = false
+        }
+      }
+      back = () => {
+        back = undefined
+        restore()
+        bar.hidden = true
+        bar.replaceChildren()
+        root.classList.replace('inspect-shot', 'picking-packs')
+        results.scrollTop = scroll
+        button.focus({ preventScroll: true })
+      }
+      ret.focus()
+    } catch (e) {
+      if (!signal.aborted && loading === job)
+        toast(job.signal.aborted ? '读取超时，请重试或下载整包。' : e)
+    } finally {
+      clearTimeout(timeout)
+      if (loading === job) loading = undefined
+      button.removeAttribute('aria-busy')
+      button.textContent = label
+    }
+  }
   function render() {
+    cancel()
     const terms = splitTerms(query.value)
     for (const button of host.querySelectorAll<HTMLButtonElement>('[data-pk-fit]')) {
       button.ariaPressed = String(terms.includes(button.dataset.pkFit!))
     }
     const groups = findPacks(catalog, query.value)
     const n = groups.reduce((sum, p) => sum + p.matches.length, 0)
-    status.textContent = n ? n + ' 张 · ' + groups.length + ' 个分包' : '没有找到匹配的照片'
+    const count = (term: string) =>
+      groups.reduce(
+        (total, { pack, matches }) =>
+          total + matches.filter((i) => fits(pack.limbs?.[i], term, pack.guides?.[i])).length,
+        0,
+      )
+    status.textContent = n
+      ? n +
+        ' 张 · ' +
+        groups.length +
+        ' 个分包 · 有控制图 ' +
+        count('有控制图') +
+        ' · 四肢齐全 ' +
+        count('四肢齐全')
+      : '没有找到匹配的照片'
     results.scrollTop = 0
     results.innerHTML =
       groups
@@ -165,14 +273,30 @@ export function openPackDirectory(
               safe([r.clothing, r.scene].filter(Boolean).join(' · ')) +
               '</small><small>' +
               safe(
-                [limbLabel(pack.limbs?.[j]), r.view, r.framing, shootLabel(r, id), id]
+                [
+                  limbLabel(pack.limbs?.[j], pack.guides?.[j]),
+                  fits(pack.limbs?.[j], '腕点复核', pack.guides?.[j]) ? '腕点复核' : '',
+                  r.view,
+                  r.framing,
+                  shootLabel(r, id),
+                  id,
+                ]
                   .filter(Boolean)
                   .join(' · '),
               ) +
               '</small></div>' +
               (available(id)
                 ? '<button type="button" class="plain" data-pk-id="' + safe(id) + '">直接查看</button>'
-                : '<a ' + external + ' href="' + safe(url) + '">查看文件 ↗</a>') +
+                : '<div class="pk-open"><button type="button" class="quiet" data-pk-open="' +
+                  safe(id) +
+                  '">打开本张 · ' +
+                  mib(pack.shotBytes[j]) +
+                  '</button>' +
+                  '<a ' +
+                  external +
+                  ' href="' +
+                  safe(url) +
+                  '">查看文件 ↗</a></div>') +
               '</div>'
             )
           })
@@ -191,10 +315,17 @@ export function openPackDirectory(
       const button = (e.target as Element).closest('button')
       if (!button) return
       if (button.hasAttribute('data-pk-back')) return close()
+      if (button.dataset.pkOpen) return void load(button, button.dataset.pkOpen)
       if (button.dataset.pkFit) {
         const terms = splitTerms(query.value),
           choice = button.dataset.pkFit
-        const next = terms.filter((t) => !['可导入', '四肢齐全', '仅供参考'].includes(t))
+        const exclusive = ['可导入', '四肢齐全', '仅供参考', '仅二维']
+        const next = terms.filter((t) => {
+          if (t === choice) return false
+          if (exclusive.includes(choice) && exclusive.includes(t)) return false
+          if (choice === '有控制图' || choice === '仅二维') return t !== '无连线'
+          return true
+        })
         if (!terms.includes(choice)) next.push(choice)
         query.value = next
           .map((t) => (/^(?:fc[\da-f]{16}|r1[89])$/.test(t) ? t.toUpperCase() : t))
@@ -215,6 +346,7 @@ export function openPackDirectory(
     { signal },
   )
   query.oninput = () => {
+    cancel()
     clearTimeout(timer)
     timer = window.setTimeout(render, 110)
   }

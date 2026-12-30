@@ -5,6 +5,9 @@ import type { Orbit } from './orbit-shot.ts'
 import { Sculpt, tau } from './pose3d-mesh.ts'
 import { cameraDistance, fittedRig, poseRig, type V } from './pose3d-rig.ts'
 import { placeStill } from './pose3d-still.ts'
+import { drawStudyProp, foldedTop, luggage } from './pose3d-study.ts'
+import type { Rig } from './pose3d-rig.ts'
+import { studyProp } from './study-props.ts'
 
 type View = { w: number; h: number; project: (p: V) => V }
 
@@ -62,6 +65,32 @@ class Probe extends Sculpt {
       prev = row
     }
   }
+}
+
+// Use the same object geometry for prompt crops and the rendered view.
+// Keep the original rig intact when a view leaves the object outside.
+export function framedStudy(rig: Rig, view: View | Orbit['guide']): Rig {
+  if (!rig.study || rig.studyHidden) return rig
+  const viewport =
+    'projection' in view ? { w: view.w, h: view.h, project: view.projection.project } : view
+  const probe = new Probe(viewport)
+  if (rig.study.id === 'EM03') {
+    const top = new Probe(viewport)
+    luggage(probe, rig)
+    foldedTop(top, rig)
+    if (probe.hit !== top.hit) {
+      const [name, en] = top.hit
+        ? ['浅色折叠上衣', 'folded light top']
+        : ['打开的旅行箱', 'open suitcase']
+      return { ...rig, study: { ...rig.study, name, en } }
+    }
+  } else drawStudyProp(probe, rig, true)
+  return probe.hit ? rig : { ...rig, studyHidden: '道具在取景外' }
+}
+export function studyInShot(r: Recipe, orbit?: Pick<Orbit, 'guide'>) {
+  if (!studyProp(r)) return
+  const rig = orbit?.guide.rig ?? poseRig(r)
+  return framedStudy(rig, orbit?.guide ?? fittedRig(r, rig))
 }
 
 /** Always pass the original selection with an orbit. Reframing the recipe

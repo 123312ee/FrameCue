@@ -1,6 +1,7 @@
 import pairs from '../art/pairings.json' with { type: 'json' }
 import editorials from '../art/editorials.json' with { type: 'json' }
 import { fields, ratios } from './catalog.ts'
+import { studyItem } from './study-props.ts'
 import { catalog } from './library.ts'
 import { placeEntries } from './places.ts'
 import { selectEntry } from './packs.ts'
@@ -124,7 +125,7 @@ function readTemplates(night: boolean) {
       pose.name,
       stance,
       pose.pose.zh,
-      fields.prop[pose.parts.prop].name,
+      studyItem(code)?.name ?? fields.prop[pose.parts.prop].name,
       studyDescription(code),
     ].join(' ')
     const clothes = clothing

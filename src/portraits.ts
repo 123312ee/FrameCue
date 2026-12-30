@@ -11,10 +11,23 @@ import {
   viewGroups,
   distances,
 } from './portrait-search.mjs'
-import { catalogLimbs, openPackDirectory } from './portraitPacks.ts'
+import { catalogPose, openPackDirectory } from './portraitPacks.ts'
+import { portraitThumbnails } from './portrait-thumbnails.ts'
+import { photoDigest, type PublicShot } from './portrait-fetch.ts'
 import { gestureLimbs } from './rig-import.ts'
 import { fitPortrait, lockedLimbs, poseBases, suggestedBase } from './portrait-pose.ts'
-import { checkedBrief, photoControl, photoPrompt, savePhotoGuide } from './portrait-brief.ts'
+import {
+  checkedBrief,
+  controlWrists,
+  type WristMode,
+  photoControl,
+  photoGuideStatus,
+  photoPrompt,
+  photoDependencies,
+  preparePhotoGuide,
+  savePhotoGuide,
+} from './portrait-brief.ts'
+import type { GalleryTransfer } from './local-pose.ts'
 import type { Recipe } from './engine.ts'
 import type { Target } from './mixes.ts'
 import { scanBitmap } from './scan-preview.mjs'
@@ -34,6 +47,7 @@ const layers = { original: '原片', cutout: '抠图', skeleton: '骨架', overl
 type Layer = keyof typeof layers
 type RecordRow = {
   limbs?: number
+  guide?: string
   asset_id: string
   series_id: string
   frame_index: number | null
@@ -159,6 +173,7 @@ function parseIndex(text: string, files: Map<string, File> | undefined, merging:
         throw Error()
       // Never trust a suitability flag in a third-party index.
       delete r.limbs
+      delete r.guide
       rows.push(r)
       seen.add(r.asset_id)
     } catch {
@@ -180,11 +195,6 @@ function folder(s: string) {
     clean !== '__MACOSX' &&
     !/[\\/<>:"|?*\p{Cc}\p{Cf}]|%[a-f\d]{2}/iu.test(clean)
   )
-}
-
-async function hashPhoto(file: Blob) {
-  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 export async function portraitFolders(
@@ -248,7 +258,7 @@ export async function portraitFolders(
     progress?.(i, records.length)
     if (!globalThis.crypto?.subtle) continue
     try {
-      const sha = await hashPhoto(entries.get(prefix + row.files.original)!)
+      const sha = await photoDigest(entries.get(prefix + row.files.original)!)
       const uid = row.asset_id
       if (byId.has(uid) && byId.get(uid) !== sha) conflicts.add(uid)
       byId.set(uid, sha)
@@ -294,14 +304,17 @@ export async function portraitFolders(
     }
     if (sha) primary.set(sha, row)
     const poseFile = entries.get(prefix + row.files.keypoints)!
-    let measured = 0
+    let measured = 0,
+      guide: string | undefined
     try {
-      measured = gestureLimbs(await checkedGesture(row, poseFile))
+      const pose = await checkedGesture(row, poseFile)
+      measured = gestureLimbs(pose)
+      guide = photoGuideStatus(pose)
     } catch {
       // Preserve the photo and caption for review even with unusable joints.
     }
     // This is a session hint, never an addition to a user's original manifest.
-    Object.defineProperty(row, 'limbs', { value: measured })
+    Object.defineProperties(row, { limbs: { value: measured }, guide: { value: guide } })
     rows.push(row)
     for (const k of parts) files.set(row.files[k], entries.get(prefix + row.files[k])!)
   }
@@ -344,6 +357,7 @@ export function searchPortraits(rows: RecordRow[], query: string, copies?: Map<s
         .join(' '),
       r.asset_id,
       r.limbs,
+      r.guide,
     )
   })
 }
@@ -407,7 +421,7 @@ async function checkedGesture(r: RecordRow, file: Blob) {
   if (
     globalThis.crypto?.subtle &&
     r.checksums?.keypoints &&
-    (await hashPhoto(file)) !== r.checksums.keypoints.toLowerCase()
+    (await photoDigest(file)) !== r.checksums.keypoints.toLowerCase()
   )
     throw Error('关键点文件摘要不符，请核对标注。')
   return portraitGesture(JSON.parse(await file.text()), r)
@@ -455,12 +469,13 @@ export function openPortraits(
   locked: boolean,
   targetParts: Target,
   importRecipe: (next: Recipe, sourceBase: string, parts: string[]) => void,
+  toStudio?: (transfer: GalleryTransfer) => Promise<void>,
 ) {
   panel(
     '真人动作参考',
     '<div class="rp-tools"><label class="rp-query">' +
       icon('Search') +
-      '<input type="search" id="rp-search" aria-label="按动作、穿搭、场景或编号组合搜索" placeholder="动作＋穿搭＋场景"></label>' +
+      '<input type="search" id="rp-search" aria-label="按动作、穿搭、场景或编号组合搜索" placeholder="动作＋穿搭＋场景" title="可指定字段，例如 动作=侧坐＋场景=池畔"></label>' +
       '<div class="rp-filters"></div>' +
       control('folder', '本机目录', 'FolderOpen', 'quiet') +
       '<input id="rp-dir" type="file" webkitdirectory multiple hidden></div>' +
@@ -484,7 +499,8 @@ export function openPortraits(
     input = $<HTMLInputElement>('#rp-dir')
   const notice = $('.rp-notice'),
     packStatus = $('.rp-packs span')
-  const album: Album = { urls: new Map() }
+  let album: Album = { urls: new Map() }
+  const thumbnails = portraitThumbnails()
   let all: RecordRow[] = [],
     rows: RecordRow[] = [],
     invalid = 0,
@@ -505,6 +521,7 @@ export function openPortraits(
   }
   function closed() {
     if (current()) return
+    thumbnails.clear()
     controller.abort()
     reading?.abort()
     release()
@@ -563,6 +580,7 @@ export function openPortraits(
     return (await readFile(file)).text()
   }
   function message(title: string, body: string) {
+    thumbnails.pause()
     root.classList.remove('show-photo')
     notice.innerHTML =
       '<b>' +
@@ -576,6 +594,8 @@ export function openPortraits(
     notice.hidden = false
   }
   async function loadAlbum(selection?: File[]) {
+    const catalogButton = $<HTMLButtonElement>('[data-rp="catalog"]')
+    catalogButton.disabled = true
     const request = ++load
     reading?.abort()
     reading = new AbortController()
@@ -617,7 +637,7 @@ export function openPortraits(
             .join(' · ')
         : pickHint
       all = library.rows
-      if (!local) for (const r of all) r.limbs = catalogLimbs(r.asset_id)
+      if (!local) for (const r of all) Object.assign(r, catalogPose(r.asset_id))
       invalid = local ? 0 : library.invalid
       $('.rp-filters').innerHTML =
         choices(all, 'theme_zh', '全部题材') +
@@ -626,7 +646,12 @@ export function openPortraits(
         select(
           'rp-fit',
           '可用部位',
-          Object.fromEntries(['', ...fitFilters].map((f) => [f, f || '可用部位'])),
+          Object.fromEntries(
+            ['', ...fitFilters].map((f) => [
+              f,
+              f === '仅供参考' ? '无法导入 3D' : f === '可导入' ? '可导入 3D' : f || '可用部位',
+            ]),
+          ),
           '',
           'inline',
         )
@@ -651,7 +676,10 @@ export function openPortraits(
         reason || '每个包须含 index.jsonl 和配套文件。保持解压后的目录结构，文件只在本机读取。',
       )
     } finally {
-      if (current() && request === load) packStatus.textContent = packInfo
+      if (current() && request === load) {
+        packStatus.textContent = packInfo
+        catalogButton.disabled = false
+      }
     }
   }
 
@@ -677,6 +705,7 @@ export function openPortraits(
     swapOutfit = false,
     swapScene = false
   let controlMap: ReturnType<typeof photoControl>
+  let wristMode: WristMode = 'source'
   const choiceKey = () => Number(swapOutfit) + ':' + Number(swapScene)
   function updateBrief() {
     const r = rows[at],
@@ -702,7 +731,33 @@ export function openPortraits(
     const saved = drafts.get(r)?.get(key)
     const refresh = $<HTMLButtonElement>('[data-rp="redraft"]')
     refresh.disabled = saved === undefined
+    const links = $('.rp-match')
+    const dependencies = () => {
+      const cues = photoDependencies(raw.textContent || '', text.value, swapOutfit, swapScene)
+      links.hidden = !cues.length
+      links.textContent = cues.length ? '核对动作接触点 ' : ''
+      for (const cue of cues) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'quiet'
+        b.textContent = cue
+        b.title = '定位「' + cue + '」，检查新搭配能否支持这个动作'
+        b.onclick = () => {
+          const at = text.value.lastIndexOf(cue)
+          if (at < 0) return
+          text.focus()
+          text.setSelectionRange(at, at + cue.length)
+          const after = text.value.slice(at)
+          text.scrollTop = Math.max(
+            0,
+            text.scrollHeight * (1 - after.length / text.value.length) - text.clientHeight / 2,
+          )
+        }
+        links.append(b)
+      }
+    }
     text.oninput = () => {
+      dependencies()
       if (!drafts.has(r)) drafts.set(r, new Map())
       drafts.get(r)!.set(key, text.value)
       refresh.disabled = false
@@ -713,11 +768,14 @@ export function openPortraits(
       text.value = saved ?? ''
       text.placeholder = '无法组合此条说明，可直接输入提示词。'
     }
+    dependencies()
     updateGuide()
   }
   function updateGuide() {
     const download = $<HTMLButtonElement>('[data-rp="guide"]')
     download.disabled = !controlMap
+    const studio = root.querySelector<HTMLButtonElement>('[data-rp="studio"]')
+    if (studio) studio.disabled = !controlMap
     $('.rp-brief small').textContent = controlMap
       ? '按照片取景，含提示词、黑底骨架、OpenPose JSON 和署名。' +
         controlMap.canvas_width +
@@ -738,7 +796,25 @@ export function openPortraits(
     try {
       const pose = await checkedGesture(row, await readFile(row.files.keypoints))
       if (!current() || !button.isConnected) return
-      controlMap = photoControl(pose)
+      const sourceMap = photoControl(pose)
+      controlMap = sourceMap
+      wristMode = 'source'
+      if (sourceMap) {
+        const { hands, paired, drift } = controlWrists(sourceMap)
+        const label = $('.rp-wrists')
+        if (hands) {
+          label.hidden = false
+          const field = $<HTMLSelectElement>('.rp-wrists select')
+          field.querySelector<HTMLOptionElement>('option[value="hand"]')!.disabled = !paired
+          field.onchange = () => {
+            wristMode = field.value as WristMode
+            controlMap = controlWrists(sourceMap, wristMode).map
+            updateGuide()
+          }
+          if (drift.length)
+            $('.rp-wrists span').textContent = drift.join('、') + '（相对画面短边），请对照原片。'
+        }
+      }
       updateGuide()
       const measured = gestureLimbs(pose),
         pinned = lockedLimbs(recipe)
@@ -747,7 +823,9 @@ export function openPortraits(
         throw Error(
           controlMap
             ? '只检出局部关节。可以在「绘图提示词」里导出平面姿态包。'
-            : '没有完整的肩肘腕或髋膝踝。可参考原片或编辑提示词。',
+            : row.guide === 'isolated'
+              ? '没有可靠连线，且手部与身体腕点分歧较大。请对照原片和关键点文件。'
+              : '没有完整的肩肘腕或髋膝踝。可参考原片或编辑提示词。',
         )
       if (locked) throw Error('请先在工作台解锁动作。')
       if (!possible) throw Error('可用的腿已固定。请先在工作台解锁脚踝。')
@@ -817,7 +895,7 @@ export function openPortraits(
       update()
     } catch (error) {
       if (!current() || !button.isConnected) return
-      button.textContent = '仅供参考'
+      button.textContent = !row.limbs && controlMap ? '仅二维' : '仅供参考'
       info.textContent =
         error instanceof Error && !(error instanceof SyntaxError)
           ? error.message
@@ -976,8 +1054,11 @@ export function openPortraits(
       '<p class="rp-action" aria-live="polite">正在读取…</p>' +
       '<div class="rp-brief" hidden><div><label><input type="checkbox">用我的穿搭</label>' +
       '<label><input type="checkbox">用我的场景</label></div>' +
+      '<label class="rp-wrists" hidden>控制图<select aria-label="二维控制图的手腕来源"><option value="source">保留原标注</option><option value="hand">对齐手部腕点</option><option value="body">只用身体</option></select><span></span></label>' +
+      '<div class="rp-match" hidden></div>' +
       '<textarea aria-label="单张照片绘图提示词" rows="10" spellcheck="false"></textarea>' +
       '<div>' +
+      (toStudio ? control('studio', '本机生图', undefined, 'primary') : '') +
       control('guide', '导出姿态包', 'Download', 'quiet') +
       control('redraft', '恢复自动稿', undefined, 'plain') +
       '</div><small></small></div>' +
@@ -1050,7 +1131,15 @@ export function openPortraits(
           '" title="' +
           safe(r.title) +
           '"><img ' +
-          imageSource(r.files.original) +
+          (album.files && !/\.tiff?$/i.test(r.files.original)
+            ? 'data-thumbnail="' +
+              safe(r.files.original) +
+              '" width="' +
+              r.width +
+              '" height="' +
+              r.height +
+              '"'
+            : imageSource(r.files.original)) +
           ' loading="lazy" decoding="async" alt="' +
           safe(r.title) +
           '"><b>' +
@@ -1058,12 +1147,17 @@ export function openPortraits(
           '</b><small>' +
           safe([r.action === r.title ? r.framing : r.action, r.view].filter(Boolean).join(' · ')) +
           '</small>' +
-          (limbLabel(r.limbs)
-            ? '<small class="rp-fit" data-ready="' + !!r.limbs + '">' + limbLabel(r.limbs) + '</small>'
+          (limbLabel(r.limbs, r.guide)
+            ? '<small class="rp-fit" data-ready="' +
+              !!r.limbs +
+              '">' +
+              limbLabel(r.limbs, r.guide) +
+              '</small>'
             : '') +
           '</button>',
       )
       .join('')
+    thumbnails.show(list, album.files)
     const scans = list.querySelectorAll<HTMLImageElement>('img[data-scan]')
     void (async () => {
       for (const image of scans) {
@@ -1105,7 +1199,7 @@ export function openPortraits(
       const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing' | 'fit'
       if (el.value)
         rows = rows.filter((r) =>
-          field === 'fit' ? fits(r.limbs, el.value) : cameraChoice(r, field, el.value),
+          field === 'fit' ? fits(r.limbs, el.value, r.guide) : cameraChoice(r, field, el.value),
         )
     }
     if (!rows.length) {
@@ -1118,6 +1212,51 @@ export function openPortraits(
     notice.hidden = true
     page(chosen)
     if (preferred) root.classList.add('show-photo')
+  }
+  // A remote preview gets its own transient album. In particular, a path in
+  // this index may never resolve against a file in the user's local album.
+  function inspect(shot: PublicShot) {
+    const [row] = portraitIndex(shot.line, shot.files).rows
+    if (!row || row.asset_id !== shot.id) throw Error('照片与公开索引不符。')
+    Object.assign(row, catalogPose(row.asset_id))
+    thumbnails.pause()
+    clearTimeout(timer)
+    const original = {
+      album,
+      all,
+      rows,
+      at,
+      series,
+      layer,
+      opacity,
+      background,
+      hidden: notice.hidden,
+      showing: root.classList.contains('show-photo'),
+      composing,
+      swapOutfit,
+      swapScene,
+      top: list.scrollTop,
+    }
+    release()
+    album = { files: shot.files, urls: new Map() }
+    rows = all = [row]
+    series = ''
+    layer = 'original'
+    notice.hidden = true
+    root.classList.add('show-photo')
+    selectRow(0)
+    return () => {
+      release()
+      ;({ album, all, rows, at, series, layer, opacity, background, composing, swapOutfit, swapScene } =
+        original)
+      root.classList.toggle('show-photo', original.showing)
+      notice.hidden = original.hidden
+      detail.replaceChildren()
+      if (notice.hidden && rows.length) {
+        page(at)
+        list.scrollTop = original.top
+      }
+    }
   }
   async function run(op: string, b: HTMLButtonElement) {
     const [kind, k] = op.split(':')
@@ -1137,6 +1276,7 @@ export function openPortraits(
             filter(true, id)
             $<HTMLButtonElement>('.rp-stage button[aria-pressed="true"]').focus()
           },
+          inspect,
         )
         return
       }
@@ -1190,6 +1330,45 @@ export function openPortraits(
       case 'redraft':
         drafts.get(rows[at])?.delete(choiceKey())
         return updateBrief()
+      case 'studio': {
+        if (!controlMap || !toStudio) return
+        const box = $<HTMLTextAreaElement>('.rp-brief textarea')
+        const draft = box.value,
+          key = choiceKey()
+        const guide = preparePhotoGuide(rows[at], controlMap, draft, wristMode)
+        const elements = [...modal.childNodes],
+          cls = modal.className
+        const ready = () =>
+          current() &&
+          b.isConnected &&
+          composing &&
+          controlMap === guide.map &&
+          choiceKey() === key &&
+          box.value === draft
+        const label = b.textContent
+        b.disabled = true
+        b.textContent = '连接中…'
+        try {
+          const preview =
+            layer === 'original' || layer === 'overlay'
+              ? root.querySelector<HTMLImageElement>('.rp-canvas img')
+              : list.querySelector<HTMLImageElement>('[data-rp="pick:' + at + '"] img')
+          await toStudio({
+            guide,
+            preview,
+            current: ready,
+            back: () => {
+              modal.className = cls
+              modal.replaceChildren(...elements)
+              b.focus({ preventScroll: true })
+            },
+          })
+        } finally {
+          b.disabled = false
+          b.textContent = label
+        }
+        return
+      }
       case 'guide':
         if (controlMap) {
           b.disabled = true
@@ -1198,6 +1377,7 @@ export function openPortraits(
               rows[at],
               controlMap,
               $<HTMLTextAreaElement>('.rp-brief textarea').value,
+              wristMode,
             )
           } finally {
             if (b.isConnected) b.disabled = false

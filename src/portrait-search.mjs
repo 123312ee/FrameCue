@@ -80,6 +80,7 @@ export function splitTerms(query) {
   return (
     token(query)
       .replace(/[<>「」『』《》〈〉【】()[\]“”"'·]/g, ' ')
+      .replace(/(动作|穿搭|服装|场景)\s*[:=]\s*/g, '$1=')
       .replace(/(中国台湾|台湾|中国|韩国|日本|越南)拍摄/g, '$1 ')
       // Preserve the rating before treating plus signs as AND separators.
       .replace(/(?<![a-z0-9_])(?:r[- ]?)?(18|19)(?:\s*\+|禁)/g, ' r$1 ')
@@ -103,27 +104,50 @@ const needs = new Map([
   ['双腿可用', 12],
   ...limbNames.map((name, i) => [name + '可用', 1 << i]),
 ])
-export const fitFilters = ['可导入', ...needs.keys(), '仅供参考']
-export function fits(mask, term) {
+export const fitFilters = [
+  '有控制图',
+  '仅二维',
+  '腕点复核',
+  '无连线',
+  '可导入',
+  ...needs.keys(),
+  '仅供参考',
+]
+export function fits(mask, term, guide) {
+  const usable = guide === 'pose' || guide === 'wrist'
+  if (term === '有控制图') return usable
+  if (term === '仅二维') return usable && mask === 0
+  if (term === '腕点复核') return guide === 'wrist' || guide === 'isolated'
+  if (term === '无连线') return guide === 'none' || guide === 'isolated'
   if (!Number.isInteger(mask) || mask < 0 || mask > 15) return false
   if (term === '可导入') return mask !== 0
   if (term === '仅供参考') return mask === 0
   const need = needs.get(term)
   return need !== undefined && (mask & need) === need
 }
-export function limbLabel(mask) {
-  if (mask === 0) return '仅供参考'
+export function limbLabel(mask, guide) {
+  if (mask === 0)
+    return fits(mask, '仅二维', guide) ? '仅二维' : fits(mask, '无连线', guide) ? '无连线' : '仅供参考'
   if (!fits(mask, '可导入')) return ''
   if (mask === 15) return '四肢齐全'
   const names = limbNames.filter((_, i) => mask & (1 << i))
   return names.join('、').replace('右臂、左臂', '双臂').replace('右腿、左腿', '双腿') + '可用'
 }
-export function matchesPhoto(r, terms, raw, id = r.asset_id, mask) {
+export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
   const text = token(raw)
   const s = shoot(r, id)
   const { angle, elevation, distance } = portraitCamera(r)
   return terms.every((q) => {
-    if (fitFilters.includes(q)) return fits(mask, q)
+    // Scoped search is deliberately limited to the selected field. A
+    // garment name, occlusion note or previous-frame comparison is not an action.
+    const scoped = /^(动作|穿搭|服装|场景)=(.*)$/.exec(q)
+    if (scoped) {
+      const [, field, word] = scoped
+      if (!word || /^r1[89]$/.test(word) || areas.has(word)) return false
+      const value = field === '动作' ? r.action : field === '场景' ? r.scene : r.clothing
+      return typeof value === 'string' && token(value).includes(word)
+    }
+    if (fitFilters.includes(q)) return fits(mask, q, guide)
     if (q === 'r18') return !!rating(s)
     if (q === 'r19') return rating(s) === '19+'
     if (q === '未分级' || q === '未见成人分级') return !!s && !rating(s)
@@ -168,6 +192,7 @@ export function findPacks(catalog, query = '') {
           [id, r.series_id, r.action, r.clothing, r.scene, r.view, r.framing, r.terms].join(' '),
           id,
           pack.limbs?.[i],
+          pack.guides?.[i],
         )
       )
         matches.push(i)

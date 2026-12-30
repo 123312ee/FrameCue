@@ -9,6 +9,7 @@ import {
   type ComfyModels,
   type ShotSettings,
 } from '../tools/comfy-flow.mjs'
+import { bindComparison, checkPanel } from './pose-check-view.ts'
 import { safe, saveData } from './assets.ts'
 import { zipSync, strToU8 } from 'fflate'
 import { type Frame } from './stage.ts'
@@ -17,9 +18,18 @@ import { detailInput, extendPrompt } from './brief.ts'
 import { $, dialog, select, btn, panel, toast } from './ui.ts'
 import { type Language } from './engine.ts'
 import { localDraft } from './generation-draft.ts'
+import {
+  bindPoseGuide,
+  fitGuide,
+  guidePanel,
+  guideSource,
+  guideTags,
+  type PoseGuide,
+  type GalleryTransfer,
+} from './local-pose.ts'
 import { ratios } from './catalog.ts'
 
-const loopback =
+export const loopback =
   location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const localHint = '请在 Windows 电脑上用本机启动器打开工作台。当前网页可以复制提示词、下载方案和控制图。'
 async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
@@ -121,8 +131,9 @@ const numberField = (key: string, label: string, n: number) =>
   '"></label>'
 const title = '本地生图 · ComfyUI'
 type Job = { token: string }
-const active = new WeakMap<object, Promise<Job>>()
-export async function localPanel(f: Frame, lang: Language, scope: object) {
+const active = new WeakMap<object, { job: Promise<Job>; map?: PoseGuide['map'] }>()
+export async function localPanel(f: Frame, lang: Language, scope: object, gallery?: GalleryTransfer) {
+  if (gallery && active.has(scope)) throw Error('本机已有生成任务，请先查看本地生图进度。')
   if (active.has(scope)) return submit(scope, f)
   if (!loopback)
     return panel(
@@ -132,41 +143,42 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
         '</p><p>启动本机版后可选择检查点和姿势控制模型，单张输出按 8 GB 显存配置。</p>',
       btn('export', '导出生成素材', 'Download', 'primary'),
     )
-  panel(title, '<p id="localStatus">正在读取本机模型…</p>')
-  const start = $('#localStatus')
+  if (!gallery) panel(title, '<p id="localStatus">正在读取本机模型…</p>')
+  const start = gallery ? $('#modal section') : $('#localStatus')
   try {
     const { models, device } = await call<{ models: ComfyModels; device: string }>('comfy/config', {})
-    if (!start.isConnected) return
+    if (!start.isConnected || (gallery && !gallery.current())) return
+    if (gallery && !models.control.length)
+      throw Error('请先在 ComfyUI 的 controlnet 文件夹安装匹配的 OpenPose 模型，写真稿已保留。')
     if (!models.checkpoint.length) throw Error('在 ComfyUI 的 checkpoints 文件夹中没有找到模型。')
     const [a, b] = ratios[f.work.recipe.ratio].split(':').map(Number)
     const aspect = f.work.orbit ? f.work.orbit.width / f.work.orbit.height : a / b
+    const kit = kitModels(models)
     const fast = lcmPreset(models, aspect)
     const [width, height] = presetSize(aspect, 'sd15')
     const base = shotSettings({
       width,
       height,
       checkpoint: models.checkpoint[0],
-      ...kitModels(models),
+      ...(kit?.vae ? kit : {}),
       ...fast,
       seed: crypto.getRandomValues(new Uint32Array(1))[0],
     })
     const control = previewPoseModel(models, base.checkpoint)
     const text = localDraft(f, lang)
+    const qualities = ['sd15', 'draft', 'normal', 'detail'] as const
+    const sizes = (ratio: number) => qualities.map((k) => presetSize(ratio, k).join(' × '))
     panel(
       title,
-      '<div id="config" class="controls"><p class="caption">' +
+      '<div id="config" class="controls"><div class="comfy-settings"><p class="caption">' +
         safe(device) +
         ' · 单张低显存预设</p>' +
         select('checkpoint', '基础模型', options(models.checkpoint, false), base.checkpoint) +
+        '<small id="samplerNote" role="status"></small>' +
         select(
           'quality',
           '分辨率',
-          Object.fromEntries(
-            ['sd15', 'draft', 'normal', 'detail'].map((k) => [
-              k,
-              presetSize(aspect, k as 'sd15').join(' × '),
-            ]),
-          ),
+          Object.fromEntries(qualities.map((k, i) => [k, sizes(aspect)[i]])),
           'sd15',
         ) +
         select(
@@ -185,33 +197,89 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
         numberField('cfg', '引导系数', base.cfg) +
         numberField('seed', '种子', base.seed) +
         numberField('denoise', '重绘强度', base.denoise) +
-        '</details>' +
-        '<p class="caption">' +
+        '</details></div><div class="comfy-text">' +
+        guidePanel +
+        '<p class="caption" id="textOrigin">' +
         safe(text.notice) +
         '生成和导出工作流均使用下方可编辑的正面、负面提示词。</p>' +
         '<label>正面提示词<textarea id="pos" rows="4">' +
         safe(text.positive) +
         '</textarea></label><label>负面提示词<textarea id="neg" rows="2">' +
         safe(text.negative) +
-        '</textarea></label></div>',
-      '<button class="secondary" id="flow">导出工作流</button><button class="primary" id="create">开始生成</button>',
+        '</textarea></label></div></div>',
+      (gallery
+        ? '<button class="plain" id="guideBack" title="返回写真并保留进入本机生图前的稿件">返回写真</button>'
+        : '') +
+        '<button class="secondary" id="flow">导出工作流</button><button class="primary" id="create">开始生成</button>',
       'wide',
     )
-    const model = $<HTMLSelectElement>('[data-key=checkpoint]')
-    model.addEventListener('change', () => {
+    const field = (key: string) =>
+      $<HTMLInputElement | HTMLSelectElement>('#config [data-key=' + key + ']')
+    const defaults = shotSettings()
+    const accelerated = () =>
+      !!fast && value('checkpoint') === base.checkpoint && value('lora') === base.lora && !!value('vae')
+    let previous = accelerated()
+    const updateSampler = () => {
+      const lcm = accelerated()
+      if (previous !== lcm) {
+        // Move only the preset values. A user can still tune either sampler.
+        for (const key of ['steps', 'cfg'] as const) {
+          const input = field(key)
+          if (Number(input.value) === (previous ? base : defaults)[key])
+            input.value = String((lcm ? base : defaults)[key])
+        }
+        previous = lcm
+      }
+      $('#samplerNote').textContent =
+        !value('vae') && kit?.checkpoint === value('checkpoint')
+          ? '此模型需要外置 VAE。请在「采样与权重」选择配套 VAE，或更换基础模型。'
+          : lcm
+            ? '已启用配套 LCM 快速采样。'
+            : '使用常规采样。请在「采样与权重」核对步数、引导系数和模型搭配。'
+    }
+    field('checkpoint').addEventListener('change', () => {
       for (const k of ['lora', 'vae', 'control'] as const)
-        $<HTMLSelectElement>('[data-key=' + k + ']').value =
-          model.value === base.checkpoint ? (k === 'control' ? control : base[k]) : ''
+        field(k).value =
+          value('checkpoint') === base.checkpoint ? (k === 'control' ? control : base[k]) : ''
+      updateSampler()
     })
+    for (const key of ['lora', 'vae']) field(key).addEventListener('change', updateSampler)
+    updateSampler()
+    const sourceGuide = bindPoseGuide(
+      $('#config'),
+      aspect,
+      sizes,
+      () => previewPoseModel(models, value('checkpoint')),
+      async (base, signal) => {
+        const keys = ['person', 'wardrobe', 'pose', 'scene', 'camera']
+        const { fields } = await call<{ fields: Record<string, string> }>(
+          'writer/run',
+          {
+            action: 'translate',
+            lang: 'sd',
+            keys,
+            base: guideSource(base),
+            request: '保留人物自身的左右和画面方向。只翻译这张照片已有的要点，服装、动作和支点优先。',
+          },
+          signal,
+        )
+        return guideTags(fields, base)
+      },
+      gallery,
+    )
     const pick = () => {
-      const [width, height] = presetSize(aspect, value('quality') as 'sd15')
-      const selected = value('checkpoint')
+      const ref = sourceGuide()
+      const [width, height] = presetSize(
+        ref ? ref.map.canvas_width / ref.map.canvas_height : aspect,
+        value('quality') as 'sd15',
+      )
+      const sampling = accelerated() ? base : defaults
       const shot = {
-        ...base,
+        ...sampling,
         width,
         height,
-        tiled: base.tiled || Math.max(width, height) > 768,
-        checkpoint: selected,
+        tiled: sampling.tiled || Math.max(width, height) > 768,
+        checkpoint: value('checkpoint'),
         control: value('control'),
         mode: value('source'),
         guide: value('guide'),
@@ -222,27 +290,21 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
       }
       for (const key of ['steps', 'cfg', 'seed', 'denoise'])
         Object.assign(shot, { [key]: Number(value(key)) })
-      if (fast && (selected !== base.checkpoint || shot.lora !== base.lora)) {
-        const defaults = shotSettings()
-        Object.assign(shot, {
-          sampler: defaults.sampler,
-          scheduler: defaults.scheduler,
-          steps: Math.max(16, shot.steps),
-          cfg: Math.max(4, shot.cfg),
-        })
-      }
-      return checkShot(shot, models)
+      if (control && shot.control === control && shot.guide === 'depth')
+        throw Error('配套 OpenPose 需要骨架图。请改选骨架图或对应的深度控制模型。')
+      return { shot: checkShot(shot, models), ref }
     }
     const flow = $<HTMLButtonElement>('#flow')
     flow.onclick = async () => {
       try {
         flow.disabled = true
-        const shot = pick()
-        const data = await payload(f, shot)
+        const { shot, ref } = pick()
+        const data = await payload(f, shot, ref)
         if (!flow.isConnected) return
         const graph = JSON.stringify(workflow(shot), null, 2)
         if (!data.guide && !data.source) return saveData(graph, 'application/json', 'FrameCue-flow.json')
         const files: Record<string, Uint8Array> = { 'workflow.json': strToU8(graph) }
+        if (ref) files['ATTRIBUTION.txt'] = strToU8(ref.credit + '\n')
         for (const name of ['source', 'guide'] as const)
           if (data[name]) {
             files['input/framecue-' + name + '.png'] = Uint8Array.from(atob(data[name]), (c) =>
@@ -259,12 +321,17 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
     }
     $('#create').onclick = () => {
       try {
-        void submit(scope, f, pick())
+        const { shot, ref } = pick()
+        void submit(scope, f, shot, ref)
       } catch (e) {
         toast(e)
       }
     }
   } catch (error) {
+    if (gallery) {
+      if (!start.isConnected) gallery.back()
+      throw error
+    }
     if (start.isConnected)
       panel(
         title,
@@ -274,7 +341,13 @@ export async function localPanel(f: Frame, lang: Language, scope: object) {
       )
   }
 }
-async function payload(f: Frame, shot: ShotSettings) {
+async function payload(f: Frame, shot: ShotSettings, ref?: PoseGuide) {
+  if (ref) {
+    if (shot.mode !== 'text' || shot.guide !== 'pose' || !shot.control)
+      throw Error('请使用文生图和 OpenPose 姿势控制。')
+    const pixels = fitGuide(ref.map, shot.width, shot.height)
+    return { shot, source: '', guide: pixels.toDataURL('image/png').split(',')[1] }
+  }
   const render =
     shot.control || shot.mode === 'image'
       ? await guideImages(f.work.recipe, f.pack, 1024, f.guide())
@@ -287,10 +360,44 @@ async function payload(f: Frame, shot: ShotSettings) {
     guide: shot.control ? png(shot.guide === 'pose' ? render!.pose : render!.matte) : '',
   }
 }
-async function submit(scope: object, f: Frame, shot?: ShotSettings) {
+// Keep the actual form while the user is comparing one run. Reconstructing
+// from the workbench would lose seed, edited prompt and a photo-only guide.
+// Closing the dialog explicitly releases the form, including local previews.
+function rememberForm() {
+  const modal = dialog()
+  const cls = modal.className
+  const page = [...modal.childNodes]
+  const section = modal.querySelector('section')!
+  const top = section.scrollTop
+  const discard = () => {
+    page.length = 0
+  }
+  modal.addEventListener('close', discard, { once: true })
+  return (anchor: Element, release?: () => void) => {
+    if (!page.length || !anchor.isConnected || !modal.open || modal.querySelector('#reviseLocal')) return
+    const edit = document.createElement('button')
+    edit.type = 'button'
+    edit.id = 'reviseLocal'
+    edit.className = 'secondary'
+    edit.textContent = '返回调整'
+    edit.onclick = () => {
+      if (!page.length || !edit.isConnected) return
+      release?.()
+      modal.removeEventListener('close', discard)
+      modal.className = cls
+      modal.replaceChildren(...page)
+      discard()
+      section.scrollTop = top
+      modal.querySelector<HTMLTextAreaElement>('#pos')?.focus({ preventScroll: true })
+    }
+    anchor.before(edit)
+  }
+}
+async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGuide) {
+  const revise = shot ? rememberForm() : undefined
   panel(
     title,
-    '<p id="progress">正在准备输入图…</p><p class="caption">任务提交后，关闭面板仍会生成。重新打开本地生图可继续查看。</p>',
+    '<p id="progress">正在准备输入图…</p><p class="caption">留在此窗口可返回调整。提交后关闭窗口，任务仍会继续，但只保留查看进度和下载结果的入口。</p>',
     '<button id="stop" class="secondary">取消任务</button>',
   )
   const status = $('#progress'),
@@ -306,21 +413,23 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings) {
   try {
     stop.disabled = true
     if (shot) {
-      const body = await payload(f, shot)
+      const body = await payload(f, shot, ref)
       if (!status.isConnected || cancelled) return
       status.textContent = '正在提交本机队列…'
-      queued = call<Job>('comfy/run', body)
+      queued = { job: call<Job>('comfy/run', body), map: ref?.map }
       active.set(scope, queued)
     }
     if (!queued) return
-    token = await queued
+    token = await queued.job
     if (cancelled || !status.isConnected) return
     stop.disabled = false
     stop.onclick = async () => {
       stop.disabled = true
       try {
         const res = await call<{ cancelled: boolean }>('comfy/cancel', token)
+        if (cancelled || !status.isConnected) return
         if (res.cancelled) {
+          revise?.(stop)
           status.textContent = '任务已取消'
           if (active.get(scope) === queued) active.delete(scope)
           cancelled = true
@@ -345,6 +454,7 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings) {
       if (state.phase === 'done') break
       if (state.phase === 'failed') throw Error(state.error)
       if (state.phase === 'cancelled') {
+        revise?.(stop)
         status.textContent = '已取消'
         return
       }
@@ -357,12 +467,35 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings) {
     if (cancelled || !status.isConnected) return
     finished = true
     const url = URL.createObjectURL(blob)
-    dialog().addEventListener('close', () => URL.revokeObjectURL(url), { once: true })
+    const release = () => {
+      URL.revokeObjectURL(url)
+      dialog().removeEventListener('close', release)
+    }
+    dialog().addEventListener('close', release, { once: true })
     panel(
       '生成结果',
-      '<img class="result" src="' + url + '" alt="本机生成结果">',
+      '<div class="result-stage"><img class="result" src="' +
+        url +
+        '" alt="本机生成结果">' +
+        (queued.map
+          ? '<canvas hidden aria-label="姿态关节偏移对照图"></canvas></div>' + checkPanel
+          : '</div>') +
+        (shot
+          ? '<p class="caption">' +
+            shot.width +
+            ' × ' +
+            shot.height +
+            ' · ' +
+            shot.steps +
+            ' 步 · 种子 ' +
+            shot.seed +
+            '</p>'
+          : ''),
       '<a class="primary" href="' + url + '" download="FrameCue-result.png">保存图片</a>',
+      'wide',
     )
+    if (queued.map) bindComparison($('#modal section'), queued.map)
+    revise?.($('#modal footer a[download]'), release)
   } catch (e) {
     if (status.isConnected) {
       status.textContent = e instanceof Error ? e.message : '生成失败'
@@ -375,6 +508,8 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings) {
         }
         return
       }
+      if (revise) revise(stop)
+      else stop.insertAdjacentHTML('afterend', btn('local', '返回本地生图', 'RefreshCw', 'secondary'))
     }
   } finally {
     if ((finished || !token) && active.get(scope) === queued) active.delete(scope)

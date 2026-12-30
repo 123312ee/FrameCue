@@ -938,14 +938,20 @@ async function act(input: string): Promise<void> {
       return
     case 'portraits':
       if (!night) return run('gate:portraits')
-      return openPortraits(app.r, app.locks.has('pose'), app.s.target, (recipe, base, parts) => {
-        mode = 'bones'
-        originalFrame = undefined
-        scenic = false
-        use(recipe, !!base)
-        modal.close()
-        toast('已拟合' + parts.join('、') + '。请核对支点和遮挡。')
-      })
+      return openPortraits(
+        app.r,
+        app.locks.has('pose'),
+        app.s.target,
+        (recipe, base, parts) => {
+          mode = 'bones'
+          originalFrame = undefined
+          scenic = false
+          use(recipe, !!base)
+          modal.close()
+          toast('已拟合' + parts.join('、') + '。请核对支点和遮挡。')
+        },
+        loopback ? (gallery) => localPanel(frame, lang, app, gallery) : undefined,
+      )
     case 'templates':
       return browse(arg)
     case 'gate':
@@ -1410,7 +1416,7 @@ import { zipSync, strToU8 } from 'fflate'
 import { decode, inspect } from './vision.ts'
 import { importObservedPose } from './rig-import.ts'
 import { guideImages } from './shot-guide.ts'
-import { localPanel, polish } from './local.ts'
+import { localPanel, polish, loopback } from './local.ts'
 import { borrow, respectPins } from './mixes.ts'
 import { startDraft, selectPerson, describe } from './interpret.ts'
 import { poseDifference } from './pose-difference.ts'

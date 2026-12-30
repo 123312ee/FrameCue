@@ -1,4 +1,5 @@
 import { fingerPaths } from './rig-hand.ts'
+import { studyProp, type StudyItem } from './study-props.ts'
 // Model space is in centimetres. +X is right on the front view, +Y is up,
 // +Z points out of the chest. Left/right controls belong to the original image,
 // so a rear-view card swaps sockets once, never when the camera orbits.
@@ -23,6 +24,7 @@ import {
   apply,
   bend,
   dot,
+  len,
   cameraDistance,
   perpendicular,
   rad,
@@ -433,7 +435,7 @@ export function poseContact(recipe: Recipe) {
   return contactPlan(recipe)?.[0]
 }
 
-function baseRig(recipe: Recipe) {
+function baseRig(recipe: Recipe, study?: StudyItem) {
   const p = recipe.parts,
     pose = recipe.custom.pose
   const interaction = contactPlan(recipe)
@@ -999,6 +1001,30 @@ function baseRig(recipe: Recipe) {
         place(umbrellaPalm(anchor, s, level), [-s * 1.3, 1.94, 3.54], inward, [s * 0.46, -1, 0])
       }
     }
+    // Base contacts, before IK and all user offsets. The stock prone
+    // "hem" mark points towards the hip, away from the page.
+    if (study?.id === 'ES04' || (study?.id === 'EP08' && i === 1)) {
+      const bothPages = study.id === 'ES04'
+      place([s * 11, bothPages ? 25.5 + s : 20.1, 74], [-s * 0.28, 0.1, 1], down, [
+        s * (bothPages ? 1.6 + s * 0.27 : 1.6),
+        -1,
+        -0.4,
+      ])
+    } else if (study?.id === 'EP08' && i === 0) {
+      place(byHead(-9, -12, -4), [0.78, 0.16, 0.61], Y, [-1.95, -1, 0.41])
+    } else if (study?.id === 'E111' && i === 1) {
+      place(at(18, 15, 18.3), [-0.89, 0.08, -0.2], down, [1, 0.54, 0.42])
+    } else if (study?.id === 'E204' && i === 0) {
+      place(byHead(-13, -25, 13), [0.22, 0.1, 1], [1, 0.1, 0], outwardLow)
+    } else if (study?.id === 'E204' && i === 1) {
+      place(byHead(3, -29, 12), [-0.23, 0.95, 0.1], [0.1, 0.1, 1], [1, -1, 0.5])
+    } else if (study?.id === 'E206' && i === 0) {
+      place(byHead(-10, -4, 2), [0.15, 0.76, 0.65], [1, 0, 0], [-0.4, -1, 0.48])
+    } else if (study?.id === 'E511' && i === 0) {
+      place([knee[0] + s * 14, ground + 26, knee[2] + 1], [0, -1, 0.2], [0, 0, -1], outwardLow)
+    } else if (study?.id === 'E211' && i === 1) {
+      place(byHead(10, -1, 7), [-0.75, 0.6, -0.2], inward)
+    }
     const forward = unit(direction)
     const [elbow, wrist] = bend(shoulder, sub(target, mul(forward, 4.2)), bendToward, upper, lower)
     return {
@@ -1041,10 +1067,39 @@ function baseRig(recipe: Recipe) {
 export type Rig = ReturnType<typeof baseRig> & {
   edits?: RigEdits
   cautions?: string[]
+  study?: StudyItem
+  studyHidden?: string
 }
 export function poseRig(recipe: Recipe): Rig {
-  const base = baseRig(recipe)
-  return recipe.rig ? articulate(base, recipe.rig) : base
+  const item = studyProp(recipe)
+  const base = baseRig(recipe, item)
+  const rig: Rig = recipe.rig ? articulate(base, recipe.rig) : base
+  if (item) {
+    rig.study = item
+    rig.prop = item.prop
+    const [right, left] = recipe.rig?.mirror ? [rig.arms[1], rig.arms[0]] : rig.arms
+    const arm = ['EP08', 'E111', 'EM03', 'E211'].includes(item.id) ? left : right
+    rig.sign = arm.side
+    rig.anchor = add(add(arm.palm, mul(arm.forward, 2.4)), mul(arm.inside, 2.1))
+    if (item.id === 'EP08' || item.id === 'ES04')
+      rig.anchor = [rig.root[0], rig.ground, rig.root[2] + 88]
+    if (item.id === 'E111') rig.anchor = local(rig.root, rig.body)(0, 15, 9.5)
+    if (item.id === 'ER10' || item.id === 'E106') {
+      rig.anchor = mix(right.palm, left.palm)
+      const span = len(sub(right.palm, left.palm))
+      if (span > 42 || span < 11) rig.studyHidden = '双手间距不适合抱枕'
+    }
+    const clearance = rig.anchor[1] - rig.ground
+    if (
+      (item.id === 'E511' && clearance < 24.2) ||
+      (item.id === 'E505' && clearance < 14) ||
+      (item.id === 'EQ10' && clearance < 57)
+    )
+      rig.studyHidden = '手离支撑面太近'
+    if (item.id === 'EM03' && (right.palm[1] - rig.ground < 8 || right.palm[1] - rig.ground > 29))
+      rig.studyHidden = '手已离开箱沿'
+  }
+  return rig
 }
 
 export function splitDrape(r: Rig) {

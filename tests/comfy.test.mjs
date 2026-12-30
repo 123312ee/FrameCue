@@ -266,8 +266,21 @@ test('reject foreign history paths and convert private engine failures into acti
   assert.ok(!f.calls.some((c) => c.path === '/view'))
   f.phases.set(f.latest(), 'failed')
   const reply = await (await f.post('track', job)).json()
-  assert.match(reply.error, /显存/)
-  assert.doesNotMatch(reply.error, /traceback/)
+  assert.match(reply.error, /显存不足.*最低分辨率.*Low-VRAM\.cmd/)
+  assert.doesNotMatch(reply.error, /traceback|降低配置|512 档/)
+})
+
+test('known no-VAE jobs fail before the bridge reads or uploads any images', async (t) => {
+  const f = await start(t, { kit: true })
+  const settings = shot({
+    checkpoint: 'Realistic_Vision_V6.0_NV_B1_fp16.safetensors',
+    mode: 'image',
+  })
+  const res = await f.post('run', submit(settings, 'invalid-image'))
+  assert.equal(res.status, 400)
+  assert.match((await res.json()).error, /外置 VAE/)
+  assert.equal(f.calls.length, 0)
+  assert.equal(f.uploads.length, 0)
 })
 
 test('progress exposes only confirmed KSampler counts for this job', () => {

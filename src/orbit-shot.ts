@@ -6,6 +6,7 @@ import { type Rig, type V, dot, mix, projectBody } from './pose3d-rig.ts'
 import type { Mesh } from './pose3d-mesh.ts'
 import { poseDocument } from './skeleton.ts'
 import { orbitMotion } from './orbit-motion.ts'
+import { framedStudy } from './pose3d-still-view.ts'
 import { fields, ratios } from './catalog.ts'
 import { frameSize } from './saved-view.ts'
 import { keywords } from './tags.ts'
@@ -334,7 +335,13 @@ export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, st
     ]
       .filter(Boolean)
       .join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
-  const motion = orbitMotion(r, o.guide.rig, o.points, lang, o.guide.projection.basis[2])
+  const motion = orbitMotion(
+    r,
+    framedStudy(o.guide.rig, o.guide),
+    o.points,
+    lang,
+    o.guide.projection.basis[2],
+  )
   const camera = orbitCamera(r, o, lang)
   const blocks = p.blocks.map((b) => ({
     ...b,

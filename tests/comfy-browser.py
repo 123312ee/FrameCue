@@ -28,6 +28,173 @@ def png_size(bits):
     return [int.from_bytes(bits[i : i + 4], "big") for i in (16, 20)]
 
 
+def photo_flow(p):
+    """Real photo + measured pose, mocked Comfy engine. No external traffic."""
+    import base64
+    from io import BytesIO
+
+    photo = "FC00E79E4D0DA24686"
+    p.goto(origin + "/index.html#portraits=" + photo)
+    p.get_by_role("button", name="我已满 18 岁，进入").click()
+    expect(p.locator(".rp-ref")).to_contain_text(photo)
+
+    def field(k):
+        return p.locator(f'#config [data-key="{k}"]')
+
+    def op(k):
+        p.locator(f'[data-rp="{k}"]:visible').first.click()
+
+    op("compose")
+    area = p.locator(".rp-brief textarea")
+    assert "金色镶饰盘发" in area.input_value()
+    assert "巧克力色长卷发" not in area.input_value()
+    scenes = p.locator(".rp-brief [type=checkbox]").last
+    scenes.check()
+    p.locator(".rp-match button").first.click()
+    assert area.evaluate("a=>a.value.slice(a.selectionStart,a.selectionEnd)") == "平台"
+    scenes.uncheck()
+    draft = area.input_value() + " 含自然光。"
+    area.fill(draft)
+    wrists = p.locator(".rp-wrists select")
+    expect(p.locator(".rp-wrists span")).to_contain_text("右腕")
+    wrists.select_option("hand")
+    with p.expect_download() as event:
+        op("guide")
+    zpath = Path(event.value.path())
+    with ZipFile(zpath) as ref:
+        assert ref.testzip() is None
+        assert photo in ref.read("ATTRIBUTION.txt").decode()
+        assert ref.read("prompt-zh.txt").decode().strip() == draft
+        assert png_size(ref.read("openpose.png")) == [1024, 683]
+        packed = {n: ref.read(n) for n in ref.namelist()}
+        joints = loads(packed["openpose.json"])["people"][0]
+        assert joints["pose_keypoints_2d"][12:15] == joints["hand_right_keypoints_2d"][:3]
+
+    # A missing local service must never discard the draft or gallery.
+    p.route("**/api/comfy/config", lambda r: r.fulfill(status=503, json={"error":"测试离线"}),times=1)
+    op("studio")
+    expect(p.locator("#snack")).to_contain_text("测试离线")
+    expect(area).to_have_value(draft)
+    op("studio")
+    expect(p.locator("#pos")).to_have_value(draft)
+    expect(p.locator("#guideStatus")).to_contain_text("1024 × 683")
+    expect(p.locator(".guide-pair canvas")).to_have_count(2)
+    assert p.locator("#modal").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    expect(field("source")).to_be_disabled()
+    expect(field("guide")).to_be_disabled()
+    assert field("source").input_value() == "text"
+    assert field("guide").input_value() == "pose"
+    assert "640 × 424" in field("quality").inner_text()
+    p.locator("#guideBack").click()
+    expect(area).to_have_value(draft)
+    expect(p.locator(".rp-ref")).to_contain_text(photo)
+    expect(wrists).to_have_value("hand")
+    op("studio")
+    expect(p.locator("#guideInfo")).to_be_visible()
+    p.locator("#guideRemove").click()
+    original = p.locator("#pos").input_value()
+    assert original and original != draft
+    expect(field("source")).to_be_enabled()
+    expect(field("guide")).to_be_enabled()
+    assert field("source").input_value() == "image"
+
+    def upload(data):
+        p.locator("#guideFile").set_input_files({
+            "name": "test.zip", "mimeType": "application/zip", "buffer": data
+        })
+
+    upload(b"bad")
+    expect(p.locator("#guideStatus")).to_contain_text("请选择")
+    expect(p.locator("#pos")).to_have_value(original)
+    raw = BytesIO()
+    packed["openpose.png"] = b"FILE_NOT_TO_BE_SENT"
+    with ZipFile(raw, "w") as z:
+        for name, data in packed.items():
+            z.writestr(name, data)
+    upload(raw.getvalue())
+    expect(p.locator("#pos")).to_have_value(draft)
+    expect(p.locator(".guide-pair canvas")).to_have_count(1)
+    # Only the text is sent to the writer. Its result remains optional.
+    fields = dict(person="adult woman", pose="seated, right hand on platform",
+                  wardrobe="white swimsuit", scene="poolside",camera="full body")
+    p.route("**/api/writer/run", lambda r: r.fulfill(json={"fields": fields}),times=1)
+    with p.expect_request("**/api/writer/run") as writer:
+        p.locator("#guideTranslate").click()
+    rq = writer.value.post_data_json
+    assert "pixels" not in rq and "金色镶饰盘发" in rq["base"] and photo not in rq["base"]
+    expect(p.locator("#guideTranslate")).to_contain_text("恢复")
+    assert "seated" in p.locator("#pos").input_value()
+    english = p.locator("#pos").input_value() + ", edited by user"
+    p.locator("#pos").fill(english)
+    p.locator("#guideTranslate").click()
+    expect(p.locator("#pos")).to_have_value(draft)
+    expect(p.locator("#guideTranslate")).to_have_text("取回英文稿")
+    p.locator("#pos").fill(draft + "新内容")
+    expect(p.locator("#guideTranslate")).to_have_text("本机转英文标签")
+    p.locator("#pos").fill(draft)
+    p.locator("#guideTranslate").click()
+    expect(p.locator("#pos")).to_have_value(english)
+    expect(p.locator("#guideStatus")).to_contain_text("未重新调用")
+    p.locator("#guideTranslate").click()
+    expect(p.locator("#pos")).to_have_value(draft)
+    control = field("control").input_value()
+    field("control").select_option("")
+    p.locator("#create").click()
+    expect(p.locator("#snack")).to_contain_text("OpenPose")
+    field("control").select_option(control)
+    with p.expect_download() as workflow:
+        p.locator("#flow").click()
+    with ZipFile(workflow.value.path()) as z:
+        assert z.testzip() is None
+        assert set(z.namelist()) == {
+            "workflow.json", "input/framecue-guide.png", "ATTRIBUTION.txt"
+        }
+        assert photo in z.read("ATTRIBUTION.txt").decode()
+        pixels = z.read("input/framecue-guide.png")
+        assert png_size(pixels) == [640,424]
+        assert "FILE_NOT_TO_BE_SENT" not in str(pixels)
+        assert photo not in z.read("workflow.json").decode()
+        graph = loads(z.read("workflow.json"))
+        assert any(n["inputs"].get("text")==draft for n in graph.values())
+    with p.expect_response("**/api/comfy/run") as sent:
+        p.locator("#create").click()
+    assert sent.value.ok, sent.value.text()
+    data = sent.value.request.post_data_json
+    assert not data["source"]
+    assert data["shot"]["positive"] == draft
+    assert photo not in sent.value.request.post_data
+    assert base64.b64decode(data["guide"]) == pixels
+    p.locator("#stop").click()
+    expect(p.locator("#progress")).to_contain_text("取消")
+    p.locator("#reviseLocal").click()
+    expect(p.locator("#pos")).to_have_value(draft)
+    expect(field("seed")).to_have_value(str(data["shot"]["seed"]))
+    expect(field("guide")).to_be_disabled()
+    edited = draft + " 保留同样的支撑姿势。"
+    p.locator("#pos").fill(edited)
+    for result in ("fail", "finish"):
+        with p.expect_response("**/api/comfy/run") as again:
+            p.locator("#create").click()
+        assert again.value.ok
+        shot = again.value.request.post_data_json
+        assert shot["shot"]["seed"] == data["shot"]["seed"]
+        assert shot["shot"]["positive"] == edited
+        assert data["guide"] == shot["guide"]
+        p.request.get(origin + "/" + result)
+        if result == "finish":
+            expect(p.locator("img.result")).to_be_visible()
+            expect(p.locator("#modal")).to_contain_text(str(data["shot"]["seed"]))
+        else:
+            expect(p.locator("#progress")).to_contain_text("Low-VRAM.cmd")
+        expect(p.locator("#reviseLocal")).to_have_count(1)
+        p.locator("#reviseLocal").click()
+        expect(p.locator("#pos")).to_have_value(edited)
+        expect(field("control")).to_have_value(control)
+    p.locator("#guideBack").click()
+    expect(area).to_have_value(draft)
+    print("photo to local: draft, return, ZIP, translated tags, 640x424 redrawn control, no source, retry after cancel/failure/success")
+
+
 try:
     with sync_playwright() as w:
         b = w.chromium.launch(
@@ -110,25 +277,50 @@ try:
             graph = check_bundle(["input/framecue-guide.png"])
             assert graph["13"]["inputs"]["seed"] == 741925
             if not live:
+                p.locator("#config summary").click()
+                vae = field("vae").input_value()
+                field("vae").select_option("")
+                expect(p.locator("#samplerNote")).to_contain_text("外置 VAE")
+                p.locator("#create").click()
+                expect(p.locator("#snack")).to_contain_text("外置 VAE")
+                field("vae").select_option(vae)
+                p.locator("#config summary").click()
+                field("guide").select_option("depth")
+                p.locator("#create").click()
+                expect(p.locator("#snack")).to_contain_text("骨架图")
+                assert not p.request.get(origin + "/submitted").json()
+                field("guide").select_option("pose")
                 field("checkpoint").select_option("sdxl_mock.safetensors")
                 assert not any(
                     field(x).input_value() for x in ("control", "lora", "vae")
                 )
+                expect(p.locator("#samplerNote")).to_contain_text("常规采样")
+                regular = loads(export().read_text())["13"]["inputs"]
+                assert regular["sampler_name"] == "dpmpp_2m"
+                assert regular["steps"] == int(field("steps").input_value()) == 24
+                assert regular["cfg"] == float(field("cfg").input_value()) == 6
                 field("checkpoint").select_option(
                     "Realistic_Vision_V6.0_NV_B1_fp16.safetensors"
                 )
+                assert field("steps").input_value() == "6"
+                assert field("cfg").input_value() == "1.5"
                 run()
                 p.locator("#stop").click()
                 expect(p.locator("#progress")).to_contain_text("取消")
                 click("close")
                 click("local")
                 p.locator("#config").wait_for()
+                run()
+                p.request.get(origin + "/fail")
+                expect(p.locator("#progress")).to_contain_text("Low-VRAM.cmd")
+                p.locator('#modal [data-act="local"]').click()
+                p.locator("#config").wait_for()
             if live and "image" in argv[2:]:
                 field("source").select_option("image")
             started = monotonic()
             run()
             if not live:
-                assert len(p.request.get(origin + "/submitted").json()) == 2
+                assert len(p.request.get(origin + "/submitted").json()) == 3
                 p.request.get(origin + "/finish")
             p.wait_for_function(
                 "() => document.querySelector('img.result')?.complete || document.querySelector('#stop')?.hidden",
@@ -151,6 +343,8 @@ try:
                 round(monotonic() - started, 1),
                 "s",
             )
+            if not live:
+                photo_flow(p)
             assert not errors, errors
         except Exception:
             print(

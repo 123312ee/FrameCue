@@ -242,11 +242,12 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
     ? ['掌心向上', '掌心向下', '掌心向前', '掌心向后', '掌心向内', '掌心向外'][axis]
     : ['palm up', 'palm down', 'palm forward', 'palm back', 'palm inward', 'palm outward'][axis]
   const d = a.adjusted || {}
-  const held = r.prop && [6, 7, 14].includes(a.hand) ? (zh ? '持物' : 'holding the prop') : ''
+  const held =
+    !r.study && r.prop && [6, 7, 14].includes(a.hand) ? (zh ? '持物' : 'holding the prop') : ''
   const still = len([d.dx || 0, d.dy || 0, d.dz || 0]) < 7
   const other = r.arms[a.side < 0 ? 1 : 0]
   const target =
-    !a.gesture && still && a.hand === 2 && height < 25
+    !r.study && !a.gesture && still && a.hand === 2 && height < 25
       ? zh
         ? '手指落在侧袋位置'
         : 'fingers at the side-pocket line'
@@ -254,7 +255,7 @@ function describeHand(r: Rig, a: Arm, zh: boolean) {
         ? zh
           ? '轻扶腰侧'
           : 'resting at the waist'
-        : a.hand === 11 && r.legs.some((l) => len(sub(a.palm, l.knee)) < 10)
+        : !r.study && a.hand === 11 && r.legs.some((l) => len(sub(a.palm, l.knee)) < 10)
           ? zh
             ? '轻搭膝上'
             : 'resting lightly on the knee'
@@ -383,7 +384,9 @@ export function articulated(
     }
     append(words)
   }
-  if (recipe.parts.prop && (p[4].v || p[7].v) && (r.contact !== 'vase' || recipe.propName))
+  if (r.study) {
+    if (!r.studyHidden) sections.push(zh ? r.study.name : r.study.en)
+  } else if (recipe.parts.prop && (p[4].v || p[7].v) && (r.contact !== 'vase' || recipe.propName))
     sections.push(recipe.propName || props[recipe.parts.prop][zh ? 'zh' : 'en'])
   for (const [i, l] of r.legs.entries()) {
     const knee = p[9 + i * 3],

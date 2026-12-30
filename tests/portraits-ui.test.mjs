@@ -43,6 +43,35 @@ test('pack filters require the same photograph and share camera and framing rule
   assert.equal(findPacks([one], '008 009').length, 0)
   assert.equal(findPacks([one], 'portrait-pack-009 泳装').length, 1)
 })
+test('field search ignores other labels and gives identical results for local and remote menus', () => {
+  const a = {
+    ...fixture('A1'),
+    scene: '车窗前',
+    clothing: '袖口有细褶的白衬衫',
+    action: '侧身回望',
+    details: ['袖口在画外', '整理头发'],
+  }
+  const b = { ...fixture('B2'), scene: '落地窗前', clothing: '黑西装', action: '整理袖口' }
+  const group = { tag: 'portrait-pack-012', ids: ['A1', 'B2'], cards: [a, b].map(packCard) }
+  for (const [q, ids] of [
+    ['窗＋袖口', ['A1', 'B2']],
+    ['动作＝整理袖口 ＋ 场景：窗', ['B2']],
+    ['动作=整理＋穿搭=西装', ['B2']],
+    ['动作=整理＋服装=衬衫', []],
+    ['场景 = 车窗', ['A1']],
+    ['动作=整理＋18+', []],
+    ['动作=', []],
+  ]) {
+    assert.deepEqual(
+      searchPortraits([a, b], q).map((v) => v.asset_id),
+      ids,
+    )
+    assert.deepEqual(
+      findPacks([group], q).flatMap((g) => g.matches.map((i) => group.ids[i])),
+      ids,
+    )
+  }
+})
 // These are in-memory test fixtures. No external images or private albums are required.
 function fixture(asset_id = 'T01', frame_index = 1, series_id = 'TEST-A') {
   const root = series_id + '/' + asset_id + '/'

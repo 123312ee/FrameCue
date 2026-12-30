@@ -13,7 +13,13 @@ import { gestureLimbs, readGesture } from '../src/rig-import.ts'
 import { portraitGesture, portraitFolders, portraitIndex, searchPortraits } from '../src/portraits.ts'
 import { findPacks, limbLabel } from '../src/portrait-search.mjs'
 import { fitPortrait, suggestedBase, lockedLimbs } from '../src/portrait-pose.ts'
-import { photoControl, photoPrompt, singleFrame, checkedBrief } from '../src/portrait-brief.ts'
+import {
+  photoControl,
+  photoGuideStatus,
+  photoPrompt,
+  singleFrame,
+  checkedBrief,
+} from '../src/portrait-brief.ts'
 
 const root = new URL('../assets/portraits/', import.meta.url)
 const file = (name) => read(new URL(name, root))
@@ -53,6 +59,30 @@ test('actual measured limbs agree with catalogue, editor and per-photo combined 
   assert.equal(limbLabel(undefined), '')
   assert.equal(searchPortraits([{ ...seated.row, limbs: 3 }], '双臂可用＋左腿可用').length, 0)
   assert.equal(searchPortraits([seated.row], '仅供参考').length, 0)
+})
+
+test('guide eligibility and wrist warnings match the joints even on cropped shots', () => {
+  const have = (q) =>
+    findPacks(catalog, q).flatMap(({ pack, matches }) => matches.map((i) => pack.ids[i]))
+  const controls = have('有控制图')
+  assert.equal(controls.length + have('无连线').length, catalog.flatMap((p) => p.ids).length)
+  assert.equal(controls.length, have('可导入＋有控制图').length + have('仅二维').length)
+  assert.equal(have('仅二维＋可导入').length, 0)
+  assert.equal(have('有控制图＋无连线').length, 0)
+  assert.deepEqual(have('腕点复核＋无连线'), ['FC6C4B83710849D4AE'])
+  assert.equal(have('腕点复核＋R18').length, 0)
+  assert.equal(have('有控制图＋R18').length, 0)
+  assert.equal(have('仅二维＋动作=侧坐').includes(seated.row.asset_id), false)
+  for (const r of rows) {
+    const { pose } = get(r.asset_id)
+    const status = photoGuideStatus(pose)
+    assert.equal(catalog[0].guides[catalog[0].ids.indexOf(r.asset_id)], status)
+    assert.equal(controls.includes(r.asset_id), !!photoControl(pose))
+  }
+  assert.equal(limbLabel(0, 'pose'), '仅二维')
+  assert.equal(limbLabel(0, 'isolated'), '无连线')
+  assert.equal(limbLabel(0, 'wrist'), '仅二维')
+  assert.equal(searchPortraits([seated.row], '腕点复核').length, 0)
 })
 
 test('a measured side sit retains clothing and setting, uses a seat in three languages and survives a roundtrip', () => {
@@ -115,7 +145,7 @@ test('borrowing one arm keeps all other edits, a pinned leg and incomplete chain
 
 test('local catalog flags cannot grant fake coverage when a pose checksum fails', async () => {
   const load = async (damaged, photo) => {
-    const r = { ...seated.row, limbs: 0 }
+    const r = { ...seated.row, limbs: 0, guide: 'none' }
     const data = { 'index.jsonl': JSON.stringify(r) }
     for (const [kind, name] of Object.entries(r.files)) {
       const bytes = file(name)
@@ -131,6 +161,12 @@ test('local catalog flags cannot grant fake coverage when a pose checksum fails'
   }
   const local = (await load(false)).rows[0]
   assert.equal(local.limbs, 15)
+  assert.equal(local.guide, 'wrist')
+  assert.equal(searchPortraits([local], '腕点复核＋有控制图＋四肢齐全').length, 1)
+  assert.equal(searchPortraits([local], '仅二维').length, 0)
+  const damaged = (await load(true)).rows[0]
+  assert.equal(damaged.guide, undefined)
+  assert.equal(searchPortraits([damaged], '无连线').length, 0)
   assert.deepEqual(JSON.parse(JSON.stringify(local)), seated.row)
   assert.equal((await load(true)).rows[0].limbs, 0)
   assert.equal((await load(false, true)).rows.length, 0)

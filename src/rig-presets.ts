@@ -16,6 +16,8 @@ import {
 } from './rig-edits.ts'
 import { handPresets } from './rig-hand-presets.ts'
 import { editedMotion } from './rig-motion.ts'
+import { studyItem } from './study-props.ts'
+import { studyInShot } from './pose3d-still-view.ts'
 export { handPresets, applyHandPreset, type HandPreset } from './rig-hand-presets.ts'
 
 type Stance = { legs: number; core?: Dials; rightLeg?: Dials; leftLeg?: Dials; mode?: string }
@@ -124,6 +126,9 @@ const marks={
  knee:[11], thigh:[11,'N02',2,1,-11,-6,3], lap:[11,'N10',-3,3,-6], loose:[11,'N03',4,-2,1],
  midThigh:[11,'N02',2,6,-11,-6,3], upperLap:[11,'N10',-3,7,-6], nearKnee:[11,'N10',2,5,-6],
  grip:[6], cradle:[7], offer:[14],
+ liftBag:[11,'G04'], pullBook:[10,'T09',-26,-4,41,1,-8,53],
+ hanger:[10,'G10',-25,-10,26,-13,-8,69], lipstick:[12,'G02',-4,-1,7,2,-7],
+ towelUp:[4,'B06',10,1,-11,10,-23,27,-12], towelDown:[4,'B06',-1,-16,4,-11,8,11,6],
 } satisfies Record<string,ArmMark>
 
 type Facing = [yaw: number, tilt: number, roll: number]
@@ -370,9 +375,14 @@ export function photoMotion(r: Recipe, lang: Language) {
   if (
     !matchesRig(r, pose) ||
     r.custom.pose?.name !== pose.name ||
-    (['left', 'right', 'legs', 'prop'] as const).some((k) => r.parts[k] !== pose.parts[k])
+    (['left', 'right', 'legs'] as const).some((k) => r.parts[k] !== pose.parts[k])
   )
     return
+  const item = studyItem(id)
+  if (item) {
+    const shot = studyInShot(r)
+    if (shot?.studyHidden || shot?.study?.name !== item.name) return
+  } else if (r.parts.prop !== pose.parts.prop) return
   const full = r.parts.frame === 1,
     mirrored = mirrorShots.has(id)
   if (mirrored && (!r.custom.scene?.provides?.includes('mirror') || r.environment?.location)) return
