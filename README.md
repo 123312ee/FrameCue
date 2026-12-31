@@ -8,3 +8,5 @@
 - 在 FrameCue 源码根目录运行 `node <示例包目录>/FrameCue-001/verify.mjs` 或 `node <示例包目录>/FrameCue-430/verify.mjs`，也可以在解压的子目录核对 `SHA256SUMS.txt`。原始哈希覆盖各子目录的全部文件。Windows 上建议直接下载 ZIP，以免 Git 自动改写文本换行。
 
 [项目与许可](NOTICE.md) · [引用照片署名](assets/portraits/ATTRIBUTION.md) · [源代码](https://github.com/123312ee/FrameCue/tree/feature/fitting-room) · [可执行工作台](https://github.com/123312ee/FrameCue/tree/dist/windows-fitting)
+
+[首版实测报告](FrameCue-Report.md) · [首版变更补丁](FrameCue-Fitting.patch) · [原始交付件校验值](original-archives.sha256)
