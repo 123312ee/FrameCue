@@ -1,4 +1,4 @@
-﻿FrameCue 镜语 · 离线文件夹版
+FrameCue 镜语 · 离线文件夹版
 
 完整解压 ZIP 后，在桌面浏览器中打开 FrameCue.html。
 请保留旁边的 FrameCue-data 文件夹。请勿从 ZIP 预览页直接打开。
@@ -14,20 +14,3 @@
 
 Unzip the whole folder. Open FrameCue.html in a desktop browser and keep FrameCue-data next to it.
 Before moving or updating the workbench, export your saved recipes and save images separately.
-
-打开 FrameCue.html，保留旁边的 FrameCue-data 目录。部分浏览器会限制本地文件读取，遇到空白页请用工作台便携包打开。
-
-看真人参考
-
-1. 打开成人专区的「真人动作参考」。精选先看 4 张，搜 #029 看短发侧望。「更多参考」「已移出」可找回其他示例。这里展示普通摄影，来源分级与软件的年龄开关分开记录。
-2. 点「本机目录」，载入同目录下的 FrameCue-Example。两张样片分别是「托腮」和「手包」。托腮可练习局部构图，手包照片可导入双臂姿态。
-3. 切换原片、抠图、骨架和叠加。拍摄地、长边和可导入部位支持组合检索。未配网络时请用本机素材目录。
-4. 隐藏只改变个人浏览范围，原片仍保留。换浏览器可在「喜欢」或「已隐藏」里导出、导入偏好。
-
-看 3D 方案
-
-在成人专区打开「拍摄方案」。先搜「翻书」，比较 A、B 两个机位，再只换一套衣服。观察手、书和沙发能否正确接触。
-本机绘图和写作服务需使用 Windows 便携包并另备模型。以下链接均指向项目的公开页面。
-https://github.com/123312ee/FrameCue/releases/tag/v2.1.0-preview.6
-https://github.com/123312ee/FrameCue/archive/refs/tags/portrait-selection-v1.zip
-https://github.com/123312ee/FrameCue/archive/refs/tags/shoot-plans-v1.zip
