@@ -6,6 +6,21 @@
 
 [试装与摄影指南](docs/fitting-room.md) · [Windows 安装和更新](docs/windows.md) · [真人参考与姿态包](docs/portraits.md) · [本机生图](docs/comfy.md)
 
+## 下载试装版和配套素材
+
+第一次使用 Windows，先下载[便携工作台 ZIP](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)，把整个文件夹解压到短路径，双击 `Start.cmd`。需要桌面快捷方式时，双击 `FrameCue.cmd` 后选 2。工作台编辑和预览无需账号或绘图模型。
+
+| 用途 | 下载 | 打开方式 |
+| --- | --- | --- |
+| 完整项目源码 | [试装开发分支](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/feature/fitting-room) | 见[本地验证](CONTRIBUTING.md)。保留此分支的源码、测试、编辑器资源与文档。 |
+| 浏览器离线使用 | [离线文件夹](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/offline-fitting) | 解压后保留同级 `FrameCue-data`，双击 `FrameCue.html`。 |
+| 已装 2.0 的 Windows 电脑 | [并行升级包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/upgrade-fitting) | 先备份。将**解压后文件夹内的内容**放在旧版 `Full.cmd` 所在目录，运行 `Core-Start.cmd`。 |
+| 真人动作参考 | [57 个分包](https://github.com/123312ee/FrameCue/releases/tag/portrait-packs-v1) · [19 张选集](https://codeload.github.com/123312ee/FrameCue/zip/refs/tags/portrait-selection-v1) | 在「真人动作参考 → 打开 ZIP」按需载入。分包含 834 条记录，与内置的 24 组、选集有重叠。 |
+| #001 角色制作 | [网格、服装绑定、贴图与材质](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/assets/coast-001) | 美术源文件。按包内 `README.md` 本机核验。每项许可、改动说明与来源见 [CREDITS.md](https://github.com/123312ee/FrameCue/blob/assets/coast-001/CREDITS.md)。 |
+| 试装、动作与实际生成对照 | [可编辑方案和实测记录](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/assets/fitting-examples) · [34 个机位手册](https://codeload.github.com/123312ee/FrameCue/zip/refs/tags/shoot-plans-v1) | 解压后查看 HTML，或单独导入方案 JSON。 |
+
+各包按用途分开下载。源码 ZIP 不会附带其他分支和标签。公开版不包含个人图库、API 密钥或可选的本机生成权重。照片、三维部件与程序的使用许可各自独立，请保留包内署名与来源记录。
+
 ## 从 #001 开始
 
 在「当前搭配」锁住人物，点「穿搭 → 单品」换上衣。到「动作」借一只手或整套姿势。点「3D」拖动旋转，用「原参考」随时对照，再撤销或保存。手机放大后可在底部切换单品、动作和原图。选「看摄影稿」可复制一段便于拍摄的描述。

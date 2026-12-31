@@ -98,7 +98,7 @@ def assemble(src, dest):
     tools = service / "tools"
     for path in [license_dir, writer, tools, service / "renderer"]:
         path.mkdir(parents=True)
-    for file in ["components.mjs", "launch.mjs", "binaries.json"]:
+    for file in ["components.mjs", "launch.mjs", "binaries.json", "setup.mjs", "FrameCue.cmd", "README-Windows.md"]:
         copyfile(ROOT / "desktop" / file, dest / file)
     for file in notices:
         copyfile(src / file, license_dir / file)

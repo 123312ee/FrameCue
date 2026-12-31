@@ -5,6 +5,7 @@ FrameCue 镜语 2.1 ｜ Windows 10 / 11 x64
 1　把整个 ZIP 解压至本机短路径，例如 D:\FrameCue。建议用 NTFS，预留至少 35 GB 空间。
    压缩包内直接双击、写入受限的 Program Files、云盘同步文件夹或过长路径都可能导致组件启动失败。
 2　第一次想看搭配请双击 Start.cmd。不会启动模型，也不需要账号或 API 密钥。
+   双击 FrameCue.cmd 可打开启动菜单。选 2 创建桌面快捷方式，选 3 检查程序和内置照片。
 3　有离线模型时双击 Full.cmd，首次启动会核验文件并解开绘图组件。之后界面自动在默认浏览器打开。
    没有随包模型时，先运行 Download-Models.cmd，等它下载并核验完成再执行 Full.cmd。只用写作功能可运行 Download-Writer.cmd。
    Windows 需要最新版 NVIDIA 驱动及微软 Visual C++ 2015–2022 x64 运行库。请勿关闭系统防护。

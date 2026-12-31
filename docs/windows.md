@@ -4,10 +4,16 @@
 
 用 `Start.cmd` 打开后可以先从 [#001 试装与摄影](fitting-room.md) 开始。普通构图与提示词编辑不依赖模型。使用第三方 GLB 前要确认其授权与文件规范。若没有适配的模型，直接使用「3D」与现有样片对照即可。
 
+## 下载试装分支
+
+[Windows 便携包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)解压后直接双击 `Start.cmd`。首次安装可另选 `FrameCue.cmd`，在菜单中选 2 创建桌面快捷方式，选 3 核对照片、程序、可选模型和显存。保持文件夹原位，已有同名快捷方式会保留。无需管理员权限。模型只在主动选择下载并确认后获取。
+
+已有 2.0 也可以选择[并行升级包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/upgrade-fitting)。[浏览器离线版](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/offline-fitting)保留 `FrameCue-data` 目录并双击 `FrameCue.html`。浏览器版不含 Windows 启动器。
+
 ## 在 2.0 旁边安装
 
 1. 在旧版「我的方案」导出备份。回到启动窗口按 Ctrl+C，等服务关闭。
-2. 将并行升级 ZIP 直接解压到含 `Full.cmd`、`runtime` 和 `service` 的 2.0 目录。确认 `Core-Start.cmd` 和 `Full.cmd` 在同一级。
+2. 先在新目录解压并行升级 ZIP。打开解压后的文件夹，把其中的内容复制到含 `Full.cmd`、`runtime` 和 `service` 的 2.0 目录。确认 `Core-Start.cmd` 和 `Full.cmd` 在同一级。
 3. 双击 `Core-Start.cmd`，或在已有完整模型的目录双击 `Core.cmd`。浏览器未自动打开时访问 [本机新版](http://127.0.0.1:17382/core.html)。
 4. 在原浏览器的「我的方案」点「导入旧版记录」。请检查导入结果，然后再导出一份新版备份。
 
