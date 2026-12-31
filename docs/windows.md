@@ -4,6 +4,8 @@
 
 用 `Start.cmd` 打开后可以先从 [#001 试装与摄影](fitting-room.md) 开始。普通构图与提示词编辑不依赖模型。使用第三方 GLB 前要确认其授权与文件规范。若没有适配的模型，直接使用「3D」与现有样片对照即可。
 
+已有 `FrameCue-Setup-x64.exe` 时，运行后点「安装」和「完成」，以后从桌面快捷方式启动。请看[离线安装与校验](../desktop/installer/README.md)。
+
 ## 下载试装分支
 
 [Windows 便携包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)解压后直接双击 `Start.cmd`。首次安装可另选 `FrameCue.cmd`，在菜单中选 2 创建桌面快捷方式，选 3 核对照片、程序、可选模型和显存。保持文件夹原位，已有同名快捷方式会保留。无需管理员权限。模型只在主动选择下载并确认后获取。
