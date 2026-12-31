@@ -142,9 +142,11 @@ const server = createServer(async (req, res) => {
       types[extname(file)] ||
         (path === '/LICENSE' ? 'text/plain; charset=utf-8' : 'application/octet-stream'),
     )
-    if ((extra || camera) && file === resolve(directory, 'core.html')) {
+    if (file === resolve(directory, 'core.html')) {
       const head =
-        (extra ? '<meta name="framecue-collection" content="enabled">' : '') + (camera?.head || '')
+        '<meta name="framecue-local" content="bridge">' +
+        (extra ? '<meta name="framecue-collection" content="enabled">' : '') +
+        (camera?.head || '')
       const data = Buffer.from((await readFile(file, 'utf8')).replace('</head>', head + '</head>'))
       res.setHeader('Content-Length', data.length)
       return res.end(req.method === 'HEAD' ? undefined : data)

@@ -28,6 +28,7 @@ FrameCue Studio is released under the Unlicense. Third-party components keep the
 - Hand Landmarker. Google, Apache-2.0. https://huggingface.co/litert-community/MediaPipe-HandLandmarker-Full
 - Lucide icons. Lucide contributors and Feather contributors, ISC and MIT.
 - fflate. Arjun Barrett and contributors, MIT.
+- Three.js 0.180.0 and GLTFLoader. Three.js authors, [MIT](licenses/Three.txt). The optional loader operates on local, self-contained GLBs. No third-party avatar is bundled.
 
 The browser analysis runtime and MediaPipe models are used unmodified. The source release downloads pinned public models during build. Model URLs and SHA-256 hashes appear in tools/prepare.mjs. License texts are included in licenses/. No claim of endorsement is made.
 

@@ -4947,3 +4947,540 @@ dialog.shoot-plans {
     border-right: 0;
   }
 }
+
+/* The same controls are available from either wardrobe entry. */
+#look-tools,
+.look-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  justify-content: space-between;
+}
+.look-summary span {
+  margin-right: auto;
+  font-weight: 600;
+}
+.look-summary small,
+.look-items small,
+.view-compare small {
+  color: var(--sub);
+  line-height: 1.55;
+}
+.look-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 14px;
+  padding: 4px 0;
+}
+.look-items article,
+.look-items [data-choose],
+.view-compare button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  gap: 4px;
+  line-height: 1.4;
+}
+.look-items [data-choose] {
+  padding: 0;
+  width: 100%;
+  flex: 1;
+}
+.look-items .plain {
+  min-height: 30px;
+  padding: 3px 0;
+  font-size: 12px;
+}
+.look-items article > small {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+.look-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--light);
+  margin-bottom: 4px;
+}
+.look-frame .tile {
+  width: 100%;
+  height: 100%;
+}
+.look-frame > .garments {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  max-width: 70%;
+}
+.look-draft {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--light);
+}
+.look-draft canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+.tart > .look-tag {
+  top: auto;
+  bottom: 5px;
+  max-width: calc(100% - 10px);
+  padding: 2px 5px;
+  left: 5px;
+}
+.tcard[aria-pressed='true'] .look-draft {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.tcard:hover .look-draft,
+.look-items button:hover .look-frame {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+.view-compare {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 15px;
+}
+.view-compare strong {
+  font-size: 13px;
+}
+.view-compare > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.view-compare button {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0 0 9px;
+  gap: 2px;
+}
+.view-compare button:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.view-compare button > span {
+  width: 100%;
+  aspect-ratio: 3/4;
+  display: block;
+  background: var(--light);
+  margin-bottom: 4px;
+}
+.view-compare canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.view-compare button :is(b, small) {
+  padding: 0 7px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.view-compare button b {
+  font-size: 12px;
+}
+.view-compare button small {
+  font-size: 11px;
+}
+#label {
+  max-width: calc(100% - 28px);
+  white-space: normal;
+}
+#selection .garments button {
+  padding: 2px;
+  flex-shrink: 0;
+}
+#selection .garments button:focus-visible {
+  outline-offset: -2px;
+}
+#viewbar .segment {
+  min-width: 0;
+}
+#viewbar .segment button {
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .look-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .look-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  #label {
+    max-width: calc(100% - 10px);
+  }
+  #viewbar .segment button {
+    font-size: 11.5px;
+    padding: 3px 5px;
+  }
+  #viewbar:has(.segment button:nth-child(5)) .segment button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  #viewbar:has(.segment button:nth-child(6)) .segment,
+  #viewbar .segment {
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+}
+@media (max-width: 370px) {
+  #viewbar .segment button {
+    padding-inline: 3px;
+  }
+}
+
+.focus-actions {
+  display: none;
+}
+#peek-view {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--light);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+#peek-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  min-width: 0;
+}
+#peek-view small {
+  position: absolute;
+  bottom: 9px;
+  left: 9px;
+  padding: 4px 9px;
+  border-radius: 14px;
+  background: #10121dbd;
+  color: #fff;
+  max-width: calc(100% - 18px);
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .focus #dock #strip,
+  .focus #dock .bar {
+    display: none;
+  }
+  .focus #dock {
+    width: 100%;
+    max-width: 470px;
+    justify-self: center;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .focus .focus-actions {
+    display: grid;
+    align-items: center;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--paper);
+    padding: 6px;
+    box-shadow: var(--float);
+    border-radius: 19px;
+    width: 100%;
+  }
+  .focus-actions button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 52px;
+    font-size: 11.5px;
+    font-weight: 550;
+    border-radius: 13px;
+    gap: 3px;
+    line-height: 1.4;
+    padding: 3px 0;
+    touch-action: manipulation;
+  }
+  .focus-actions button:active,
+  .focus-actions [aria-pressed='true'] {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .focus-actions [data-act='peek'] {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .focus-actions button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .focus #mat {
+    min-height: 0;
+  }
+}
+
+.zip-guide {
+  margin: 9px 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+.zip-guide summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: 5px;
+  font-weight: 550;
+}
+.zip-guide p {
+  margin: 6px 0;
+  line-height: 1.65;
+}
+.actor .profile-code {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  background: var(--tint);
+  color: var(--accent);
+}
+
+#right .line.status > span,
+.fit-commands,
+.fit-intro,
+.fit-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#right .line.status > span button {
+  font-size: 12.5px;
+  white-space: nowrap;
+  min-height: 30px;
+  padding-inline: 2px;
+}
+#selection .line .pair {
+  gap: 10px;
+}
+#selection .line .pair button {
+  gap: 4px;
+  font-size: 12.5px;
+  padding: 3px 1px;
+  white-space: nowrap;
+}
+#selection .line .pair svg {
+  width: 15px;
+  height: 15px;
+}
+.fitting-sheet section {
+  overscroll-behavior: contain;
+}
+.fit-intro {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.fit-intro strong {
+  font-size: 16px;
+  letter-spacing: -0.1px;
+}
+.fit-intro .secondary {
+  padding: 9px 12px;
+}
+.fit-upload {
+  border-radius: 14px;
+  padding: 11px 15px;
+  background: var(--light);
+  font-size: 13px;
+}
+.fit-upload summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--accent);
+}
+.fit-upload #fitState {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.fit-upload details label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.fit-upload input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.fit-upload input[type='file'] {
+  max-width: 100%;
+  padding: 6px;
+  background: var(--paper);
+  font-size: 12px;
+  border-radius: 10px;
+}
+.fit-commands {
+  flex-wrap: wrap;
+}
+.fit-legend {
+  flex-wrap: wrap;
+  color: var(--sub);
+  font-size: 12.5px;
+  margin: 18px 0 10px;
+  gap: 12px;
+}
+#fitChoices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 9px;
+  padding-bottom: 10px;
+}
+#fitChoices button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2px;
+  white-space: normal;
+  text-align: left;
+  gap: 2px;
+  min-width: 0;
+  border-radius: 12px;
+}
+#fitChoices b {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 4px 1px 0;
+}
+#fitChoices small {
+  font-size: 11px;
+  color: var(--sub);
+}
+.fit-card {
+  width: 100%;
+  aspect-ratio: 3/4;
+  border-radius: 11px;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--light), var(--line));
+}
+.fit-card canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#fitChoices [aria-pressed='true'] .fit-card {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+#fitChoices [aria-pressed='true'],
+#fitChoices button:hover {
+  color: var(--accent);
+}
+#fitChoices button:hover .fit-card {
+  box-shadow: var(--float);
+}
+@media (max-width: 800px) {
+  #fitChoices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fit-intro .secondary {
+    font-size: 12px;
+  }
+  .fit-legend {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .fit-upload {
+    padding: 10px 12px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1250px), (max-width: 370px) {
+  #selection .line .pair svg {
+    display: none;
+  }
+  #right .line.status > span {
+    gap: 4px;
+  }
+  #right .line.status > span button {
+    font-size: 12px;
+  }
+}
+
+dialog.fitting-sheet,
+dialog.look-book {
+  width: min(1000px, 94vw);
+}
+.fit-upload #fitFile {
+  height: auto;
+  padding: 8px;
+  font-size: 12px;
+}
+.fit-upload #fitRights {
+  min-width: 16px;
+  flex: none;
+  height: 16px;
+  padding: 0;
+}
+@media (min-width: 801px) {
+  #fitChoices button:nth-child(odd) {
+    margin-left: 4px;
+  }
+  #fitChoices button:nth-child(even) {
+    margin-right: 4px;
+  }
+}
+
+#selection .garments {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-block: 1px;
+  max-width: 100%;
+}
+.look-items [data-choose] {
+  justify-content: flex-start;
+}
+.look-frame {
+  aspect-ratio: 3/4;
+}
+.look-draft {
+  pointer-events: none;
+}
+:is(.look-frame, .art) .look-draft .garments {
+  position: static;
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  padding: 8px;
+}
+:is(.look-frame, .art) .look-draft .garments > * {
+  width: 37%;
+  flex: 0 1 36%;
+  background: var(--paper);
+}
+#selection .part-name {
+  min-width: 0;
+}
