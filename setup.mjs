@@ -5,7 +5,7 @@ import { stat, statfs, readFile } from 'node:fs/promises'
 import { totalmem } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { groupsFor, inventory, local, matches, root } from './components.mjs'
 
 const gib = (bytes) => (bytes / 2 ** 30).toFixed(2) + ' GiB'
@@ -140,6 +140,59 @@ export function addLink(dir, run = spawnSync) {
   return '已创建桌面 FrameCue 快捷方式，双击将直接打开工作台。'
 }
 
+// The same allowlist, incremental installer and five-file hashes used by
+// npm run portraits:download. No URL or file path comes from the prompt.
+export async function syncPhotos(ask, log, dir, client) {
+  const input = (await ask('输入分包编号（如 001 002），全部输入 all，直接回车取消  '))
+    .trim()
+    .toLowerCase()
+  if (!input) return
+  if (!/^(?:all|[0-9]{3}(?:[ ,，]+[0-9]{3})*)$/.test(input)) {
+    log('请使用三位编号或 all。没有下载文件。')
+    return
+  }
+  const { select, download } =
+    client ?? (await import(pathToFileURL(join(dir, 'service/tools/portraits/download.mjs')).href))
+  const packs = select(input.split(/[ ,，]+/))
+  const totals = (key) => packs.reduce((n, p) => n + p[key], 0)
+  log('已选 ' + packs.length + ' 包，含 ' + totals('count') + ' 组成人摄影参考。')
+  log(
+    '来源为 GitHub 的 FrameCue 公开分包。全部重新下载约 ' +
+      gib(totals('bytes')) +
+      '，解压后约 ' +
+      gib(totals('expanded')) +
+      '。建议另留 2 GiB 临时空间。',
+  )
+  log('只下载缺件所在的分包，核对索引和每张的五项文件。保留原标注，冲突时不覆盖。')
+  if ((await ask('确认已满 18 岁并开始下载请输入 Y，其他输入返回  ')).trim().toUpperCase() !== 'Y')
+    return
+  const dest = join(dir, 'service/dist/assets/portraits')
+  const failed = []
+  let added = 0,
+    repaired = 0
+  for (const [i, pack] of packs.entries()) {
+    const number = pack.tag.slice(-3)
+    log('[' + (i + 1) + '/' + packs.length + '] ' + number + '  ' + pack.title)
+    try {
+      const result = await download(pack, dest)
+      added += result.added
+      repaired += result.repaired
+      log(result.skipped ? '已核验，跳过下载。' : '已核验并写入 ' + result.files + ' 个文件。')
+    } catch (err) {
+      failed.push(number)
+      log('该包未完成。' + err.message)
+      if (['ENOSPC', 'EROFS', 'EPERM', 'EACCES'].includes(err.code)) {
+        failed.push(...packs.slice(i + 1).map((p) => p.tag.slice(-3)))
+        log('请检查磁盘空间和目录写入权限。')
+        break
+      }
+    }
+  }
+  log('新增 ' + added + ' 组，补齐 ' + repaired + ' 组。重开工作台，在「真人动作参考」中查看。')
+  if (failed.length) log('下次可选 8 重试以下编号  ' + failed.join(' '))
+  return { added, repaired, failed }
+}
+
 export async function menu(ask, log = console.log, dir = root) {
   log('\n  FrameCue 镜语    Windows 本地工作台')
   for (;;) {
@@ -150,6 +203,7 @@ export async function menu(ask, log = console.log, dir = root) {
     log('  5   下载配套模型      2B 写词与本机绘图')
     log('  6   只下载写词模型    Qwen3-VL 2B')
     log('  7   启动写词工作台    CPU 运行')
+    log('  8   补齐写真分包      18 岁以上，按编号或全部下载')
     log('  0   退出\n')
     const n = (await ask('输入数字后按回车  ')).trim()
     if (n === '0') return
@@ -157,7 +211,7 @@ export async function menu(ask, log = console.log, dir = root) {
       await report(dir, log)
       continue
     }
-    if (!['', '1', '2', '4', '5', '6', '7'].includes(n)) {
+    if (!['', '1', '2', '4', '5', '6', '7', '8'].includes(n)) {
       log('请选择菜单里的数字。')
       continue
     }
@@ -167,6 +221,14 @@ export async function menu(ask, log = console.log, dir = root) {
     }
     if (n === '2') {
       log(process.platform === 'win32' ? addLink(dir) : '桌面快捷方式仅在 Windows 上提供。')
+      continue
+    }
+    if (n === '8') {
+      try {
+        await syncPhotos(ask, log, dir)
+      } catch (e) {
+        log('未能准备写真分包。请检查编号及工作台文件。' + e.message)
+      }
       continue
     }
     if (n === '5' || n === '6') {
