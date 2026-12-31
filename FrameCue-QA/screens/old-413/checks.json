@@ -1,0 +1,95 @@
+{
+  "browser": "156.0.8078.79",
+  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "viewport": "1440×900, 390×844 DPR 1",
+  "413": {
+    "before": {
+      "yaw": -38,
+      "pitch": 5,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "save": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "after": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "undo": {
+      "yaw": -38,
+      "pitch": 5,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "redo": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "reload": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "reopen": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "change": {
+      "yaw": 0,
+      "pitch": -11,
+      "zoom": 100,
+      "panX": 0,
+      "panY": 0
+    },
+    "custom": {
+      "yaw": 27,
+      "pitch": -3,
+      "zoom": 118,
+      "panX": 0,
+      "panY": 0
+    },
+    "kept": {
+      "yaw": 27,
+      "pitch": -3,
+      "zoom": 118,
+      "panX": 0,
+      "panY": 0
+    },
+    "sameJoints": false,
+    "hashes": {
+      "initial": {
+        "depth": "0844bd939e8080a85b3dc3709faf365463b37b71273150d037ed534621367476",
+        "png": "9a80d0788e29fade696c089e6468f4b9ba0374b4c164109edbc5029249952fca"
+      },
+      "saved": {
+        "depth": "670e382d84a75c41cb3daace58cbf7c64d6f3cd8918cf34e0912d578eaeaacbc",
+        "png": "3a9afbebec97226509fc3cc22a4be1f0950852eb34a1bc259a836a29a8090836"
+      },
+      "punctuation": {
+        "depth": "670e382d84a75c41cb3daace58cbf7c64d6f3cd8918cf34e0912d578eaeaacbc",
+        "png": "3a9afbebec97226509fc3cc22a4be1f0950852eb34a1bc259a836a29a8090836"
+      }
+    },
+    "label": "3D 构图 · 拖动旋转"
+  },
+  "errors": [],
+  "external": []
+}

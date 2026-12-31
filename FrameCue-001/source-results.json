@@ -1,0 +1,341 @@
+{
+  "public": 834,
+  "localRecords": 32,
+  "matchedKnown": 32,
+  "publicOverlaps": 19,
+  "stats": {
+    "全部": {
+      "public": 834,
+      "publicLoaded": 19,
+      "local32": 32,
+      "local32Nos": [
+        6,
+        29,
+        42,
+        82,
+        97,
+        118,
+        122,
+        127,
+        129,
+        131,
+        133,
+        134,
+        135,
+        176,
+        368,
+        410,
+        807,
+        819,
+        828,
+        835,
+        836,
+        839,
+        841,
+        845,
+        848,
+        849,
+        850,
+        851,
+        852,
+        854,
+        857,
+        860
+      ],
+      "focus": [
+        29,
+        133,
+        368,
+        410,
+        836,
+        841,
+        848,
+        854
+      ],
+      "publicFocus": [
+        29,
+        133,
+        368,
+        410
+      ]
+    },
+    "看神态": {
+      "public": 661,
+      "publicLoaded": 18,
+      "local32": 31,
+      "local32Nos": [
+        6,
+        29,
+        42,
+        82,
+        118,
+        122,
+        127,
+        129,
+        131,
+        133,
+        134,
+        135,
+        176,
+        368,
+        410,
+        807,
+        819,
+        828,
+        835,
+        836,
+        839,
+        841,
+        845,
+        848,
+        849,
+        850,
+        851,
+        852,
+        854,
+        857,
+        860
+      ],
+      "focus": [
+        29,
+        133,
+        368,
+        410,
+        836,
+        841,
+        848,
+        854
+      ],
+      "publicFocus": [
+        29,
+        133,
+        368,
+        410
+      ]
+    },
+    "可调全身": {
+      "public": 43,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    },
+    "手和道具": {
+      "public": 242,
+      "publicLoaded": 6,
+      "local32": 8,
+      "local32Nos": [
+        82,
+        127,
+        129,
+        131,
+        135,
+        368,
+        841,
+        848
+      ],
+      "focus": [
+        368,
+        841,
+        848
+      ],
+      "publicFocus": [
+        368
+      ]
+    },
+    "四肢齐全": {
+      "public": 53,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    },
+    "四肢齐全 长边≥2000": {
+      "public": 44,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    },
+    "四肢齐全 长边≥2000 腕点复核": {
+      "public": 1,
+      "publicLoaded": 0,
+      "local32": 0,
+      "local32Nos": [],
+      "focus": [],
+      "publicFocus": []
+    },
+    "手和道具 可调全身": {
+      "public": 15,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    },
+    "看神态 可调全身": {
+      "public": 27,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    },
+    "看神态 可调全身 手和道具": {
+      "public": 11,
+      "publicLoaded": 0,
+      "local32": 1,
+      "local32Nos": [
+        841
+      ],
+      "focus": [
+        841
+      ],
+      "publicFocus": []
+    }
+  },
+  "chosen": [
+    {
+      "number": 23,
+      "asset": "FC8BF94D24A7AEDD4A",
+      "dimensions": [
+        1380,
+        3096
+      ],
+      "checked": [
+        "original",
+        "cutout",
+        "skeleton",
+        "action",
+        "keypoints"
+      ],
+      "limbs": 15,
+      "guide": "pose",
+      "body": 14,
+      "observedBody": 13,
+      "L": 0,
+      "R": 21,
+      "drift": [],
+      "paired": 1,
+      "occlusion": "左手手指被花束和包装挡住，裤腿盖住脚踝。",
+      "attribution": "Voltmetro",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Kazan_2015_-_Etiene_Medeiros.jpg",
+      "purposes": [
+        "看神态",
+        "可调全身",
+        "手和道具"
+      ]
+    },
+    {
+      "number": 472,
+      "asset": "FC66EC6CE4F1F53A8A",
+      "dimensions": [
+        3405,
+        7945
+      ],
+      "checked": [
+        "original",
+        "action",
+        "keypoints"
+      ],
+      "limbs": 15,
+      "guide": "pose",
+      "body": 16,
+      "observedBody": 15,
+      "L": 21,
+      "R": 21,
+      "drift": [],
+      "paired": 2,
+      "occlusion": "加长袖口遮住手腕，手提包遮住左腿膝上局部，右侧包带压住部分手指。",
+      "attribution": "Martin Kraft (https://photo.martinkraft.com), CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:MKr23268_Luna_Wedler_(Ingeborg_Bachmann,_Berlinale_2023).jpg",
+      "purposes": [
+        "看神态",
+        "可调全身",
+        "手和道具"
+      ]
+    },
+    {
+      "number": 615,
+      "asset": "FCB96AFA0968608E85",
+      "dimensions": [
+        1692,
+        2784
+      ],
+      "checked": [
+        "original",
+        "action",
+        "keypoints"
+      ],
+      "limbs": 15,
+      "guide": "pose",
+      "body": 16,
+      "observedBody": 15,
+      "L": 21,
+      "R": 21,
+      "drift": [],
+      "paired": 2,
+      "occlusion": "双膝和小腿上端被中长裙覆盖，鞋尖靠在一起，双手可见。",
+      "attribution": "Eva Rinaldi",
+      "license": "CC BY-SA 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ksenija_Lukich_(19405660666).jpg",
+      "purposes": [
+        "看神态",
+        "可调全身"
+      ]
+    },
+    {
+      "number": 669,
+      "asset": "FCCD6073A9E737219C",
+      "dimensions": [
+        5058,
+        4867
+      ],
+      "checked": [
+        "original",
+        "action",
+        "keypoints"
+      ],
+      "limbs": 15,
+      "guide": "pose",
+      "body": 18,
+      "observedBody": 17,
+      "L": 21,
+      "R": 21,
+      "drift": [],
+      "paired": 2,
+      "occlusion": "无明显肢体遮挡，两侧手指有局部交叠，鞋带在脚踝处交叉。",
+      "attribution": "Fortepan / Urbán Tamás",
+      "license": "CC BY-SA 3.0",
+      "page": "https://fortepan.hu/hu/photos/?id=88935",
+      "purposes": [
+        "可调全身"
+      ]
+    }
+  ]
+}

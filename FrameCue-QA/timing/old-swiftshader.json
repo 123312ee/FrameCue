@@ -1,0 +1,66 @@
+{
+  "browser": "156.0.8078.79",
+  "dpr": 1,
+  "viewport": [
+    1440,
+    900
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "samples": [
+    {
+      "fixtureReadyMs": 1457,
+      "settledHeight": 900,
+      "updates": 36,
+      "dragMs": 4024,
+      "fps": 8.946322067594433,
+      "dragHeights": [
+        380
+      ]
+    },
+    {
+      "fixtureReadyMs": 1056.7000000178814,
+      "settledHeight": 900,
+      "updates": 36,
+      "dragMs": 3919.399999976158,
+      "fps": 9.185079348935803,
+      "dragHeights": [
+        380
+      ]
+    },
+    {
+      "fixtureReadyMs": 925.8000000119209,
+      "settledHeight": 900,
+      "updates": 36,
+      "dragMs": 3999.9000000059605,
+      "fps": 9.000225005611728,
+      "dragHeights": [
+        380
+      ]
+    },
+    {
+      "fixtureReadyMs": 1009.1999999880791,
+      "settledHeight": 900,
+      "updates": 36,
+      "dragMs": 3979,
+      "fps": 9.047499371701432,
+      "dragHeights": [
+        380
+      ]
+    },
+    {
+      "fixtureReadyMs": 982.0999999940395,
+      "settledHeight": 900,
+      "updates": 36,
+      "dragMs": 3981.7999999821186,
+      "fps": 9.04113717418295,
+      "dragHeights": [
+        380
+      ]
+    }
+  ],
+  "median": {
+    "fixtureReadyMs": 1009.1999999880791,
+    "fps": 9.04113717418295,
+    "settledHeight": 900
+  }
+}

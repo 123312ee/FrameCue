@@ -1,0 +1,30 @@
+✖ borrowing only a pose keeps the recipient camera and describes its actual view (1631.324666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3978.571478
+
+✖ failing tests:
+
+test at tests/template-application.test.mjs:89:1
+✖ borrowing only a pose keeps the recipient camera and describes its actual view (1631.324666ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /背部朝向镜头|back (to|toward) (the )?camera|looking over shoulder/i. Input:
+  
+  '侧向坐好，背部朝向镜头，肩胛放松，头从肩后回望，手掌轻放在腿面。大腿朝一侧并拢，双脚自然向下。'
+  
+      at TestContext.<anonymous> (file://$PROJECT/tests/template-application.test.mjs:106:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '侧向坐好，背部朝向镜头，肩胛放松，头从肩后回望，手掌轻放在腿面。大腿朝一侧并拢，双脚自然向下。',
+    expected: /背部朝向镜头|back (to|toward) (the )?camera|looking over shoulder/i,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

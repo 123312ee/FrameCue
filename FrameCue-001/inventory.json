@@ -1,0 +1,269 @@
+{
+  "bottomLine": "写实样例待验。没有发现同时具备 #001 同一成年角色、受权使用范围、蒙皮骨架、匹配服装、表情及贴图的完整资产。现有程序化构图保留。",
+  "project": {
+    "commit": "6471edb67c8e60c7f14c1e94c4b42c39bc5fbc8e",
+    "trackedAtBaseline": 737,
+    "book01": {
+      "outfit": "BW0",
+      "pose": "BM00",
+      "scene": "BS0"
+    },
+    "source": "art/studio.json looks[0] → src/library.ts catalog().recipeBook[0] → fromPreset(0)",
+    "checkedUTC": "2026-12-30T16:12:26+00:00"
+  },
+  "scan": {
+    "extensions": [
+      ".3ds",
+      ".abc",
+      ".blend",
+      ".bvh",
+      ".c4d",
+      ".dae",
+      ".fbx",
+      ".glb",
+      ".gltf",
+      ".ma",
+      ".max",
+      ".mb",
+      ".mesh",
+      ".obj",
+      ".ply",
+      ".pmd",
+      ".pmx",
+      ".skel",
+      ".stl",
+      ".usd",
+      ".usda",
+      ".usdc",
+      ".usdz",
+      ".vrm",
+      ".vrma"
+    ],
+    "method": "只读统计实际文件名与 ZIP 最外层目录，不解压，不访问原片网站；跳过符号链接、依赖目录和版本库。范围间有重复文件，不可相加。此项排查不覆盖嵌套压缩包、其他容器、改名二进制及未挂载资料。",
+    "scopes": [
+      {
+        "scope": "6471edb 项目基线跟踪文件",
+        "files": 737,
+        "filesByModelType": {},
+        "ZIP": 3,
+        "ZIPDirectoryErrors": 0,
+        "ZIPEntries": 27,
+        "zipMembersByModelType": {},
+        "nestedZIPsNotExpanded": 0,
+        "otherArchivesNotExpanded": {}
+      },
+      {
+        "scope": "FrameCue 既有本机工作区（含已构建的静态目录）",
+        "files": 2129,
+        "filesByModelType": {},
+        "ZIP": 6,
+        "ZIPDirectoryErrors": 0,
+        "ZIPEntries": 54,
+        "zipMembersByModelType": {},
+        "nestedZIPsNotExpanded": 0,
+        "otherArchivesNotExpanded": {}
+      },
+      {
+        "scope": "本机既有 FrameCue 项目输出，不含本次 Fitting",
+        "files": 499,
+        "filesByModelType": {},
+        "ZIP": 26,
+        "ZIPDirectoryErrors": 0,
+        "ZIPEntries": 3681,
+        "zipMembersByModelType": {},
+        "nestedZIPsNotExpanded": 11,
+        "otherArchivesNotExpanded": {
+          ".7z": 1,
+          ".gz": 1,
+          ".xz": 1
+        }
+      },
+      {
+        "scope": "共享目录原有文件与本机资料库",
+        "files": 312,
+        "filesByModelType": {},
+        "ZIP": 119,
+        "ZIPDirectoryErrors": 0,
+        "ZIPEntries": 7188,
+        "zipMembersByModelType": {},
+        "nestedZIPsNotExpanded": 37,
+        "otherArchivesNotExpanded": {}
+      }
+    ]
+  },
+  "imageFiles": [
+    {
+      "source": "assets/coast.png",
+      "pixelSize": [
+        1086,
+        1448
+      ],
+      "sha256": "48366e04251568be71260ec23b0461792333a84ee7ea03cef888fd8e345be9fa",
+      "bindings": [
+        "#001 · sampleSource(0)"
+      ],
+      "category": "原创 AI 示例，描绘虚构人物、服装或环境",
+      "rights": "NOTICE.md · Artwork and references；项目许可 Unlicense 在适用范围内覆盖所列原图与改编，并不证明存在任何已许可的人体、服装模型、真人肖像权或表情驱动数据。",
+      "status": "真实文件存在，限二维参考"
+    },
+    {
+      "source": "assets/faces.png",
+      "pixelSize": [
+        1536,
+        1024
+      ],
+      "sha256": "dfa9800c29d904b5e7e9eebe29f58b92a9a1b32d80763ba721679a6030a8a6d7",
+      "bindings": [
+        {
+          "code": "BF0",
+          "name": "清亮杏眼",
+          "cell": 0,
+          "cols": 3,
+          "rows": 2
+        },
+        {
+          "code": "BH0",
+          "name": "栗棕短发",
+          "cell": 0,
+          "cols": 3,
+          "rows": 2
+        }
+      ],
+      "category": "原创 AI 示例，描绘虚构人物、服装或环境",
+      "rights": "NOTICE.md · Artwork and references；项目许可 Unlicense 在适用范围内覆盖所列原图与改编，并不证明存在任何已许可的人体、服装模型、真人肖像权或表情驱动数据。",
+      "status": "真实文件存在，限二维参考"
+    },
+    {
+      "source": "assets/clothes.png",
+      "pixelSize": [
+        1536,
+        1024
+      ],
+      "sha256": "b27db0b5175c3f98262413850f3e1983d06051564587fa3344d8c6566b58100b",
+      "bindings": [
+        {
+          "code": "BW0",
+          "name": "橘红针织",
+          "cell": 0,
+          "cols": 3,
+          "rows": 2
+        }
+      ],
+      "category": "原创 AI 示例，描绘虚构人物、服装或环境",
+      "rights": "NOTICE.md · Artwork and references；项目许可 Unlicense 在适用范围内覆盖所列原图与改编，并不证明存在任何已许可的人体、服装模型、真人肖像权或表情驱动数据。",
+      "status": "真实文件存在，限二维参考"
+    },
+    {
+      "source": "assets/scenes.png",
+      "pixelSize": [
+        1536,
+        1024
+      ],
+      "sha256": "86849abee6e2aa2d2e30c5b1ea0504c8968b19708ef841f9a9c7e0e16e41236f",
+      "bindings": [
+        {
+          "code": "BS0",
+          "name": "晴日海岸",
+          "cell": 0,
+          "cols": 3,
+          "rows": 2
+        }
+      ],
+      "category": "原创 AI 示例，描绘虚构人物、服装或环境",
+      "rights": "NOTICE.md · Artwork and references；项目许可 Unlicense 在适用范围内覆盖所列原图与改编，并不证明存在任何已许可的人体、服装模型、真人肖像权或表情驱动数据。",
+      "status": "真实文件存在，限二维参考"
+    },
+    {
+      "source": "assets/gestures.png",
+      "pixelSize": [
+        2880,
+        3200
+      ],
+      "sha256": "df9a71759f04e1f13cd5b8222890dafaeb005096bcdd2602d93e06676a81fff0",
+      "bindings": [
+        {
+          "code": "BM00",
+          "name": "迎风拢发",
+          "cell": 0,
+          "cols": 12,
+          "rows": 10
+        },
+        {
+          "code": "BM08",
+          "name": "回身侧望",
+          "cell": 8,
+          "cols": 12,
+          "rows": 10
+        }
+      ],
+      "category": "程序绘制的原创姿态图",
+      "rights": "NOTICE.md · Artwork and references；项目许可 Unlicense 在适用范围内覆盖所列原图与改编，并不证明存在任何已许可的人体、服装模型、真人肖像权或表情驱动数据。",
+      "status": "真实文件存在，限二维参考"
+    }
+  ],
+  "programmatic": [
+    {
+      "files": [
+        "src/pose3d-rig.ts",
+        "src/rig-edits.ts",
+        "src/rig-vectors.ts",
+        "src/rig-hand.ts"
+      ],
+      "use": "厘米制可编辑关节、解析求解、可选手指曲线。属于程序化人体，缺少可导入皮肤、逆绑定矩阵和验收权重。"
+    },
+    {
+      "files": [
+        "src/pose3d-mesh.ts",
+        "src/pose3d-portrait.ts",
+        "src/rig-hair.ts"
+      ],
+      "use": "生成网格、五官和头发，可旋转构图。未见与 #001 同一身份匹配的已授权头面扫描、眼球眼睑联动与表情形变资产。"
+    },
+    {
+      "files": [
+        "art/closet.json",
+        "src/closet.ts",
+        "src/pose3d-clothes.ts",
+        "src/pose3d-clothes-texture.ts",
+        "src/closet-materials.ts"
+      ],
+      "use": "单品参数与布纹模拟可用。每件真实裁片、袋布、蒙皮、形变修正及物理材质待补。"
+    },
+    {
+      "files": [
+        "src/shot-guide.ts",
+        "src/pose3d-render.ts",
+        "src/pose3d-shading.ts",
+        "src/pose3d-scene.ts"
+      ],
+      "use": "现有构图透视、控制图、接触光及软件栅格化。light 字段表达拍摄意图，不能证明同一人物的两套真实灯光已经验收。"
+    },
+    {
+      "files": [
+        "tools/prepare.mjs",
+        "NOTICE.md"
+      ],
+      "use": "姿态识别、手部测量与分割模型不包含可穿衣的角色。"
+    }
+  ],
+  "portraits": {
+    "catalog": "tools/portraits/packs.json",
+    "packs": 57,
+    "recordCount": 834,
+    "allFourChains": 53,
+    "allFourAtLeast2000NoWristFlag": 43,
+    "sourceIndexCount": 24,
+    "fiveFilesPresentInSourceTree": 24,
+    "sourceIndexDigest": "1deaeb7be3a55ecc49624cf7626179d9c9f94180c37ca53d6cfb51d41a84d3c3",
+    "priorLicenseLedger": "FrameCue-Audit-865.csv",
+    "ledgerDigest": "190b9ff880e91d9777086ed4fc82c887a2b53c93f823708472dbdafc860f2afc",
+    "purpose": "仅核动作资料。既往审计记录与本次源树内容分列；不将可下载的目录记录计为现有原片。"
+  },
+  "pending": [
+    "同一成年身份、使用及模型再分发许可",
+    "具备骨骼权重的自包含角色 GLB 与兼容衣物",
+    "表情、眼睑、发丝、手及口袋接触校正",
+    "可调灯光与材质纹理",
+    "真实硬件性能与坐标对齐验收"
+  ]
+}

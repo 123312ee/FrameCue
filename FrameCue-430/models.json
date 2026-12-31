@@ -1,0 +1,34 @@
+{
+  "checkpoints": {
+    "file": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+    "sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+    "bytes": 2132625894,
+    "license": "CreativeML Open RAIL-M",
+    "repo": "SG161222/Realistic_Vision_V6.0_B1_noVAE",
+    "commit": "9a857a696b9aabbf509073e0aa55ec8200b6ef7d"
+  },
+  "controlnet": {
+    "file": "FrameCue-OpenPose.safetensors",
+    "sha256": "b25b1125e870275550b2a7de289056cb3c236c01c293bd5ba883657b1c006e3e",
+    "bytes": 722598642,
+    "license": "OpenRAIL",
+    "repo": "lllyasviel/control_v11p_sd15_openpose",
+    "commit": "9ae9f970358db89e211b87c915f9535c6686d5ba"
+  },
+  "vae": {
+    "file": "FrameCue-VAE.safetensors",
+    "sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+    "bytes": 334643276,
+    "license": "MIT",
+    "repo": "stabilityai/sd-vae-ft-mse",
+    "commit": "31f26fdeee1355a5c34592e401dd41e45d25a493"
+  },
+  "loras": {
+    "file": "FrameCue-LCM15.safetensors",
+    "sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4",
+    "bytes": 134621556,
+    "license": "OpenRAIL++",
+    "repo": "latent-consistency/lcm-lora-sdv1-5",
+    "commit": "cf2fced511dbe7e26c8d1d397e728fbab875db4b"
+  }
+}

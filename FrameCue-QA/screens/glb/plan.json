@@ -1,0 +1,1531 @@
+{
+  "format": "framecue/1",
+  "items": [
+    {
+      "title": "001-A-AA01-L0 开衫叠穿 · 放松站立 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-A-AA01-L4 开衫叠穿 · 放松站立 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-A-BM00-L0 开衫叠穿 · 拢发插袋 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {}
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-A-BM00-L4 开衫叠穿 · 拢发插袋 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {}
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-A-BM08-L0 开衫叠穿 · 侧身回望 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {}
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-A-BM08-L4 开衫叠穿 · 侧身回望 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {}
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-AA01-L0 哑光棉上衣 · 放松站立 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-AA01-L4 哑光棉上衣 · 放松站立 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-BM00-L0 哑光棉上衣 · 拢发插袋 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-BM00-L4 哑光棉上衣 · 拢发插袋 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-BM08-L0 哑光棉上衣 · 侧身回望 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-B-BM08-L4 哑光棉上衣 · 侧身回望 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "落肩短袖 · 高腰直筒牛仔裤",
+            "zh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "cutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱",
+            "upperCutEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases",
+            "backZh": "岩灰落肩短袖，精梳棉质感，宽袖落至肘上，领后有半月贴布，绵细哑光，弯折处有浅皱。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "slate gray drop-shoulder tee in combed cotton, wide sleeves above the elbow and a half-moon neck facing, fine matte grain and soft creases, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "slate gray drop-shoulder tee in combed cotton, washed blue high-rise straight jeans in denim",
+            "swatch": "#7a8187",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t42",
+              "color": "#7a8187",
+              "fabric": "cotton"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-AA01-L0 缎面上衣 · 放松站立 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-AA01-L4 缎面上衣 · 放松站立 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 0,
+          "torso": 0,
+          "left": 0,
+          "right": 0,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          },
+          "pose": {
+            "code": "FC2-AA01",
+            "name": "安静候场",
+            "zh": "双脚靠近站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面中间偏左。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面中间偏右。人物右膝弯曲约16°，人物右脚靠近地面，位于画面中央。人物左膝弯曲约16°，人物左脚靠近地面，位于画面中央。",
+            "bodyZh": "站立",
+            "en": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame.",
+            "bodyEn": "Standing with feet close together. Looking directly into the lens. Her right elbow bent about 43°, her right hand at hip height, palm inward, loose fingers curved in a gradual cascade, wrist at just left of center. Her left elbow bent about 37°, her left hand at hip height, palm inward, four long fingers resting together, wrist at just right of center. Her right knee bent about 16°, her right foot near the floor at center frame. Her left knee bent about 16°, her left foot near the floor at center frame."
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        },
+        "rig": {
+          "version": 1,
+          "body": {
+            "yaw": 4,
+            "roll": 1
+          },
+          "face": {
+            "yaw": -5,
+            "tilt": 2,
+            "roll": -2
+          },
+          "rightLeg": {
+            "dx": 1,
+            "yaw": 4
+          },
+          "leftLeg": {
+            "dx": -9,
+            "yaw": -4
+          },
+          "rightArm": {
+            "dx": -0.82,
+            "dy": 2.02,
+            "dz": 2.06,
+            "thumb": 24,
+            "index": 14,
+            "middle": 18,
+            "ring": 26,
+            "little": 35,
+            "splay": -1,
+            "thumbYaw": 3,
+            "opposition": 4
+          },
+          "leftArm": {
+            "dx": 1.8,
+            "dy": 0.96,
+            "dz": -3.13,
+            "thumb": 27,
+            "index": 5,
+            "middle": 6,
+            "ring": 8,
+            "little": 10,
+            "splay": -3,
+            "thumbYaw": 11,
+            "opposition": 1
+          }
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-BM00-L0 缎面上衣 · 拢发插袋 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-BM00-L4 缎面上衣 · 拢发插袋 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 1,
+          "torso": 1,
+          "left": 2,
+          "right": 1,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-BM08-L0 缎面上衣 · 侧身回望 · 晴日侧光",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 0,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    },
+    {
+      "title": "001-C-BM08-L4 缎面上衣 · 侧身回望 · 薄云漫射",
+      "recipe": {
+        "parts": {
+          "face": 0,
+          "hosiery": 0,
+          "shoes": 0,
+          "fabric": 0,
+          "cover": 0,
+          "panel": 0,
+          "hair": 0,
+          "build": 0,
+          "mood": 0,
+          "outfit": 0,
+          "scene": 0,
+          "light": 4,
+          "style": 0,
+          "frame": 0,
+          "angle": 0,
+          "head": 5,
+          "torso": 5,
+          "left": 0,
+          "right": 13,
+          "legs": 0,
+          "prop": 0
+        },
+        "ratio": 0,
+        "subject": "",
+        "note": "",
+        "custom": {
+          "outfit": {
+            "code": "fc-mix",
+            "name": "宽尖领复古衫 · 高腰直筒牛仔裤",
+            "zh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "en": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "cutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "cutEn": "wine red disco collar shirt in satin, extended collar tips above narrow cuffs, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "upperCutZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，宽亮带沿褶线滑入暗部",
+            "upperCutEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds",
+            "backZh": "酒红宽尖领复古衫，缎面质感，夸张长领尖延至锁骨，袖口收紧，宽亮带沿褶线滑入暗部。下搭水洗蓝高腰直筒牛仔裤，牛仔布质感，窄腰带穿过五个袢，裤口轻叠在鞋面，斜向经纹在缝边处磨白",
+            "backEn": "wine red disco collar shirt in satin, broad ribbons of light across deep folds, paired with washed blue high-rise straight jeans in denim, a narrow belt through five loops, hems breaking over the shoes, diagonal grain with faded seam edges",
+            "keywords": "wine red disco collar shirt in satin, washed blue high-rise straight jeans in denim",
+            "swatch": "#782435",
+            "lower": "#729dc0",
+            "shape": "pants",
+            "neck": "crew",
+            "sleeve": "long"
+          }
+        },
+        "closet": {
+          "pieces": {
+            "top": {
+              "id": "t167",
+              "color": "#782435",
+              "fabric": "satin"
+            },
+            "bottom": {
+              "id": "b01",
+              "color": "#729dc0",
+              "fabric": "denim"
+            }
+          },
+          "locks": [],
+          "order": [
+            "socks",
+            "dress",
+            "top",
+            "bottom",
+            "belt",
+            "outer",
+            "shoes",
+            "accessory",
+            "earrings",
+            "bag",
+            "hat"
+          ]
+        }
+      },
+      "language": "zh",
+      "locks": []
+    }
+  ]
+}

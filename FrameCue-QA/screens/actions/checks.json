@@ -1,0 +1,21 @@
+{
+  "daily strip stays mounted on edit and is replaced on both workspace changes": [
+    75,
+    12
+  ],
+  "touch-hold-key-undo-scroll": [
+    0,
+    105,
+    0
+  ],
+  "mobile-working-view": true,
+  "template-edit-reference-undo-redo-save": true,
+  "same editor no-op retains exact manual text": true,
+  "correct thumbnail, offline, camera and lock": true,
+  "shared wardrobe logic 270+54 and private boundary": true,
+  "borrow-movement-keeps-lens-and-comparison": true,
+  "413-borrow-outfit-locked-pose-implicit-lens": true,
+  "18 exported, imported, backed up and reopened, final outfit and light retained": true,
+  "errors": [],
+  "external": []
+}

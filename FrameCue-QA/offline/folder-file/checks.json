@@ -1,0 +1,15 @@
+{
+  "external": [],
+  "errors": [],
+  "webgl": false,
+  "snapshots": {
+    "001-no-webgl": "构图预览 · 浏览器未提供 WebGL 2 · 拖动旋转"
+  },
+  "checks": [
+    "no context or GLB loaded on startup",
+    "no WebGL fallback"
+  ],
+  "browser": "153.0",
+  "engine": "firefox",
+  "pass": true
+}

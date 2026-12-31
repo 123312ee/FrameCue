@@ -1,0 +1,53 @@
+{
+  "external": [],
+  "errors": [],
+  "webgl": true,
+  "snapshots": {
+    "001-plan": "参考样片 · #001 · 选于 18:04:05",
+    "001-glb": "工程夹具 · 非写实 · 拖动旋转",
+    "001-glb-close": "工程夹具 · 非写实 · 机位已改",
+    "001-glb-full": "工程夹具 · 非写实 · 机位已改",
+    "001-glb-yaw-45": "工程夹具 · 非写实 · 机位已改",
+    "001-glb-yaw45": "工程夹具 · 非写实 · 机位已改",
+    "001-glb-yaw180": "工程夹具 · 非写实 · 机位已改",
+    "001-glb-yaw0": "工程夹具 · 非写实 · 机位已改",
+    "001-B-AA01-L0": "工程夹具 · 非写实 · 穿搭、动作、机位已改",
+    "001-B-AA01-L4": "工程夹具 · 非写实 · 穿搭、动作、场景、机位已改",
+    "001-C-BM08-L4": "工程夹具 · 非写实 · 穿搭、动作、场景、机位已改",
+    "001-A-BM00-L0": "工程夹具 · 非写实 · 机位已改",
+    "001-lost": "构图预览 · 图形上下文已丢失，请重新载入 · 机位已改"
+  },
+  "checks": [
+    "no context or GLB loaded on startup",
+    "18 distinct portable plan entries",
+    "genuine GLB in main view",
+    "joints, depth, composition PNG unchanged after loading",
+    "close, full, left, right, back and front follow same canvas controls",
+    "drag LOD and static detail restored",
+    "A/B/C and both lights",
+    "manual skeleton mode retained during drag with local GLB",
+    "context loss returns to construction preview",
+    "bad file and remote dependency rejected",
+    "broken embedded texture rejected and URLs revoked",
+    "replacing a plan while GLB loads does not restore the stale model",
+    "unsupported look and undo restore the same local avatar",
+    "simulated OUT_OF_MEMORY falls back and releases the WebGL context",
+    "embedded PNG decoded locally and object URLs released",
+    "all contexts released on unload",
+    "no model stored or carried into private workspace"
+  ],
+  "browser": "156.0.8078.79",
+  "engine": "chromium",
+  "before": {
+    "joints": "5d5112e4767f23afad74d477dc3a169d6edfdecddeb42da4dfd3b76e07ef1013",
+    "depth": "455b4c400958ae97a90006b9424e233675f63e94bac8f4b8485e14af4c285079",
+    "png": "69aa4b886ab27c6914637d66e064b1b28bd942cab7bb06ae70b81b2aa35347c4"
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "after": {
+    "joints": "5d5112e4767f23afad74d477dc3a169d6edfdecddeb42da4dfd3b76e07ef1013",
+    "depth": "455b4c400958ae97a90006b9424e233675f63e94bac8f4b8485e14af4c285079",
+    "png": "69aa4b886ab27c6914637d66e064b1b28bd942cab7bb06ae70b81b2aa35347c4"
+  },
+  "pass": true
+}

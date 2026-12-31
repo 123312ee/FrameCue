@@ -1,0 +1,13 @@
+✔ recipeBook rejects private records, including older restricted recipes without a flag (12.628724ms)
+✔ examples rejects private records, including older restricted recipes without a flag (0.986572ms)
+✔ private saves still import in their workspace, and legacy day saves still open (127.899826ms)
+✔ a second book keeps its own numbers without displacing a built-in reference (9.67523ms)
+✔ an imported photo cannot persist as a built-in by copying its title, filename or recipe (1.368853ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 910.390527

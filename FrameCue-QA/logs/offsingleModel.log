@@ -1,0 +1,7 @@
+ok no context or GLB loaded on startup
+ok no WebGL fallback
+single file firefox 153.0 no WebGL 2 pass
+ok no context or GLB loaded on startup
+ok genuine GLB in main view
+ok all contexts released on unload
+single loopback chromium 156.0.8078.79 ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) 3 pass

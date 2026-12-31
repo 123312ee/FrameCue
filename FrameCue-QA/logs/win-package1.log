@@ -1,0 +1,6 @@
+static public files validated, 363 total, 341 assets, including 24 attributed sets
+runtime/node.exe PE 0x8664
+runtime/7za.exe PE 0x8664
+runtime/writer/llama-server.exe PE 0x8664
+launcher, legal notices, writer components and PE headers OK
+Windows package verified byte-for-byte FrameCue-Windows-x64.zip 310705240 434 1e5d99d434b635c5f9b6d4100271aebb61008098eee53f2d867ce953ed0b016b

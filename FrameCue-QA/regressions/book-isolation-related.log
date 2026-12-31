@@ -1,0 +1,11 @@
+✔ private drafts, saved looks and stars are separate even when the look consists entirely of regular items (44.081711ms)
+✔ temporary books cannot claim a built-in example for their own index (3.160593ms)
+✔ imported samples precede built-ins and accept only known shot parameters (154.028585ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3050.024338

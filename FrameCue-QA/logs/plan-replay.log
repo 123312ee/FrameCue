@@ -1,0 +1,75 @@
+18 independent recipes imported and re-exported, 18 projection digests checked
+[
+  {
+    "id": "001-A-AA01-L0",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-A-AA01-L4",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-A-BM00-L0",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-A-BM00-L4",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-A-BM08-L0",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  },
+  {
+    "id": "001-A-BM08-L4",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  },
+  {
+    "id": "001-B-AA01-L0",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-B-AA01-L4",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-B-BM00-L0",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-B-BM00-L4",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-B-BM08-L0",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  },
+  {
+    "id": "001-B-BM08-L4",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  },
+  {
+    "id": "001-C-AA01-L0",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-C-AA01-L4",
+    "sha": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481"
+  },
+  {
+    "id": "001-C-BM00-L0",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-C-BM00-L4",
+    "sha": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d"
+  },
+  {
+    "id": "001-C-BM08-L0",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  },
+  {
+    "id": "001-C-BM08-L4",
+    "sha": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a"
+  }
+]

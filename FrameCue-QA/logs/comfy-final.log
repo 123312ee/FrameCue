@@ -1,0 +1,7 @@
+workflow inputs ['input/framecue-guide.png', 'input/framecue-source.png']
+workflow inputs ['input/framecue-guide.png']
+ComfyUI via built client transport fixture 2329 bytes 2.4 s
+photo to local: draft, return, ZIP, translated tags, 640x424 redrawn control, no source, retry after cancel/failure/success
+OK direct template, offline and wrong model, confirmation, page, scroll and return
+OK template guide, built-in SD tags, edits and restore
+OK text and depth checks, exact input, opt-in display, mode and workspace isolation

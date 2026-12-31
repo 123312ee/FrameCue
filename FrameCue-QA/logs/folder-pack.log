@@ -1,0 +1,5 @@
+
+> framecue-studio@2.1.0 pack:folder
+> node --experimental-strip-types tools/pack-folder.mjs $QA/FrameCue-offline.zip
+
+Wrote 18 resource groups. Public edition.

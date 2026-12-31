@@ -1,0 +1,33 @@
+{
+  "start": "2026-12-30T17:38:23.217252+00:00",
+  "tag": "43029-D",
+  "shot": {
+    "positive": "one 22-year-old adult Asian woman, (mint lined dress:1.25), (organza petal sleeves:1.13), (pearl trim:1.13), frame left hand holding a bouquet of orange and white flowers wrapped in brown paper by the tied stems, frame right hand gathering hair by the ear with the elbow out, head tilt, looking at viewer, slight turn, apricot and white blooms above exposed stems, crossed ankles, candid smartphone photo, 1x lens, natural skin texture, slight high angle, full body, feet visible, scalloped hem, ribbed ivory tights, champagne ballet flats, flower stall, bouquets in metal buckets, diffused daylight, overcast sky, slender jaw, straight brows, long eyes, a black pixie cut cropped by the ears with a long swept fringe, gentle smile, natural proportions",
+    "negative": "extra people, duplicate limbs, fused fingers, dislocated wrists, floating props, fingers clipping through objects, cropped feet, cut off shoes, over-smoothed skin, waxy skin, sharpening halos, watermark, gibberish text, mobile UI, collage, nude, exposed chest, transparent dress, lingerie, child",
+    "mode": "image",
+    "checkpoint": "Realistic_Vision_V6.0_NV_B1_fp16.safetensors",
+    "width": 480,
+    "height": 640,
+    "seed": 43029,
+    "steps": 6,
+    "cfg": 1.5,
+    "sampler": "lcm",
+    "scheduler": "sgm_uniform",
+    "denoise": 0.62,
+    "tiled": false,
+    "vae": "FrameCue-VAE.safetensors",
+    "lora": "FrameCue-LCM15.safetensors",
+    "loraWeight": 1,
+    "control": "FrameCue-OpenPose.safetensors",
+    "guide": "pose",
+    "strength": 0.75,
+    "controlEnd": 0.85,
+    "upscale": ""
+  },
+  "guideSHA256": "98b4c15832c317a0a9110191f8192a3cea03030b04bf7a22312400082682a338",
+  "sourceSHA256": "bd49d422e600325b81c624eafe6a8a87b096df39fcb94f0c48c06e8123fe4874",
+  "phase": "done",
+  "imageSHA256": "eda07977cdfc43f926ba56aded296e1f811b4bbd4d4d45c2c09f4b2efe5454d2",
+  "file": "43029-D.png",
+  "seconds": 171.19
+}

@@ -1,0 +1,70 @@
+✖ recipeBook rejects private records, including older restricted recipes without a flag (8.071685ms)
+✖ examples rejects private records, including older restricted recipes without a flag (0.609552ms)
+✔ private saves still import in their workspace, and legacy day saves still open (150.719633ms)
+✖ a second book keeps its own numbers without displacing a built-in reference (7.50026ms)
+✔ an imported photo cannot persist as a built-in by copying its title, filename or recipe (3.015172ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1091.364008
+
+✖ failing tests:
+
+test at tests/book-isolation.test.mjs:20:3
+✖ recipeBook rejects private records, including older restricted recipes without a flag (8.071685ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://$PROJECT/tests/book-isolation.test.mjs:32:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /成人专区/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/book-isolation.test.mjs:20:3
+✖ examples rejects private records, including older restricted recipes without a flag (0.609552ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://$PROJECT/tests/book-isolation.test.mjs:32:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /成人专区/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/book-isolation.test.mjs:49:1
+✖ a second book keeps its own numbers without displacing a built-in reference (7.50026ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(source)
+  
+      at TestContext.<anonymous> (file://$PROJECT/tests/book-isolation.test.mjs:61:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

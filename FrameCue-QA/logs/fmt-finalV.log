@@ -1,0 +1,6 @@
+
+> framecue-studio@2.1.0 format:check
+> prettier --check src/*.ts src/*.css tools/*.mjs desktop/*.mjs art/*.mjs tests/*.mjs
+
+Checking formatting...
+All matched files use Prettier code style!

@@ -1,0 +1,7 @@
+
+> framecue-studio@2.1.0 build:offline
+> node tools/build.mjs --standalone
+
+Verified portrait sets: 24
+Built static site in dist/
+Built standalone FrameCue.html

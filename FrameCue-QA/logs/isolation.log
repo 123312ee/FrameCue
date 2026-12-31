@@ -1,0 +1,18 @@
+✔ recipeBook rejects private records, including older restricted recipes without a flag (15.269797ms)
+✔ examples rejects private records, including older restricted recipes without a flag (1.478488ms)
+✔ private saves still import in their workspace, and legacy day saves still open (138.225947ms)
+✔ a second book keeps its own numbers without displacing a built-in reference (6.682029ms)
+✔ an imported photo cannot persist as a built-in by copying its title, filename or recipe (2.50837ms)
+✔ a manual draft keeps the implicit lens without matching the published sample or its seed (537.932242ms)
+✔ an explicitly chosen lens always wins and a book number cannot supply a camera (44.546664ms)
+✔ changing a garment after punctuation keeps the original orbit, and restoring the source can match again (101.046572ms)
+✔ partial templates preserve the sample lens, hand-picked framing and comparison target across saves (338.966461ms)
+✔ persisting the same action cannot mark a draft or result as a pose edit (172.644407ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2631.860733

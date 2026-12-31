@@ -1,0 +1,17 @@
+{
+  "external": [],
+  "errors": [],
+  "webgl": true,
+  "snapshots": {
+    "001-glb": "工程夹具 · 非写实 · 拖动旋转"
+  },
+  "checks": [
+    "no context or GLB loaded on startup",
+    "genuine GLB in main view",
+    "all contexts released on unload"
+  ],
+  "browser": "156.0.8078.79",
+  "engine": "chromium",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "pass": true
+}

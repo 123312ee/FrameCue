@@ -1,0 +1,7 @@
+ok broken embedded texture rejected and URLs revoked
+ok replacing a plan while GLB loads does not restore the stale model
+ok unsupported look and undo restore the same local avatar
+ok simulated OUT_OF_MEMORY falls back and releases the WebGL context
+ok embedded PNG decoded locally and object URLs released
+ok all contexts released on unload
+ok no model stored or carried into private workspace

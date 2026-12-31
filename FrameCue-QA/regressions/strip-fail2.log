@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "$PROJECT/tests/fitting-controls.py", line 394, in <module>
+    fun(b)
+  File "$PROJECT/tests/fitting-controls.py", line 142, in strip
+    assert p.evaluate("firstThumbnail.isConnected")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,8 @@
+extracted verified source ZIP, 778 files, no git metadata, dependencies or build products 449
+npm ci --offline --no-audit --no-fund OK 303
+npm run check OK 47
+npm run format:check OK 45
+no changes to any supplied source file
+all 363 static entries in Windows archive match this build, including 24 complete sets
+all 171 upgrade entries reconstructed byte-for-byte from the extracted code
+Source ZIP clean install, format, tests, build and both Windows static payloads validated.

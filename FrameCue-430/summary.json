@@ -1,0 +1,67 @@
+{
+  "core": {
+    "total": 9,
+    "seconds": 4547.3,
+    "median_s": 523.35,
+    "valid": 107,
+    "aligned": 105,
+    "bouquets": 4,
+    "orangeWhite": 0
+  },
+  "total": {
+    "total": 15,
+    "seconds": 5683.96,
+    "median_s": 287.57,
+    "valid": 179,
+    "aligned": 174,
+    "bouquets": 8,
+    "orangeWhite": 1
+  },
+  "arms": {
+    "A": {
+      "total": 3,
+      "seconds": 1853.55,
+      "median_s": 572.32,
+      "valid": 36,
+      "aligned": 35,
+      "bouquets": 1,
+      "orangeWhite": 0
+    },
+    "B": {
+      "total": 3,
+      "seconds": 1388.87,
+      "median_s": 410.57,
+      "valid": 36,
+      "aligned": 36,
+      "bouquets": 1,
+      "orangeWhite": 0
+    },
+    "C": {
+      "total": 3,
+      "seconds": 1304.88,
+      "median_s": 523.35,
+      "valid": 35,
+      "aligned": 34,
+      "bouquets": 2,
+      "orangeWhite": 0
+    },
+    "D": {
+      "total": 3,
+      "seconds": 575.34,
+      "median_s": 177.09,
+      "valid": 36,
+      "aligned": 36,
+      "bouquets": 1,
+      "orangeWhite": 0
+    },
+    "E": {
+      "total": 3,
+      "seconds": 561.32,
+      "median_s": 183.83,
+      "valid": 36,
+      "aligned": 33,
+      "bouquets": 3,
+      "orangeWhite": 1
+    }
+  }
+}

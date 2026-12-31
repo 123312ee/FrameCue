@@ -1,0 +1,22 @@
+✔ accept a documented birth year without inventing a precise age (1.74118ms)
+✔ reject missing evidence, unsupported ages and fractional exact ages (4.683658ms)
+✔ year-only photographs require both bounds to agree with the recorded ages (2.592935ms)
+✔ Fortepan credits require one archive number, the original file and the full attribution (1.423913ms)
+✔ local matte edits keep the exact whole-canvas pixel grid including corners (110.961282ms)
+✔ a reviewed patch may use a second model only on the same source canvas (48.496764ms)
+✔ a light photographer signature can be retained without restoring the entire background (21.112639ms)
+✔ dark ink retains neutral signature pixels but leaves nearby coloured surfaces untouched (11.599478ms)
+✔ gold detail recovery is local, source-bound and never recolours the original (38.617726ms)
+✔ thin bright strings leave the court and broad markings transparent (72.300449ms)
+✔ a reviewed sheer region can retain translucent fabric without painting over it (89.729472ms)
+✔ green recovery distinguishes mesh from equally bright neutral pixels (11.390408ms)
+✔ window plus all 4 view rotations round-trip to full displayed pixels (2.093659ms)
+✔ detection cache entries are bound to the photograph and the exact displayed window (4.192331ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 561.497333

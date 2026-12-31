@@ -1,0 +1,12 @@
+18:02:01 start fmt-finalV
+18:02:07 fmt-finalV exit=0
+18:02:07 start infra-finalV
+18:02:08 infra-finalV exit=0
+18:02:08 start portrait-finalV
+18:02:08 portrait-finalV exit=0
+18:02:08 start text-confirmV
+18:02:10 text-confirmV exit=0
+18:02:10 start pose-confirmV
+18:02:13 pose-confirmV exit=0
+18:02:13 start fixture-confirmV
+18:02:13 fixture-confirmV exit=0

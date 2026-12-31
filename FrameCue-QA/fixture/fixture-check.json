@@ -1,0 +1,47 @@
+{
+  "bytes": 272304,
+  "sha256": "0bce916c97aa1fe3639254c5772bec11b0aa22ee73dbd16f4119d2cd326786e1",
+  "joints": 53,
+  "meshes": 12,
+  "materials": 12,
+  "accessors": 65,
+  "vertices": 3645,
+  "triangles": 7092,
+  "blendedVertices": 1418,
+  "blink": [
+    [
+      "Body",
+      "Left",
+      42
+    ],
+    [
+      "Body",
+      "Right",
+      42
+    ],
+    [
+      "Hair",
+      "Left",
+      42
+    ],
+    [
+      "Hair",
+      "Right",
+      42
+    ]
+  ],
+  "bindMaxM": 3.337860099428269e-08,
+  "skinAtRestMaxM": 4.553794852313331e-08,
+  "boundsM": [
+    [
+      -0.8569999933242798,
+      0.0,
+      -0.1469999998807907
+    ],
+    [
+      0.8569999933242798,
+      1.753000020980835,
+      0.1979999989271164
+    ]
+  ]
+}

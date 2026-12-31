@@ -1,0 +1,1171 @@
+{
+  "source": "src/library.ts catalog().recipeBook[0] / src/engine.ts fromPreset(0)",
+  "baseline": "001 · 橘红针织 × 迎风拢发",
+  "cast": {
+    "subject": "一位 22 岁的亚洲成年女性",
+    "face": {
+      "id": "BF0",
+      "kind": "face",
+      "base": 0,
+      "name": "清亮杏眼"
+    },
+    "hair": {
+      "id": "BH0",
+      "kind": "hair",
+      "base": 0,
+      "name": "栗棕短发"
+    },
+    "build": {
+      "index": 0,
+      "name": "自然匀称"
+    },
+    "mood": {
+      "index": 0,
+      "name": "浅笑"
+    },
+    "scene": {
+      "id": "BS0",
+      "kind": "scene",
+      "base": 0,
+      "name": "晴日海岸"
+    },
+    "style": 0,
+    "ratioIndex": 0,
+    "ratio": "3:4",
+    "frame": 0,
+    "angle": 0
+  },
+  "outfits": {
+    "A": {
+      "reference": "BW0",
+      "pieces": {
+        "top": {
+          "id": "t01",
+          "name": "圆领背心",
+          "color": "#f3e7ce",
+          "shade": "象牙白",
+          "material": "cotton",
+          "materialName": "精梳棉",
+          "detail": "宽肩带顺着肩线，领缘有一圈双针线"
+        },
+        "bottom": {
+          "id": "b01",
+          "name": "高腰直筒牛仔裤",
+          "color": "#729dc0",
+          "shade": "水洗蓝",
+          "material": "denim",
+          "materialName": "牛仔布",
+          "detail": "窄腰带穿过五个袢，裤口轻叠在鞋面"
+        },
+        "outer": {
+          "id": "o01",
+          "name": "短款开衫",
+          "color": "#ee6047",
+          "shade": "珊瑚橘",
+          "material": "rib",
+          "materialName": "罗纹针织",
+          "detail": "棕色圆扣，门襟下缘收在腰上"
+        }
+      }
+    },
+    "B": {
+      "reference": "BW0 → 自选单品",
+      "pieces": {
+        "top": {
+          "id": "t42",
+          "name": "落肩短袖",
+          "color": "#7a8187",
+          "shade": "岩灰",
+          "material": "cotton",
+          "materialName": "精梳棉",
+          "detail": "宽袖落至肘上，领后有半月贴布"
+        },
+        "bottom": {
+          "id": "b01",
+          "name": "高腰直筒牛仔裤",
+          "color": "#729dc0",
+          "shade": "水洗蓝",
+          "material": "denim",
+          "materialName": "牛仔布",
+          "detail": "窄腰带穿过五个袢，裤口轻叠在鞋面"
+        }
+      }
+    },
+    "C": {
+      "reference": "BW0 → 自选单品",
+      "pieces": {
+        "top": {
+          "id": "t167",
+          "name": "宽尖领复古衫",
+          "color": "#782435",
+          "shade": "酒红",
+          "material": "satin",
+          "materialName": "缎面",
+          "detail": "夸张长领尖延至锁骨，袖口收紧"
+        },
+        "bottom": {
+          "id": "b01",
+          "name": "高腰直筒牛仔裤",
+          "color": "#729dc0",
+          "shade": "水洗蓝",
+          "material": "denim",
+          "materialName": "牛仔布",
+          "detail": "窄腰带穿过五个袢，裤口轻叠在鞋面"
+        }
+      }
+    }
+  },
+  "actions": {
+    "AA01": {
+      "name": "安静候场",
+      "parts": {
+        "head": 0,
+        "torso": 0,
+        "left": 0,
+        "right": 0,
+        "legs": 0,
+        "prop": 0
+      },
+      "poseCode": "FC2-AA01",
+      "rig": {
+        "version": 1,
+        "body": {
+          "yaw": 4,
+          "roll": 1
+        },
+        "face": {
+          "yaw": -5,
+          "tilt": 2,
+          "roll": -2
+        },
+        "rightLeg": {
+          "dx": 1,
+          "yaw": 4
+        },
+        "leftLeg": {
+          "dx": -9,
+          "yaw": -4
+        },
+        "rightArm": {
+          "dx": -0.82,
+          "dy": 2.02,
+          "dz": 2.06,
+          "thumb": 24,
+          "index": 14,
+          "middle": 18,
+          "ring": 26,
+          "little": 35,
+          "splay": -1,
+          "thumbYaw": 3,
+          "opposition": 4
+        },
+        "leftArm": {
+          "dx": 1.8,
+          "dy": 0.96,
+          "dz": -3.13,
+          "thumb": 27,
+          "index": 5,
+          "middle": 6,
+          "ring": 8,
+          "little": 10,
+          "splay": -3,
+          "thumbYaw": 11,
+          "opposition": 1
+        }
+      },
+      "cue": "站立。双眼直视镜头。人物右肘弯曲约43°，人物右手与胯同高，掌心向内，指尖依次自然微屈，手腕在画面左侧。人物左肘弯曲约37°，人物左手与胯同高，掌心向内，指尖并拢，手腕在画面右侧。"
+    },
+    "BM00": {
+      "name": "迎风拢发",
+      "parts": {
+        "head": 1,
+        "torso": 1,
+        "left": 2,
+        "right": 1,
+        "legs": 0,
+        "prop": 0
+      },
+      "poseCode": "BM00",
+      "rig": null,
+      "cue": "头略偏向一肩，看向镜头，上身微侧，一侧肩膀更靠近镜头，画面左侧手指探入衣袋，拇指留在袋口，画面右侧的手轻拢耳边碎发，手肘向外。"
+    },
+    "BM08": {
+      "name": "回身侧望",
+      "parts": {
+        "head": 5,
+        "torso": 5,
+        "left": 0,
+        "right": 13,
+        "legs": 0,
+        "prop": 0
+      },
+      "poseCode": "BM08",
+      "rig": null,
+      "cue": "头部转回，视线越过肩侧看向镜头，上身向远处转去，肩线与镜头形成斜角，画面左侧手臂放松下垂，手指略弯，画面右侧一手伸向对侧肩头，指尖触及衣料。"
+    }
+  },
+  "lights": {
+    "L0": {
+      "index": 0,
+      "name": "晴日侧光",
+      "zh": "左上方的日光勾亮发梢，阴影里仍保留织物细节",
+      "en": "sunlight from the upper left edging the hair, detailed fabric in the shadows"
+    },
+    "L4": {
+      "index": 4,
+      "name": "薄云漫射",
+      "zh": "云层过滤日光，脸部均匀柔和，材质纹理分明",
+      "en": "diffuse overcast daylight, even soft skin tones and clear texture"
+    }
+  },
+  "notes": [
+    "方案 ID 为本轮对照键，不占用目录编号。",
+    "projectedBody 是程序化构图测量，坐标为画布左上角起的 x、y 像素及可见性。未调用生成模型。",
+    "保持原套时保留没有 closet 的 #001，另两套单独 changeCloset，b01 不变。",
+    "动作按人物自身左右标注。BM00 和 BM08 使用 applyPose，AA01 需完整 rig 与 custom.pose。",
+    "逐条导出并用 readSaved 重开，核对服装和动作。每个动作下 body2dSha256 唯一值数见 uniqueByAction。"
+  ],
+  "uniqueByAction": {
+    "AA01": 1,
+    "BM00": 1,
+    "BM08": 1
+  },
+  "combinations": [
+    {
+      "key": "001-A-AA01-L0",
+      "look": "A",
+      "action": "AA01",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-A-AA01-L4",
+      "look": "A",
+      "action": "AA01",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-A-BM00-L0",
+      "look": "A",
+      "action": "BM00",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": true,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-A-BM00-L4",
+      "look": "A",
+      "action": "BM00",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-A-BM08-L0",
+      "look": "A",
+      "action": "BM08",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-A-BM08-L4",
+      "look": "A",
+      "action": "BM08",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-AA01-L0",
+      "look": "B",
+      "action": "AA01",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-AA01-L4",
+      "look": "B",
+      "action": "AA01",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-BM00-L0",
+      "look": "B",
+      "action": "BM00",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-BM00-L4",
+      "look": "B",
+      "action": "BM00",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-BM08-L0",
+      "look": "B",
+      "action": "BM08",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-B-BM08-L4",
+      "look": "B",
+      "action": "BM08",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-AA01-L0",
+      "look": "C",
+      "action": "AA01",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-AA01-L4",
+      "look": "C",
+      "action": "AA01",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 4,
+        "visibleJoints": 8,
+        "body2dSha256": "e55c2265fa0984245e9bf31d74f60b99be7e2a4629d6c2efd38afb3cd5045481",
+        "xy": {
+          "Rshoulder": [
+            204.4,
+            412.46,
+            1
+          ],
+          "Relbow": [
+            117.59,
+            704.5,
+            1
+          ],
+          "Rwrist": [
+            123.52,
+            964.21,
+            1
+          ],
+          "Lshoulder": [
+            573.07,
+            420.14,
+            1
+          ],
+          "Lelbow": [
+            635.21,
+            707.68,
+            1
+          ],
+          "Lwrist": [
+            644.15,
+            975.65,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-BM00-L0",
+      "look": "C",
+      "action": "BM00",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-BM00-L4",
+      "look": "C",
+      "action": "BM00",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 21,
+        "visibleJoints": 8,
+        "body2dSha256": "4f15b01f6b47130be59efbcd5f982a507cdfe8d8f03717e612bbba182544456d",
+        "xy": {
+          "Rshoulder": [
+            206.02,
+            433.92,
+            1
+          ],
+          "Relbow": [
+            27.04,
+            706.47,
+            1
+          ],
+          "Rwrist": [
+            275.31,
+            844.52,
+            1
+          ],
+          "Lshoulder": [
+            562.97,
+            419.99,
+            1
+          ],
+          "Lelbow": [
+            752.22,
+            339.4,
+            1
+          ],
+          "Lwrist": [
+            499.75,
+            279.96,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-BM08-L0",
+      "look": "C",
+      "action": "BM08",
+      "light": 0,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    },
+    {
+      "key": "001-C-BM08-L4",
+      "look": "C",
+      "action": "BM08",
+      "light": 4,
+      "recipeRoundTrip": "passed",
+      "sampleMatch": false,
+      "projectedBody": {
+        "canvas": [
+          768,
+          1024
+        ],
+        "yaw": 0,
+        "pitch": 5,
+        "bodyYaw": 49,
+        "visibleJoints": 8,
+        "body2dSha256": "d4c9769d5998afbd38a10ca7f445e1710257ecc818da8df7ce7dfa157b6c586a",
+        "xy": {
+          "Rshoulder": [
+            274.04,
+            396.21,
+            1
+          ],
+          "Relbow": [
+            177.02,
+            697.56,
+            1
+          ],
+          "Rwrist": [
+            232.73,
+            974.84,
+            1
+          ],
+          "Lshoulder": [
+            508.46,
+            414.9,
+            1
+          ],
+          "Lelbow": [
+            649.51,
+            592.94,
+            1
+          ],
+          "Lwrist": [
+            443.54,
+            430.13,
+            1
+          ]
+        }
+      },
+      "realisticStatus": "写实样例待验"
+    }
+  ]
+}

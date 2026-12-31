@@ -1,0 +1,7 @@
+ok template-edit-reference-undo-redo-save
+ok same editor no-op retains exact manual text
+ok correct thumbnail, offline, camera and lock
+ok shared wardrobe logic 270+54 and private boundary
+ok borrow-movement-keeps-lens-and-comparison
+ok 413-borrow-outfit-locked-pose-implicit-lens
+ok 18 exported, imported, backed up and reopened, final outfit and light retained
