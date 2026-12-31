@@ -4,7 +4,15 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { addLink, menu, missingFiles, modelCheck, portraitCount, report } from '../desktop/setup.mjs'
+import {
+  addLink,
+  menu,
+  missingFiles,
+  modelCheck,
+  portraitCount,
+  report,
+  syncPhotos,
+} from '../desktop/setup.mjs'
 
 const hash = (data) => createHash('sha256').update(data).digest('hex')
 async function put(path, data) {
@@ -62,6 +70,46 @@ test('model plans require a deliberate confirmation and never treat an absent ex
   await put(join(dir, rows[1].path), data)
   assert.equal((await modelCheck(dir, rows, 'download-writer')).size, 0)
   assert.equal((await modelCheck(dir, rows, 'download')).size, 64)
+})
+test('the photo menu never fetches on cancel or accepts arbitrary URLs or paths', async (t) => {
+  const dir = await fixture(t)
+  const { select } = await import('../tools/portraits/download.mjs')
+  const client = { select, download: () => assert.fail('unexpected download') }
+  for (const value of ['all', '001，002', 'https://example.invalid', '..', '000 / 001', '']) {
+    const inputs = [value, 'n']
+    assert.equal(await syncPhotos(async () => inputs.shift(), ignore, dir, client), undefined)
+  }
+  assert.equal(await choose(dir, '8', '', '1'), 'studio')
+})
+test('official photo packs keep their install location, skip duplicates and report retry numbers', async (t) => {
+  const dir = await fixture(t)
+  const { select } = await import('../tools/portraits/download.mjs')
+  const seen = []
+  const client = {
+    select,
+    async download(pack, dest) {
+      assert.equal(dest, join(dir, 'service/dist/assets/portraits'))
+      seen.push(pack.tag)
+      if (pack.tag.endsWith('001')) throw Error('unavailable')
+      return { added: 1, repaired: 2, files: 7 }
+    },
+  }
+  const inputs = ['000 001，001,002', 'y']
+  assert.deepEqual(await syncPhotos(async () => inputs.shift(), ignore, dir, client), {
+    added: 2,
+    repaired: 4,
+    failed: ['001'],
+  })
+  assert.deepEqual(seen, ['portrait-pack-000', 'portrait-pack-001', 'portrait-pack-002'])
+  client.download = async () => {
+    throw Object.assign(Error('disk'), { code: 'ENOSPC' })
+  }
+  inputs.push('000 001 002', 'Y')
+  assert.deepEqual((await syncPhotos(async () => inputs.shift(), ignore, dir, client)).failed, [
+    '000',
+    '001',
+    '002',
+  ])
 })
 test('photo check detects altered bytes, repeated IDs and a missing file', async (t) => {
   const dir = await fixture(t)

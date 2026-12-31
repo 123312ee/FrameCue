@@ -73,6 +73,27 @@ def command(root, name, action, pause=False):
     (root / (name + ".cmd")).write_bytes("\r\n".join(lines).encode("ascii"))
 
 
+def add_portrait_downloader(service):
+    """Ship only the existing verified pack client and its pinned dependencies."""
+    photo = service / "tools/portraits"
+    photo.mkdir(parents=True, exist_ok=True)
+    for name in ("install.mjs", "distribute.mjs", "selection.json", "packs.json", "picks.json", "review.json"):
+        copyfile(ROOT / "tools/portraits" / name, photo / name)
+    # Keep the portable directory independent of a local Node installation.
+    # The fflate MIT notice also ships in service/dist/licenses/Fflate.txt.
+    client = (ROOT / "tools/portraits/download.mjs").read_text("utf8")
+    dependency = "from 'fflate'"
+    if client.count(dependency) != 1:
+        raise ValueError("Check portrait downloader dependencies")
+    (photo / "download.mjs").write_text(
+        client.replace(dependency, "from './fflate.mjs'"), encoding="utf8", newline="\n"
+    )
+    copyfile(ROOT / "node_modules/fflate/esm/index.mjs", photo / "fflate.mjs")
+    (service / "src").mkdir(exist_ok=True)
+    for name in ("portrait-search.mjs", "portrait-collections.json", "portrait-lineup.json"):
+        copyfile(ROOT / "src" / name, service / "src" / name)
+
+
 def assemble(src, dest):
     data = json.loads((ROOT / "desktop/binaries.json").read_text("utf8"))
     deps = {meta["kind"]: meta for meta in data}
@@ -98,6 +119,7 @@ def assemble(src, dest):
     tools = service / "tools"
     for path in [license_dir, writer, tools, service / "renderer"]:
         path.mkdir(parents=True)
+    add_portrait_downloader(service)
     for file in ["components.mjs", "launch.mjs", "binaries.json", "setup.mjs", "FrameCue.cmd", "README-Windows.md"]:
         copyfile(ROOT / "desktop" / file, dest / file)
     for file in notices:

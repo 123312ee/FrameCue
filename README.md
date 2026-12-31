@@ -8,7 +8,7 @@
 
 ## 下载试装版和配套素材
 
-第一次使用 Windows，先下载[便携工作台 ZIP](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)，把整个文件夹解压到短路径，双击 `Start.cmd`。需要桌面快捷方式时，双击 `FrameCue.cmd` 后选 2。工作台编辑和预览无需账号或绘图模型。
+第一次使用 Windows，先下载[便携工作台 ZIP](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)，把整个文件夹解压到短路径，双击 `Start.cmd`。需要桌面快捷方式时，双击 `FrameCue.cmd` 后选 2。成年用户可选 8，输入 `all` 并确认，按分包补齐本机写真。工作台编辑和预览无需账号或绘图模型。
 
 | 用途 | 下载 | 打开方式 |
 | --- | --- | --- |

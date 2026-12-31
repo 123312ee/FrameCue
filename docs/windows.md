@@ -8,6 +8,8 @@
 
 [Windows 便携包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/windows-fitting)解压后直接双击 `Start.cmd`。首次安装可另选 `FrameCue.cmd`，在菜单中选 2 创建桌面快捷方式，选 3 核对照片、程序、可选模型和显存。保持文件夹原位，已有同名快捷方式会保留。无需管理员权限。模型只在主动选择下载并确认后获取。
 
+满 18 岁可选 8 补齐公开写真。输入 `001 002` 按编号选择，或输入 `all` 取回全部 57 包，确认后才下载。完整的 834 组含便携版内置的 24 组。建议预留 12 GiB。重试时输入失败编号，已有文件只校验、不覆盖。完成后选 1 打开「成人专区 → 真人动作参考」。
+
 已有 2.0 也可以选择[并行升级包](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/upgrade-fitting)。[浏览器离线版](https://codeload.github.com/123312ee/FrameCue/zip/refs/heads/dist/offline-fitting)保留 `FrameCue-data` 目录并双击 `FrameCue.html`。浏览器版不含 Windows 启动器。
 
 ## 在 2.0 旁边安装
