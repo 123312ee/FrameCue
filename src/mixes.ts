@@ -12,7 +12,6 @@ import {
   type ClosetSlot,
   type Piece,
 } from './closet.ts'
-import { isEveningId } from './closet-catalog.ts'
 import { applyRigPreset, eveningPoses, rigPresets } from './rig-presets.ts'
 import { catalog } from './library.ts'
 import { placeEntries } from './places.ts'
@@ -37,12 +36,7 @@ export type Target = 'all' | RigPart | RigPart[]
 export function targetLabel(t: Target) {
   return t === 'all' ? '全身' : (Array.isArray(t) ? t : [t]).map((k) => regionNames[k]).join('、')
 }
-export function restricted(r: Recipe) {
-  return (
-    !!r.custom.pose?.code.startsWith('FC2-E') ||
-    Object.values(r.closet?.pieces ?? {}).some((p) => isEveningId(p?.id))
-  )
-}
+export { restricted } from './recipe-scope.ts'
 
 // Pose offsets refer to different neutral stances. Transfer a limb in its
 // shoulder/hip frame, then solve its elbow/knee around the new reach axis.

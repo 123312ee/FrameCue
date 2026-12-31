@@ -380,6 +380,8 @@ export function articulated(
   originalHand: (a: Arm) => string,
   location: (x: number) => string,
   viewer?: V,
+  describedContact = false,
+  hidden: boolean[] = [],
 ) {
   const zh = lang === 'zh',
     tags = lang === 'sd'
@@ -388,7 +390,7 @@ export function articulated(
     if (list.length) sections.push(list.join(zh ? '，' : ', '))
   }
   append(axial(r, p, zh))
-  if (p[14].v || p[15].v)
+  if (!describedContact && (p[14].v || p[15].v))
     append(gaze(r, zh, recipe.custom.pose?.view === 'closed' && !recipe.custom.pose.headEdited, viewer))
   for (const [i, a] of r.arms.entries()) {
     const shoulder = p[2 + i * 3],
@@ -425,13 +427,19 @@ export function articulated(
         ((r.edits?.leftLeg || r.edits?.rightLeg) && [11, 7].includes(a.hand))
       )
       const text = moving ? describeHand(r, a, zh) : originalHand(a)
-      words.push(places(zh, i, '手', 'hand') + text)
+      if (!describedContact)
+        words.push(
+          places(zh, i, '手', 'hand') +
+            text +
+            (hidden[i] ? (zh ? '，掌心受遮挡' : ' with palm occluded') : '') +
+            (tags && !moving ? ' at ' + location(wrist.x) : ''),
+        )
       if (!tags) words.push(zh ? '手腕在' + location(wrist.x) : 'wrist at ' + location(wrist.x))
     }
     append(words)
   }
   if (r.study) {
-    if (!r.studyHidden) sections.push(zh ? r.study.name : r.study.en)
+    if (!r.studyHidden && !describedContact) sections.push(zh ? r.study.name : r.study.en)
   } else if (recipe.parts.prop && (p[4].v || p[7].v) && (r.contact !== 'vase' || recipe.propName))
     sections.push(recipe.propName || props[recipe.parts.prop][zh ? 'zh' : 'en'])
   for (const [i, l] of r.legs.entries()) {

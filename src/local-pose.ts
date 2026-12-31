@@ -4,12 +4,15 @@ import { checkedBrief, photoControl } from './portrait-brief.ts'
 import { renderSkeleton, type PoseDocument } from './skeleton.ts'
 import { matchingTemplateTags } from './template-kit.ts'
 import type { Pack } from './packs.ts'
+import type { Shot } from './stage.ts'
+import { direction } from './direction.ts'
 
 export type PoseGuide = { map: PoseDocument; prompt: string; credit: string }
 
 export type GalleryTransfer = {
   guide: PoseGuide
   preview: HTMLImageElement | null
+  template?: { id: string; work: Shot }
   current: () => boolean
   back: () => void
 }
@@ -57,13 +60,16 @@ export function fitGuide(map: PoseDocument, width: number, height: number) {
   ctx.drawImage(renderSkeleton(map), x, y, w, h)
   return canvas
 }
-export function checkGuideModel(name: string) {
-  if (
-    !name ||
-    /depth|canny|lineart|line_art|scribble|normalbae|softedge|inpaint|qr_code|tile[_-]|ip[-_]?adapter/i.test(
+export function possiblePoseModel(name: string) {
+  return (
+    !!name &&
+    !/depth|canny|lineart|line_art|scribble|normalbae|softedge|inpaint|qr_code|tile[_-]|ip[-_]?adapter/i.test(
       name,
     )
   )
+}
+export function checkGuideModel(name: string) {
+  if (!possiblePoseModel(name))
     throw Error('姿态包需要匹配的 OpenPose 控制模型。请在「姿势控制」中选择，或移除姿态包。')
 }
 
@@ -311,7 +317,10 @@ export function bindPoseGuide(
   const at = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!
   const pick = (name: string) => at<HTMLSelectElement>('[data-key="' + name + '"]')
   const input = at<HTMLInputElement>('#guideFile'),
-    pos = at<HTMLTextAreaElement>('#pos')
+    pos = at<HTMLTextAreaElement>('#pos'),
+    neg = at<HTMLTextAreaElement>('#neg')
+  const defaults = { positive: pos.value, negative: neg.value }
+  let guideDraft: { positive: string; negative: string; tags?: string } | undefined
   const load = at<HTMLButtonElement>('#guideLoad'),
     status = at('#guideStatus'),
     alt = at('#guideInfo')
@@ -391,6 +400,8 @@ export function bindPoseGuide(
       show(photo, '原片 · 仅供对照')
     }
     show(preview, '发送给模型的骨架')
+    const template = ref === gallery?.guide ? gallery.template : undefined
+    const oldNegative = neg.value
     const old = [source.value, guide.value, control.value, pos.value, pick('checkpoint').value]
     restore = () => {
       cancel?.abort()
@@ -400,6 +411,8 @@ export function bindPoseGuide(
       control.value = pick('checkpoint').value === old[4] ? old[2] : defaultModel()
       source.disabled = guide.disabled = false
       pos.value = old[3]
+      if (template) neg.value = oldNegative
+      guideDraft = undefined
       labels(nominal)
       load.hidden = false
       alt.hidden = true
@@ -428,6 +441,9 @@ export function bindPoseGuide(
     source.disabled = guide.disabled = true
     control.value = defaultModel() || control.value
     pos.value = ref.prompt
+    // A direct template trial must not send the studio's manual negative prompt.
+    if (template) neg.value = direction(template.work.recipe, 'sd', false).negative
+    guideDraft = { positive: pos.value, negative: neg.value, tags }
     if (tags) saved = { original: ref.prompt, translated: tags, template: true }
     updateLabel()
     labels(ref.map.canvas_width / ref.map.canvas_height)
@@ -488,6 +504,9 @@ export function bindPoseGuide(
   return () => {
     if (working || convert.disabled) throw Error('请等姿态包或文字处理完毕。')
     if (active) checkGuideModel(control.value)
-    return active
+    const draft = guideDraft ?? defaults
+    const promptEdited =
+      neg.value !== draft.negative || (pos.value !== draft.positive && pos.value !== guideDraft?.tags)
+    return { ref: active, promptEdited }
   }
 }

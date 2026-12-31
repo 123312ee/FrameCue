@@ -4,7 +4,7 @@ import { fields, ratios } from './catalog.ts'
 import { studyItem } from './study-props.ts'
 import { catalog } from './library.ts'
 import { placeEntries } from './places.ts'
-import { selectEntry } from './packs.ts'
+import { selectEntry, type Pack } from './packs.ts'
 import {
   castFor,
   casts,
@@ -16,13 +16,14 @@ import {
   useCast,
 } from './phone.ts'
 import { fromPreset, change, type Recipe } from './engine.ts'
-import { eveningPoses, rigPresets, applyRigPreset } from './rig-presets.ts'
+import { eveningPoses, rigPresets, applyRigPreset, photoMotion } from './rig-presets.ts'
 import { hasLockedAnkle } from './rig-edits.ts'
 import { designsById, slotNames } from './closet-catalog.ts'
 import { changeCloset, emptyCloset, pieceFor } from './closet.ts'
 import { colorName, fabric } from './closet-materials.ts'
 import { respectPins, type Locks, type Zone } from './mixes.ts'
-import { type Shot } from './stage.ts'
+import { inheritedLens, savedCamera, type Shot } from './stage.ts'
+import { templateTurn } from './template-turn.ts'
 
 // style, lens, focus, palette, fill, aspect. Variants are dress and camera
 // changes. Their shared pose number is visible even outside the gallery.
@@ -288,7 +289,8 @@ function identity(r: Recipe, c: Template) {
   )
 }
 export type Portion = 'all' | 'pose' | 'outfit' | 'scene'
-export function templateShot(
+// Keep the authored preset available independently of its staged camera.
+export function catalogueShot(
   c: Template,
   shot: Shot = { recipe: { ...fromPreset(0), rich: true } },
   locks: Locks = new Set(),
@@ -342,4 +344,49 @@ export function templateShot(
   delete r.builtInBook
   delete r.edit
   return { recipe: r, orbit: edit('pose') ? undefined : shot.orbit }
+}
+
+// Only a complete, unlocked application of a built-in original owns its
+// camera. The ordinary template path enforces ankle locks and handles all
+// partial borrowing, pinned garments, wardrobe variants and external copies.
+export function templateShot(
+  c: Template,
+  shot?: Shot,
+  locks: Locks = new Set(),
+  part: Portion = 'all',
+  pack?: Pack,
+): Shot {
+  const source = catalogueShot(c, shot, locks, part)
+  // A partial application borrows a selection, not the donor's lens. Keep
+  // the raw card untouched and resolve implicit sample cameras exactly once.
+  if (shot && (part !== 'all' || locks.has('pose'))) {
+    const r = source.recipe
+    r.parts.frame = shot.recipe.parts.frame
+    r.parts.angle = shot.recipe.parts.angle
+    r.ratio = shot.recipe.ratio
+    source.orbit = inheritedLens(shot, r, pack ?? catalog())
+    if (shot.reference) source.reference = shot.reference
+    return source
+  }
+  if (
+    part !== 'all' ||
+    locks.size ||
+    shot?.recipe.closet?.locks.length ||
+    c.variation ||
+    !c.night ||
+    c.cast < 0 ||
+    c.cast > 2 ||
+    templateById(c.id) !== c
+  )
+    return source
+  const turn = templateTurn(source.recipe, c.pose.id)
+  if (!turn) return source
+  const { recipe, view } = turn
+  // Preserve the named source and authored cues in portable files. The
+  // preset's generated fallback describes its old, front-facing joints.
+  const pose = recipe.custom.pose
+  const zh = photoMotion(source.recipe, 'zh')?.text
+  const en = photoMotion(source.recipe, 'en')?.text
+  if (pose && zh && en) recipe.custom = { ...recipe.custom, pose: { ...pose, zh, en, bodyEn: en } }
+  return { recipe, orbit: savedCamera(recipe, view) }
 }

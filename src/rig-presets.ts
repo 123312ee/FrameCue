@@ -8,6 +8,7 @@ import type { Recipe, Custom, Language } from './engine.ts'
 import { axes, apply } from './rig-vectors.ts'
 import {
   sections,
+  mirrorEdits,
   dials,
   readRigEdits,
   requireFreeAnkles,
@@ -16,8 +17,10 @@ import {
 } from './rig-edits.ts'
 import { handPresets } from './rig-hand-presets.ts'
 import { editedMotion } from './rig-motion.ts'
-import { studyItem } from './study-props.ts'
+import { studyItem, studyProp } from './study-props.ts'
+import type { Point } from './observations.ts'
 import { studyInShot } from './pose3d-still-view.ts'
+import { matchesTemplateTurn, usesTurnCamera } from './template-turn.ts'
 export { handPresets, applyHandPreset, type HandPreset } from './rig-hand-presets.ts'
 
 type Stance = { legs: number; core?: Dials; rightLeg?: Dials; leftLeg?: Dials; mode?: string }
@@ -366,14 +369,85 @@ function contactCue(id: string, r: Recipe, full: boolean): string[] {
   return []
 }
 
+/** The prone reading study has one supporting hand and one page hand.
+ * Cropping, a reversed camera and a reflected body are independent. Only
+ * reuse these contacts if undoing a mirror recovers the original gesture. */
+export function readingMotion(
+  r: Recipe,
+  lang: Language,
+  points?: Point[],
+  hidden = false,
+  occluded: readonly boolean[] = [],
+) {
+  const item = studyProp(r)
+  if (item?.prop !== 5 || hidden) return
+  const pose = eveningPoses.find((p) => p.id === item.id)
+  // 12 is the cheek/chin support selector. The other prone book study
+  // uses both hands on the pages, so its authored pose stays independent.
+  if (!pose?.pose.bodyZh?.startsWith('俯卧') || ![pose.parts.left, pose.parts.right].includes(12)) return
+  const flip = !!r.rig?.mirror
+  const original = flip ? { ...r, rig: mirrorEdits(r.rig) } : r
+  if (
+    !matchesRig(original, pose) ||
+    (['left', 'right', 'legs'] as const).some((k) => r.parts[k] !== pose.parts[k])
+  )
+    return
+  const zh = lang === 'zh'
+  const right = (pose.parts.left === 12) !== flip
+  const chin = right ? 4 : 7
+  const page = right ? 7 : 4
+  const support = zh ? (right ? '右' : '左') : right ? 'right' : 'left'
+  const turning = zh ? (right ? '左' : '右') : right ? 'left' : 'right'
+  const visible = (i: number) => !points || !!points[i].v
+  const full = points ? visible(10) && visible(13) : r.parts.frame === 1
+  const eyes = visible(14) || visible(15)
+  const elbows = visible(3) && visible(6)
+  // These masks are already in anatomical order after reflection. A wrist
+  // outside the frame has no visible contact to qualify.
+  const blockedRight = visible(4) && occluded[0]
+  const blockedLeft = visible(7) && occluded[1]
+  const covered =
+    blockedRight && blockedLeft
+      ? zh
+        ? '双掌受遮挡'
+        : 'both palms occluded'
+      : blockedRight || blockedLeft
+        ? zh
+          ? '人物' + (blockedRight ? '右' : '左') + '掌受遮挡'
+          : (blockedRight ? 'right' : 'left') + ' palm occluded'
+        : ''
+  const units = [
+    zh ? '俯卧' : visible(chin) ? 'prone with chin resting on ' + support + ' palm' : 'prone',
+    zh && visible(chin) && '人物' + support + '掌托住下巴',
+    visible(page) &&
+      (zh
+        ? '人物' + turning + '手指腹轻贴书页，准备翻页'
+        : turning +
+          (lang === 'sd'
+            ? ' fingertips on open book ready to turn page'
+            : ' fingertips touching the open book, ready to turn the page')),
+    covered,
+    eyes && (zh ? '眼睛低垂，视线落在书上' : 'eyes lowered toward book'),
+    elbows && (zh ? '双肘支撑' : 'weight on both elbows'),
+    visible(page) && (zh ? '书本摊开，书脊压出浅痕' : 'book lying flat'),
+    full && (zh ? '双膝向后屈起，双脚放松交叠' : 'bent knees with raised crossed feet'),
+  ]
+  return units.filter(Boolean).join(zh ? '，' : ', ')
+}
+
 // Keep human-authored contact and gaze cues only for the unchanged shot.
 // Modified joints, mirrored figures and tight crops use their live geometry.
-export function photoMotion(r: Recipe, lang: Language) {
+export function photoMotion(r: Recipe, lang: Language, context: 'source' | 'studio' = 'source') {
   const id = r.custom.pose?.code.slice(4) as keyof typeof cues
   if (!Object.hasOwn(cues, id) || r.parts.frame === 3 || r.propName) return
   const pose = eveningPoses.find((p) => p.id === id)!
+  // These original captions describe a back view obtained with a specific
+  // lens. Pose-only borrowing and wardrobe variants use the unturned rig.
+  // Their text must follow that projection, even with an untouched preset.
+  const raw = matchesRig(r, pose)
+  if (raw && context === 'studio' && usesTurnCamera(id)) return
   if (
-    !matchesRig(r, pose) ||
+    (!raw && !matchesTemplateTurn(r, pose)) ||
     r.custom.pose?.name !== pose.name ||
     (['left', 'right', 'legs'] as const).some((k) => r.parts[k] !== pose.parts[k])
   )
@@ -402,6 +476,11 @@ export function photoMotion(r: Recipe, lang: Language) {
       ? [zh, full && lower, detail[0]].filter(Boolean).join('。')
       : lang === 'en'
         ? [en, full && legs, detail[1]].filter(Boolean).join('. ')
-        : [full ? sd : sd.split(', ').slice(0, 2).join(', '), detail[2]].filter(Boolean).join(', ')
+        : [
+            (item && readingMotion(r, lang)) || (full ? sd : sd.split(', ').slice(0, 2).join(', ')),
+            detail[2],
+          ]
+            .filter(Boolean)
+            .join(', ')
   return { text, mirrored }
 }

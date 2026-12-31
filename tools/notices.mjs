@@ -9,6 +9,7 @@ export async function notices() {
         'licenses/Apache-2.0.txt',
         'licenses/Lucide.txt',
         'licenses/Fflate.txt',
+        'licenses/Three.txt',
         'licenses/OpenAI-CLIP.txt',
         'licenses/Scenes.md',
         'licenses/Scenes.json',

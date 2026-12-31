@@ -1,6 +1,8 @@
+import { sameData } from './same-data.ts'
 import { readAccents, sameAccents, type Accents } from './accents.ts'
 import { unzipSync, strFromU8 } from 'fflate'
 import { actionParts, fields, poses, type Part, type Parts } from './catalog.ts'
+import { restricted } from './recipe-scope.ts'
 import {
   readCustom,
   readSaved,
@@ -73,6 +75,13 @@ const integer = (x: unknown, max: number): x is number =>
   typeof x === 'number' && Number.isInteger(x) && x >= 0 && x < max
 const imagePath = /^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(png|webp|jpg|jpeg)$/
 const size = 1024 * 1024
+// A manifest always populates the day catalogue, including its thumbnails
+// and deep links. Check the same boundaries as Studio.open before exposing
+// any rows. Importing Studio or mixes here would make the registry cyclic.
+function checkBookRecord({ private: flagged, recipe }: Saved) {
+  if (flagged || restricted(recipe))
+    throw Error('日常素材包不能包含私房方案。请在成人专区导入方案 JSON。')
+}
 /** Packages contain data, never markup. Images only live in the current tab. */
 export function readPack(data: Uint8Array): Pack {
   const { manifest, files } = extractPack(data)
@@ -213,8 +222,9 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
         const title = clean(ex.title, 36) || '素材示例'
         const [saved] = readSaved({
           format: 'framecue/1',
-          items: [{ title, recipe: ex.recipe, shot: ex.shot }],
+          items: [{ title, recipe: ex.recipe, shot: ex.shot, private: ex.private }],
         })
+        checkBookRecord(saved)
         const sample: Example = { ...saved, photo: visual(ex) }
         // Archive the COCO-18 control used for a past trial. It is never
         // applied to the live preview, other recipes or new random seeds.
@@ -310,6 +320,7 @@ export function readManifest(json: Record<string, any>, files?: Record<string, U
       }
     }
     const recipeBook = json.recipeBook == null ? undefined : readSaved(json.recipeBook)
+    recipeBook?.forEach(checkBookRecord)
     return {
       title: clean(json.title, 60) || '我的图卡',
       entries,
@@ -349,11 +360,11 @@ export function selectEntry(r: Recipe, item: Entry, locks = new Set<Lock>()) {
 function sameSelection(r: Recipe, b: Recipe) {
   return (
     sameAccents(r, b) &&
-    JSON.stringify(r.styling) === JSON.stringify(b.styling) &&
-    JSON.stringify(r.environment) === JSON.stringify(b.environment) &&
-    JSON.stringify(r.closet) === JSON.stringify(b.closet) &&
-    JSON.stringify(r.rig) === JSON.stringify(b.rig) &&
-    JSON.stringify(r.portrait) === JSON.stringify(b.portrait) &&
+    sameData(r.styling, b.styling) &&
+    sameData(r.environment, b.environment) &&
+    sameData(r.closet, b.closet) &&
+    sameData(r.rig, b.rig) &&
+    sameData(r.portrait, b.portrait) &&
     r.ratio === b.ratio &&
     r.custom.pose?.headEdited === b.custom.pose?.headEdited &&
     r.propName === b.propName &&

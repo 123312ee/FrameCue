@@ -18,6 +18,7 @@ import { drapeNotes } from './fabric-guide.ts'
 import { fabricRule } from './wardrobe.ts'
 import { planIntact, currentPlan, hasContact, planNotes } from './plan-card.ts'
 import { orbitFrame, orbitPrompt, type Orbit } from './orbit-shot.ts'
+import { photoBrief, modelTags, manualSection } from './photo-brief.ts'
 
 export function poseName(r: Recipe) {
   const plan = planIntact(r)
@@ -133,8 +134,12 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
     ratio,
     lang,
     positive,
+    get photo() {
+      return photoBrief(source, lang, p, ratio, rear, !!item?.study && !item.studyHidden, orbit)
+    },
     negative: p.negative,
     edited,
+    editedSection: !!source.script && p.blocks.some((_, i) => manualSection(source, lang, p, i)),
     controls,
     material,
     motion,
@@ -163,41 +168,6 @@ export function direction(r: Recipe, lang: Language = 'zh', references = true, o
 
 /** Put clothes and contact cues early in CLIP's first window. Keep edits verbatim. */
 export function localTags(p: ReturnType<typeof direction>) {
-  if (p.lang !== 'sd' || p.edited) return p.positive
-  const tags = (name: string) =>
-    (p.blocks.find((b) => b.name === name)?.text ?? '').split(/,\s*/).filter(Boolean)
-  const [subject, ...traits] = tags('人物')
-  const cloth = tags('服饰').map((tag, i) =>
-    i < 3 && !/[():]/.test(tag) ? '(' + tag + ':' + (i === 0 ? 1.25 : 1.13) + ')' : tag,
-  )
-  const lens = tags('镜头').filter((t) => !/aspect ratio|^solo$|^clean composition$/.test(t))
-  const place = tags('环境'),
-    pose = tags('动作')
-  // Body contacts may use "thumb", "palm" or a prop without ever saying
-  // "hand". Keep the main verb and both sides before the facial details.
-  const contacts = pose.filter((t) =>
-    /\b(hands?|palms?|fingers?|thumb|wrist|holding|pocket|hat|books?|page|curtains?|strap|heels? inside|rail|laces?|towel|cuffs?|microphone|sleeve|skirt|hair|turning|looking back)\b/i.test(
-      t,
-    ),
-  )
-  const cues = [...new Set([pose[0], ...contacts, pose[1]])].filter(Boolean).slice(0, 4)
-  const view = lens.filter((t) =>
-    /\b(rear|behind|side view|profile|full body|to just below|shoulders to|feet to)\b/i.test(t),
-  )
-  const camera = [...new Set([lens[0], ...view])].filter(Boolean)
-  return [
-    subject,
-    ...cloth.slice(0, 3),
-    ...cues,
-    ...camera,
-    ...cloth.slice(3),
-    ...place.slice(0, 2),
-    ...pose.filter((t) => !cues.includes(t)),
-    ...traits,
-    ...place.slice(2),
-    ...lens.filter((t) => !camera.includes(t)),
-    ...tags('补充'),
-  ]
-    .filter(Boolean)
-    .join(', ')
+  if (p.lang !== 'sd' || p.edited || p.editedSection) return p.positive
+  return modelTags(p.blocks, true)
 }

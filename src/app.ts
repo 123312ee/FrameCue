@@ -1,5 +1,18 @@
 import { openPortraits, portraitGesture, portraitAnchor } from './portraits.ts'
-import { preservePlanView } from './shoot-plans.ts'
+import { visibleShots, lookInputs } from './visible-shots.ts'
+import { fittingRoom } from './fitting-room.ts'
+import type { OrbitMeshes } from './sample-view.ts'
+import { makeCompare, focusButtons, stepSelection } from './focus-actions.ts'
+import { anchorFor, differences, editingLens, sourceFor } from './editing-view.ts'
+import {
+  acceptResult,
+  selectedResult,
+  clearResult,
+  resultCanvas,
+  describeResult,
+  selectedAt,
+} from './result-layer.ts'
+import type { GalleryTransfer } from './local-pose.ts'
 import { openPlans, planAnchor, savedPlanArt, showSavedPlans } from './shoot-plan-view.ts'
 import { openGallery } from './template-view.ts'
 import { casts, castFor, isStudy } from './phone.ts'
@@ -27,7 +40,9 @@ import {
   readRecipe,
 } from './engine.ts'
 import { currentCloset, lockSlot, changeCloset, type Piece, type ClosetSlot } from './closet.ts'
-import { slotNames } from './closet-catalog.ts'
+import { slotNames, eveningPieces } from './closet-catalog.ts'
+import { openLookBook } from './capsule-book.ts'
+import { type LookRow, appliedLook } from './capsule-links.ts'
 import { imageDraft } from './generation-draft.ts'
 import {
   imageRoutes,
@@ -89,27 +104,56 @@ let privateSession: Studio | undefined
 let app = regular
 const reference = () => modelAt(photoKey(app.r), app.night)
 function defaultReference(ref = reference()) {
-  return ref && !mismatchedReference(photoKey(app.r), ref) ? 'cut' : 'model'
+  return ref && !ref.approximate && !mismatchedReference(photoKey(app.r), ref) ? 'cut' : 'model'
 }
-const still = () => mode === 'photo' || mode === 'cut'
+const still = () => mode === 'photo' || mode === 'cut' || mode === 'result'
+const comparison = () => (!app.night ? sourceFor(app.work, app.pack) : undefined)
 // A user-selected working view takes precedence over automatic photo previews.
 const workingViews = new WeakMap<Studio, Mode>()
 let scenic = false,
   originalFrame: boolean | undefined
-let mode: Mode | 'cut' = 'photo',
+type DisplayMode = Mode | 'cut' | 'result'
+let mode: DisplayMode = 'photo',
   frame: Frame
 let page: ReturnType<typeof shelf>['rows'] = []
 let editedPiece: (() => Piece) | undefined
+let currentPiece: Piece | undefined
 let mobilePane = 'choose'
 const root = $('#app')
 root.innerHTML =
   '<header id="top"></header><main><aside id="left" class="panel"><nav id="tabs"></nav><div id="shelf"></div></aside><section id="center"><div id="viewbar"></div><div id="mat"><div id="paper"><div id="image"></div><div id="handles"></div><small id="label"></small></div><div id="retouch"></div></div><div id="dock"></div></section><aside id="right" class="panel"></aside></main><nav id="mobile"></nav>'
 const paper = $('#paper')
+const lastTarget = new WeakMap<Studio, string>()
+let returnScroll: { shelf: number; list: number; left: number; page: number } | undefined
+function originalLook() {
+  const source = comparison()
+  if (source)
+    return { draw: source.draw, title: '原参考 · ' + source.title + ' · ' + selectedAt(source.pickedAt) }
+  const m = reference()
+  if (m?.frame && !m.approximate)
+    return {
+      draw: () => drawModel({ ...m, url: m.frame!, original: true }, app.r, app.pack, false),
+      title: '动作参考 · ' + m.name,
+    }
+  return undefined
+}
+const peek = makeCompare(paper, originalLook)
+const fitting = fittingRoom(() => {
+  viewbar()
+  redraw()
+})
+function restoredMode(): DisplayMode {
+  const working = workingViews.get(app)
+  if (working) return working
+  const ref = comparison()
+  return ref && !ref.matched && ref.changes.some((k) => k !== '文稿') ? 'model' : 'photo'
+}
 const brand =
   '<svg class="logo" aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="currentColor"/><path stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 13V9q0-1 1-1h5m6 0h5q1 0 1 1v4M8 21v4q0 1 1 1h5m6 0h5q1 0 1-1v-4"/><circle cx="17" cy="17" r="4" fill="white"/></svg>'
 const modeNames = {
   cut: '模特动作参考',
   photo: '参考样片',
+  result: '生成结果',
   model: '3D 构图',
   bones: '骨架',
   depth: '深度',
@@ -158,10 +202,10 @@ function head() {
     btn('copy', '复制', 'Copy', 'primary')
   root.dataset.pane = mobilePane
 }
-function drawShelf(reset = false) {
+let shelfRender: ReturnType<typeof visibleShots> | undefined
+function drawShelf(reset = false, scroll = reset ? 0 : ($('#grid')?.scrollTop ?? 0)) {
   const s = app.s
   const left = $('#left')
-  const scroll = reset ? 0 : ($('#grid')?.scrollTop ?? 0)
   const focused = $<HTMLInputElement>('#filter')
   const typing = focused && document.activeElement === focused
   const caret = focused?.selectionStart ?? 0
@@ -180,27 +224,43 @@ function drawShelf(reset = false) {
       ),
     )
     .join('')
+  shelfRender?.close()
+  shelfRender = undefined
   $('#shelf').innerHTML = result.content
+  if (page.some((x) => x.capsule) && !root.classList.contains('focus')) {
+    shelfRender = visibleShots($('#grid'), app.pack, 24)
+    shelfRender.show(
+      lookInputs(
+        page.flatMap((c) => (c.capsule ? [c.capsule] : [])),
+        app,
+        248,
+      ),
+    )
+  }
   left.dataset.zone = s.zone
   if (typing && !reset && $('#filter')) {
     const input = $<HTMLInputElement>('#filter')
     input.focus({ preventScroll: true })
     input.setSelectionRange(caret, caret)
   }
-  $('#grid').scrollTop = scroll
+  if (scroll) $('#grid').scrollTop = scroll
 }
 function viewbar() {
   const { r, s } = app
-  const photo = exampleFor(app.work, app.pack)
+  const source = comparison()
+  const result = selectedResult(app)
+  const photo = source || exampleFor(app.work, app.pack)
   const person = reference()
+  if (mode === 'result' && !result) mode = 'model'
   if (mode === 'photo' && !photo) mode = defaultReference(person)
   if (mode === 'cut' && !person) mode = photo ? 'photo' : 'model'
   const modes = {
-    ...(photo && { photo: '样片' }),
+    ...(photo && { photo: '原参考' }),
     ...(person && { cut: '模特' }),
     model: '3D',
     bones: '骨架',
     depth: '深度',
+    ...(result && { result: '结果' }),
   }
   $('#viewbar').innerHTML =
     '<div class="pair">' +
@@ -225,10 +285,36 @@ function viewbar() {
   paper.style.setProperty('--ar', String(a / b))
   const cut = mode === 'cut' && person
   const raw = cut && cut.frame && (originalFrame ?? cut.prefer)
-  $('#label').innerHTML = cut
-    ? safe(cut.name) + '<span> · ' + (raw ? '原景' : '抠图') + ' · 仅示意动作</span>'
-    : modeNames[mode] + (mode === 'photo' ? '' : ' · ' + (s.showPins ? '拖动关节' : '拖动旋转'))
+  const diff = source?.changes.length ? source.changes.join('、') + '已改' : ''
+  const showingResult = mode === 'result' && result
+  const oldResult = result && !showingResult && describeResult(result, app.work).includes('旧结果')
+  const label = $('#label')
+  const fittingStatus = mode === 'model' && !app.night ? fitting.hint(r) : ''
+  label.textContent = cut
+    ? [cut.name, raw ? '原景' : '抠图', '仅示意动作'].join(' · ')
+    : showingResult
+      ? '生成结果 · ' + describeResult(showingResult, app.work)
+      : mode === 'photo'
+        ? [
+            source?.matched === false ? '原参考' : '参考样片',
+            source?.title.split(' ')[0],
+            diff,
+            source ? '选于 ' + selectedAt(source.pickedAt) : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : [
+            fittingStatus || modeNames[mode],
+            diff || (s.showPins ? '拖动关节' : '拖动旋转'),
+            oldResult ? '成图未更新' : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')
+  label.dataset.view = mode
+  label.title = label.textContent
   $('#retouch').innerHTML =
+    (showingResult ? btn('clearResult', '移出画布', 'X', 'snip') : '') +
+    (source && !showingResult ? btn('referenceInfo', '来源', undefined, 'snip ref-info') : '') +
     (cut && cut.frame ? btn('raw', raw ? '看抠图' : '看原景', undefined, 'snip') : '') +
     (cut && !raw && !cut.original
       ? mini('scenic', scenic ? '切换纯色' : '放入当前场景', 'Image', scenic ? 'on' : '')
@@ -283,33 +369,66 @@ function thumbnails() {
       .join('')
   )
 }
-function dock() {
+let dayStrip: { pack: Studio['pack']; element: HTMLElement } | undefined
+function dock(pos = $('#strip')?.scrollLeft || 0) {
   const cast = app.night ? castFor(photoKey(app.r)) : -1
-  const pos = $('#strip')?.scrollLeft || 0
-  $('#dock').innerHTML =
-    (cast >= 0
-      ? '<div class="cast-bar"><button data-act="templates:cast">' +
-        safe(casts[cast]) +
-        ' · 查看全部</button>' +
-        btn('sameCast', '同人换动作', 'Shuffle', 'plain') +
-        '</div>'
-      : '') +
-    '<div id="strip">' +
-    thumbnails() +
-    '</div><div class="bar">' +
+  const tools =
+    '<div class="bar">' +
     mini('undo', '撤销 Ctrl+Z', 'Undo2', '', app.past.length ? '' : 'disabled') +
     mini('redo', '重做 Ctrl+Y', 'Redo2', '', app.future.length ? '' : 'disabled') +
     '<i></i>' +
     btn('shuffle', '换一套', 'Shuffle', 'subtle') +
     btn('adjust', '调动作', 'Move3D', 'quiet') +
     btn('worn', '改穿搭', 'Shirt', 'quiet') +
-    '</div>'
-  $('#strip').scrollLeft = pos
+    '</div>' +
+    (root.classList.contains('focus') ? focusButtons(app, !!originalLook()) : '')
+  // The day strip depends only on the pack. Keep focus and horizontal scroll
+  // while editing. A private cast, workspace switch or new pack builds its own.
+  if (!app.night && dayStrip?.pack === app.pack && dayStrip.element.isConnected) {
+    const strip = dayStrip.element
+    const preset = matchingPreset(app.r)
+    const example = identifyExample(app.r, app.pack)
+    for (const [i, button] of Array.from(strip.children).entries()) {
+      const active =
+        i < presets.length ? i === preset : app.pack.examples[i - presets.length] === example
+      if (button.getAttribute('aria-pressed') !== String(active))
+        button.setAttribute('aria-pressed', String(active))
+    }
+    while (strip.nextElementSibling) strip.nextElementSibling.remove()
+    strip.insertAdjacentHTML('afterend', tools)
+  } else {
+    $('#dock').innerHTML =
+      (cast >= 0
+        ? '<div class="cast-bar"><button data-act="templates:cast">' +
+          safe(casts[cast]) +
+          ' · 查看全部</button>' +
+          btn('sameCast', '同人换动作', 'Shuffle', 'plain') +
+          '</div>'
+        : '') +
+      '<div id="strip">' +
+      thumbnails() +
+      '</div>' +
+      tools
+    const strip = $('#strip')
+    dayStrip = app.night ? undefined : { pack: app.pack, element: strip }
+    if (pos) strip.scrollLeft = pos
+  }
+  peek.bind(document.querySelector<HTMLButtonElement>('.focus-actions [data-act="peek"]'))
 }
-function promptPane() {
+const photoDrafts = new WeakSet<Studio>()
+function activeDraft(lang: Language) {
+  const draft = frame.text(lang)
+  const brief = photoDrafts.has(app) && lang !== 'sd' && !draft.edited
+  return {
+    positive: brief ? draft.photo : draft.positive,
+    negative: draft.negative,
+    edited: draft.edited,
+    brief,
+  }
+}
+function promptPane(old = $('#promptBody')?.scrollTop || 0) {
   const { r, locks, lang } = app
-  const old = $('#promptBody')?.scrollTop || 0
-  const { positive, negative, edited } = frame.text(lang)
+  const { positive, negative, edited, brief } = activeDraft(lang)
   const parts: Record<Zone, string> = {
     face: option(r, 'face').name + ' · ' + option(r, 'hair').name,
     outfit: option(r, 'outfit').name,
@@ -336,11 +455,12 @@ function promptPane() {
     })
     .join('')
   $('#right').innerHTML =
-    '<div id="selection"><div class="line"><h2>当前搭配</h2>' +
+    '<div id="selection"><div class="line"><h2>当前搭配</h2><div class="pair">' +
+    (!app.night ? btn('fitting', '试装对照', 'Shirt', 'plain') : '') +
     btn('worn', '编辑单品', 'SlidersHorizontal', 'plain') +
-    '</div>' +
+    '</div></div>' +
     line +
-    (r.closet ? garmentStrip(Object.values(r.closet.pieces), true) : '') +
+    garmentStrip(Object.values(currentCloset(r).pieces), true) +
     '</div>' +
     (fixes.length
       ? btn('fixes', fixes.length + ' 项建议 · ' + fixes[0].title, 'CircleHelp', 'fixes')
@@ -351,11 +471,15 @@ function promptPane() {
     '</div></div>' +
     segment('lang', languageNames, lang) +
     '<div class="line status"><small>' +
-    (edited ? '手动稿' : r.rich ? '详细' : '简洁') +
+    (edited ? '手动稿' : brief ? '摄影稿' : r.rich ? '专业稿' : '简洁') +
     ' · ' +
     positive.length +
-    ' 字符</small>' +
-    btn('detail', edited ? '恢复自动' : r.rich ? '精简' : '展开细节', undefined, 'plain') +
+    ' 字符</small><span>' +
+    (!edited && lang !== 'sd' ? btn('brief', brief ? '看专业稿' : '看摄影稿', undefined, 'plain') : '') +
+    (brief
+      ? ''
+      : btn('detail', edited ? '恢复自动' : r.rich ? '精简' : '展开细节', undefined, 'plain')) +
+    '</span>' +
     '</div>' +
     '<div id="promptBody" tabindex="0">' +
     safe(positive)
@@ -371,33 +495,57 @@ function promptPane() {
       : '') +
     '</div>' +
     '<div class="actions">' +
-    btn('local', '本地生图', 'Aperture', 'secondary') +
+    (bridge()
+      ? btn('local', '按当前编辑试拍', 'Aperture', 'secondary')
+      : btn('export:options', '导出生成素材', 'Download', 'secondary')) +
     btn('copy', '复制提示词', 'Copy', 'primary') +
     '</div>'
-  $('#promptBody').scrollTop = old
+  if (old) $('#promptBody').scrollTop = old
 }
 let raf = 0
 let previewId = 0
-function redraw(quick?: Shot) {
+const blinkFrames = [0, 0.52, 1, 0.48]
+function redraw(quick?: Shot, blink = -1, meshes?: OrbitMeshes) {
+  if (peek.visible) peek.hide()
   cancelAnimationFrame(raf)
   const id = ++previewId
   const current = quick ? undefined : frame
   const selected = app.s
   raf = requestAnimationFrame(async () => {
     try {
-      const f = current ?? compose(quick!, app.pack, 380, true)
+      const f = current ?? compose(quick!, app.pack, 380, true, meshes)
       const person = !quick && mode === 'cut' && reference()
-      const visual = person
-        ? await drawModel(
-            person.frame && (originalFrame ?? person.prefer)
-              ? { ...person, url: person.frame, original: true }
-              : person,
-            f.work.recipe,
-            app.pack,
-            scenic,
-          )
-        : await paint(f, mode === 'cut' || (quick && mode === 'photo') ? 'model' : mode, !!quick)
+      const source = !quick && mode === 'photo' && comparison()
+      const result = !quick && mode === 'result' && selectedResult(app)
+      const attempt = !app.night && mode === 'model' && fitting.hint(f.work.recipe)
+      const fitted = attempt ? await fitting.preview(f, blinkFrames[blink] ?? 0) : undefined
+      if (id !== previewId) return
+      if (attempt && !fitted && !quick && attempt !== fitting.hint(f.work.recipe)) viewbar()
+      const visual =
+        fitted ||
+        (result
+          ? await resultCanvas(result)
+          : source
+            ? await source.draw()
+            : person
+              ? await drawModel(
+                  person.frame && (originalFrame ?? person.prefer)
+                    ? { ...person, url: person.frame, original: true }
+                    : person,
+                  f.work.recipe,
+                  app.pack,
+                  scenic,
+                )
+              : await paint(
+                  f,
+                  mode === 'cut' || mode === 'result' || (quick && mode === 'photo') ? 'model' : mode,
+                  !!quick,
+                ))
       if (!visual || id !== previewId) return
+      if (fitted && blink >= 0)
+        window.setTimeout(() => {
+          if (id === previewId) redraw(undefined, blink + 1 < blinkFrames.length ? blink + 1 : -1)
+        }, 85)
       visual.setAttribute('aria-label', modeNames[mode])
       $('#image').replaceChildren(visual)
       $('#handles').innerHTML = selected.showPins && !still() ? pins(f.guide(), selected.joint) : ''
@@ -409,11 +557,15 @@ function redraw(quick?: Shot) {
   })
 }
 function render(reset = false) {
+  // Read all scroll offsets together, before replacing any panel.
+  const list = reset ? 0 : ($('#grid')?.scrollTop ?? 0)
+  const strip = $('#strip')?.scrollLeft || 0
+  const body = $('#promptBody')?.scrollTop || 0
   head()
-  drawShelf(reset)
+  drawShelf(reset, list)
   viewbar()
-  dock()
-  promptPane()
+  dock(strip)
+  promptPane(body)
   redraw()
   if (app.notice) {
     toast(app.notice)
@@ -427,27 +579,12 @@ function prepare(work = app.work, quick = false) {
     quick ? 380 : Math.min(1120, Math.max(820, Math.round(innerHeight * devicePixelRatio))),
   )
 }
-// Camera, clothes, gesture and other visual edits can leave the reference ID
-// untouched. Ignore prompt edits and garment locks when deciding what to show.
-function appearance({ recipe: r, orbit }: Shot) {
-  return JSON.stringify([
-    r.parts,
-    r.custom,
-    r.rig,
-    r.closet?.pieces,
-    r.portrait,
-    r.styling,
-    r.environment,
-    r.accents,
-    r.ratio,
-    orbit,
-  ])
-}
 type Preview = 'photo' | 'model'
 function updatePreview(before: Shot, preview?: Preview) {
   const changedPose = photoKey(before.recipe) !== photoKey(app.r)
   if (changedPose) originalFrame = undefined
   if (preview === 'photo') app.s.showPins = false
+  if (mode === 'result' && before !== app.work) mode = 'model'
   if (workingViews.has(app) || app.s.showPins) return
   if (preview === 'model') {
     if (still()) mode = 'model'
@@ -455,26 +592,41 @@ function updatePreview(before: Shot, preview?: Preview) {
   }
   if (
     still() &&
-    !changedPose &&
+    preview !== 'photo' &&
     !exampleFor(app.work, app.pack) &&
-    appearance(before) !== appearance(app.work)
+    differences(before, app.work).some((k) => k !== '文稿')
   )
     mode = 'model'
   else if (preview === 'photo') mode = 'photo'
-  else if (changedPose && (mode === 'cut' || mode === 'model') && reference()) mode = defaultReference()
+  else if (changedPose && mode === 'cut') mode = 'model'
 }
 function apply(shot: Shot, keepEdit = false, preview?: Preview) {
-  const updated = prepare(shot)
   const previous = app.r.edit
   const before = app.work
+  if (!keepEdit && shot.recipe.edit) shot = { ...shot, recipe: { ...shot.recipe, edit: undefined } }
+  if (!app.night) {
+    const ref =
+      preview === 'photo'
+        ? anchorFor(shot, app.pack)
+        : (shot.reference ?? before.reference ?? anchorFor(before, app.pack))
+    if (ref) shot = { ...shot, reference: ref }
+  }
+  // Validate the final shot before committing so one undo step always includes
+  // its actual lens, draft, and comparison source.
+  const updated = prepare(shot)
   const changed = app.commit(shot, keepEdit)
+  if (changed) fitting.changed()
   if (changed && previous && !keepEdit) toast('已按新搭配更新提示词，撤销可找回手动稿')
-  frame = keepEdit || !shot.recipe.edit ? updated : prepare()
+  frame = updated
   updatePreview(before, preview)
   render()
 }
 function use(r: Recipe, resetLens = false, keepEdit = false, preview?: Preview) {
-  apply({ recipe: r, orbit: resetLens ? undefined : preservePlanView(app.work, r) }, keepEdit, preview)
+  apply(
+    { recipe: r, orbit: resetLens ? undefined : editingLens(app.work, r, app.pack) },
+    keepEdit,
+    preview,
+  )
 }
 function resetFilters(s: Shelf) {
   s.page = 0
@@ -513,14 +665,16 @@ function switchWorkspace(night: boolean) {
     if (start && modelAt(start.pose, true))
       privateSession.work = { recipe: applyCapsule(privateSession.r, start) }
   }
+  fitting.close()
   app = night ? privateSession! : regular
   frame = prepare()
   mobilePane = 'choose'
-  mode = app.s.showPins ? 'model' : (workingViews.get(app) ?? 'photo')
+  mode = app.s.showPins ? 'model' : restoredMode()
   scenic = false
   originalFrame = undefined
   if (night) restorePictures()
   root.classList.remove('focus')
+  returnScroll = undefined
   $('#image').replaceChildren()
   $('#handles').replaceChildren()
   $('#promptBody').scrollTop = 0
@@ -572,12 +726,13 @@ function cameraPanel() {
       slider('zoom', '缩放 %', lens.zoom * 100, 55, 300) +
       slider('panX', '水平偏移 %', lens.panX * 100, -45, 45) +
       slider('panY', '垂直偏移 %', lens.panY * 100, -45, 45) +
-      plain('也可在 3D 画面上拖动旋转，按 Shift 拖动平移。机位用于提示词和导出图。'),
+      plain('也可在 3D 画面上拖动旋转，按 Shift 拖动平移。机位用于提示词和导出图。') +
+      (!app.night ? btn('fitting', '海边开衫 · 试装对照与本机 GLB', 'Shirt', 'plain') : ''),
     btn('center', '恢复机位', 'RotateCcw') + btn('lens', '使用机位', 'Check', 'primary'),
   )
 }
 function draftEditor() {
-  const d = frame.text(app.lang)
+  const d = activeDraft(app.lang)
   panel(
     '提示词编辑',
     '<label>补充画面细节<textarea id="extra" rows="2" maxlength="600" placeholder="写下场景细节、材质、光线等">' +
@@ -658,7 +813,15 @@ async function vary(k: Mix = 'all') {
 }
 let filterBook: (query: string) => Set<number>
 let openedBook = regular.pack
-function browse(which = '') {
+function wearLook(row: LookRow) {
+  if (row.look.night && !app.night) throw Error('请先进入成人专区')
+  if (app.locks.has('outfit') && app.s.wearOnly) throw Error('请先解锁穿搭，再应用衣服')
+  const shot = appliedLook(row, app.work, app.locks, app.s.wearOnly, app.pack)
+  if (dialog().open) dialog().close()
+  apply(shot, false, 'model')
+  if (app.locks.has('outfit')) toast('穿搭已锁定，已保留原来穿搭')
+}
+function browse(which = '', compare = false) {
   openGallery(
     app,
     (work, part) => {
@@ -666,13 +829,17 @@ function browse(which = '') {
         originalFrame = undefined
         scenic = false
       }
-      apply(work, false, part !== 'outfit' ? 'photo' : undefined)
+      const keepSource = part !== 'all' || app.locks.has('pose')
+      const preview = part === 'outfit' ? undefined : keepSource ? 'model' : 'photo'
+      apply(work, false, preview)
       $('#promptBody').scrollTop = 0
       if (part === 'outfit' && mode === 'cut') toast('单品和提示词已更新，模特照保留原衣服')
       else if (part === 'pose') toast('动作已套用，保留当前人物、服装和场景')
     },
     which === 'cast' ? '' : which,
     which === 'cast' ? castFor(photoKey(app.r)) : -1,
+    bridge() ? openLocal : undefined,
+    compare,
   )
 }
 function linkedLook() {
@@ -705,22 +872,22 @@ function linkedLook() {
 function collection(book = false, pack = app.pack) {
   const { night, saved } = app
   if (book) openedBook = pack
-  const list = book
-    ? night
-      ? eveningLooks.map((l) => ({ title: l.name }))
-      : (pack.recipeBook ?? [])
-    : saved
-  filterBook = (q) =>
-    new Set(
-      (book && night
-        ? list.map((x, i) => ({ i, ...x })).filter((x) => x.title.includes(q))
-        : book
-          ? findBook(pack.recipeBook ?? [], q)
-          : findRecipes(saved, q)
-      ).map((v) => v.i),
+  if (book && night)
+    return openLookBook(
+      app,
+      (row) => {
+        try {
+          wearLook(row)
+        } catch (error) {
+          toast(error)
+        }
+      },
+      (id) => browse(id, true),
     )
+  const list = book ? (pack.recipeBook ?? []) : saved
+  filterBook = (q) =>
+    new Set((book ? findBook(pack.recipeBook ?? [], q) : findRecipes(saved, q)).map((x) => x.i))
   const picture = (i: number) => {
-    if (book && night) return lookArt(true, i)
     const item = book ? pack.recipeBook![i] : saved[i]
     if (!book) {
       const image = savedPlanArt(item, i)
@@ -779,6 +946,24 @@ function changeTarget(t: Target) {
   if (options) options.innerHTML = regionPicks(t)
   drawShelf()
 }
+const zipHelp = () =>
+  '<details class="zip-guide"><summary>ZIP 分别用在哪里？</summary>' +
+  plain(
+    '整套 ZIP 保存当前工作台。解压后，在「导入 → 方案 JSON」打开 FrameCue.json，只借动作就选「动作 JSON」和 gesture.json。',
+  ) +
+  plain(
+    '模板姿态包保留模板机位和骨架。本机版在「本机生图 → 选用姿态包」直接打开 ZIP。其他工具可解压使用 OpenPose 图。',
+  ) +
+  plain(
+    '模板参考包供支持双图的模型选用人像和动作图。先解压，手动指定两张参考。恢复模板则导入包内 FrameCue.json。',
+  ) +
+  plain(
+    '工作流 ZIP 供 ComfyUI 使用。将 input 里的图片放入 ComfyUI 的 input 文件夹，再载入 workflow.json。',
+  ) +
+  plain(
+    '「素材包 ZIP」只用于添加符合 FrameCue 素材清单格式的图卡。真人分包请在「真人动作参考」里打开。',
+  ) +
+  '</details>'
 function loadDialog() {
   panel(
     '导入素材与方案',
@@ -801,7 +986,8 @@ function loadDialog() {
             plain(hint) +
             '</div>',
         )
-        .join(''),
+        .join('') +
+      zipHelp(),
   )
 }
 function help() {
@@ -819,6 +1005,11 @@ function help() {
       plain(
         '样片仅对应指定组合。3D 构图近似展示造型与姿势，真实光影和纹理以生图结果为准。下载按钮可导出提示词、构图、骨架、深度图和方案。',
       ) +
+      plain(
+        '切到「原参考」对比选片时的样子。放大预览后，手机上可按住「看原图」暂时对比，也可以轻点或按回车。生成后选「在工作台查看」才会进入结果位。',
+      ) +
+      zipHelp() +
+      (!app.night ? btn('fitting', '试装对照与本机模型', 'Shirt', 'secondary') : '') +
       '<h3>数据仅在本机</h3>' +
       plain(
         '收藏与已存方案保存在当前浏览器，清理网站数据前请导出。私房内容与日常分开，入口仅作内容提示，未提供密码加密。',
@@ -902,22 +1093,14 @@ async function act(input: string): Promise<void> {
       const c = page[i],
         sub = s.sub[s.zone]
       if (!c) return
+      if (c.capsule) return wearLook(c.capsule)
       const next = c.take()
       if (modal.open) modal.close()
-      if (sub === 'capsule' && app.locks.has('outfit')) {
-        if (s.wearOnly) throw Error('请先解锁穿搭，再应用衣服')
-        toast('穿搭已锁定，仅应用其他未锁定的部分')
-      }
       if ((sub === 'rig' || sub === 'pose') && s.target !== 'all')
         toast('已套用' + targetLabel(s.target) + '动作')
       if (sub === 'piece' && !s.layer && r.closet?.pieces.dress && !next.closet?.pieces.dress)
         toast('切换为分体搭配，开启叠穿可保留连身款')
-      return use(
-        next,
-        sub === 'camera' ||
-          (sub === 'capsule' && !s.wearOnly && !app.locks.has('pose')) ||
-          (['rig', 'pose'].includes(sub) && s.target === 'all'),
-      )
+      return use(next, sub === 'camera')
     }
     case 'heart':
       app.heart(page[i].id)
@@ -939,9 +1122,35 @@ async function act(input: string): Promise<void> {
       scenic = !scenic
       viewbar()
       return redraw()
+    case 'referenceInfo': {
+      const source = comparison()
+      if (source)
+        panel(
+          '原参考 · ' + source.title,
+          plain(
+            (source.code.startsWith('session-') ? '已导入的图卡' : 'FrameCue 内置 AI 样片') +
+              '，选于 ' +
+              new Date(source.pickedAt).toLocaleString('zh-CN'),
+          ) +
+            plain(
+              source.matched
+                ? '当前方案与样片匹配。'
+                : '原图保持拍摄时的样子。' +
+                    (source.changes.join('、') || '方案') +
+                    '已改，切换至 3D 查看当前构图。',
+            ),
+          btn('close', '知道了', 'Check', 'primary'),
+        )
+      return
+    }
+    case 'clearResult':
+      clearResult(app)
+      mode = 'model'
+      viewbar()
+      return redraw()
     case 'mode':
-      mode = arg as Mode | 'cut'
-      if (mode === 'photo' || mode === 'cut') {
+      mode = arg as DisplayMode
+      if (mode === 'photo' || mode === 'cut' || mode === 'result') {
         workingViews.delete(app)
         s.showPins = false
       } else workingViews.set(app, mode)
@@ -974,9 +1183,47 @@ async function act(input: string): Promise<void> {
       return head()
     case 'help':
       return help()
-    case 'focus':
-      root.classList.toggle('focus')
-      return viewbar()
+    case 'fitting':
+      return fitting.show(app, (shot, blink) => {
+        if (shot) return apply(shot, false, 'model')
+        mode = 'model'
+        workingViews.set(app, 'model')
+        viewbar()
+        redraw(undefined, blink ? 0 : -1)
+      })
+    case 'quick':
+    case 'quickPose': {
+      const kind = key === 'quick' ? 'piece' : 'rig'
+      const target = stepSelection(app, kind, i === -1 ? -1 : 1, lastTarget.get(app))
+      use(target.recipe)
+      if (kind === 'rig') lastTarget.set(app, target.id)
+      toast((kind === 'piece' ? target.group : targetLabel(s.target)) + ' · ' + target.name, 1400)
+      return
+    }
+    case 'peek':
+      return peek.toggle()
+    case 'focus': {
+      const entering = !root.classList.contains('focus')
+      if (entering)
+        returnScroll = {
+          shelf: $('#shelf').scrollTop,
+          list: $('#grid').scrollTop,
+          left: $('#left').scrollTop,
+          page: s.page,
+        }
+      root.classList.toggle('focus', entering)
+      viewbar()
+      dock()
+      if (!entering && returnScroll) {
+        s.page = returnScroll.page
+        drawShelf()
+        $('#shelf').scrollTop = returnScroll.shelf
+        $('#grid').scrollTop = returnScroll.list
+        $('#left').scrollTop = returnScroll.left
+        returnScroll = undefined
+      }
+      return
+    }
     case 'theme':
       toggleDark()
       head()
@@ -1001,7 +1248,7 @@ async function act(input: string): Promise<void> {
           modal.close()
           toast('已拟合' + parts.join('、') + '。请核对支点和遮挡。')
         },
-        loopback ? (gallery) => localPanel(frame, lang, app, gallery) : undefined,
+        bridge() ? openLocal : undefined,
       )
     case 'plans':
       if (!night) return run('gate:plans' + (arg || ''))
@@ -1053,6 +1300,7 @@ async function act(input: string): Promise<void> {
     case 'redo': {
       const before = app.work
       app.history(key === 'undo')
+      fitting.changed()
       frame = prepare()
       updatePreview(
         before,
@@ -1086,6 +1334,12 @@ async function act(input: string): Promise<void> {
     case 'adjust':
       return choose('pose', 'adjust')
     case 'pins':
+      if (root.classList.contains('focus')) {
+        s.showPins = !s.showPins
+        if (s.showPins && still()) mode = 'model'
+        viewbar()
+        return redraw()
+      }
       if (!s.showPins) return choose('pose', 'adjust')
       s.showPins = false
       drawShelf()
@@ -1105,6 +1359,11 @@ async function act(input: string): Promise<void> {
     case 'worn':
       return choose('outfit', 'worn')
     case 'slot':
+      if (currentCloset(r).locks.includes(k)) return toast('请先在已穿里解锁' + slotNames[k])
+      if (night && s.nightOnly && !eveningPieces.some((p) => p.slot === k)) {
+        s.nightOnly = false
+        toast('私房暂无' + slotNames[k] + '，已切至日常' + slotNames[k])
+      }
       choose('outfit', 'piece')
       s.group = slotNames[k]
       return drawShelf(true)
@@ -1114,10 +1373,12 @@ async function act(input: string): Promise<void> {
       return use(swapPiece(r, k))
     case 'pieceEdit':
       editedPiece = editPiece(r, k)
+      currentPiece = editedPiece()
       return
     case 'put': {
       const item = editedPiece!()
       modal.close()
+      if (JSON.stringify(item) === JSON.stringify(currentPiece)) return
       return use(swapPiece(r, k, item, true))
     }
     case 'dye': {
@@ -1149,7 +1410,12 @@ async function act(input: string): Promise<void> {
         true,
       )
     case 'copy':
-      return copy(frame.text(lang).positive)
+      return copy(activeDraft(lang).positive)
+    case 'brief':
+      if (photoDrafts.has(app)) photoDrafts.delete(app)
+      else photoDrafts.add(app)
+      $('#promptBody').scrollTop = 0
+      return promptPane()
     case 'negative':
       return copy(frame.text(lang).negative)
     case 'edit':
@@ -1163,7 +1429,7 @@ async function act(input: string): Promise<void> {
       return
     }
     case 'applyText': {
-      const text = (css: string) => $<HTMLTextAreaElement>(css).value.trim()
+      const text = (css: string) => $<HTMLTextAreaElement>(css).value
       const after = readRecipe({
         ...r,
         note: text('#extra'),
@@ -1185,7 +1451,7 @@ async function act(input: string): Promise<void> {
       app.open(app.saved[i])
       modal.close()
       frame = prepare()
-      mode = workingViews.get(app) ?? 'photo'
+      mode = restoredMode()
       return render()
     }
     case 'look': {
@@ -1265,7 +1531,7 @@ async function act(input: string): Promise<void> {
     case 'download':
       return download(arg)
     case 'local':
-      return localPanel(frame, lang, app)
+      return openLocal()
     case 'writer':
       return polish(lang, frame.text(lang))
     case 'caption':
@@ -1322,11 +1588,23 @@ function selectValue(el: HTMLSelectElement) {
   }
 }
 type Move = (x: number, y: number) => Shot
-let drag: { id: number; x: number; y: number; w: number; h: number; move: Move; last?: Shot } | undefined
+let drag:
+  | {
+      id: number
+      x: number
+      y: number
+      w: number
+      h: number
+      move: Move
+      last?: Shot
+      meshes?: OrbitMeshes
+    }
+  | undefined
 paper.onpointerdown = (e) => {
   if (
     e.button !== 0 ||
     drag ||
+    peek.visible ||
     still() ||
     (e.target as Element).closest('#retouch') ||
     !$('#image canvas')
@@ -1345,7 +1623,15 @@ paper.onpointerdown = (e) => {
       const initial = startLens(frame)
       move = (x, y) => rotate(frame.work, initial, x, y, e.shiftKey)
     }
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, w: rect.width, h: rect.height, move }
+    drag = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      w: rect.width,
+      h: rect.height,
+      move,
+      meshes: target ? undefined : new WeakMap(),
+    }
     paper.setPointerCapture(e.pointerId)
     paper.classList.add('dragging')
   } catch (error) {
@@ -1358,7 +1644,7 @@ paper.onpointermove = (e) => {
     dy = e.clientY - drag.y
   if (!drag.last && Math.hypot(dx, dy) < 2) return
   drag.last = drag.move(dx / drag.w, dy / drag.h)
-  redraw(drag.last)
+  redraw(drag.last, -1, drag.meshes)
 }
 function endGesture(ok: boolean) {
   if (!drag) return
@@ -1425,6 +1711,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.target as HTMLElement).id === 'title') run('saveNow')
     return
   }
+  if (e.key === 'Escape' && peek.visible) return peek.hide()
   if (e.key === 'Escape' && root.classList.contains('focus')) run('focus')
   if (!e.ctrlKey && !e.metaKey) return
   if (
@@ -1458,6 +1745,8 @@ function restorePictures() {
     .catch(() => {})
 }
 function init() {
+  if (!app.work.reference) app.work.reference = anchorFor(app.work, app.pack)
+  mode = restoredMode()
   restorePictures()
   frame = prepare()
   render()
@@ -1496,6 +1785,21 @@ import { poseDifference } from './pose-difference.ts'
 import { batch, randomSeed, mixes, type Mix } from './mix.ts'
 import { requestFor } from './shoot.ts'
 
+function bridge() {
+  return loopback && !!document.querySelector('meta[name="framecue-local"][content="bridge"]')
+}
+function openLocal(transfer?: GalleryTransfer) {
+  const owner = app
+  return localPanel(frame, app.lang, owner, transfer, (result) => {
+    acceptResult(owner, result)
+    if (app !== owner) return
+    workingViews.delete(owner)
+    app.s.showPins = false
+    mode = 'result'
+    viewbar()
+    redraw()
+  })
+}
 let photoAction: (() => void) | undefined
 function acceptPhoto() {
   photoAction?.()
@@ -1620,7 +1924,7 @@ function pickFile(kind: string) {
       if (list.length === 1) {
         app.open(list[0])
         frame = prepare()
-        mode = workingViews.get(app) ?? 'photo'
+        mode = restoredMode()
         dialog().close()
         render()
       } else {
@@ -1714,7 +2018,10 @@ function outputPanel() {
         .join('') +
       btn('agent', '千问与万相', 'Sparkles', 'secondary') +
       '</div>' +
-      plain('控制图按当前机位生成。全套还会包含独立人物图和三种格式的提示词。') +
+      plain(
+        '按当前机位生成控制图。整套含独立人物图和三种提示词，解压后可导入 FrameCue.json 还原方案。',
+      ) +
+      zipHelp() +
       review,
     btn('download:all', '下载整套 ZIP', 'FileDown', 'primary'),
   )
@@ -1732,7 +2039,7 @@ async function download(key: string) {
   const item = app.capture(),
     recipe = exportSaved([item])
   const words = (l: Language) => {
-    const d = frame.text(l)
+    const d = activeDraft(l)
     return d.positive + '\n\n' + (l === 'zh' ? '负面提示词' : 'Negative prompt') + '\n' + d.negative
   }
   if (key === 'recipe') return json(recipe, 'recipe')

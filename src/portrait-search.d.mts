@@ -38,6 +38,8 @@ export function pickEdit(id: string):
 export const viewGroups: string[]
 export const limbNames: string[]
 export const fitFilters: string[]
+export const purposeFilters: string[]
+export function purposeHint(terms: string[]): string
 export function fits(mask: number | undefined, term: string, guide?: string): boolean
 export function limbLabel(mask?: number, guide?: string): string
 export function splitTerms(query: string): string[]
@@ -57,7 +59,9 @@ export function shootLabel(
 ): string
 export function matchesPhoto(
   r: Pick<PackCard, 'view' | 'framing'> &
-    Partial<Pick<PackCard, 'action' | 'clothing' | 'scene'>> & {
+    Partial<Pick<PackCard, 'action' | 'clothing' | 'scene' | 'terms' | 'width' | 'height'>> & {
+      details?: string[]
+      occlusion?: string
       series_id?: string
       asset_id?: string
       sha256?: string

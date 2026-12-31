@@ -1,4 +1,5 @@
 import { ratios } from './catalog.ts'
+import { fittingGuide } from './fitting-detail.ts'
 import { type Recipe, type Saved, type Language, matchingPreset } from './engine.ts'
 import { direction, studioFrame } from './direction.ts'
 import { sampleSource } from './assets.ts'
@@ -12,7 +13,8 @@ import {
   stageArt,
   type Guide,
 } from './shot-guide.ts'
-import { replayOrbit, sampleOrbit } from './sample-view.ts'
+import { sameData } from './same-data.ts'
+import { compositionView, replayOrbit, sampleOrbit, type OrbitMeshes } from './sample-view.ts'
 import { frameSize, type SavedView } from './saved-view.ts'
 import { type Camera, studioOrbitCamera, depthImage } from './pose3d-render.ts'
 import { initialOrbit, clamp, add, type V } from './pose3d-rig.ts'
@@ -23,18 +25,18 @@ import { renderSkeleton } from './skeleton.ts'
 import { regionNames } from './mixes.ts'
 
 export type Mode = 'photo' | 'model' | 'bones' | 'depth'
-export type Shot = Pick<Saved, 'recipe' | 'orbit'>
+export type Shot = Pick<Saved, 'recipe' | 'orbit' | 'reference'>
 export function exampleFor({ recipe: r, orbit }: Shot, pack: Pack) {
-  if (orbit || r.note || r.edit) return
+  if (orbit || r.note || r.edit || r.script) return
   const sample = identifyExample(r, pack)
   if (sample) return () => cardCanvas(sample.photo)
   const index = matchingPreset(r)
-  if (index >= 0 && !r.styling && !r.script && r.ratio === 0) return () => sampleSource(index)
+  if (index >= 0 && !r.styling && !r.closet && r.ratio === 0) return () => sampleSource(index)
   return undefined
 }
-export function compose(work: Shot, pack: Pack, edge = 900, quick = false) {
+export function compose(work: Shot, pack: Pack, edge = 900, quick = false, moving?: OrbitMeshes) {
   const { recipe: r, orbit } = work
-  const view = orbit ? replayOrbit(r, orbit, edge, quick) : sampleOrbit(r, pack, edge)
+  const view = orbit ? replayOrbit(r, orbit, edge, quick, moving) : sampleOrbit(r, pack, edge)
   if (orbit && !view) throw Error('人物已离开画面，请重置镜头')
   let cached: Guide | undefined = view?.guide
   return {
@@ -51,6 +53,19 @@ export function savedCamera(r: Recipe, view: Camera): SavedView {
   const { w, h } = frameSize(a, b)
   return { view, follow: true, references: false, width: w, height: h }
 }
+// A preset lens must become explicit when we leave that preset. A hand-picked
+// camera, a free canvas and a saved plan override this automatic inheritance.
+export function inheritedLens(previous: Shot, next: Recipe, pack: Pack, current = previous.orbit) {
+  const source = compositionView(next, pack)
+  if (current) {
+    if (source && current.follow && !current.references && sameData(source.view, current.view)) return
+    return current
+  }
+  const before = compositionView(previous.recipe, pack)
+  if (before && !source) return savedCamera(next, before.view)
+  return undefined
+}
+
 export function startLens(frame: Frame): Camera {
   const view = frame.view?.settings.view
   if (view) return { ...view }
@@ -148,7 +163,7 @@ export function cancelPaint() {
   sequence++
   backdrop = undefined
 }
-export async function paint(frame: Frame, mode: Mode, quick = false, independent = false) {
+export async function paint(frame: Frame, mode: Mode, quick = false, independent = false, plan = false) {
   const n = independent ? 0 : ++sequence
   const { pack, work } = frame
   const r = work.recipe
@@ -164,7 +179,8 @@ export async function paint(frame: Frame, mode: Mode, quick = false, independent
     backdrop = { key, pack, image: sceneCard(r, pack).catch(() => undefined) }
   const bg = await backdrop.image
   if (n && n !== sequence) return
-  const { pixels, depth } = surface(g, !quick, quick)
+  const display = mode === 'model' && (!independent || plan) ? fittingGuide(g, r, quick) : g
+  const { pixels, depth } = surface(display, !quick, quick)
   if (mode === 'depth') {
     depthImage(depth, g.projection.screen, pixels)
     return layer(pixels, g.w, g.h)

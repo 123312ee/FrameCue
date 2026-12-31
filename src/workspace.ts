@@ -1,3 +1,4 @@
+import { sameData } from './same-data.ts'
 import { withCast } from './cast.ts'
 import { withPlaces } from './places.ts'
 import {
@@ -159,6 +160,8 @@ export class Studio {
     if (!title.trim()) throw Error('给这套方案取个名字')
     const item = snapshot(this.r, this.r.edit?.lang ?? this.lang, title, fixed(this.locks))
     if (this.night) item.private = true
+    else if (this.work.reference && !this.work.reference.code.startsWith('session-'))
+      item.reference = { ...this.work.reference }
     if (this.work.orbit) item.orbit = structuredClone(this.work.orbit)
     if (unsafeText(item)) throw Error('内容可能包含密钥或控制字符，请先检查')
     return item
@@ -213,21 +216,22 @@ export class Studio {
   }
   open(item: Saved, push = true) {
     if (!this.night) ensurePublic(item)
-    const { recipe, orbit } = structuredClone(item)
+    const { recipe, orbit, reference } = structuredClone(item)
     tidy({ recipe, orbit }, this.night)
     if (orbit) compose({ recipe, orbit }, this.pack, 380, true)
     this.lang = savedLanguage(item)
     this.locks = new Set(
       (Object.keys(groups) as Zone[]).filter((k) => groups[k].every((p) => item.locks?.includes(p))),
     )
-    if (push) this.commit({ recipe, orbit }, true)
-    else this.work = { recipe, orbit }
+    const work = { recipe, orbit, ...(!this.night && reference && { reference }) }
+    if (push) this.commit(work, true)
+    else this.work = work
   }
   commit(next: Shot, keepEdit = false) {
     const recipe = { ...next.recipe }
     if (!keepEdit) delete recipe.edit
     const after = tidy({ ...next, recipe }, this.night)
-    if (JSON.stringify(this.work) === JSON.stringify(after)) return false
+    if (sameData(this.work, after)) return false
     this.past.push(this.work)
     if (this.past.length > 60) this.past.shift()
     this.work = after

@@ -1,12 +1,21 @@
 // The transient camera includes the projected mesh. Only lens data goes into a saved view. Data in
 // projection is exactly the export projection, not a fit of the preview PNG.
-import { type Recipe, type Prompt, type Language, subjectFor, option, prompt } from './engine.ts'
+import {
+  type Recipe,
+  type Prompt,
+  type Language,
+  subjectFor,
+  option,
+  prompt,
+  mirrorCue,
+} from './engine.ts'
 import { type Camera, projectMesh } from './pose3d-render.ts'
 import { type Rig, type V, dot, mix, projectBody } from './pose3d-rig.ts'
 import type { Mesh } from './pose3d-mesh.ts'
 import { poseDocument } from './skeleton.ts'
 import { planLens, planMotionCrop } from './plan-card.ts'
 import { orbitMotion } from './orbit-motion.ts'
+import { hiddenPalms } from './contact-visibility.ts'
 import { framedStudy } from './pose3d-still-view.ts'
 import { fields, ratios } from './catalog.ts'
 import { frameSize } from './saved-view.ts'
@@ -15,6 +24,8 @@ import { buildPhrase } from './drawing.ts'
 import { stylePhrase } from './styling.ts'
 import { portraitPart } from './portrait.ts'
 import { notesFor, cameraStyle } from './setting.ts'
+import { photoMotion } from './rig-presets.ts'
+import { matchesTurnLens } from './template-turn.ts'
 
 export type ViewSettings = {
   view: Camera
@@ -134,8 +145,8 @@ export function captureOrbit(
               : 'close framing'
   const center = (Math.max(0, x0) + Math.min(w, x1)) / (2 * w)
   const occupied = [
-    Math.round((100 * (Math.min(w, x1) - Math.max(0, x0))) / w),
-    Math.round((100 * (Math.min(h, y1) - Math.max(0, y0))) / h),
+    Math.round((100 * (Math.min(w, x1) - Math.max(0, x0))) / w + 1e-5),
+    Math.round((100 * (Math.min(h, y1) - Math.max(0, y0))) / h + 1e-5),
   ]
   return {
     settings: structuredClone(settings),
@@ -188,16 +199,36 @@ export function orbitFrame(r: Recipe, o: Orbit): Recipe {
     },
   }
 }
+// The direction belongs to the subject, independent of which side of the
+// image the shoulder lands on. Avoid naming shoulders outside a tight crop.
+export function nearShoulder(o: Orbit, lang: Language) {
+  if (
+    o.facing === 'front' ||
+    o.facing === 'back' ||
+    Math.abs(o.side) < 0.25 ||
+    !o.points[2].v ||
+    !o.points[5].v
+  )
+    return ''
+  if (lang === 'zh') return o.side > 0 ? '人物左肩靠近镜头' : '人物右肩靠近镜头'
+  return o.side > 0
+    ? 'her left shoulder closer to the camera'
+    : 'her right shoulder closer to the camera'
+}
 function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
   const lens = planLens(r, o)
   const zh = lang === 'zh'
   const style = fields.style[r.parts.style]
   const lenses = notesFor(r, lang, 'lens', 'lensFocus', 'palette')
+  const near = lens ? '' : nearShoulder(o, lang)
+  const mirror = mirrorCue(r, lang)
   if (lang === 'sd')
     return [
       cameraStyle(r, keywords.style[r.parts.style], lang),
       lenses,
       lens?.lensTags ?? o.labelEn,
+      near,
+      mirror,
       lens ? '' : o.pitchEn,
       lens ? '' : o.cropEn,
       o.ratio + ' aspect ratio',
@@ -205,16 +236,6 @@ function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
     ]
       .filter(Boolean)
       .join(', ')
-  const near =
-    o.facing === 'front' || o.facing === 'back' || Math.abs(o.side) < 0.25
-      ? ''
-      : zh
-        ? o.side > 0
-          ? '人物左肩靠近镜头'
-          : '人物右肩靠近镜头'
-        : o.side > 0
-          ? 'her left shoulder closer to the camera'
-          : 'her right shoulder closer to the camera'
   const gaze = !o.face
     ? zh
       ? '不展示正脸或双眼'
@@ -288,7 +309,8 @@ function orbitCamera(r: Recipe, o: Orbit, lang: Language) {
       cameraStyle(r, zh ? style.zh : style.en, lang),
       lenses,
       lens ? (zh ? lens.zh : lens.en) : zh ? o.label : o.labelEn,
-      lens ? '' : near,
+      near,
+      mirror,
       o.head ? gaze : '',
       lens
         ? Math.abs(o.lift) > 3
@@ -350,15 +372,19 @@ export function orbitPrompt(src: Recipe, r: Recipe, o: Orbit, lang: Language, st
     ]
       .filter(Boolean)
       .join(zh ? '，' : ', ') + (sd ? '' : zh ? '。' : '.')
-  const motion = orbitMotion(
-    r,
-    framedStudy(o.guide.rig, o.guide),
-    o.points,
-    lang,
-    o.guide.projection.basis[2],
-    o.head,
-    planLens(r, o) ?? planMotionCrop(r, o),
-  )
+  const original = matchesTurnLens(r, o) && photoMotion(r, lang)
+  const motion = original
+    ? original.text + (sd ? '' : zh ? '。' : '.')
+    : orbitMotion(
+        r,
+        framedStudy(o.guide.rig, o.guide),
+        o.points,
+        lang,
+        o.guide.projection.basis[2],
+        o.head,
+        planLens(r, o) ?? planMotionCrop(r, o),
+        hiddenPalms(o.guide),
+      )
   const camera = orbitCamera(r, o, lang)
   const blocks = p.blocks.map((b) => ({
     ...b,

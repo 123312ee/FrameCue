@@ -205,28 +205,45 @@ export const keywords: Record<Part, string[]> = {
   ],
 }
 keywords.right = keywords.left
+
+/** The verb and the thing being touched travel together through tag ordering.
+ * Legacy selectors refer to frame sides. A rotated rig supplies anatomy instead. */
+export function contactVerb(hand: number, prop: number, zh: boolean) {
+  if (hand === 1) return zh ? '轻拢耳边碎发，手肘向外' : 'gathering hair by the ear with the elbow out'
+  if (hand === 6 && prop === 4)
+    return zh ? '握住牛皮纸花束的扎口' : 'gripping the kraft-paper bouquet at its tie'
+  return undefined
+}
+
 export function poseTags(p: Parts, propName?: string, hideGaze = false) {
   const visible = p.frame !== 3
   const arms: string[] = []
+  const item = propName || keywords.prop[p.prop]
+  const arm = (side: 'left' | 'right') => {
+    const h = p[side]
+    const contact = contactVerb(h, propName ? 0 : p.prop, false)
+    if (contact) return 'hand ' + contact
+    if (h === 6 && item) return 'hand gripping ' + item
+    if ((p.frame === 1 || p.frame === 2) && p.legs === 7 && !p.prop && p.left === 11 && p.right === 0)
+      return side === 'left' ? 'palm on upper knee' : 'palm on bench beside hip'
+    if (h === 11 && (p.frame === 0 || p.frame === 4)) return 'forearm lowered'
+    return keywords[side][h]
+  }
   if (visible) {
     if (p.left === p.right && p.left === 5) arms.push('crossed arms')
-    else if (p.left === p.right && p.left === 6) arms.push('two-handed grip')
+    else if (p.left === p.right && p.left === 6)
+      arms.push(item ? 'both hands gripping ' + item : 'two-handed grip')
     else {
-      const arm = (side: 'left' | 'right') =>
-        (p.frame === 1 || p.frame === 2) && p.legs === 7 && !p.prop && p.left === 11 && p.right === 0
-          ? side === 'left'
-            ? 'palm on upper knee'
-            : 'palm on bench beside hip'
-          : p[side] === 11 && (p.frame === 0 || p.frame === 4)
-            ? 'forearm lowered'
-            : keywords[side][p[side]]
       arms.push('frame left ' + arm('left'))
       arms.push('frame right ' + arm('right'))
     }
-    if (p.prop) arms.push(propName || keywords.prop[p.prop])
+    if (p.prop && p.left !== 6 && p.right !== 6) arms.push(item)
+    else if (p.prop === 4 && !propName) arms.push('apricot and white blooms above exposed stems')
     if (p.frame === 1) arms.push(keywords.legs[p.legs])
     else if ([5, 6, 7].includes(p.legs)) arms.push('seated')
-  }
+  } else
+    for (const side of ['left', 'right'] as const)
+      if ([1, 4, 12, 13].includes(p[side])) arms.push('frame ' + side + ' ' + arm(side))
   return [hideGaze ? '' : keywords.head[p.head], keywords.torso[p.torso], ...arms]
     .filter(Boolean)
     .join(', ')

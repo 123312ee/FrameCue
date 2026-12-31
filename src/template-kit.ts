@@ -2,9 +2,11 @@ import { strToU8, zipSync } from 'fflate'
 import { saveData } from './assets.ts'
 import { modelAt, transparentPng } from './model-photo.ts'
 import { exportSaved, snapshot } from './engine.ts'
-import { direction, localTags } from './direction.ts'
+import { localTags } from './direction.ts'
+import { catalog } from './library.ts'
+import type { Frame } from './stage.ts'
 import { gestureFile } from './rig-import.ts'
-import { type Template, templateById, templateShot } from './templates.ts'
+import { type Template, templateById } from './templates.ts'
 import { correctedTemplateFrame as templateFrame } from './template-camera.ts'
 import { checkedBrief, photoControl } from './portrait-brief.ts'
 import { mismatchedReference } from './template-order.ts'
@@ -17,15 +19,19 @@ const referenceGuide = {
   en: 'Make one photograph. Use image one for adult facial features and hair only. Use image two for the pose, gaze and points of contact only. Follow the text for clothing, materials, props, setting and camera. Keep the requested viewing angle. No panels or labels.',
 }
 export function kitText(t: Template) {
-  const { recipe } = templateShot(t)
+  return frameDocuments(t, templateFrame(t, catalog()))
+}
+function frameDocuments(t: Template, frame: Frame) {
+  const { recipe, orbit } = frame.work
   const saved = snapshot(recipe, 'zh', t.id + ' ' + t.title)
+  if (orbit) saved.orbit = orbit
   if (t.night) saved.private = true
   const docs: Record<string, string> = {
     'FrameCue.json': exportSaved([saved]),
     'gesture.json': gestureFile(recipe),
   }
   for (const lang of ['zh', 'en', 'sd'] as const) {
-    const out = direction(recipe, lang, false)
+    const out = frame.text(lang)
     docs[lang + '.txt'] =
       out.positive + '\n\n' + (lang === 'zh' ? '负面提示词' : 'Negative prompt') + '\n' + out.negative
     if (lang !== 'sd') docs['reference-' + lang + '.txt'] = referenceGuide[lang] + '\n\n' + out.positive
@@ -34,6 +40,15 @@ export function kitText(t: Template) {
 }
 export { templateFrame }
 
+function templateCredit(t: Template) {
+  return [
+    'FrameCue · ' + t.id + ' · ' + t.pose.name,
+    '来自模板关节与机位的二维投影。没有使用真人测量数据、参考照片或工作台的个人草稿。',
+    'openpose.png 和 openpose.json 共用画幅。请使用兼容的 OpenPose 控制模型，关闭再次检测骨架的预处理器。',
+    '手指接触点、视线和道具以中文稿为准。导入后请核对遮挡和身体支点。',
+  ].join('\n')
+}
+
 export function templateGuide(t: Template, pack: Pack) {
   const frame = templateFrame(t, pack)
   const map = photoControl(frame.guide().doc)
@@ -41,12 +56,7 @@ export function templateGuide(t: Template, pack: Pack) {
   return {
     map,
     prompt: checkedBrief(frame.text('zh').positive),
-    credit: [
-      'FrameCue · ' + t.id + ' · ' + t.pose.name,
-      '来自模板关节与机位的二维投影。没有使用真人测量数据、参考照片或工作台的个人草稿。',
-      'openpose.png 和 openpose.json 共用画幅。请使用兼容的 OpenPose 控制模型，关闭再次检测骨架的预处理器。',
-      '手指接触点、视线和道具以中文稿为准。导入后请核对遮挡和身体支点。',
-    ].join('\n'),
+    credit: templateCredit(t),
   }
 }
 
@@ -55,7 +65,7 @@ export function templateGuide(t: Template, pack: Pack) {
 export function matchingTemplateTags(guide: ReturnType<typeof templateGuide>, pack: Pack) {
   const id = /^FrameCue · ([DN]\d{4}) · /.exec(guide.credit)?.[1]
   const t = id && templateById(id)
-  if (!t) return
+  if (!t || templateCredit(t) !== guide.credit) return
   try {
     const frame = templateFrame(t, pack)
     if (frame.text('zh').positive.trim() !== guide.prompt) return
@@ -93,12 +103,13 @@ export async function saveKit(t: Template, pack: Pack) {
     localAsset(pose.frame),
     transparentPng(pose),
   ])
+  const frame = templateFrame(t, pack, 1200)
   const files: Record<string, Uint8Array> = {
     '01-face.webp': a,
     '02-pose.webp': b,
     'cutout.png': new Uint8Array(await c.arrayBuffer()),
-    'openpose.json': strToU8(JSON.stringify(templateFrame(t, pack, 1200).guide().doc)),
+    'openpose.json': strToU8(JSON.stringify(frame.guide().doc)),
   }
-  for (const [name, text] of Object.entries(kitText(t))) files[name] = strToU8(text)
+  for (const [name, text] of Object.entries(frameDocuments(t, frame))) files[name] = strToU8(text)
   saveData(new Blob([zipSync(files, { level: 1 })]), 'application/zip', 'FrameCue-' + t.id + '.zip')
 }

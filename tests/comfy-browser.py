@@ -29,6 +29,152 @@ def png_size(bits):
     return [int.from_bytes(bits[i : i + 4], "big") for i in (16, 20)]
 
 
+def direct_template_flow(p, prompt):
+    """The template is previewed and confirmed in context, with no silent generation."""
+    submit_count = len(p.request.get(origin + "/submitted").json())
+    button = p.locator('[data-t="shoot"]')
+    expect(button).to_have_text("按此模板试拍")
+    for response, message in [
+        ({"status": 503, "json": {"error": "模拟连接中断"}}, "模拟连接中断"),
+        ({"json": {"models": {"control": ["depth.safetensors"], "checkpoint":["base"]}}}, "OpenPose"),
+    ]:
+        p.route("**/api/comfy/config", lambda r: r.fulfill(**response), times=1)
+        button.click()
+        expect(p.locator("#snack")).to_contain_text(message)
+        expect(p.locator("#snack")).to_contain_text("导出姿态包")
+        expect(p.locator("#tq")).to_have_value("N0008")
+        expect(p.locator(".tkicker")).to_contain_text("N0008")
+    section = p.locator("#modal section")
+    button.scroll_into_view_if_needed()
+    previous = section.evaluate("e => e.scrollTop")
+    button.click()
+    pos = p.locator("#pos")
+    expect(pos).to_have_value(prompt)
+    expect(p.locator("#guideBack")).to_have_text("返回模板")
+    expect(p.locator(".guide-pair canvas")).to_have_count(1)
+    expect(p.locator("#guideTranslate")).to_have_text("用模板英文标签")
+    p.locator("#guideTranslate").click()
+    assert "prone" in pos.input_value()
+    expect(p.locator('#config [data-key="source"]')).to_be_disabled()
+    expect(p.locator('#config [data-key="guide"]')).to_have_value("pose")
+    assert len(p.request.get(origin + "/submitted").json()) == submit_count
+    p.locator("#guideBack").click()
+    expect(p.locator("#tq")).to_have_value("N0008")
+    expect(p.locator(".tkicker")).to_contain_text("N0008")
+    assert abs(section.evaluate("e => e.scrollTop") - previous) <= 1
+    button.click()
+    expect(pos).to_have_value(prompt)
+    with p.expect_response("**/api/comfy/run") as sent:
+        p.locator("#create").click()
+    assert sent.value.ok
+    data = sent.value.request.post_data_json
+    assert data["shot"]["positive"] == prompt
+    assert not data["source"] and data["guide"]
+    assert set(data) == {"shot", "guide", "source"}
+    p.request.get(origin + "/finish")
+    expect(p.locator("#resultSource")).to_contain_text("模板试拍 N0008")
+    expect(p.locator("#poseCheck")).to_be_visible()
+    expect(p.locator("#useResult")).to_be_enabled()
+    p.locator("#reviseLocal").click()
+    expect(pos).to_have_value(prompt)
+    p.locator("#guideBack").click()
+    expect(p.locator("#tq")).to_have_value("N0008")
+    p.locator("#tq").fill("")
+    p.locator('[data-t="next"]').click()
+    p.locator("#trows .tcard").last.click()
+    button.scroll_into_view_if_needed()
+    def position():
+        return p.evaluate('''() => ["#tpage", ".tkicker", "#trows", "#tpreview .tinfo"].map(
+            (s,i) => i<2 ? document.querySelector(s).innerText : document.querySelector(s).scrollTop)''')
+    before = position()
+    assert before[2] > 0
+    button.click()
+    p.locator("#guideBack").click()
+    assert position() == before
+    expect(button).to_be_focused()
+    print("OK direct template, offline and wrong model, confirmation, page, scroll and return")
+
+
+def review_flow(p):
+    """No reference pixels are invented for text-only or missing pose checks."""
+    p.goto(origin + "/index.html")
+    target = p.locator('#image canvas[aria-label="生成结果"]')
+    for mode in ("text", "depth"):
+        p.locator('[data-act="local"]:visible').first.click()
+        p.locator('#config [data-key="source"]').select_option("text")
+        control = p.locator('#config [data-key="control"]')
+        control.select_option("" if mode == "text" else "depth.safetensors")
+        if mode == "depth":
+            p.locator('#config [data-key="guide"]').select_option("depth")
+        draft = p.locator("#pos").input_value() + ", review " + mode
+        p.locator("#pos").fill(draft)
+        with p.expect_response("**/api/comfy/run") as sent:
+            p.locator("#create").click()
+        assert sent.value.ok
+        submitted = sent.value.request.post_data_json
+        assert not submitted["source"] and bool(submitted["guide"]) == (mode == "depth")
+        p.request.get(origin + "/finish")
+        expect(p.locator("#useResult")).to_be_enabled()
+        expect(target).to_have_count(0)
+        expect(p.locator("#resultSource")).to_contain_text("本次稿件已改")
+        expect(p.locator("#resultSource time")).to_have_attribute("datetime", re.compile("T.*Z"))
+        expect(p.locator("#poseCheck, .extra-pose, .result-stage canvas")).to_have_count(0)
+        if mode == "depth":
+            p.locator('[data-output="1"]').press("Enter")
+            first = p.locator(".result-pair > img")
+            expect(first).to_have_attribute("alt", "本次提交的深度图")
+            assert first.get_attribute("src").split(",")[1] == submitted["guide"]
+        else:
+            expect(p.locator(".result-pair")).to_have_count(0)
+        viewport = p.viewport_size
+        if mode == "text":
+            p.set_viewport_size({"width": 390, "height": 844})
+        review = p.locator(".manual-review")
+        review.locator("summary").click()
+        for selector in ("#modal", "#modal section", "#modal footer"):
+            assert p.locator(selector).evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        labels = review.locator("label").all_text_contents()
+        assert set(labels) == {"人物一致性", "眼神", "衣料与质感", "手指与手腕", "服装与鞋子", "重心与支撑", "道具接触"}
+        expect(review).to_contain_text("未勾选的项目不代表通过")
+        report = p.locator("#poseReport")
+        expect(report).to_be_hidden()
+        flag = review.get_by_label("人物一致性" if mode == "text" else "衣料与质感", exact=True)
+        flag.check()
+        with p.expect_download() as download:
+            report.click()
+        data = loads(Path(download.value.path()).read_text(encoding="utf8"))
+        assert data == {"manual_review": {"flagged": ["人物一致性" if mode == "text" else "衣料与质感"]}}
+        flag.uncheck()
+        expect(report).to_be_hidden()
+        if mode == "text":
+            p.locator("#reviseLocal").click()
+            expect(p.locator("#pos")).to_have_value(draft)
+            p.locator('#modal [data-act="close"]').click()
+            expect(target).to_have_count(0)
+            p.set_viewport_size(viewport)
+        else:
+            p.locator("#useResult").click()
+            expect(target).to_be_visible()
+            expect(p.locator("#label")).to_contain_text("生成结果")
+            p.locator('[data-act="mode:model"]:visible').first.click()
+            expect(target).to_have_count(0)
+            p.locator('[data-act="mode:result"]:visible').first.click()
+            expect(target).to_be_visible()
+    # Selected outputs are session-only and must not cross workspaces.
+    gate = p.locator('[data-act="gate"]:visible').first
+    gate.click()
+    p.locator('[data-act="enter"]').click()
+    expect(p.locator('[data-act="mode:result"]')).to_have_count(0)
+    expect(target).to_have_count(0)
+    gate.click()
+    p.locator('[data-act="mode:result"]:visible').first.click()
+    expect(target).to_be_visible()
+    p.locator('[data-act="clearResult"]:visible').first.click()
+    expect(target).to_have_count(0)
+    expect(p.locator('[data-act="mode:result"]')).to_have_count(0)
+    print("OK text and depth checks, exact input, opt-in display, mode and workspace isolation")
+
+
 def template_flow(p):
     """Use a real template ZIP in the local panel, with no writer installed."""
     writers = []
@@ -42,7 +188,9 @@ def template_flow(p):
     path = item.value.path()
     with ZipFile(path) as z:
         prompt = z.read("prompt-zh.txt").decode().strip()
+    direct_template_flow(p, prompt)
     p.goto(origin + "/index.html")
+    expect(p.locator('#right [data-act="local"]')).to_have_text("按当前编辑试拍")
     p.locator('[data-act="local"]:visible').first.click()
     pos, toggle = p.locator("#pos"), p.locator("#guideTranslate")
     initial = pos.input_value()
@@ -367,6 +515,7 @@ try:
             click("close")
             click("local")
             expect(p.locator("#progress")).to_be_visible()
+            return res.value.request.post_data_json["shot"]["seed"]
 
         try:
             click("local")
@@ -431,7 +580,7 @@ try:
             if live and "image" in argv[2:]:
                 field("source").select_option("image")
             started = monotonic()
-            run()
+            submitted_seed = run()
             if not live:
                 assert len(p.request.get(origin + "/submitted").json()) == 3
                 p.request.get(origin + "/finish")
@@ -457,8 +606,13 @@ try:
                 "s",
             )
             if not live:
+                expect(p.locator("#resultSource")).to_contain_text(f"种子 {submitted_seed}")
+                expect(p.locator("#poseCheck")).to_be_visible()
+                expect(p.locator(".manual-review input[type=checkbox]")).to_have_count(7)
+                expect(p.locator("#useResult")).to_be_enabled()
                 photo_flow(p)
                 template_flow(p)
+                review_flow(p)
             assert not errors, errors
         except Exception:
             print(

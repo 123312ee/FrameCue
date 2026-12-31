@@ -1,10 +1,11 @@
 import { plannedAction, type PlanLens } from './plan-card.ts'
 import { legCue } from './rig-stance.ts'
+import { readingMotion } from './rig-presets.ts'
 import { articulated, axial, gaze, croppedArm } from './rig-language.ts'
 // A card can describe "the hand on the left of the image". After an orbit,
 // describe the *anatomical* hand from its socket and give its new position.
 // Do not reuse an authored camera-relative clause for a different vantage.
-import { keywords } from './tags.ts'
+import { contactVerb, keywords } from './tags.ts'
 import { arms, legs, props } from './catalog.ts'
 import type { Recipe } from './engine.ts'
 import type { Gesture } from './pose3d-patterns.ts'
@@ -209,22 +210,31 @@ export function orbitMotion(
   viewer?: V,
   visibleHead = true,
   lens?: PlanLens,
+  hidden: boolean[] = [],
 ) {
   const directed = plannedAction(r, rig, lang, visibleHead, viewer, lens)
   if (directed) return directed
   const zh = lang === 'zh',
     sd = lang === 'sd'
+  const occlusion = (i: number) => (!hidden[i] ? '' : zh ? '，掌心受遮挡' : ' with palm occluded')
+  const contact = (a: Arm) =>
+    (!a.gesture && rig.contact !== 'vase' && contactVerb(a.hand, r.propName ? 0 : rig.prop, zh)) ||
+    hand(rig, a, zh)
   if (rig.edits) {
+    const reading = rig.study && readingMotion(r, lang, points, !!rig.studyHidden, hidden)
+    if (reading && sd) return reading
     const title = legCue(r, rig, points, zh, (x) => location(x, zh)) ?? stance[rig.mode][zh ? 0 : 1]
     return articulated(
       r,
       rig,
       points,
       lang,
-      title,
-      (arm) => hand(rig, arm, zh),
+      reading || title,
+      contact,
       (x) => location(x, zh),
       viewer,
+      !!reading,
+      hidden,
     )
   }
   const words = [lower(r, rig, zh, points), ...axial(rig, points, zh)]
@@ -233,7 +243,14 @@ export function orbitMotion(
   // Condense the entire action into one unbreakable short-model phrase.
   const grips = rig.arms.map(
     (arm, i) =>
-      !!(sd && !arm.gesture && rig.prop && [6, 7, 14].includes(arm.hand) && points[4 + i * 3].v),
+      !!(
+        sd &&
+        !arm.gesture &&
+        rig.prop &&
+        !contactVerb(arm.hand, r.propName ? 0 : rig.prop, zh) &&
+        [6, 7, 14].includes(arm.hand) &&
+        points[4 + i * 3].v
+      ),
   )
   for (const [i, arm] of rig.arms.entries()) {
     if (grips[i]) continue
@@ -243,10 +260,11 @@ export function orbitMotion(
       if (visible) words.push(visible)
       continue
     }
-    const motion = hand(rig, arm, zh)
+    const motion = contact(arm)
     const name = zh ? ['人物右手', '人物左手'][i] : ['her right hand ', 'her left hand '][i]
     const place = location(wrist.x, zh)
-    const label = name + motion + (sd ? '' : (zh ? '，手腕在' : ', wrist at ') + place)
+    const label =
+      name + motion + occlusion(i) + (sd ? ' at ' + place : (zh ? '，手腕在' : ', wrist at ') + place)
     if (!words.includes(label)) words.push(label)
   }
   if (r.parts.prop && (points[4].v || points[7].v) && (rig.contact !== 'vase' || r.propName))
@@ -258,7 +276,12 @@ export function orbitMotion(
         motion +
           name +
           ' in ' +
-          (grips.every(Boolean) ? 'both hands' : i === 0 ? 'right hand' : 'left hand'),
+          (grips.every(Boolean) ? 'both hands' : i === 0 ? 'right hand' : 'left hand') +
+          (grips.every(Boolean)
+            ? hidden.every(Boolean) && hidden.length
+              ? ' with both palms occluded'
+              : ''
+            : occlusion(i)),
       )
     } else words.push(r.propName || props[r.parts.prop][zh ? 'zh' : 'en'])
   if (points[14].v || points[15].v) {

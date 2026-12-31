@@ -1,6 +1,6 @@
 import {
   fitFilters,
-  fits,
+  purposeFilters,
   limbLabel,
   limbNames,
   matchesPhoto,
@@ -703,11 +703,11 @@ export function openPortraits(
         choices(all, 'framing', '全部景别') +
         select(
           'rp-fit',
-          '可用部位',
+          '用途与部位',
           Object.fromEntries(
-            ['', ...fitFilters].map((f) => [
+            ['', ...purposeFilters, ...fitFilters].map((f) => [
               f,
-              f === '仅供参考' ? '无法导入 3D' : f === '可导入' ? '可导入 3D' : f || '可用部位',
+              f === '仅供参考' ? '无法导入 3D' : f === '可导入' ? '可导入 3D' : f || '用途与部位',
             ]),
           ),
           '',
@@ -1347,7 +1347,9 @@ export function openPortraits(
       const field = el.dataset.key!.slice(3) as 'theme_zh' | 'view' | 'framing' | 'fit'
       if (el.value)
         matches = matches.filter((r) =>
-          field === 'fit' ? fits(r.limbs, el.value, r.guide) : cameraChoice(r, field, el.value),
+          field === 'fit'
+            ? matchesPhoto(r, [el.value], '', r.asset_id, r.limbs, r.guide)
+            : cameraChoice(r, field, el.value),
         )
     }
     if (!matches.length) {

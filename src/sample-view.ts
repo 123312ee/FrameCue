@@ -8,9 +8,11 @@ import { captureOrbit, type Orbit, type ViewSettings } from './orbit-shot.ts'
 import { camera } from './pose3d-render.ts'
 import { poseScene } from './pose3d-scene.ts'
 
-export function sampleView(r: Recipe, pack?: Pack): ViewSettings | undefined {
+/** Only the visual selection can supply an implicit camera. A handwritten
+ * brief changes the request, not the projection of a single joint. */
+export function compositionView(r: Recipe, pack?: Pack): ViewSettings | undefined {
   const ex = identifyExample(r, pack)
-  if (!ex?.lens || r.note || r.edit) return
+  if (!ex?.lens) return
   return {
     view: camera(ex.lens.yaw, ex.lens.pitch),
     follow: true,
@@ -19,8 +21,12 @@ export function sampleView(r: Recipe, pack?: Pack): ViewSettings | undefined {
     move: false,
   }
 }
+export function sampleView(r: Recipe, pack?: Pack) {
+  if (!r.note && !r.edit) return compositionView(r, pack)
+  return undefined
+}
 export function sampleOrbit(r: Recipe, pack?: Pack, edge = 1800) {
-  const settings = sampleView(r, pack)
+  const settings = compositionView(r, pack)
   if (!settings) return
   const [a, b] = ratios[r.ratio].split(':').map(Number)
   const scale = Math.min(2048, Math.max(100, edge)) / Math.max(a, b)
@@ -28,9 +34,21 @@ export function sampleOrbit(r: Recipe, pack?: Pack, edge = 1800) {
   return captureOrbit(r, mesh, rig, settings, Math.round(a * scale), Math.round(b * scale))
 }
 
-export function replayOrbit(r: Recipe, saved: SavedView, edge?: number, quick = false) {
+// Owned by a single camera gesture. Recipe edits create a new value. Never cache
+// projection, visibility or final output, all of which must follow the lens.
+export type OrbitMeshes = WeakMap<Recipe, ReturnType<typeof poseScene>>
+export function replayOrbit(
+  r: Recipe,
+  saved: SavedView,
+  edge?: number,
+  quick = false,
+  moving?: OrbitMeshes,
+) {
   const settings = resumeView(saved, r.ratio)
-  const { mesh, rig } = poseScene(r, quick ? 'interaction' : false)
+  const cache = quick ? moving : undefined
+  const scene = cache?.get(r) ?? poseScene(r, quick ? 'interaction' : false)
+  cache?.set(r, scene)
+  const { mesh, rig } = scene
   const k = edge ? Math.min(1, edge / Math.max(saved.width, saved.height)) : 1
   return captureOrbit(
     r,

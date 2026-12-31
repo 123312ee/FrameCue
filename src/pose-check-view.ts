@@ -45,7 +45,15 @@ export function compareInput(root: HTMLElement, png: string, label: string) {
   buttons.forEach((b, i) => (b.onclick = () => show(i)))
   show(0)
 }
-const reviewLabels = ['手指与手腕', '服装与鞋子', '重心与支撑', '道具接触']
+const reviewLabels = [
+  '人物一致性',
+  '眼神',
+  '衣料与质感',
+  '手指与手腕',
+  '服装与鞋子',
+  '重心与支撑',
+  '道具接触',
+]
 type Metrics = ReturnType<typeof comparePose>
 type Checked = Metrics & {
   output_sha256: string
@@ -88,16 +96,32 @@ function manualReview(root: HTMLElement) {
     sync()
   }
 }
-export const checkPanel =
-  '<div class="pose-metrics"><button type="button" class="secondary" id="poseCheck">核对生成姿态</button>' +
-  '<button type="button" class="plain" id="poseReport" hidden>下载关节对照 JSON</button>' +
-  '<span role="status">在本机对照肩、肘、腕、髋、膝和踝，不会上传图片。</span></div>'
+export function checkPanel(hasPose: boolean) {
+  return (
+    '<div class="pose-metrics">' +
+    (hasPose ? '<button type="button" class="secondary" id="poseCheck">核对生成姿态</button>' : '') +
+    '<button type="button" class="plain" id="poseReport" hidden>下载待改项 JSON</button>' +
+    '<span role="status">' +
+    (hasPose
+      ? '在本机对照肩、肘、腕、髋、膝和踝，不会上传图片。'
+      : '本次没有可比较的骨架，可在下方手动标记。') +
+    '</span></div>'
+  )
+}
 
-export function bindComparison(root: HTMLElement, map: PoseDocument, kind: ReferenceKind, blob: Blob) {
+const referenceLabels = { studio: '工作台', photo: '写真', template: '模板', import: '导入' }
+
+export function bindComparison(
+  root: HTMLElement,
+  map: PoseDocument | undefined,
+  kind: ReferenceKind,
+  blob: Blob,
+) {
+  const report = manualReview(root)
+  if (!map) return
   const original = root.querySelector<HTMLImageElement>('.result')!
   const status = root.querySelector<HTMLElement>('.pose-metrics span')!
   const start = root.querySelector<HTMLButtonElement>('#poseCheck')!
-  const report = manualReview(root)
   const overlay = root.querySelector<HTMLCanvasElement>('.result-stage canvas')!
   const extra = document.createElement('div')
   extra.className = 'extra-pose'
@@ -191,7 +215,8 @@ export function bindComparison(root: HTMLElement, map: PoseDocument, kind: Refer
           : '') +
       out.detector +
       ' · ' +
-      (kind === 'studio' ? '工作台骨架 · ' : '写真骨架 · ') +
+      referenceLabels[kind] +
+      '骨架 · ' +
       '共 ' +
       out.points.length +
       ' / 12 个关节可比，' +

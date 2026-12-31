@@ -23,6 +23,8 @@ const index: Record<string, Still> =
     : JSON.parse(document.getElementById('model-book')?.textContent || '{}')
 const defaultPictures = new Map(editorials.map((row) => [row.pose, row.via]))
 const local = new Map<string, string>()
+let revision = 0
+export const pictureVersion = () => revision
 const scope = (night: boolean) => (night ? 'private' : 'regular')
 const key = (pose: string, night: boolean) => scope(night) + '/' + pose
 
@@ -49,6 +51,7 @@ export function modelAt(pose: string, night: boolean) {
   return {
     url: asset('assets/fig-' + ref.id + '.webp'),
     sourceId: ref.id,
+    approximate: !!ref.near,
     name,
     custom: false,
     link,
@@ -157,6 +160,7 @@ function database() {
   })
 }
 function put(name: string, blob?: Blob) {
+  revision++
   const before = local.get(name)
   if (before) URL.revokeObjectURL(before)
   if (blob) local.set(name, URL.createObjectURL(blob))

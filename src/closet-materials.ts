@@ -193,6 +193,40 @@ export const palette = [
   ['#de9374', '杏橙', 'apricot', '杏 杏色 apricot'],
 ] as const
 export const validHex = (s: unknown): s is string => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s)
+
+// Catalogue names sometimes have a more precise shade than the nearest palette
+// chip. Read only a leading colour, never recolour the trim, print or lining.
+const catalogueShades = [
+  '水洗浅蓝 清晨纯白 睡莲浅蓝 雪夜奶白 鼠尾蓝 牛乳色 黑曜石 红酒 牛奶白 薄荷绿 薄荷 玫瑰粉',
+  '栀子白 羊脂白 灰粉 雾蓝 烟蓝 蓝灰 灰蓝 黑茶 黑巧 黑咖 墨色 浅杏 杏仁 葡萄紫 晨蓝 芭蕾粉',
+  '薄米白 夜蓝 燕麦白 石墨 可可 灰雾 深可可 靛青 夜墨 豆沙粉 奶油白 丹宁蓝 藕荷 香槟 燕麦',
+  '象牙 奶油 裸杏 酒渍红 豆沙 薄桃粉 裸粉 烟紫 勃艮第 芥末黄 靛蓝 暗莓 玫粉 灰雾 胡桃棕',
+  '红棕 干花粉 杏桃 玫瑰茶 黑樱桃 玫瑰雾 丁香雾 藕褐 杏色 靛青 枣红 薄荷青 骨白 浅金',
+]
+  .join(' ')
+  .split(' ')
+const shadeZh = new RegExp(
+  '^(?:一件|一条|一袭)?(?:' +
+    [...new Set([...palette.map((c) => c[1]), ...catalogueShades])]
+      .sort((a, b) => b.length - a.length)
+      .join('|') +
+    '|(?:浅雾|水洗|浅水|浅米|雾霾|冬青|[栗浅深雾纯亮烟暖冷中粉酒米墨炭湖松藏乳天雪奶杏梅茶冰漆裸晨夜醇暮海苔莓玫])?[黑灰白蓝粉紫棕橙红黄绿金银驼褐青])色?',
+)
+const shadeEn = new RegExp(
+  '^(?:(?:a|an|the)\\s+)?' +
+    '(?:(?:milky|milk|pale|dusty|ice|soft|warm|off|washed|slate|light|dark|mid|smoky|smoke|bright|forest|powder|sky|wine|mist|navy|ink|midnight|heather|ballet|gardenia|holly|morning|snow|black|silver|caramel|coral|honey|olive|sage|pine|lagoon|peacock|cobalt|iris|berry)[ -])?' +
+    '(?:blue-gr[ae]y|white|ivory|silver|cream|ecru|blue|black|brown|gr[ae]y|purple|violet|green|red|pink|golden|gold|orange|peach|teal|burgundy|plum|charcoal|yellow|khaki|lavender|beige|champagne|navy|chestnut|camel|tan|pastel|taupe|apricot|slate|mint|crimson|ink|oat|blush|lilac|graphite|espresso|vermilion|porcelain|rose|midnight|ruby|almond|obsidian|cocoa|chocolate|cherry|coffee|walnut|vanilla|[a-z]+-colou?red)\\b[ -]*',
+  'i',
+)
+const trimOrPattern =
+  /^(?:属|线|环|扣|底|边|缝|箔|笔|结|带扣|玉兰|果领|白条纹|白拼|花枝|细边|细滚条|竹|杏|桃后缝|牡丹|蔷薇|piping|trim|buttons?|clasp|chain|lining|stitching|spray|flower spray|stripes?|prints?|buckle|embroidery)/i
+export function primaryShade(name: string, zh: boolean) {
+  const shade = (zh ? shadeZh : shadeEn).exec(name)?.[0]
+  if (!shade) return
+  const rest = name.slice(shade.length).trimStart()
+  if (!rest || trimOrPattern.test(rest)) return
+  return { shade: shade.trim(), rest }
+}
 export function resolveColor(raw: string): string | undefined {
   const value = raw.trim().toLowerCase()
   if (/^#[0-9a-f]{6}$/i.test(value)) return value

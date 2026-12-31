@@ -6,6 +6,8 @@ import {
   pickEdit,
   pickReview,
   portraitCamera,
+  purposeFilters,
+  purposeHint,
   ratingHint,
   shotNumber,
   shootLocation,
@@ -31,6 +33,7 @@ export type WallState = {
   mode: Wall | 'catalog'
   category: string
   area: string
+  purpose: string
   quality: string
   series: string
   grouped: boolean
@@ -43,6 +46,7 @@ export const newWall = (): WallState => ({
   mode: 'picks',
   category: '',
   area: '',
+  purpose: '',
   quality: '',
   series: '',
   grouped: false,
@@ -331,7 +335,7 @@ export function mountPicks(
   function clearFilters() {
     reset()
     if (s.mode === 'picks') s.view = undefined
-    query.value = s.query = s.area = s.quality = ''
+    query.value = s.query = s.area = s.purpose = s.quality = ''
     searches.delete(s.mode)
   }
   function loadView(ids: string[]) {
@@ -351,7 +355,7 @@ export function mountPicks(
     }
     searches.set(s.mode, query.value)
     s.mode = mode
-    s.area = s.quality = ''
+    s.area = s.purpose = s.quality = ''
     query.value = searches.get(mode) ?? ''
     reset()
     render()
@@ -394,7 +398,7 @@ export function mountPicks(
         : '返回目录'
     query.placeholder = on ? '搜 #编号、动作或穿搭' : '动作＋穿搭＋场景，或输入包号'
     query.ariaLabel = on ? '检索' + walls[s.mode] : '检索全部公开分包'
-    hint.textContent = fullHint
+    hint.textContent = [purposeHint(splitTerms(query.value)), fullHint].filter(Boolean).join(' ')
     filters.hidden = !on
     if (s.query !== query.value) {
       s.query = query.value
@@ -405,7 +409,7 @@ export function mountPicks(
     const view = picking ? s.view : undefined
     const scope = view ?? s.scope
     const visible = visibleChoices(choices, prefs, s.mode, '', '', '', scope)
-    const filtersText = [s.query, s.area, s.quality].filter(Boolean).join(' ')
+    const filtersText = [s.query, s.area, s.purpose, s.quality].filter(Boolean).join(' ')
     const matches = visibleChoices(choices, prefs, s.mode, filtersText, s.category, s.series, scope)
     if (!matches.length && s.series) {
       s.series = ''
@@ -463,6 +467,22 @@ export function mountPicks(
     const old = !view && picking && !s.series && prefs.oldFilter()
     filters.innerHTML =
       scopeSelector +
+      (!s.series
+        ? '<select aria-label="按参考用途筛选" data-pick-purpose>' +
+          ['', ...purposeFilters]
+            .map(
+              (name) =>
+                '<option value="' +
+                name +
+                '"' +
+                (s.purpose === name ? ' selected' : '') +
+                '>' +
+                (name || '全部用途') +
+                '</option>',
+            )
+            .join('') +
+          '</select>'
+        : '') +
       (old
         ? '<button type="button" class="quiet" data-restore-list>撤回旧清单的 ' +
           (32 - old.length) +
@@ -532,8 +552,14 @@ export function mountPicks(
           '<button type="button" class="quiet" data-pref="save" title="仅保存喜欢、隐藏与编号">导出偏好</button>' +
           '<button type="button" class="quiet" data-pref="load" title="临时查看清单，或合并新偏好并保留本机已有选择">导入清单或偏好</button></div>'
         : '')
+    const loaded = matches.filter((m) => m.local).length
     head.querySelector('strong')!.textContent =
-      shown + ' ' + matches.length + ' 张' + (grouped ? ' · ' + groups.length + ' 组' : '')
+      shown +
+      ' ' +
+      matches.length +
+      ' 张' +
+      (grouped ? ' · ' + groups.length + ' 组' : '') +
+      (matches.length ? ' · 已载入 ' + loaded + ' · 待下载 ' + (matches.length - loaded) : '')
     hint.textContent = view
       ? '清单 ' +
         view.length +
@@ -554,6 +580,8 @@ export function mountPicks(
                 : s.scope === 'unknown'
                   ? '拍摄地点待核。点开原片可查看来源和许可。'
                   : '点编号复制完整 ID。带下载标识的照片需从 GitHub 读取五项文件。'
+    const purpose = purposeHint(splitTerms(filtersText))
+    if (purpose) hint.textContent = purpose + ' ' + hint.textContent
     const number = splitTerms(s.query).map(numberedId).find(Boolean)
     const missing = !!number && !choices.some((choice) => choice.id === number)
     const alt =
@@ -574,7 +602,7 @@ export function mountPicks(
         ? '#' + shotNumber(number!) + ' 尚未载入，请打开含这张照片的本机目录。'
         : alt
           ? '这张照片在「' + (alt === 'hide' || alt === 'review' ? walls[alt] : scopes[alt]) + '」里。'
-          : s.query || s.area || s.quality || s.category
+          : filtersText || s.category
             ? ratingHint(s.query + ' ' + s.quality) ||
               '没有符合全部条件的照片，请减少关键词或切换到全部分包。'
             : s.mode === 'heart'
@@ -602,7 +630,7 @@ export function mountPicks(
               '">查看 #' +
               shotNumber(number!) +
               '</button>'
-            : s.mode === 'picks' && (s.query || s.area || s.quality)
+            : s.mode === 'picks' && filtersText
               ? '<button type="button" class="secondary" data-widen>在全部分包中查找（不限风格）</button>'
               : '')
     thumbs.show(results, board.files)
@@ -636,9 +664,11 @@ export function mountPicks(
       }
       const key = e.target.hasAttribute('data-pick-area')
         ? 'area'
-        : e.target.hasAttribute('data-pick-quality')
-          ? 'quality'
-          : undefined
+        : e.target.hasAttribute('data-pick-purpose')
+          ? 'purpose'
+          : e.target.hasAttribute('data-pick-quality')
+            ? 'quality'
+            : undefined
       if (!key) return
       s[key] = e.target.value
       s.top = 0
@@ -704,7 +734,7 @@ export function mountPicks(
       }
       if (b.dataset.pref === 'load') return picker.click()
       if (b.hasAttribute('data-widen')) {
-        searches.set('catalog', [query.value, s.area, s.quality].filter(Boolean).join(' '))
+        searches.set('catalog', [query.value, s.area, s.purpose, s.quality].filter(Boolean).join(' '))
         select('catalog')
         query.focus()
         return

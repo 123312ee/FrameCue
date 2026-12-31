@@ -8,7 +8,14 @@ import {
   type ClosetSlot,
   type Design,
 } from './closet-catalog.ts'
-import { colorName, fabric, materialsById, resolveColor, validHex } from './closet-materials.ts'
+import {
+  colorName,
+  fabric,
+  materialsById,
+  primaryShade,
+  resolveColor,
+  validHex,
+} from './closet-materials.ts'
 import { fabricRule, material } from './wardrobe.ts'
 export { closetPieces, closetSlots, type ClosetSlot } from './closet-catalog.ts'
 
@@ -682,12 +689,6 @@ const conflict = {
     /透明|半透|透光|不透|通透|透色|薄透|轻透|遮盖|裸透|see.through|translucen|transparent|sheer|opaque|opacity/i,
   wear: /门襟|敞开|衣摆|扣合|披肩|placket|worn open|buttoned|tuck|knotted|draped/i,
 }
-/** Imported card names frequently start with the original color. Keep
- * structural clauses when only the swatch changes, never both color names. */
-const toneZh =
-  /^(?:一件|一条|一袭)?(?:[\u4e00-\u9fa5]{0,4}色|(?:浅|深|雾|纯|亮|珍珠|烟|暖|冷|水洗|焦糖|孔雀|香槟|鼠尾草|珊瑚|中|浅米|奶油|象牙|粉|酒|米|墨|炭|栗|湖|松|藏|乳|天|雪|奶|雾霾|燕麦|杏|梅|茶)?[黑灰白蓝粉紫棕橙红黄绿金银驼褐青])/
-const toneEn =
-  /^(?:(?:a|an|the)\s+)?(?:(?:pale|dusty|ice|soft|warm|off|washed|navy|slate|light|dark|mid|smoky|bright|forest|powder|sky|warm|wine|dusty)[ -])?(?:white|ivory|silver|cream|ecru|blue|black|brown|gray|grey|purple|violet|green|red|pink|gold|golden|orange|peach|teal|burgundy|plum|charcoal|yellow|khaki|lavender|beige|champagne|navy|chestnut|camel|tan|pastel|taupe|[a-z]+-colou?red)\b[ -]*/i
 const textileZh =
   /(?:天鹅绒|真丝绉缎|真丝缎|醋酸缎|绉缎|缎面|缎|丝绒|真丝|桑蚕丝|绸|丝质|棉府绸|棉麻|苎麻|亚麻|棉质|纯棉|厚棉|丝绸|针织|羊毛|羊绒|粗花呢|毛呢|牛仔布?|麂皮|漆皮|皮革|皮质|蕾丝|花边纱|雪纺|欧根纱|网纱|薄纱|软纱|羊羔绒|灯芯绒|罗纹|帆布|涤纶|尼龙|植绒|水晶|珍珠|银饰|金饰|皮(?=[鞋衣裤裙带靴]))/g
 const textileEn =
@@ -734,16 +735,11 @@ function cleanPieceName(
   frame: number,
   hideFabric: boolean,
 ) {
-  let text = name
   const source = designFor(p)
-  if (source.group === '我的设计') text = leadingColor(text)?.rest ?? text
-  // The swatch supplies the colour, including after recolouring.
-  if (p.id === 'eve353' || p.id === 'eve306')
-    text = text.replace(/^(?:牛奶白|蓝灰|milk white |slate )/i, '')
-  if (source.group === '图卡') {
-    text = text.replace(zh ? toneZh : toneEn, '')
-    if (slot === 'dress' && p.source?.lower) text = genericName(slot, zh, source.form)
-  }
+  let text = primaryShade(name, zh)?.rest ?? name
+  if (source.group === '我的设计' && text === name) text = leadingColor(name)?.rest ?? name
+  if (source.group === '图卡' && slot === 'dress' && p.source?.lower && p.source.lower !== source.color)
+    text = genericName(slot, zh, source.form)
   if (source.fabric !== p.fabric || hideFabric) {
     text = trimFabric(text, zh)
     if (text.length < 2 || /^(?:plain|short|long|fine|thin|low|mid|tall)$/i.test(text))
@@ -775,6 +771,8 @@ export function pieceText(
   frame = 1,
   back = false,
   hideFabric = false,
+  described = new Set<string>(),
+  concise = false,
 ): string {
   const zh = lang === 'zh',
     tag = lang === 'sd',
@@ -783,8 +781,10 @@ export function pieceText(
     near = frame === 3
   if (!inFrame(slot, p, frame)) return ''
   if (p.id === 's11') return zh ? '未穿袜装，腿部保留自然肤色' : 'bare legs without hosiery'
+  const title = zh ? d.name : d.en || d.name
+  const original = !tag && !p.source && p.color === d.color && primaryShade(title, zh)
   const m = fabric(p.fabric),
-    base = colorName(p.color, lang)
+    base = original ? original.shade : colorName(p.color, lang)
   const source = p.source
   if (
     source?.group === '图卡' &&
@@ -804,7 +804,7 @@ export function pieceText(
     if (!near && !back && sourceText && !outOfShot(frame, sourceText))
       return tag ? sourceText.split(',')[0] : sourceText
   }
-  const name = cleanPieceName(zh ? d.name : d.en || d.name, p, slot, zh, back, frame, hideFabric)
+  const name = cleanPieceName(title, p, slot, zh, back, frame, hideFabric)
   const surface = hideFabric ? '' : zh ? m.name : m.en
   const fragment = source?.group === '图卡'
   const text =
@@ -820,7 +820,17 @@ export function pieceText(
     .map((t) => t.trim())
     .filter((t, i) => {
       if (fragment && i === 0) return false
-      if (fragment && p.color !== d.color && (zh ? toneZh : toneEn).test(t)) return false
+      // Accessory colours, contrasting hems and floral motifs are independent
+      // of the garment's main swatch, including in imported descriptions.
+      if (
+        fragment &&
+        p.color !== d.color &&
+        primaryShade(t, zh) &&
+        !/边|花|衬|纹|扣|线|带|里|trim|flower|motif|lin(?:er|ing)|print|stripe|stitch|button|piping|strap/i.test(
+          t,
+        )
+      )
+        return false
       if ((p.fabric !== d.fabric || hideFabric) && trimFabric(t, zh) !== t) return false
       if (
         back &&
@@ -861,19 +871,42 @@ export function pieceText(
   const texture = zh ? m.zhDetail : m.enDetail
   const weave =
     hideFabric ||
+    concise ||
     tag ||
     adornment ||
+    described.has(p.fabric) ||
     p.sheen ||
     p.pattern ||
     (p.opacity === 100 && conflict.opacity.test(texture))
       ? ''
       : texture
+  if (weave) described.add(p.fabric)
+  const accent = detail.filter((t) =>
+    /(?:白|蓝|红|黑|金|银|象牙).{0,4}(?:细边|滚条|滚边|花枝|内搭|花纹)|\b(?:white|ivory|black|gold|silver|red|blue) (?:piping|cord|trim|lining|flower|print)/i.test(
+      t,
+    ),
+  )
+  // Bind the contrasting piping to its garment. It should never get a
+  // separate model weight or displace the second garment in a short prompt.
+  const edging =
+    tag &&
+    accent
+      .map(
+        (t) =>
+          t.match(/\b(?:white|ivory|black|gold|silver|red|blue) (?:piping|cord|trim|lining)\b/i)?.[0],
+      )
+      .filter(Boolean)
+      .join(' and ')
   const note = !zh && p.noteEn ? p.noteEn : (p.note ?? '')
   return join(
     [
-      description,
+      description + (edging ? ' with ' + edging : ''),
       ...parts,
-      ...(tag ? [] : detail),
+      ...(tag
+        ? accent.filter((t) => !/\b(?:piping|cord|trim|lining)\b/i.test(t))
+        : concise && !fragment
+          ? accent
+          : detail),
       weave,
       hideFabric ? '' : opacityCue(p, slot, lang),
       note,
@@ -899,11 +932,14 @@ function cue(
   back: boolean,
   slots: ClosetSlot[],
   bare = false,
+  concise = false,
 ) {
   const layers = c.order.filter(
     (s) => slots.includes(s) && c.pieces[s] && inFrame(s, c.pieces[s]!, frame) && !coveredByPants(c, s),
   )
-  if (lang === 'sd') layers.sort((a, b) => Number(primary.includes(b)) - Number(primary.includes(a)))
+  if (lang === 'sd' || concise)
+    layers.sort((a, b) => Number(primary.includes(b)) - Number(primary.includes(a)))
+  const described = new Set<string>()
   return layers
     .map((s, i) => {
       const p = c.pieces[s]!
@@ -925,18 +961,18 @@ function cue(
                   ? '颈间佩戴'
                   : 'at the neck, '
                 : ''
-      return prefix + pieceText(p, lang, frame, back, bare && primary.includes(s))
+      return prefix + pieceText(p, lang, frame, back, bare && primary.includes(s), described, concise)
     })
     .join(lang === 'zh' ? '。' : ', ')
 }
-export function closetText(r: Recipe, lang: Language = 'zh'): string | undefined {
+export function closetText(r: Recipe, lang: Language = 'zh', concise = false): string | undefined {
   const c = r.closet
   if (!c) return
   const p = r.parts,
     view = r.custom.pose?.view
   const back = view === 'back' || (view !== 'front' && p.torso === 5)
   const active = fabricRule(p).active
-  const description = cue(c, lang, p.frame, back, [...closetSlots], active)
+  const description = cue(c, lang, p.frame, back, [...closetSlots], active, concise)
   const coveredOuter = c.pieces.outer && c.pieces.outer.wear === 'closed'
   const support =
     !(c.pieces.top || c.pieces.dress || coveredOuter) ||

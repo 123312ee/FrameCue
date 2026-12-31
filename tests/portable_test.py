@@ -51,6 +51,7 @@ class PortableUpgrade(unittest.TestCase):
             "licenses/Apache-2.0.txt",
             "licenses/Lucide.txt",
             "licenses/Fflate.txt",
+            "licenses/Three.txt",
         ):
             put(root / name, (SOURCE / name).read_bytes())
         for name in (
@@ -127,7 +128,9 @@ class PortableUpgrade(unittest.TestCase):
             names = archive.namelist()
             self.assertIsNone(archive.testzip())
             self.assertEqual(len(names), len(set(n.casefold() for n in names)))
-            self.assertEqual(len(names), 170)
+            three = "service/dist/core/licenses/Three.txt"
+            self.assertEqual(len([name for name in names if name != three]), 170)
+            self.assertEqual(archive.read(three), (SOURCE / "licenses/Three.txt").read_bytes())
             self.assertIn("service/tools/gpu-monitor-core.mjs", names)
             for command in ("Monitor-GPU", "Compare-GPU"):
                 body = archive.read(f"Core-{command}.cmd")

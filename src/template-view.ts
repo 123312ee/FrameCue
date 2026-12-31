@@ -1,3 +1,4 @@
+import type { GalleryTransfer } from './local-pose.ts'
 import { safe } from './assets.ts'
 import { $, dialog, icon, panel, select, toast, copy, type Icon } from './ui.ts'
 import { fields } from './catalog.ts'
@@ -10,9 +11,10 @@ import {
   mismatchedReference,
   similarStill,
 } from './template-order.ts'
-import { casts } from './phone.ts'
+import { casts, isStudy } from './phone.ts'
 import { modelAt, photoThumb, saveModel } from './model-photo.ts'
-import { garmentStrip, poseArt, tile } from './shelf.ts'
+import { garmentStrip, tile } from './shelf.ts'
+import { previewList, comparePanel, drawComparisons } from './template-previews.ts'
 import { pieceFor } from './closet.ts'
 import { zones } from './mixes.ts'
 import {
@@ -46,8 +48,22 @@ const link = (url: string, text: string) =>
   '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' +
   safe(text) +
   ' ↗</a>'
-const display = (r: Template, raw?: boolean) =>
-  photoThumb(r.pose.id, r.night, raw) || poseArt(r.night, r.which)
+const display = (r: Template, raw?: boolean) => {
+  const model = modelAt(r.pose.id, r.night)
+  if (model && !model.approximate && !mismatchedReference(r.pose.id, model) && !r.variation) {
+    const thumb = photoThumb(r.pose.id, r.night, raw)
+    if (isStudy(r.pose.id) && !model.custom && !model.link) return thumb
+    if (model.custom || model.link)
+      return thumb + '<small class="look-tag">' + (model.custom ? '本机' : '原帖') + ' · 仅动作</small>'
+  }
+  return (
+    '<span class="look-draft" data-thumbnail="' +
+    r.id +
+    '">' +
+    pieces(r, 3) +
+    '</span><small class="look-tag">搭配示意</small>'
+  )
+}
 const pieces = (r: Template, count = 10) =>
   garmentStrip(r.clothing.slice(0, count).map((g) => pieceFor(g.id)))
 const garmentNames = (r: Template) => r.clothing.map((g) => g.name).join(' · ')
@@ -100,6 +116,8 @@ export function openGallery(
   done: (work: Shot, part: Portion) => void,
   start = '',
   initialCast = -1,
+  shoot?: (transfer: GalleryTransfer) => Promise<void>,
+  compare = false,
 ) {
   const night = app.night
   const priority = (t: Template) => t.variation * 3 + (t.cast < 0 ? 2 : t.cast > 2 ? 1 : 0)
@@ -112,8 +130,20 @@ export function openGallery(
   const total = all.filter((c) => !c.variation).length
   const initial = night ? '基础款' : '全部'
   const filters = night
-    ? ['基础款', '三人精选', '首组 12 张', '随拍风格', '全部', '换装方案', 'X', 'Telegram', '原创']
-    : ['全部', ...new Set(all.map((c) => fields.style[c.style].name))]
+    ? [
+        '基础款',
+        '原造型',
+        '机位对照',
+        '三人精选',
+        '首组 12 张',
+        '随拍风格',
+        '全部',
+        '换装方案',
+        'X',
+        'Telegram',
+        '原创',
+      ]
+    : ['全部', '原造型', '机位对照', ...new Set(all.map((c) => fields.style[c.style].name))]
   const stances = [...new Set(all.map((c) => c.stance))]
   const groupList = [...new Set(all.map((c) => c.group))]
   let rows: Template[] = [],
@@ -164,6 +194,10 @@ export function openGallery(
   }
   const list = $('#trows'),
     preview = $('#tpreview')
+  const thumbList = previewList(list, app.pack)
+  dialog().addEventListener('close', () => thumbList.close(), { once: true })
+  let previewShots: ReturnType<typeof comparePanel> | undefined
+  let comparing = compare || source.value === '机位对照'
   const paintActors = () => {
     if (!night) return
     $('#tactors').innerHTML =
@@ -171,11 +205,12 @@ export function openGallery(
       casts
         .slice(0, 3)
         .map((name, i) => {
-          const thumb = all.find((r) => r.cast === i)!
           const example = portrait(i)
           const pic = example
             ? '<img class="headshot" src="' + safe(example.url) + '" alt="">'
-            : display(thumb, false)
+            : '<span class="headshot profile-code" aria-hidden="true">' +
+              String.fromCharCode(65 + i) +
+              '</span>'
           return (
             '<button class="actor" data-t="actor:' +
             i +
@@ -202,6 +237,7 @@ export function openGallery(
     }
     const scroll = keepPosition && preview.querySelector('.tinfo')?.scrollTop
     const t = selected
+    previewShots = comparing ? comparePanel(t, app) : undefined
     const sourceImage = modelAt(t.pose.id, night)
     const mismatch = mismatchedReference(t.pose.id, sourceImage)
     const similar =
@@ -281,8 +317,16 @@ export function openGallery(
       (m && !showFace
         ? action('diagram', draw ? '看参考图' : '看姿态图', 'plain', undefined, draw)
         : '') +
+      action('shots', comparing ? '收起对照' : '机位对照', 'plain', undefined, comparing) +
       action('posezip', '导出姿态包', 'plain', 'Download') +
-      '</div><p class="tmeta">' +
+      (shoot ? action('shoot', '按此模板试拍', 'plain', 'Aperture') : '') +
+      '</div>' +
+      (previewShots?.html ?? '') +
+      '<details class="zip-guide"><summary>导出的文件怎么用？</summary><p>姿态包可在「本机生图 → 选用姿态包」直接导入，或解压取用 OpenPose 控制图。</p>' +
+      (canPack
+        ? '<p>参考包解压后，把人像与动作图交给支持双图的模型。打开 FrameCue.json 可还原方案。两张参考图不会自动上传。</p>'
+        : '') +
+      '</details><p class="tmeta">' +
       safe([appear, p.look.frame, p.ratio, fields.style[t.style].name].filter(Boolean).join(' · ')) +
       '</p>' +
       '<div class="tlocation">' +
@@ -315,6 +359,7 @@ export function openGallery(
       show('outfit', '只换衣服') +
       show('all', '整套套用') +
       '</div>'
+    if (previewShots) drawComparisons(preview, previewShots)
     const slot = preview.querySelector('.tdiagram')
     if (slot)
       requestAnimationFrame(() => {
@@ -370,7 +415,12 @@ export function openGallery(
           const outfit = !!related || !!t.variation
           const shared = !showRepeats && repeats?.has(t.id)
           const cutout =
-            rows.length === 1 && t.cast >= 0 && !outfit && !shared && !!modelAt(t.pose.id, night)?.frame
+            rows.length === 1 &&
+            t.cast >= 0 &&
+            !outfit &&
+            !shared &&
+            !modelAt(t.pose.id, night)?.approximate &&
+            !!modelAt(t.pose.id, night)?.frame
           const kind = shared ? '动作见详情' : outfit ? presets[t.variation] : t.via ? t.platform : ''
           const scene = t.setting ?? t.scene.data.name
           const label = shared
@@ -407,6 +457,7 @@ export function openGallery(
         action('reset', '查看全部基础款', 'secondary') +
         '</div>'
     if (rows.length === 1) list.insertAdjacentHTML('beforeend', draftReader(rows[0], app))
+    thumbList.show(items)
     $('#tpage').innerHTML =
       count > 1
         ? '<button data-t="prev" aria-label="上一页" ' +
@@ -447,6 +498,7 @@ export function openGallery(
         )
           return false
         if (star && scope === initial) return true
+        if (scope === '原造型' || scope === '机位对照') return !t.variation
         if (!night) return scope === initial || fields.style[t.style].name === scope
         if (scope === '全部') return true
         if (scope === '换装方案') return !!t.variation
@@ -486,6 +538,7 @@ export function openGallery(
     actor = -1
     star = false
     showRepeats = false
+    comparing = false
   }
   query.oninput = () => {
     related = ''
@@ -495,6 +548,7 @@ export function openGallery(
     e.stopPropagation()
     // Search is already live. A second repaint on blur would drop the first click.
     if (e.target !== source && e.target !== group && e.target !== stance) return
+    if (e.target === source) comparing = source.value === '机位对照'
     if (e.target === source && ['X', 'Telegram'].includes(source.value)) actor = -1
     if (/^[DN]\d{4}$/i.test(query.value)) query.value = ''
     related = ''
@@ -554,6 +608,41 @@ export function openGallery(
       if (cmd === 'face') {
         showFace = !showFace
         return details(true)
+      }
+      if (cmd === 'shots') {
+        comparing = !comparing
+        details(true)
+        if (comparing) preview.querySelector('.view-compare')?.scrollIntoView({ block: 'nearest' })
+        return
+      }
+      if (cmd === 'shoot' && shoot) {
+        const t = selected
+        const modal = dialog()
+        const nodes = [...modal.childNodes]
+        const css = modal.className
+        const scroll = [body, list, preview, preview.querySelector<HTMLElement>('.tinfo')].map(
+          (el) => [el, el?.scrollTop ?? 0] as const,
+        )
+        const current = () => modal.open && body.isConnected && el.isConnected && selected === t
+        const guide = templateGuide(t, app.pack)
+        const work = templateFrame(t, app.pack).work
+        el.setAttribute('disabled', '')
+        void shoot({
+          guide,
+          preview: null,
+          template: { id: t.id, work },
+          current,
+          back: () => {
+            modal.className = css
+            modal.replaceChildren(...nodes)
+            thumbList.show(rows.slice(page * batch, (page + 1) * batch))
+            for (const [node, top] of scroll) if (node) node.scrollTop = top
+            el.focus({ preventScroll: true })
+          },
+        })
+          .catch(toast)
+          .finally(() => el.removeAttribute('disabled'))
+        return
       }
       if (cmd === 'posezip') {
         const guide = templateGuide(selected, app.pack)
@@ -617,8 +706,12 @@ export function openGallery(
         void copy(cmd === 'motion' ? p.motion : p.positive)
         return
       }
-      if (cmd === 'pose' || cmd === 'outfit' || cmd === 'all') {
-        const work = templateShot(selected, app.work, app.locks, cmd)
+      if (cmd === 'pose' || cmd === 'outfit' || cmd === 'all' || cmd === 'viewShot') {
+        const work =
+          cmd === 'viewShot'
+            ? previewShots?.shots[Number(arg)]?.work
+            : templateShot(selected, app.work, app.locks, cmd, app.pack)
+        if (!work) return
         lastBrowse.set(app, {
           actor,
           star,
@@ -632,7 +725,7 @@ export function openGallery(
           scroll: list.scrollTop,
         })
         dialog().close()
-        done(work, cmd)
+        done(work, cmd === 'viewShot' ? 'all' : cmd)
       }
     } catch (err) {
       toast(err)

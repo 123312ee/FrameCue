@@ -1,6 +1,10 @@
 node_modules/
 .cache/
 dist/
+# Also exclude root-level links to a local build or dependency cache.
+/node_modules
+/.cache
+/dist
 .test/
 coverage/
 .DS_Store

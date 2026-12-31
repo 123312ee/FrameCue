@@ -178,6 +178,62 @@ export function limbLabel(mask, guide) {
   const names = limbNames.filter((_, i) => mask & (1 << i))
   return names.join('、').replace('右臂、左臂', '双臂').replace('右腿、左腿', '双腿') + '可用'
 }
+// A purpose narrows the existing search. It neither grants publication
+// rights nor asserts that individual fingers or covered knees are visible.
+const purposes = new Map([
+  ['看神态', '按表情与视线描述查找，清晰度请看原片。'],
+  ['可调全身', '四肢关节链完整，长边至少 2000 像素，无腕点复核提示。遮挡与支点仍需核对。'],
+  ['手和道具', '按手部接触描述查找，握法与遮挡请看原片。'],
+])
+export const purposeFilters = [...purposes.keys()]
+export const purposeHint = (terms) =>
+  purposeFilters
+    .filter((t) => terms.includes(t))
+    .map((t) => purposes.get(t))
+    .join('')
+
+// Use the action and its own notes. A handbag listed under clothing or a
+// flower on a table in the background is no evidence of a hand contact.
+const uncertain =
+  /不见|未见|不清|不明|挡住|遮住|遮挡|遮蔽|画外|出框|裁掉|无法|没法|不确定|是否|没有|未能|未入|看不到|不可见|并未/
+const expression =
+  /(?:微|浅|含|轻|大|露齿|开怀|抿嘴|咧嘴|带|在|弯|一|露出)笑|笑(?:容|意|着|脸|开|眼|时)|眨眼|闭眼|挑眉|皱眉|抿唇|(?:双眼|眼睛|目光|视线|眼神|眼睑|眼皮|嘴角|唇角|眉头).{0,6}(?:看|望|视|落|抬|垂|扬|弯|笑|闭|睁|眯|转|朝向|对准|上挑|上提|上翘|向上)/
+const hiddenEyes =
+  /(?:眼睛|双眼|眉眼|视线|脸部|面部)(?:被.{0,6}(?:遮|挡)|看不清|不可见|看不到|出框|在画外)|(?:遮住|挡住|遮挡)(?:了)?(?:眼睛|双眼|眉眼|视线|面部|脸部)/
+const handAction =
+  /(?:手|掌|指|腕|臂)(?!提包|柄|袋).{0,9}?(?:持|握|抓|拿|捧|提|托|勾|拎|拉|扣|扶|捏|夹|按|推|抱|压|拨|拢|触|搭|撑|举|翻|理|伸进|插入|拈|圈住|环在|贴到|横收)/
+const contactItem =
+  /麦克风|话筒|麦|相机|手机|镜头盖|包|提手|奖牌|奖杯|球|杆|扇|伞|杯|水瓶|酒瓶|餐具|刀叉|筷|碗|盘|花束|花枝|花朵|花茎|花瓣|花梗|玫瑰|枫叶|树叶|叶片|书|页|纸|卡片|笔|乐器|吉他|琴|舞带|栏杆|扶手|椅|桌|台面|沙发|坐垫|枕|石沿|帘|门把|帽|眼镜|围巾|项链|耳环|裙|衣摆|衣角|衣领|袖口|领口|前襟|腰带|裤袋|口袋|鞋带|鞋跟|肩带|发簪|发带|发饰|道具/
+function matchesPurpose(r, term, mask, guide, angle) {
+  if (term === '可调全身') {
+    return (
+      fits(mask, '四肢齐全', guide) &&
+      guide === 'pose' &&
+      [r.width, r.height].every((d) => Number.isInteger(d) && d > 0) &&
+      Math.max(r.width, r.height) >= 2000
+    )
+  }
+  const notes = Array.isArray(r.details) ? r.details.join(' ') : r.terms
+  const clauses = [r.action, notes]
+    .join(' ')
+    .split(/[\s，。；、,;]+/)
+    .filter((s) => s && !uncertain.test(s))
+  if (term === '看神态')
+    return (
+      angle !== '背面' &&
+      !hiddenEyes.test([r.action, notes, r.occlusion].join(' ')) &&
+      clauses.some((s) => expression.test(s))
+    )
+  return clauses.some((s) => {
+    const action = handAction.exec(s)
+    if (!action || /背景|身旁|前景|旁边|并非|悬在|举到.{0,6}前$/.test(s)) return false
+    const end = action.index + action[0].length
+    return (
+      contactItem.test(s.slice(end, end + 8)) ||
+      (/[把将]/.test(action[0]) && contactItem.test(action[0]))
+    )
+  })
+}
 export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
   const verified = !r.sha256 || 'FC' + r.sha256.slice(0, 16).toUpperCase() === id
   const edit = verified && pickEdit(id)
@@ -213,6 +269,7 @@ export function matchesPhoto(r, terms, raw, id = r.asset_id, mask, guide) {
         return false
       return (q === '长边≥2000') === Math.max(r.width, r.height) >= 2000
     }
+    if (purposeFilters.includes(q)) return matchesPurpose(r, q, mask, guide, angle)
     if (fitFilters.includes(q)) return fits(mask, q, guide)
     if (q === '已核地点') return !!s
     if (q === '地点未核') return !s

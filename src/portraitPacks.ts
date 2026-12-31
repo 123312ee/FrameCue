@@ -4,6 +4,7 @@ import {
   findPacks,
   fits,
   limbLabel,
+  purposeFilters,
   ratingHint,
   shootLabel,
   splitTerms,
@@ -57,7 +58,7 @@ export function openPackDirectory(
     '<input type="search" id="rp-pack-search" aria-label="检索全部公开分包" placeholder="动作＋穿搭＋场景，或输入包号" maxlength="256"></label>' +
     '<button type="button" class="plain" data-pk-query="">清空筛选</button></div>' +
     '<div class="pk-ideas">' +
-    ['有控制图', '仅二维', '可导入', '四肢齐全', '腕点复核']
+    [...purposeFilters, '有控制图', '仅二维', '可导入', '四肢齐全', '腕点复核']
       .map(
         (f) =>
           '<button class="quiet" type="button" data-pk-fit="' +
@@ -260,6 +261,10 @@ export function openPackDirectory(
     if (wall.update()) return
     const groups = findPacks(catalog, query.value)
     const n = groups.reduce((sum, p) => sum + p.matches.length, 0)
+    const loaded = groups.reduce(
+      (total, { pack, matches }) => total + matches.filter((i) => available(pack.ids[i])).length,
+      0,
+    )
     const count = (term: string) =>
       groups.reduce(
         (total, { pack, matches }) =>
@@ -270,7 +275,11 @@ export function openPackDirectory(
       ? n +
         ' 张 · ' +
         groups.length +
-        ' 个分包 · 有控制图 ' +
+        ' 个分包 · 已载入 ' +
+        loaded +
+        ' · 待下载 ' +
+        (n - loaded) +
+        ' · 有控制图 ' +
         count('有控制图') +
         ' · 四肢齐全 ' +
         count('四肢齐全')
@@ -279,7 +288,7 @@ export function openPackDirectory(
     results.innerHTML =
       groups
         .map(({ pack, code, matches }) => {
-          const count = pack.ids.filter(available).length
+          const count = matches.filter((i) => available(pack.ids[i])).length
           return (
             '<div class="pk-row"><details><summary><span class="pk-code">' +
             code +
@@ -291,10 +300,10 @@ export function openPackDirectory(
             ' / ' +
             pack.count +
             ' 张</span><span>' +
-            (count === pack.count
-              ? '全部已载入'
+            (count === matches.length
+              ? '匹配项已载入'
               : count
-                ? '已载入 ' + count + ' 张'
+                ? '匹配项已载入 ' + count + ' 张'
                 : '解压约 ' + mib(pack.expanded)) +
             '</span></small></span>' +
             icon('ChevronDown', 16) +

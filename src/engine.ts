@@ -39,7 +39,7 @@ import {
   type ImageModel,
   type Client,
 } from './plan-options.ts'
-import { keywords, poseTags, cameraTags } from './tags.ts'
+import { contactVerb, keywords, poseTags, cameraTags } from './tags.ts'
 import { placeLightTag } from './places.ts'
 import { outfitText, cropRank, isDetail } from './wardrobe.ts'
 import { studioJoints, effectiveFrame, buildPhrase, eyesOutOfView } from './drawing.ts'
@@ -132,6 +132,8 @@ export type TrialSettings = { pass: 'quick' | 'fine'; seed: number; pose: boolea
 export type PlanSettings = { client: Client; model: ImageModel; size: string; include: boolean }
 export type Saved = {
   private?: true
+  /** A pointer to our catalogue, never a picture, external URL or seed. */
+  reference?: { code: string; pickedAt: number }
   title: string
   recipe: Recipe
   shot?: TrialSettings
@@ -350,6 +352,18 @@ export function readSaved(obj: unknown): Saved[] {
     if (!is(s) || !clean(s.title)) throw Error('方案缺少名字')
     const item: Saved = { title: clean(s.title, 50), recipe: readRecipe(s.recipe) }
     if (s.private === true) item.private = true
+    if (!item.private && is(s.reference)) {
+      const { code, pickedAt } = s.reference
+      if (
+        typeof code === 'string' &&
+        /^(?:preset|example)-\d{1,4}$/.test(code) &&
+        typeof pickedAt === 'number' &&
+        Number.isSafeInteger(pickedAt) &&
+        pickedAt > 0 &&
+        pickedAt <= 8640000000000000
+      )
+        item.reference = { code, pickedAt }
+    }
     if (s.locks != null) {
       if (
         !Array.isArray(s.locks) ||
@@ -830,6 +844,8 @@ function clearScreenSides(s: string) {
 }
 
 export type Prompt = {
+  /** Capture the selected clauses separately from optional technical detail. */
+  core?: { action: string; scene: string; wardrobe: string }
   blocks: { name: string; text: string }[]
   positive: string
   negative: string
@@ -856,6 +872,11 @@ const mirrorFraming = {
     en: 'Photograph the subject directly and keep the mirror out of frame',
     sd: 'direct portrait, mirror outside frame',
   },
+}
+
+export function mirrorCue(r: Recipe, lang: Language) {
+  const kind = r.custom.pose?.mirror
+  return kind ? mirrorFraming[kind][lang] : ''
 }
 
 function sentences(zh: boolean, ...parts: string[]) {
@@ -1031,6 +1052,12 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
     const h = p[side],
       dir = side === 'left' ? '画面左侧' : '画面右侧',
       prefix = zh ? dir : `on the ${side} of the image, `
+    if (h === 6 && r.propName)
+      return zh
+        ? dir + '的手握住' + r.propName
+        : 'the hand on the ' + side + ' of the image gripping ' + r.propName
+    const contact = contactVerb(h, r.propName ? 0 : p.prop, zh)
+    if (contact) return (zh ? dir + '的手' : 'the hand on the ' + side + ' of the image ') + contact
     if (kneeInFrame && p.legs === 7 && !p.prop && p.left === 11 && p.right === 0) {
       if (side === 'left')
         return (
@@ -1180,7 +1207,8 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
       )
     else if (p.left === p.right) movement.push((zh ? '左右两侧对称，' : 'on both sides, ') + txt('left'))
     else movement.push(arm('left'), arm('right'))
-    if (p.prop) movement.push(txt('prop'))
+    const namedGrip = r.propName && p.left !== p.right && (p.left === 6 || p.right === 6)
+    if (p.prop && !namedGrip) movement.push(txt('prop'))
     if (p.frame === 1) movement.push(txt('legs'))
     else if (p.frame === 2 && [5, 6, 7].includes(p.legs))
       movement.push(
@@ -1257,7 +1285,7 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   // 'the other arm' to a bare side. Resolve the convention without swapping
   // sides, altering anatomical cues or rewriting a manual prompt.
   if (zh && custom && p.frame === 1) actionWords = actionWords.map(clearScreenSides)
-  const photo = r.rig && photoMotion(r, lang)
+  const photo = r.rig && photoMotion(r, lang, 'studio')
   if (r.rig) actionWords = [photo?.text || editedMotion(r, lang)]
   const action = section('动作', ...actionWords)
   const env = r.custom.scene
@@ -1338,7 +1366,15 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
             : ''
       : ''
   const ratio = ratios[r.ratio]
-  const mirror = custom?.mirror ? mirrorFraming[custom.mirror][lang] : ''
+  const mirror = mirrorCue(r, lang)
+  // Some full-length cards have only the first mirror tag in their
+  // action. Complete that pair together instead of dropping the count.
+  const reflection =
+    tags && custom?.mirror === 'reflection' && action.text.includes('mirror-only portrait')
+  const savedAction =
+    r.script?.lang === 'sd' && r.script.edits.pose != null && r.script.source.pose === action.text
+  if (reflection && !savedAction && !action.text.includes('single reflection'))
+    action.text = action.text.replace('mirror-only portrait', mirror)
   const composition = zh
     ? ratio + ' 画幅，单幅画面，背景简洁，无文字或界面元素'
     : ratio + ' aspect ratio, single composition, uncluttered background, no text or UI'
@@ -1375,7 +1411,7 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
           phone ? style : stylePhrase(r, 'style', lang),
           viewpoint,
         ),
-        action.text.includes('mirror-only') ? '' : mirror,
+        reflection ? '' : mirror,
       )
     : shoot
       ? section('镜头', sentences(zh, style, shoot, conceal, composition))
@@ -1385,6 +1421,8 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   const lenses = notesFor(r, lang, 'lens', 'lensFocus', 'palette')
   if (lenses) camera.text += (zh ? '' : tags ? ', ' : ' ') + lenses + (zh ? '。' : tags ? '' : '.')
   const blocks = [person, wardrobe, action, scene, camera]
+  const core =
+    r.rich && !tags ? { action: action.text, scene: scene.text, wardrobe: wardrobe.text } : undefined
   addDetail(blocks, r, lang, hiddenEyes || !!back)
   applyParagraphs(blocks, r, lang)
   if (r.note.trim()) blocks.push({ name: '补充', text: r.note.trim() })
@@ -1425,7 +1463,7 @@ export function prompt(r: Recipe, lang: Language = 'zh', still?: boolean): Promp
   ).join(zh ? '、' : ', ')
   const extraLanguage = !zh && blocks.some((a) => /\p{Script=Han}/u.test(a.text))
   const positive = blocks.map((b) => b.text).join(tags ? ', ' : zh ? '' : ' ')
-  return { blocks, positive, negative, extraLanguage }
+  return { blocks, positive, negative, extraLanguage, ...(core ? { core } : {}) }
 }
 export function textExport(r: Recipe, lang: Language) {
   const { positive, negative } = prompt(r, lang)

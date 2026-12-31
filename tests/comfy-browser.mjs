@@ -34,7 +34,13 @@ const web = await fixture({ kit: true, cuda: true, initial: 'pending' }, async (
         css: 'text/css',
       }[name.split('.').pop()] || 'image/' + name.split('.').pop(),
     )
-  res.end(file)
+  // Mirror the marker the loopback server adds to its own HTML. A plain
+  // static copy on localhost must not offer local model actions.
+  res.end(
+    file && name.endsWith('.html')
+      ? file.toString('utf8').replace('</head>', '<meta name="framecue-local" content="bridge"></head>')
+      : file,
+  )
 })
 console.log(web.origin)
 process.once('SIGTERM', web.close)

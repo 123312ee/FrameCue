@@ -46,7 +46,34 @@ export function directionConflict(
   if (!ref || !result) return null
   return ref[0] * result[0] + ref[1] * result[1] < -0.65
 }
-export type ReferenceKind = 'photo' | 'studio'
+function visibleReference(map: PoseDocument, j: number) {
+  const ref = map.people[0].pose_keypoints_2d
+  const x = ref[j * 3],
+    y = ref[j * 3 + 1],
+    v = ref[j * 3 + 2]
+  return (
+    Number.isFinite(v) &&
+    v >= 0.55 &&
+    Number.isFinite(x) &&
+    x >= 0 &&
+    x < map.canvas_width &&
+    Number.isFinite(y) &&
+    y >= 0 &&
+    y < map.canvas_height
+  )
+}
+
+export function hasComparablePose(map?: PoseDocument): map is PoseDocument {
+  return (
+    !!map &&
+    map.people.length === 1 &&
+    Number.isSafeInteger(map.canvas_width) &&
+    Number.isSafeInteger(map.canvas_height) &&
+    joints.some((_, i) => visibleReference(map, i + 2))
+  )
+}
+
+export type ReferenceKind = 'photo' | 'studio' | 'template' | 'import'
 export function comparePose(
   map: PoseDocument,
   people: Point[][],
@@ -117,33 +144,38 @@ function compareMeasured(
   reference: ReferenceKind,
   detector: 'MediaPipe' | 'RTMW',
 ) {
+  if (!hasComparablePose(map)) throw Error('没有可可靠对照的同侧关节。请检查参考骨架。')
   const rtmw = detector === 'RTMW'
   const threshold = rtmw ? 2.6 : 0.55
   const ref = map.people[0].pose_keypoints_2d
-  // Photo guides are letterboxed. Studio images use canvas.drawImage over the
+  // Transferred and imported guides are letterboxed. Studio images use canvas.drawImage over the
   // entire output, including short-edge rounding to ComfyUI's eight-pixel grid.
   const frame = controlFrame(map, width, height)
-  const sx = reference === 'photo' ? frame.scale : width / map.canvas_width
-  const sy = reference === 'photo' ? frame.scale : height / map.canvas_height
+  const sx = reference !== 'studio' ? frame.scale : width / map.canvas_width
+  const sy = reference !== 'studio' ? frame.scale : height / map.canvas_height
   const short = Math.min(width, height)
   const excluded: { name: string; reason: 'reference' | 'detection' | 'both' }[] = []
   const points = joints
     .flatMap((name, i) => {
       const j = i + 2,
         p = measured[i]
-      const visible =
-        ref[j * 3 + 2] >= 0.55 &&
-        ref[j * 3] >= 0 &&
-        ref[j * 3] < map.canvas_width &&
-        ref[j * 3 + 1] >= 0 &&
-        ref[j * 3 + 1] < map.canvas_height
-      const found = p && p.v >= threshold && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1
+      const visible = visibleReference(map, j)
+      const found =
+        p &&
+        Number.isFinite(p.v) &&
+        p.v >= threshold &&
+        Number.isFinite(p.x) &&
+        p.x >= 0 &&
+        p.x <= 1 &&
+        Number.isFinite(p.y) &&
+        p.y >= 0 &&
+        p.y <= 1
       if (!visible || !found) {
         excluded.push({ name, reason: visible ? 'detection' : found ? 'reference' : 'both' })
         return []
       }
-      const x = ref[3 * j] * sx + (reference === 'photo' ? frame.x : 0),
-        y = ref[3 * j + 1] * sy + (reference === 'photo' ? frame.y : 0)
+      const x = ref[3 * j] * sx + (reference !== 'studio' ? frame.x : 0),
+        y = ref[3 * j + 1] * sy + (reference !== 'studio' ? frame.y : 0)
       const u = p.x * width,
         v = p.y * height
       const distance = Math.hypot(x - u, y - v)

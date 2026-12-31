@@ -1,3 +1,4 @@
+import { capsuleRows, lookMatches, type LookRow } from './capsule-links.ts'
 import { casts, castFor, isStudy } from './phone.ts'
 import { photoThumb, modelAt } from './model-photo.ts'
 import { mismatchedReference } from './template-order.ts'
@@ -5,7 +6,7 @@ import { asset, safe, tileStyle, type Tile } from './assets.ts'
 import { selectEntry, type Pack } from './packs.ts'
 import { isSelected, favoriteKey, matches } from './library.ts'
 import { referenceCode, viewCount, views } from './shisei.ts'
-import { type Recipe, useProp, change } from './engine.ts'
+import { type Recipe, useProp } from './engine.ts'
 import { fields } from './catalog.ts'
 import { studyProp } from './study-props.ts'
 import { traitNames, traits } from './portrait.ts'
@@ -83,6 +84,7 @@ export type Context = {
   hearts: Set<string>
 }
 type Card = {
+  capsule?: LookRow
   id: string
   name: string
   group: string
@@ -123,10 +125,20 @@ export function garmentStrip(pieces: Piece[], edit = false) {
     '</span>'
   )
 }
-export function lookArt(night: boolean, i: number) {
+export function lookArt(night: boolean, i: number, preview = false) {
   const look = (night ? eveningLooks : dayLooks)[i],
     ref = modelAt(look.pose, night)
-  if (ref && !mismatchedReference(look.pose, ref))
+  if (preview)
+    return (
+      '<span class="look-draft" data-thumbnail="set-' +
+      Number(night) +
+      '-' +
+      i +
+      '">' +
+      garmentStrip(Object.values(look.closet.pieces).slice(0, 3)) +
+      '</span>'
+    )
+  if (ref && !ref.approximate && !mismatchedReference(look.pose, ref))
     return (
       photoThumb(look.pose, night) +
       (ref.frame && isStudy(look.pose) && !ref.custom
@@ -155,25 +167,32 @@ export const poseArt = (night: boolean, i: number) =>
   night
     ? sheet('evening-poses', i, 6, Math.ceil(eveningPoses.length / 6))
     : sheet('poses-core-' + Math.floor(i / 100), i % 100, 10, 10)
+// Only the movement transfers. Full-body donor references may have a
+// different crop, but the workstation and one-handed controls share the lens.
+function borrowInFrame(r: Recipe, donor: Recipe, target: Target) {
+  const next = borrow(r, donor, target)
+  if (target !== 'all') return next
+  return {
+    ...next,
+    ratio: r.ratio,
+    parts: { ...next.parts, frame: r.parts.frame, angle: r.parts.angle },
+  }
+}
 export function cards(ctx: Context): Card[] {
   const { r, s, night, locks, pack } = ctx
   const key = s.sub[s.zone]
   const privateShelf = night && s.nightOnly
   if (key === 'capsule')
-    return (privateShelf ? eveningLooks : dayLooks).map((look, i) => ({
-      id: 'set-' + Number(privateShelf) + '-' + i,
-      name: look.name,
-      active: wearing(r, look),
-      group: look.night ? (casts[castFor(look.pose)] ?? '私房系列') : '城市假日',
-      hint:
-        (isStudy(look.pose)
-          ? '素人感 随拍 ' + eveningPoses.find((p) => p.id === look.pose)?.name + ' '
-          : '') +
-        Object.values(look.closet.pieces)
-          .map((p) => designFor(p).name)
-          .join(' · '),
-      art: () => lookArt(privateShelf, i),
-      take: () => applyCapsule(r, look, locks, s.wearOnly),
+    return capsuleRows(privateShelf).map((row) => ({
+      id: row.id,
+      name: row.look.name,
+      group: row.group,
+      capsule: row,
+      active: wearing(r, row.look),
+      hint: row.summary,
+      query: (text) => lookMatches(row, text),
+      art: () => lookArt(privateShelf, row.index, true),
+      take: () => applyCapsule(r, row.look, locks, s.wearOnly),
     }))
   if (key === 'piece') {
     const closet = currentCloset(r)
@@ -199,8 +218,8 @@ export function cards(ctx: Context): Card[] {
         poseArt(privateShelf, i),
       take: () => {
         // Only the destination owns ankle locks. A donor may supply just an arm or the head.
-        const donor = change({ ...r, rig: undefined }, { frame: 1, angle: 0 })
-        return borrow(r, applyRigPreset(donor, p), s.target)
+        const donor = applyRigPreset({ ...r, rig: undefined }, p)
+        return borrowInFrame(r, donor, s.target)
       },
     }))
   if (key === 'hands') {
@@ -310,7 +329,7 @@ export function cards(ctx: Context): Card[] {
       take: () => {
         const moved = selectEntry(r, e)
         return key === 'pose'
-          ? borrow(r, moved, s.target)
+          ? borrowInFrame(r, moved, s.target)
           : key === 'outfit'
             ? respectPins(r, moved)
             : moved
@@ -429,16 +448,13 @@ function controls({ s, r }: Context) {
     '</div>'
   )
 }
-export function shelf(ctx: Context) {
+export function shelfRows(ctx: Context) {
   const { s, hearts } = ctx
   const key = s.sub[s.zone]
-  const custom = controls(ctx)
-  const header = shelfHead(ctx)
-  if (custom) return { content: header + '<div id="grid">' + custom + '</div>', rows: [] as Card[] }
   const all = cards(ctx)
-  if (ctx.night && s.nightOnly && (key === 'rig' || key === 'capsule')) {
+  if (ctx.night && s.nightOnly && key === 'rig') {
     const rank = (c: Card) => {
-      const n = castFor(key === 'rig' ? c.id : eveningLooks[Number(c.id.split('-')[2])]?.pose)
+      const n = castFor(c.id)
       return n < 0 ? 0 : n < 3 ? 2 : 1
     }
     all.sort((a, b) => rank(b) - rank(a))
@@ -458,6 +474,16 @@ export function shelf(ctx: Context) {
             [c.name, c.group, c.hint, c.id].join(' ').toLowerCase().includes(word),
           ))),
   )
+  return { groups, groupLabels, found }
+}
+
+export function shelf(ctx: Context) {
+  const { s, hearts } = ctx
+  const key = s.sub[s.zone]
+  const custom = controls(ctx)
+  const header = shelfHead(ctx)
+  if (custom) return { content: header + '<div id="grid">' + custom + '</div>', rows: [] as Card[] }
+  const { groups, groupLabels, found } = shelfRows(ctx)
   const size = 24,
     total = Math.max(1, Math.ceil(found.length / size))
   s.page = Math.min(total - 1, Math.max(s.page, 0))

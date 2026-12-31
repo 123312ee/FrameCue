@@ -26,11 +26,13 @@ export async function browserBundle() {
             const encoded = gzipSync(data, { level: 9 }).toString('base64')
             return {
               loader: 'js',
+              resolveDir: process.cwd(),
               contents:
                 "import {gunzipSync,strFromU8} from 'fflate';" +
-                "const bytes=Uint8Array.from(atob('" +
+                "import {decodeBytes} from './src/decode-bytes.ts';" +
+                "const bytes=decodeBytes('" +
                 encoded +
-                "'),c=>c.charCodeAt(0));" +
+                "');" +
                 'export default JSON.parse(strFromU8(gunzipSync(bytes)))',
             }
           })

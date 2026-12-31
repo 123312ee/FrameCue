@@ -52,12 +52,19 @@ export function localDraft(f: Frame, lang: Language) {
   }
   // The visible Chinese draft can coexist with a manual SD draft. Generate
   // automatic tags from the same pose and camera without borrowing that edit.
-  const text = direction({ ...recipe, edit: undefined }, 'sd', false, f.view)
+  const hidden =
+    lang !== 'sd' &&
+    (recipe.edit?.lang === 'sd' ||
+      (recipe.script?.lang === 'sd' && Object.keys(recipe.script.edits).length > 0))
+  const text = hidden
+    ? direction({ ...recipe, edit: undefined, script: undefined }, 'sd', false, f.view)
+    : f.text('sd')
   return {
     positive: localTags(text),
     negative: text.negative,
-    notice:
-      '已按当前搭配重组 SD 英文标签，优先描述服饰与手部动作。' +
-      (recipe.edit?.lang === 'sd' ? '已保留原 SD 手改稿，本次未使用。' : ''),
+    notice: text.editedSection
+      ? '沿用当前 SD 分段稿，保留手改内容与顺序。'
+      : '已按当前搭配重组 SD 英文标签，优先描述服饰与手部动作。' +
+        (hidden ? '已保留原 SD 手改稿，本次未使用。' : ''),
   }
 }

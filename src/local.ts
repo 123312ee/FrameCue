@@ -9,10 +9,13 @@ import {
   type ComfyModels,
   type ShotSettings,
 } from '../tools/comfy-flow.mjs'
-import type { ReferenceKind } from './pose-check.ts'
+import { hasComparablePose } from './pose-check.ts'
+import { resultSource, type LocalResult } from './local-result.ts'
+export type { LocalResult } from './local-result.ts'
 import { measureRun, performanceReport, runSummary } from './run-metrics.ts'
 import { bindComparison, compareInput, checkPanel } from './pose-check-view.ts'
-import { safe, saveData } from './assets.ts'
+import { safe, saveData, standalone } from './assets.ts'
+import { decodeBytes } from './decode-bytes.ts'
 import { zipSync, strToU8 } from 'fflate'
 import { compose, type Frame } from './stage.ts'
 import { canvasFor, guideImages } from './shot-guide.ts'
@@ -23,6 +26,7 @@ import { actionDraft } from './action-draft.ts'
 import { localDraft } from './generation-draft.ts'
 import {
   bindPoseGuide,
+  possiblePoseModel,
   fitGuide,
   guidePanel,
   guideSource,
@@ -33,7 +37,9 @@ import {
 import { ratios } from './catalog.ts'
 
 export const loopback =
-  location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  !standalone &&
+  location.protocol === 'http:' &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const localHint = '请在 Windows 电脑上用本机启动器打开工作台。当前网页可以复制提示词、下载方案和控制图。'
 async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   if (!loopback) throw Error(localHint)
@@ -152,6 +158,8 @@ function offerMetrics(scope: object, parent: HTMLElement) {
   if (!button.isConnected) parent.append(' ', button)
 }
 type Job = { token: string }
+type UseResult = (result: LocalResult) => void
+type Trial = { shot: ShotSettings; ref?: PoseGuide; source: ReturnType<typeof resultSource> }
 const active = new WeakMap<
   object,
   {
@@ -159,13 +167,22 @@ const active = new WeakMap<
     label: string
     job: Promise<Job>
     map?: PoseGuide['map']
-    kind: ReferenceKind
+    source: Trial['source']
+    settings: Pick<ShotSettings, 'width' | 'height' | 'steps' | 'seed'>
     clock: ReturnType<typeof measureRun>
   }
 >()
-export async function localPanel(f: Frame, lang: Language, scope: object, gallery?: GalleryTransfer) {
+export async function localPanel(
+  f: Frame,
+  lang: Language,
+  scope: object,
+  gallery?: GalleryTransfer,
+  onResult?: UseResult,
+) {
+  if (gallery && !gallery.current()) return
+  if (gallery && !loopback) throw Error('请使用本机启动器，或先导出姿态包。')
   if (gallery && active.has(scope)) throw Error('本机已有生成任务，请先查看本地生图进度。')
-  if (active.has(scope)) return submit(scope, f)
+  if (active.has(scope)) return submit(scope, f, onResult)
   if (!loopback)
     return panel(
       title,
@@ -176,15 +193,16 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
     )
   if (!gallery) panel(title, '<p id="localStatus">正在读取本机模型…</p>')
   const start = gallery ? $('#modal section') : $('#localStatus')
+  let opened = false
   try {
     const { models, device } = await call<{ models: ComfyModels; device: string }>('comfy/config', {})
-    if (!start.isConnected || (gallery && !gallery.current())) return
-    if (gallery && !models.control.length)
-      throw Error('请先在 ComfyUI 的 controlnet 文件夹安装匹配的 OpenPose 模型，写真稿已保留。')
-    if (!models.checkpoint.length) throw Error('在 ComfyUI 的 checkpoints 文件夹中没有找到模型。')
+    if (!start.isConnected || !dialog().open || (gallery && !gallery.current())) return
+    if (!models?.checkpoint?.length) throw Error('在 ComfyUI 的 checkpoints 文件夹中没有找到模型。')
+    if (gallery && !models.control?.some(possiblePoseModel))
+      throw Error('请先在 ComfyUI 的 controlnet 文件夹安装匹配的 OpenPose 模型。')
     // Output must not inherit viewport height or device pixel ratio from the
     // interactive preview. Use this same frame for the guide and its score.
-    if (!gallery) f = compose(f.work, f.pack, 1024)
+    f = compose(f.work, f.pack, 1024)
     const [a, b] = ratios[f.work.recipe.ratio].split(':').map(Number)
     const aspect = f.work.orbit ? f.work.orbit.width / f.work.orbit.height : a / b
     const kit = kitModels(models)
@@ -203,6 +221,7 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
     const action = gallery ? undefined : actionDraft(f, lang)
     const qualities = ['sd15', 'draft', 'normal', 'detail'] as const
     const sizes = (ratio: number) => qualities.map((k) => presetSize(ratio, k).join(' × '))
+    opened = true
     panel(
       title,
       '<div id="config" class="controls"><div class="comfy-settings"><p class="caption">' +
@@ -252,9 +271,11 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
         safe(text.negative) +
         '</textarea></label></div></div>',
       (gallery
-        ? '<button class="plain" id="guideBack" title="返回写真并保留进入本机生图前的稿件">返回写真</button>'
+        ? gallery.template
+          ? '<button class="plain" id="guideBack">返回模板</button>'
+          : '<button class="plain" id="guideBack" title="返回写真并保留进入本机生图前的稿件">返回写真</button>'
         : '') +
-        '<button class="secondary" id="flow">导出工作流</button><button class="primary" id="create">开始生成</button>',
+        '<button class="secondary" id="flow" title="在 ComfyUI 中载入工作流，ZIP 内的输入图放入 input 目录">导出工作流</button><button class="primary" id="create">开始生成</button>',
       'wide',
     )
     if (action) {
@@ -336,7 +357,7 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
       gallery,
     )
     const pick = () => {
-      const ref = sourceGuide()
+      const { ref, promptEdited } = sourceGuide()
       const [width, height] = presetSize(
         ref ? ref.map.canvas_width / ref.map.canvas_height : aspect,
         value('quality') as 'sd15',
@@ -368,7 +389,7 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
       }
       if (control && shot.control === control && shot.guide === 'depth')
         throw Error('配套 OpenPose 需要骨架图。请改选骨架图或对应的深度控制模型。')
-      return { shot: checkShot(shot, models), ref }
+      return { shot: checkShot(shot, models), ref, promptEdited }
     }
     const flow = $<HTMLButtonElement>('#flow')
     flow.onclick = async () => {
@@ -383,9 +404,7 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
         if (ref) files['ATTRIBUTION.txt'] = strToU8(ref.credit + '\n')
         for (const name of ['source', 'guide'] as const)
           if (data[name]) {
-            files['input/framecue-' + name + '.png'] = Uint8Array.from(atob(data[name]), (c) =>
-              c.charCodeAt(0),
-            )
+            files['input/framecue-' + name + '.png'] = decodeBytes(data[name])
           }
         saveData(new Blob([zipSync(files, { level: 0 })]), 'application/zip', 'FrameCue-flow.zip')
         toast('将 input 内的图片放入 ComfyUI 的 input 目录，再载入工作流。', 4800)
@@ -397,18 +416,22 @@ export async function localPanel(f: Frame, lang: Language, scope: object, galler
     }
     $('#create').onclick = () => {
       try {
-        const { shot, ref } = pick()
-        void submit(scope, f, shot, ref)
+        const { shot, ref, promptEdited } = pick()
+        const source = resultSource(f.work, ref, gallery, promptEdited)
+        void submit(scope, f, onResult, { shot, ref, source })
       } catch (e) {
         toast(e)
       }
     }
   } catch (error) {
     if (gallery) {
-      if (!start.isConnected) gallery.back()
-      throw error
+      // A delayed response must never bring back a page the user already left.
+      if (!dialog().open || (!opened && (!start.isConnected || !gallery.current()))) return
+      if (opened) gallery.back()
+      const message = error instanceof Error ? error.message : '本机服务未连接。'
+      throw Error(message + ' 可先导出姿态包，连接后再试。')
     }
-    if (start.isConnected)
+    if (start.isConnected && dialog().open)
       panel(
         title,
         '<p>' + safe(error instanceof Error ? error.message : '无法连接本机 ComfyUI') + '</p>',
@@ -470,17 +493,17 @@ function rememberForm(scope: object) {
     anchor.before(edit)
   }
 }
-async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGuide) {
-  const revise = shot ? rememberForm(scope) : undefined
+async function submit(scope: object, f: Frame, onResult?: UseResult, trial?: Trial) {
+  const revise = trial ? rememberForm(scope) : undefined
   panel(
     title,
-    '<p id="progress">正在准备输入图…</p><p class="caption">留在此窗口可返回调整。提交后关闭窗口，任务仍会继续，但只保留查看进度和下载结果的入口。</p>',
+    '<p id="progress">正在准备输入图…</p><p class="caption">留在此窗口可返回调整。提交后关闭窗口，任务仍会继续。再次打开本机生图可查看进度与成图。</p>',
     '<button id="stop" class="secondary">取消任务</button>',
   )
   const status = $('#progress'),
     stop = $<HTMLButtonElement>('#stop')
   let queued = active.get(scope)
-  if (!shot) queued?.clock.resume()
+  if (!trial) queued?.clock.resume()
   let token: Job | undefined
   let finished = false
   let cancelled = false
@@ -491,7 +514,8 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
   dialog().addEventListener('close', end, { once: true })
   try {
     stop.disabled = true
-    if (shot) {
+    if (trial) {
+      const { shot, ref, source } = trial
       const body = await payload(f, shot, ref)
       if (!status.isConnected || cancelled) return
       status.textContent = '正在提交本机队列…'
@@ -501,8 +525,9 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
         label: body.source ? '3D 构图' : shot.guide === 'pose' ? '骨架图' : '深度图',
         clock: measureRun(scope, shot),
         job: call<Job>('comfy/run', body),
-        map,
-        kind: ref ? 'photo' : 'studio',
+        map: hasComparablePose(map) ? map : undefined,
+        source,
+        settings: { width: shot.width, height: shot.height, steps: shot.steps, seed: shot.seed },
       }
       active.set(scope, queued)
     }
@@ -565,35 +590,78 @@ async function submit(scope: object, f: Frame, shot?: ShotSettings, ref?: PoseGu
       dialog().removeEventListener('close', release)
     }
     dialog().addEventListener('close', release, { once: true })
+    const { source, settings, map } = queued
+    const kind = source.origin === 'portrait' ? 'photo' : source.origin
+    const label = {
+      studio: '工作台试拍',
+      photo: '写真动作参考',
+      import: '导入姿态包',
+      template: '模板试拍 ' + (source.templateId ?? ''),
+    }[kind]
+    const received = new Date()
     panel(
       '生成结果',
       '<div class="result-stage"><img class="result" src="' +
         url +
         '" alt="本机生成结果">' +
-        (queued.map
-          ? '<canvas hidden aria-label="姿态关节偏移对照图"></canvas></div>' + checkPanel
-          : '</div>') +
-        (shot
-          ? '<p class="caption">' +
-            shot.width +
-            ' × ' +
-            shot.height +
-            ' · ' +
-            shot.steps +
-            ' 步 · 种子 ' +
-            shot.seed +
-            '</p>'
-          : '') +
-        '<p class="caption" id="runTime">' +
+        (map ? '<canvas hidden aria-label="姿态关节偏移对照图"></canvas>' : '') +
+        '</div>' +
+        checkPanel(!!map) +
+        '<p class="caption" id="resultSource">' +
+        safe(label) +
+        (source.promptEdited ? ' · 本次稿件已改' : '') +
+        ' · 收到于 <time datetime="' +
+        received.toISOString() +
+        '">' +
+        safe(received.toLocaleString()) +
+        '</time> · ' +
+        settings.width +
+        ' × ' +
+        settings.height +
+        ' · ' +
+        settings.steps +
+        ' 步 · 种子 ' +
+        settings.seed +
+        '</p><p class="caption" id="runTime">' +
         runSummary(run) +
         '</p>',
-      '<a class="primary" href="' + url + '" download="FrameCue-result.png">保存图片</a>',
+      '<a class="primary" href="' +
+        url +
+        '" download="FrameCue-result.png">保存图片</a>' +
+        (onResult
+          ? '<button type="button" class="secondary" id="useResult" disabled>在工作台查看</button>'
+          : ''),
       'wide',
     )
     offerMetrics(scope, $('#runTime'))
     if (queued.input) compareInput($('#modal section'), queued.input, queued.label)
-    if (queued.map) bindComparison($('#modal section'), queued.map, queued.kind, blob)
+    bindComparison($('#modal section'), map, kind, blob)
     revise?.($('#modal footer a[download]'), release)
+    if (onResult) {
+      const img = $<HTMLImageElement>('#modal .result')
+      const use = $<HTMLButtonElement>('#useResult')
+      const current = () => img.isConnected && dialog().open
+      void img
+        .decode()
+        .then(() => {
+          if (current() && img.naturalWidth && img.naturalHeight) use.disabled = false
+        })
+        .catch(() => {
+          if (current()) toast('无法解码本次成图，请返回调整或下载后检查。')
+        })
+      use.onclick = () => {
+        if (!current() || use.disabled) return
+        use.disabled = true
+        dialog().close()
+        onResult({
+          ...source,
+          blob,
+          createdAt: received.getTime(),
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+        })
+      }
+    }
   } catch (e) {
     if (finished || !token) queued?.clock.finish('failed')
     if (status.isConnected) {

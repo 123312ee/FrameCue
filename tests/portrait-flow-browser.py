@@ -1,6 +1,8 @@
 """Run against a staged app containing photo #006.
 
+Use the local FrameCue server to test the bridge or pass --static for a plain file server.
 python tests/portrait-flow-browser.py http://127.0.0.1:17431/
+python tests/portrait-flow-browser.py http://127.0.0.1:18080/ --static
 """
 
 from json import dumps, loads
@@ -62,19 +64,34 @@ def sheet(p, origin):
     hide.click()
     expect(hide).to_have_attribute("aria-pressed", "false")
     el('[data-rp="layer:skeleton"]').click()
-    expect(el("[data-rp=compose]")).to_contain_text("生图")
-    el("[data-rp=compose]").click()
-    studio = el("[data-rp=studio]")
-    expect(studio).to_be_in_viewport()
     draft = "保留手写的构图说明和托腮动作。"
     text = el(".rp-brief textarea")
-    text.fill(draft)
-    studio.click()
-    expect(el("#pos")).to_have_value(draft)
-    expect(el(".guide-pair canvas")).to_have_count(2)
-    original = el(".guide-pair canvas").first
-    assert original.evaluate("c => [c.width, c.height]") == [427, 640]
-    el("#guideBack").click()
+    studio = el("[data-rp=studio]")
+    if "--static" in argv:
+        expect(el("[data-rp=compose]")).to_have_text("绘图提示词")
+        el("[data-rp=compose]").click()
+        expect(studio).to_have_count(0)
+        text.fill(draft)
+        with p.expect_download() as dl:
+            el("[data-rp=guide]").click()
+        with ZipFile(dl.value.path()) as archive:
+            assert set(archive.namelist()) == {
+                "prompt-zh.txt", "openpose.json", "openpose.png", "ATTRIBUTION.txt"
+            }
+            assert archive.read("prompt-zh.txt").decode().strip() == draft
+            assert loads(archive.read("openpose.json"))["people"][0]["pose_keypoints_2d"]
+            assert archive.read("openpose.png").startswith(b"\x89PNG")
+    else:
+        expect(el("[data-rp=compose]")).to_contain_text("生图")
+        el("[data-rp=compose]").click()
+        expect(studio).to_be_in_viewport()
+        text.fill(draft)
+        studio.click()
+        expect(el("#pos")).to_have_value(draft)
+        expect(el(".guide-pair canvas")).to_have_count(2)
+        original = el(".guide-pair canvas").first
+        assert original.evaluate("c => [c.width, c.height]") == [427, 640]
+        el("#guideBack").click()
     expect(text).to_have_value(draft)
     el(".pk-one [data-pk-back]").click()
     expect(el("[data-wall=hide]")).to_have_attribute("aria-pressed", "true")
@@ -258,7 +275,7 @@ def run(browser, origin):
 
     def local_only(route):
         req = route.request
-        if req.url == origin + "api/comfy/config":
+        if "--static" not in argv and req.url == origin + "api/comfy/config":
             assert req.post_data_json == {}
             return route.fulfill(json={"models": MODELS, "device": "test"})
         if req.url.startswith(origin) and req.method in ("GET", "HEAD"):

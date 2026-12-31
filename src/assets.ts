@@ -1,3 +1,5 @@
+import { decodeBytes } from './decode-bytes.ts'
+
 /** Only own, trusted assets can be looked up here; uploaded files never become URL requests. */
 const cache = new Map<string, string>()
 const bundled =
@@ -12,12 +14,7 @@ export function asset(path: string): string {
   if (!entry) return './' + path
   const chunks: Uint8Array<ArrayBuffer>[] = []
   const text = entry.textContent || ''
-  for (let i = 0; i < text.length; i += 65536) {
-    const bin = atob(text.slice(i, i + 65536)),
-      bytes = new Uint8Array(bin.length)
-    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j)
-    chunks.push(bytes)
-  }
+  for (let i = 0; i < text.length; i += 65536) chunks.push(decodeBytes(text.slice(i, i + 65536)))
   const mime = path.endsWith('.zip')
     ? 'application/zip'
     : path.endsWith('.js')
