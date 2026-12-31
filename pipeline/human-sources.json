@@ -1,0 +1,578 @@
+{
+  "schema": 1,
+  "purpose": "FrameCue #001 local adult fitting inputs",
+  "license_info": "https://static.makehumancommunity.org/about/license.html",
+  "age_mapping": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/apps/human.py#L529-L545",
+  "sources": {
+    "makehuman": {
+      "author": "MakeHuman Team • Data Collection AB, Joel Palmius, Jonas Hauquier • Manuel Bastioni (original adult target)",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/",
+      "license": "CC0-1.0",
+      "license_url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md",
+      "scope": "hm08 base mesh and Asian female adult macro target"
+    },
+    "mpfb": {
+      "author": "MPFB and MakeHuman teams",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/",
+      "license": "CC0-1.0",
+      "license_url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/LICENSE.md",
+      "scope": "game_engine rig and vertex weights, Asian expressive units and optional form targets"
+    },
+    "system": {
+      "author": "MakeHuman Team • Data Collection AB, Joel Palmius, Jonas Hauquier",
+      "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "bytes": 280737770,
+      "license": "CC0-1.0",
+      "license_url": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "scope": "MakeHuman System Assets CC0 only, members identified by path and CRC32"
+    },
+    "charactercreator": {
+      "author": "Kasper Olesen, based on MakeHuman system assets",
+      "url": "https://raw.githubusercontent.com/kblood/CharacterCreator/e41b9b4368fe923ea2d83e4e635b898ce233d815/output/base_body.glb",
+      "bytes": 7234380,
+      "sha256": "78ea83dad424174bff8ea9fc58e860cdc386e97e7b3e92adcf603794f4e1e7c2",
+      "license": "CC0-1.0",
+      "license_url": "https://raw.githubusercontent.com/kblood/CharacterCreator/e41b9b4368fe923ea2d83e4e635b898ce233d815/LICENSE-NOTES.md",
+      "scope": "Only two generated texture images. No CharacterCreator code. These maps were derived from the CC0 young caucasian female skin and procedural data, not measured scans."
+    }
+  },
+  "files": [
+    {
+      "path": "asian-female-young.target",
+      "bytes": 435553,
+      "sha256": "095fe79694fa19e1fe98d93009ec116199bd524e081c640351a10eccf2cca1eb",
+      "source": "makehuman",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-female-young.target",
+      "group": "base"
+    },
+    {
+      "path": "base.obj",
+      "bytes": 1749303,
+      "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "source": "makehuman",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj",
+      "group": "base"
+    },
+    {
+      "path": "ccRegions.jpg",
+      "bytes": 3292,
+      "sha256": "5adfc9016029e5fa8043422f7316aff112363dafabca6756f7535d434465e2de",
+      "source": "charactercreator",
+      "group": "detail",
+      "image": "ccRegions",
+      "offset": 2630324
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01.mhclo",
+      "bytes": 150568,
+      "sha256": "8a17e4edceeb22ef30ce102ed05fb3463ca0eeb61addc7811f4867fde5963fa4",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01.mhclo",
+      "header": 196472469,
+      "end": 196529269,
+      "crc32": "a0563754"
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01.mhmat",
+      "bytes": 1404,
+      "sha256": "7bef35aade88daf9f4597f3b3c9a45be51cc51caf44012d12ac4e005c8087689",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01.mhmat",
+      "header": 191286587,
+      "end": 191287331,
+      "crc32": "779c15ce"
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01.obj",
+      "bytes": 175427,
+      "sha256": "b6cfaf08b291fe10ea312d37e98d5e328eced5828bdb6f96ecac6bf4ababe652",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01.obj",
+      "header": 196529270,
+      "end": 196588995,
+      "crc32": "0223086f"
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01_ao.png",
+      "bytes": 2153148,
+      "sha256": "f97a31fb02b5f36802a08bfe22bffb1961240d4ecb20059540eec6516d753424",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01_ao.png",
+      "header": 191287332,
+      "end": 193427657,
+      "crc32": "22207478"
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01_diffuse.png",
+      "bytes": 3019656,
+      "sha256": "414d46afa55fba09ad0913484d57df2ba6b597dc8193595a13a12436137dc21b",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01_diffuse.png",
+      "header": 193427658,
+      "end": 196441699,
+      "crc32": "4727c2ae"
+    },
+    {
+      "path": "clothes/female_casualsuit01/female_casualsuit01_normal.png",
+      "bytes": 5744103,
+      "sha256": "7bff7afbbc3f068e06f69abcddc8c2c9ce667ec181e0f2a918f8af78eba12610",
+      "source": "system",
+      "group": "clothes",
+      "entry": "clothes/female_casualsuit01/female_casualsuit01_normal.png",
+      "header": 196588996,
+      "end": 202271933,
+      "crc32": "834b2abf"
+    },
+    {
+      "path": "eye-left-closure.target.gz",
+      "bytes": 1008,
+      "sha256": "0d52fee2d66b933ece83f3c7aa48e85bfe85e8adbed0931dbd37025866a1a67d",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/expression/units/asian/eye-left-closure.target.gz",
+      "group": "base"
+    },
+    {
+      "path": "eye-right-closure.target.gz",
+      "bytes": 985,
+      "sha256": "0c99a5f559a1d67f630a329b9724fe3742a2c35709b8baa8a6d37903f35b9b77",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/expression/units/asian/eye-right-closure.target.gz",
+      "group": "base"
+    },
+    {
+      "path": "eyebrows/eyebrow001/eyebrow001.mhclo",
+      "bytes": 9141,
+      "sha256": "54c8892c2ba577f4152d779ce1f20f7cd323beb8cbd9cb701796165c221b4f5b",
+      "source": "system",
+      "group": "eyebrows",
+      "entry": "eyebrows/eyebrow001/eyebrow001.mhclo",
+      "header": 271641277,
+      "end": 271644408,
+      "crc32": "593a400e"
+    },
+    {
+      "path": "eyebrows/eyebrow001/eyebrow001.mhmat",
+      "bytes": 1098,
+      "sha256": "976e5f4f1d3922d7a11c6e2db233f8b4584b068d00619d5749687e81c92d61fc",
+      "source": "system",
+      "group": "eyebrows",
+      "entry": "eyebrows/eyebrow001/eyebrow001.mhmat",
+      "header": 271781967,
+      "end": 271782615,
+      "crc32": "63d073c4"
+    },
+    {
+      "path": "eyebrows/eyebrow001/eyebrow001.obj",
+      "bytes": 8227,
+      "sha256": "88b13146395133f3901715e11706cdfd293e5d6087ad7c5e01efe1485a26b513",
+      "source": "system",
+      "group": "eyebrows",
+      "entry": "eyebrows/eyebrow001/eyebrow001.obj",
+      "header": 271550171,
+      "end": 271553135,
+      "crc32": "07e9d5f6"
+    },
+    {
+      "path": "eyebrows/eyebrow001/eyebrow001.png",
+      "bytes": 89619,
+      "sha256": "9940f7d0b1b223709a19b05156ba6f6e9e4dbdbced02d7574f4d51d72c58967b",
+      "source": "system",
+      "group": "eyebrows",
+      "entry": "eyebrows/eyebrow001/eyebrow001.png",
+      "header": 271553136,
+      "end": 271641276,
+      "crc32": "d5ee806a"
+    },
+    {
+      "path": "eyebrows/eyebrow001/eyebrow001.thumb",
+      "bytes": 137534,
+      "sha256": "98b68eccf50977ff00242a33eb1dc6e3eaf4cc262e1f6c4ceca5c1c564f6c745",
+      "source": "system",
+      "group": "eyebrows",
+      "entry": "eyebrows/eyebrow001/eyebrow001.thumb",
+      "header": 271644409,
+      "end": 271781966,
+      "crc32": "9bd45523"
+    },
+    {
+      "path": "eyelashes/eyelashes01/eyelashes01.mhclo",
+      "bytes": 2265,
+      "sha256": "5a86b29c15649273d723084954b7fa7bf199112571d4f58539b46734d397ee6b",
+      "source": "system",
+      "group": "eyelashes",
+      "entry": "eyelashes/eyelashes01/eyelashes01.mhclo",
+      "header": 231553121,
+      "end": 231554169,
+      "crc32": "5bc81988"
+    },
+    {
+      "path": "eyelashes/eyelashes01/eyelashes01.mhmat",
+      "bytes": 1074,
+      "sha256": "8029c99d94f3d87a1e81825fad6b90eec773ae6955a5b2592222ef237377e190",
+      "source": "system",
+      "group": "eyelashes",
+      "entry": "eyelashes/eyelashes01/eyelashes01.mhmat",
+      "header": 231644374,
+      "end": 231645023,
+      "crc32": "8e1cee4a"
+    },
+    {
+      "path": "eyelashes/eyelashes01/eyelashes01.obj",
+      "bytes": 18832,
+      "sha256": "f78f5b93fea1946fcae103d32c4f082dd9612a1ec2e7e2f90b03ebe59b0baf20",
+      "source": "system",
+      "group": "eyelashes",
+      "entry": "eyelashes/eyelashes01/eyelashes01.obj",
+      "header": 231546946,
+      "end": 231553120,
+      "crc32": "c57f8242"
+    },
+    {
+      "path": "eyelashes/eyelashes01/eyelashes01.png",
+      "bytes": 91600,
+      "sha256": "4b69c0fff2648874460e9caf80c31413c444218a5c50afebc425aeaa65484a35",
+      "source": "system",
+      "group": "eyelashes",
+      "entry": "eyelashes/eyelashes01/eyelashes01.png",
+      "header": 231554170,
+      "end": 231644373,
+      "crc32": "c9506eef"
+    },
+    {
+      "path": "eyelashes/eyelashes01/eyelashes01.thumb",
+      "bytes": 140641,
+      "sha256": "34ab06601745c2b74fcfa6f63a374fcea58cb4501e728a3c6935a3a1ed794aa3",
+      "source": "system",
+      "group": "eyelashes",
+      "entry": "eyelashes/eyelashes01/eyelashes01.thumb",
+      "header": 231645024,
+      "end": 231785690,
+      "crc32": "155feda4"
+    },
+    {
+      "path": "eyes/high-poly/high-poly.mhclo",
+      "bytes": 72490,
+      "sha256": "b183cfe37120ab726f9b3f2ea6cd3a64c44ce7b4bd91a77c841cf70c04f83a0d",
+      "source": "system",
+      "group": "eyes",
+      "entry": "eyes/high-poly/high-poly.mhclo",
+      "header": 280642520,
+      "end": 280663929,
+      "crc32": "df644500"
+    },
+    {
+      "path": "eyes/high-poly/high-poly.obj",
+      "bytes": 100882,
+      "sha256": "da2493215b708a344c33dc72f2a9a5b8fa985dcc5a70ad3b208995cf871da8e1",
+      "source": "system",
+      "group": "eyes",
+      "entry": "eyes/high-poly/high-poly.obj",
+      "header": 280592672,
+      "end": 280622270,
+      "crc32": "ed195a06"
+    },
+    {
+      "path": "eyes/high-poly/high-poly.thumb",
+      "bytes": 21076,
+      "sha256": "97730eb579e1a81a63f38f53125ad8d375556f222882704fbec7dd83d4f24916",
+      "source": "system",
+      "group": "eyes",
+      "entry": "eyes/high-poly/high-poly.thumb",
+      "header": 280622271,
+      "end": 280642519,
+      "crc32": "59cc85ca"
+    },
+    {
+      "path": "eyes/materials/brown.mhmat",
+      "bytes": 1247,
+      "sha256": "4abad93ce50541c08127721e77bce035640c9f16bed16cd0f5524b1cd5908465",
+      "source": "system",
+      "group": "eyes",
+      "entry": "eyes/materials/brown.mhmat",
+      "header": 275044102,
+      "end": 275044780,
+      "crc32": "81e28c32"
+    },
+    {
+      "path": "eyes/materials/brown_eye.png",
+      "bytes": 610817,
+      "sha256": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+      "source": "system",
+      "group": "eyes",
+      "entry": "eyes/materials/brown_eye.png",
+      "header": 277130389,
+      "end": 277738352,
+      "crc32": "633ddf33"
+    },
+    {
+      "path": "hair/long01/long01.mhclo",
+      "bytes": 220891,
+      "sha256": "94ecbebfd834da2cbee2ce90b730972590eb22a252ecd9592038ea736e063646",
+      "source": "system",
+      "group": "hair",
+      "entry": "hair/long01/long01.mhclo",
+      "header": 265768542,
+      "end": 265841770,
+      "crc32": "7045850c"
+    },
+    {
+      "path": "hair/long01/long01.mhmat",
+      "bytes": 1297,
+      "sha256": "74ec88267e679d316f8037a074511ffc887b27e198ea381d0ae4a3f180f96760",
+      "source": "system",
+      "group": "hair",
+      "entry": "hair/long01/long01.mhmat",
+      "header": 265695479,
+      "end": 265696189,
+      "crc32": "870b2f3e"
+    },
+    {
+      "path": "hair/long01/long01.obj",
+      "bytes": 215324,
+      "sha256": "7f1d6dadbdf9e96435251955d6657e77ea5433c9bc7c85a5c5f5e4eae0cb9a8c",
+      "source": "system",
+      "group": "hair",
+      "entry": "hair/long01/long01.obj",
+      "header": 265696190,
+      "end": 265768541,
+      "crc32": "501ed44e"
+    },
+    {
+      "path": "hair/long01/long01.thumb",
+      "bytes": 35530,
+      "sha256": "4cb13248134980fc69fdbe298e2bdde58864aec764243cb3c50cb0da7dc0ed98",
+      "source": "system",
+      "group": "hair",
+      "entry": "hair/long01/long01.thumb",
+      "header": 265841771,
+      "end": 265876992,
+      "crc32": "a7403d02"
+    },
+    {
+      "path": "hair/long01/long01_diffuse.png",
+      "bytes": 2915253,
+      "sha256": "e8dc25d90f8f62467e8630420e1240a400d070054fb7c3f1d3f7bf3e457d6c2c",
+      "source": "system",
+      "group": "hair",
+      "entry": "hair/long01/long01_diffuse.png",
+      "header": 262788847,
+      "end": 265695478,
+      "crc32": "18178c74"
+    },
+    {
+      "path": "mouth-corner-puller.target.gz",
+      "bytes": 4152,
+      "sha256": "d881bb8feda2637bdaef2c7d7c6bed12f0be5914949e5a2cb9b06a583af412c0",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/expression/units/asian/mouth-corner-puller.target.gz",
+      "group": "base"
+    },
+    {
+      "path": "rig.game_engine.json",
+      "bytes": 40936,
+      "sha256": "b324ddb4b707721c19630bfadb87c3e3b38eed3b6e4590bb3cead43ea918f799",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/rigs/standard/rig.game_engine.json",
+      "group": "base"
+    },
+    {
+      "path": "shape/chin-height-decr.target.gz",
+      "bytes": 1136,
+      "sha256": "1f4196d330b418d576e9400a754cb99d7e60b069ee8fdef645713f84db984e0c",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/chin/chin-height-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/chin-triangle.target.gz",
+      "bytes": 1657,
+      "sha256": "284db04ac8024df839240b91d9bec56db3f96be41e188baef50974670746ff02",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/chin/chin-triangle.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/chin-width-decr.target.gz",
+      "bytes": 768,
+      "sha256": "6c3aaca074630e89951184130a4a158b6f62c9d0cf57cf8eb828c445ff40c21a",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/chin/chin-width-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/female-young-averagemuscle-averageweight-idealproportions.target.gz",
+      "bytes": 90112,
+      "sha256": "e23ce571fde4469264a520c5631f19b8a75f20a2bb0a56d315ca7fbeb683d19f",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/head-oval.target.gz",
+      "bytes": 9625,
+      "sha256": "057eea7c5535c325493b9107228052b03c78fac1bcb24905313fae6351179cb8",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/head/head-oval.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/head-scale-horiz-decr.target.gz",
+      "bytes": 21427,
+      "sha256": "ddec139b27d1f9b7a90f6474450c56897a4e417334af083e87e988fdf94ca343",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/head/head-scale-horiz-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/l-cheek-volume-decr.target.gz",
+      "bytes": 787,
+      "sha256": "202ff036e39abea154e0896ad34641184c5e8b77610dca9e1e8e4ce4a5db1bc4",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/cheek/l-cheek-volume-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/l-eye-corner2-up.target.gz",
+      "bytes": 821,
+      "sha256": "6ea4c8f018c1a54822d10f3abf68e112365541dce1d0e81ef7db01b189c28b29",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/eyes/l-eye-corner2-up.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/l-eye-scale-incr.target.gz",
+      "bytes": 3270,
+      "sha256": "2d2d2d088931ce206eb6dad91e26318f045c7e4e6b6580acc812750b0f18f4bc",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/eyes/l-eye-scale-incr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/mouth-angles-up.target.gz",
+      "bytes": 1529,
+      "sha256": "81fb84776356e4f1f1f99bd6f7d16707f385568ed585df4d1826de8ff76e778f",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/mouth/mouth-angles-up.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/mouth-lowerlip-volume-incr.target.gz",
+      "bytes": 896,
+      "sha256": "6eefdf010318ac86aa59aeefffdf1f7e566f280a04e9843003b0543b4dc99179",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/mouth/mouth-lowerlip-volume-incr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/mouth-scale-horiz-decr.target.gz",
+      "bytes": 3038,
+      "sha256": "aed1a3c27224d12828de1ffc3fe9c2895f4389417d016016dd4f1fefccdbc6c9",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/mouth/mouth-scale-horiz-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/mouth-upperlip-volume-incr.target.gz",
+      "bytes": 861,
+      "sha256": "e11c109910b3941d5b6c809f6a1c28c12bf08f67f5c126d109002c1aacd43ef6",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/mouth/mouth-upperlip-volume-incr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/nose-point-up.target.gz",
+      "bytes": 342,
+      "sha256": "9ae8812270208a7c4da68bbe1e480430d1d674efcb8394e83b5c4d937fb3287d",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/nose/nose-point-up.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/nose-scale-horiz-decr.target.gz",
+      "bytes": 1234,
+      "sha256": "95d8dc4a3589bbb6105191abc6e3cae47c3c424ce189b5f0a611dc098806060d",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/nose/nose-scale-horiz-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/r-cheek-volume-decr.target.gz",
+      "bytes": 765,
+      "sha256": "ea12455c7a85e7b3b5e6e4882b4b68823a00bcaef4ea048cc49be452a139c1bc",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/cheek/r-cheek-volume-decr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/r-eye-corner2-up.target.gz",
+      "bytes": 768,
+      "sha256": "a295f78da108875885ace05e059e5949cd67aeb4cfca7524950ed2b6e77d1682",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/eyes/r-eye-corner2-up.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "shape/r-eye-scale-incr.target.gz",
+      "bytes": 3070,
+      "sha256": "af556b9a6f930ce74f86d64f32b2f801bb5f4bb91f49c3ed37225b7d0413c5af",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/targets/eyes/r-eye-scale-incr.target.gz",
+      "group": "shape"
+    },
+    {
+      "path": "skin_normal.jpg",
+      "bytes": 147997,
+      "sha256": "44ce628cb60d1dc245aa78fa361c633a5457177957598c351cc22ed023f924cb",
+      "source": "charactercreator",
+      "group": "detail",
+      "image": "skin_normal",
+      "offset": 1615732
+    },
+    {
+      "path": "skins/young_asian_female/young_asian_female.mhmat",
+      "bytes": 1459,
+      "sha256": "2baeded5fdfd31acc187e83b278f9c4e4cbb59a7ffedf50ebcffcc44e4eab220",
+      "source": "system",
+      "group": "skins",
+      "entry": "skins/young_asian_female/young_asian_female.mhmat",
+      "header": 31667826,
+      "end": 31668640,
+      "crc32": "9ba78f47"
+    },
+    {
+      "path": "skins/young_asian_female/young_asian_female.thumb",
+      "bytes": 79011,
+      "sha256": "736d4ed1967431c989c5629655aa65f162a3e325d5aed7cd75ca3c2cc8f91a8d",
+      "source": "system",
+      "group": "skins",
+      "entry": "skins/young_asian_female/young_asian_female.thumb",
+      "header": 31668641,
+      "end": 31747570,
+      "crc32": "6d4857d3"
+    },
+    {
+      "path": "skins/young_asian_female/young_lightskinned_female_diffuse3.png",
+      "bytes": 3884420,
+      "sha256": "1d82f782b7d2da732229633bd2d14754d873fff53cdb1d088977bcf67ae19dde",
+      "source": "system",
+      "group": "skins",
+      "entry": "skins/young_asian_female/young_lightskinned_female_diffuse3.png",
+      "header": 31747571,
+      "end": 35632527,
+      "crc32": "3dce7980"
+    },
+    {
+      "path": "weights.game_engine.json",
+      "bytes": 3026778,
+      "sha256": "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473",
+      "source": "mpfb",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/894957c40086d0751655c05fd75554014d186503/src/mpfb/data/rigs/standard/weights.game_engine.json",
+      "group": "base"
+    }
+  ]
+}
